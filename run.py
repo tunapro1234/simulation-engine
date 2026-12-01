@@ -60,6 +60,18 @@ def prompts(data, table, people, write_persona, write_prompt):
              "answer": table[table["person"] == x].set_index("category")["probability"].round(3).to_dict()} for x in people]
 
 
+def person_weights(data, test, name):
+    """setup.weights: None = every test person counts the same; "population" = raking weights that make the scored test
+    people look like US adults (data/weights, on the survey columns). Returns a Series indexed by person, or None."""
+    if name is None:
+        return None
+    assert name == "population", f"unknown weights: {name}"
+    sys.path.insert(0, str(ROOT / "data" / "weights"))
+    from weights import weights
+    people = data["people"].set_index("person")
+    return weights(people.loc[test])
+
+
 def predict_all(data, s, test):
     """Calls the predictor once per repeat (data['repeat'] = 0..n-1; data['model'] = setup model, None = predictor default).
     Stops at once if the predictor reports a model other than the plan's. Returns the tables cut to test people and sorted,
@@ -108,18 +120,21 @@ def run(folder):
     constant = importlib.import_module("model.predictor.constant.predict").predict(data)
     constant = constant[constant["person"].isin(test)]
 
-    result = score(mean, target, constant)
-    result["scored"] = f"mean of {len(tables)} repeat(s)' probabilities"
-    result["repeats"] = [values(t, target) for t in tables]
+    w = person_weights(data, test, s.get("weights"))
+    result = score(mean, target, constant, weights=w)
+    result["scored"] = f"mean of {len(tables)} repeat(s)' probabilities" + (f", {s['weights']} weights" if w is not None else "")
+    result["repeats"] = [values(t, target, w) for t in tables]
     result["repeat_mean"] = {m: float(pd.Series([r[m] for r in result["repeats"]]).mean()) for m in METRICS}
     result["repeat_spread"] = {m: float(pd.Series([r[m] for r in result["repeats"]]).std(ddof=1)) if len(tables) > 1 else 0.0 for m in METRICS}
     result["fallback_people"] = fallback
-    result["vs_constant"] = paired(mean, constant, target)
+    result["vs_constant"] = paired(mean, constant, target, w, w)
     result["vs_parent"], result["changed"], result["verdict"] = None, {}, None
     if plan["parent"]:
         parent = EXPERIMENTS / plan["parent"]
-        result["vs_parent"] = paired(mean, pd.read_parquet(parent / "predictions.parquet"), target)
-        result["changed"] = changed(s, json.loads((parent / "plan.json").read_text())["setup"])
+        parent_setup = json.loads((parent / "plan.json").read_text())["setup"]
+        parent_w = person_weights(data, test, parent_setup.get("weights"))  # each side scored the way its own plan says
+        result["vs_parent"] = paired(mean, pd.read_parquet(parent / "predictions.parquet"), target, w, parent_w)
+        result["changed"] = changed(s, parent_setup)
         result["verdict"] = verdict(plan["hypothesis"], result["vs_parent"])
     result["cost"] = cost
     result["commit"] = git("rev-parse", "--short", "HEAD")

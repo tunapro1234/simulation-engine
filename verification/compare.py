@@ -4,23 +4,26 @@ paired(child, parent, target) -> per metric child - parent with a 95% interval a
 Command line: .venv/bin/python -m verification.compare experiments/<name> prints the detectable difference for several sample sizes."""
 import json, pathlib, sys
 import numpy as np
-from verification.score import METRICS, RESAMPLES, _matrix, _measure
+from verification.score import METRICS, RESAMPLES, _matrix, _measure, _weights
 
 SIZES = [100, 250, 500, 1000, 2223]  # 2223 = all test people of open-ecommerce
 
 
-def paired(child, parent, target) -> dict:
-    """Only people that both tables predicted (and that have a target) are compared."""
+def paired(child, parent, target, weights=None, parent_weights=None) -> dict:
+    """Only people that both tables predicted (and that have a target) are compared. Each side is scored with its own
+    weights (None = every person counts the same), so 'same predictions, weighted' against its unweighted parent is a valid pair."""
     people = set(child["person"]) & set(parent["person"]) & set(target["person"])
     C, P, Y = (_matrix(t[t["person"].isin(people)], c) for t, c in [(child, "probability"), (parent, "probability"), (target, "bought")])
     assert C.index.equals(P.index) and C.columns.equals(P.columns) and C.index.equals(Y.index) and C.columns.equals(Y.columns), "grids differ"
+    wc, wp = _weights(weights, Y.index), _weights(parent_weights, Y.index)
     C, P, Y = (x.to_numpy(float) for x in (C, P, Y))
+    cut = lambda w, i: None if w is None else w[i]
     r = np.random.default_rng(0)
-    draws = np.array([_measure(C[i], Y[i]) - _measure(P[i], Y[i])
+    draws = np.array([_measure(C[i], Y[i], cut(wc, i)) - _measure(P[i], Y[i], cut(wp, i))
                       for i in (r.integers(0, len(Y), len(Y)) for _ in range(RESAMPLES))])
     low, high = np.percentile(draws, [2.5, 97.5], axis=0)
     return {"n_people": len(Y), **{m: {"value": float(v), "low": float(lo), "high": float(hi), "se": float(se)}
-                                   for m, v, lo, hi, se in zip(METRICS, _measure(C, Y) - _measure(P, Y), low, high, draws.std(0, ddof=1))}}
+                                   for m, v, lo, hi, se in zip(METRICS, _measure(C, Y, wc) - _measure(P, Y, wp), low, high, draws.std(0, ddof=1))}}
 
 
 def verdict(hypothesis, paired) -> str:

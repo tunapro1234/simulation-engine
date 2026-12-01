@@ -24,7 +24,7 @@ def facts(d):
     cost = r.get("cost", {})
     money = f'${cost["usd"]:.2f}' if cost.get("usd") else "no API cost"
     items = [("Model", s.get("model") or cost.get("model") or s["predictor"]), ("Cost", f'{money} · {cost.get("seconds", "?")} s'),
-             ("People", f'{r["n_people"]:,} test' if r else s["sample"]), ("Repeats", s.get("repeats", 1)),
+             ("People", (f'{r["n_people"]:,} test' + (f', {s["weights"]} weights' if r.get("weighted") else "")) if r else s["sample"]), ("Repeats", s.get("repeats", 1)),
              ("Time", r.get("date", "not run yet")[:16].replace("T", " ")), ("Commit", r.get("commit", "-"))]
     return '<dl class="facts">' + "".join(f"<div><dt>{a}</dt><dd>{e(str(b))}</dd></div>" for a, b in items) + "</dl>"
 
@@ -99,6 +99,15 @@ def prompts(d):
                    + bars([(c, v, None, n(v, 2)) for c, v in x["answer"].items()], scale=1) + "</section>" for i, x in enumerate(d["prompts"], 1))
 
 
+def disk(x):
+    """Datasets only: whether the data is on our disk (True, False or a short 'partly: ...' text)."""
+    if "on_disk" not in x:
+        return ""
+    v = x["on_disk"]
+    cls, text = ("good", "on disk") if v is True else ("", "not on disk") if v is False else ("warn", str(v))
+    return f'<small class="disk"><span class="dot {cls}"></span> {e(text)}</small>'
+
+
 def flat_list(items, used):
     """Methods and Data pages: one row per item, no paragraphs. used(item) -> HTML for 'where it is used'."""
     def paper(x):
@@ -106,7 +115,7 @@ def flat_list(items, used):
         title, url = (p.get("title"), p.get("url")) if isinstance(p, dict) else (p, x.get("link"))
         return f'<a href="{e(url)}">{e(title or url)}</a>' if url else (e(title) if title else "no paper")
     return '<ul class="items">' + "".join(
-        f'<li><div class="name"><b>{e(x["name"])}</b><small>{e(x.get("kind") or x.get("size", ""))}</small></div>'
+        f'<li><div class="name"><b>{e(x["name"])}</b><small>{e(x.get("kind") or x.get("size", ""))}</small>{disk(x)}</div>'
         f'<div class="what"><p>{e(x.get("idea") or x.get("description", ""))}</p><p class="note">{paper(x)}</p>'
         f'<div class="pm"><ul class="plus">{"".join(f"<li>{e(a)}</li>" for a in x.get("advantages", []))}</ul>'
         f'<ul class="minus">{"".join(f"<li>{e(a)}</li>" for a in x.get("disadvantages", []))}</ul></div>'

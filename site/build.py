@@ -46,7 +46,7 @@ def home(experiments):
             f'<section class="panel"><h2>Latest experiments</h2><ul class="rows">{rows}</ul></section>'
             f'<section class="cards"><a href="methods.html"><b>{len(methods)} methods</b><small>{sum(x["kind"] == "persona" for x in methods)} persona, '
             f'{sum(x["kind"] == "predictor" for x in methods)} predictor</small></a><a href="data.html"><b>{len(datasets)} datasets</b>'
-            f'<small>{sum(bool(x.get("on_disk")) for x in datasets)} on disk</small></a><a href="world.html"><b>World model</b>'
+            f'<small>{sum(x.get("on_disk") is True for x in datasets)} on disk</small></a><a href="world.html"><b>World model</b>'
             f'<small>{done} of {len(world)} parts implemented</small></a></section>')
 
 
