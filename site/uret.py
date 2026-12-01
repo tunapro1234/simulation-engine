@@ -97,4 +97,8 @@ if __name__ == "__main__":
         (CIKTI / f"{s['ad']}.html").write_text(sayfa(s, surumler))
     if surumler:
         shutil.copy(CIKTI / f"{surumler[0]['ad']}.html", CIKTI / "index.html")
+    else:  # henüz koşu yok: boş durum sayfası
+        (CIKTI / "index.html").write_text('<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            '<meta name="robots" content="noindex"><title>talp · sürüm yok</title><link rel="stylesheet" href="stil.css"><header class="top"><span class="brand">simulation-engine</span></header>'
+            '<main><div class="page"><section class="head"><h1><span class="dot"></span>Henüz sürüm yok</h1><p class="sub">İlk uçtan uca koşu (v001, sabit tahmin) bitince burada görünecek.</p></section></div></main></html>')
     print(len(surumler), "sürüm sayfası yazıldı:", CIKTI)
