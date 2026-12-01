@@ -21,7 +21,7 @@ Soru: bu kişi 1 Tem 2022'den sonraki 84 günde (22 Eyl 2022'ye kadar) bu katego
 | kisiler | 4.521 satır | kisi + anketin 22 ham sütunu (Q-demos-age, Q-demos-income, Q-life-changes ...) + bolum (acik 2.298 / test 2.223) |
 | gecmis | 1.452.856 satır | kisi, tarih, kategori, baslik, fiyat, adet (hepsi kesimden önce) |
 | hedef | 90.420 satır | kisi, kategori, aldi (4.521 kişi x 20 kategori; ortalama 0,113) |
-| olaylar | 12 satır | tarih, olay (Prime Day, Black Friday, COVID acil durum ilanı) |
+| olaylar | 12 satır | tarih, olay, kaynak (Prime Day, Prime Early Access, Black Friday, COVID acil durum ilanı; her satır kaynaklı) |
 | kategoriler | 20 | puanlanan kategoriler, alfabetik |
 | kesim, donem_gun | 2022-07-01, 84 | |
 

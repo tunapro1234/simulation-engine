@@ -15,10 +15,20 @@ KATEGORI_SAYISI = 20                # geçmişte en çok farklı kişinin aldı�
 ALIM = {"Survey ResponseID": "kisi", "Order Date": "tarih", "Category": "kategori", "Title": "baslik",
         "Purchase Price Per Unit": "fiyat", "Quantity": "adet"}
 
-# Tarihli gerçek olaylar (veriden değil, takvimden). Kesimden sonrakiler de önceden duyurulmuş günlerdir.
-OLAYLAR = [("2020-03-13", "COVID-19: ABD ulusal acil durum ilanı")] + [
-    (t, "Amazon Prime Day") for t in ["2018-07-16", "2019-07-15", "2020-10-13", "2021-06-21", "2022-07-12", "2022-10-11"]] + [
-    (t, "Black Friday") for t in ["2018-11-23", "2019-11-29", "2020-11-27", "2021-11-26", "2022-11-25"]]
+# Tarihli gerçek olaylar (veriden değil, takvimden; kaynak 2 Ara 2026'da kontrol edildi). Kesimden sonrakiler önceden duyurulmuştu.
+CNBC, PRESS = "https://www.cnbc.com/", "https://press.aboutamazon.com/"
+BLACK_FRIDAY = "Şükran Günü (Kasımın 4. perşembesi, 5 U.S.C. 6103) + 1 gün"
+OLAYLAR = [
+    ("2018-07-16", "Amazon Prime Day (36 saat)", CNBC + "2018/06/26/amazon-prime-day-kick-off-july-16.html"),
+    ("2019-07-15", "Amazon Prime Day (2 gün)", PRESS + "2019/6/alexa-when-is-prime-day-july-15-16-will-be-a-two-day-parade-of-epic-deals"),
+    ("2020-03-13", "COVID-19: ABD ulusal acil durum ilanı (Proclamation 9994)",
+     "https://www.federalregister.gov/documents/2020/03/18/2020-05794"),
+    ("2020-10-13", "Amazon Prime Day (2 gün, salgın yüzünden Ekim'e ertelendi)", CNBC + "2020/09/28/amazon-prime-day-is-october-13-and-14.html"),
+    ("2021-06-21", "Amazon Prime Day (2 gün)", PRESS + "2021/6/prime-day-arrives-on-june-21-22-two-days-of-epic-savings-on-more-than-2-million-deals-globally"),
+    ("2022-07-12", "Amazon Prime Day (2 gün)", CNBC + "2022/06/16/amazon-prime-day-2022-runs-july-12-and-13.html"),
+    ("2022-10-11", "Prime Early Access Sale (2 gün, ikinci Prime indirimi)",
+     "https://techcrunch.com/2022/09/26/amazon-is-holding-a-prime-early-access-sale-on-october-11-and-12/"),
+] + [(t, "Black Friday", BLACK_FRIDAY) for t in ["2018-11-23", "2019-11-29", "2020-11-27", "2021-11-26", "2022-11-25"]]
 
 
 def yukle(kesim=None):
@@ -47,7 +57,7 @@ def yukle(kesim=None):
     hedef = pd.MultiIndex.from_product([kisiler["kisi"], kategoriler], names=["kisi", "kategori"]).to_frame(index=False)
     hedef["aldi"] = [int(cift in alanlar) for cift in zip(hedef["kisi"], hedef["kategori"])]
 
-    olaylar = pd.DataFrame(OLAYLAR, columns=["tarih", "olay"]).sort_values("tarih").reset_index(drop=True)
+    olaylar = pd.DataFrame(OLAYLAR, columns=["tarih", "olay", "kaynak"]).sort_values("tarih").reset_index(drop=True)
     olaylar["tarih"] = pd.to_datetime(olaylar["tarih"])
     return {"kisiler": kisiler, "gecmis": gecmis, "hedef": hedef, "olaylar": olaylar,
             "kategoriler": kategoriler, "kesim": kesim, "donem_gun": DONEM_GUN}
