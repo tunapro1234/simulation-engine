@@ -1,5 +1,6 @@
 """Puanlama: bir tahmin tablosunu gerçekleşen alımlarla karşılaştırır.
 Girdi: tahmin (kisi, kategori, olasilik), hedef (kisi, kategori, aldi 0/1), isteğe bağlı sabit (sabit tahmincinin tablosu).
+Kişi seçimi (ör. yalnız test kişileri) çağıranın işidir: tahmin ve hedef aynı kişileri içermeli.
 Çıktı: sözlük. Üç ölçüt (brier, dogruluk, pay_hatasi), her biri %95 güven aralığıyla; sabit verildiyse
 ona göre fark (tahmin - sabit, aynı kişilerle); ve sitenin çizeceği grafik verisi.
 Güven aralığı kişileri yeniden örnekleyerek bulunur (bir kişinin hücreleri birbirine bağlı olduğu için)."""
@@ -49,7 +50,10 @@ def skorla(tahmin, hedef, sabit=None) -> dict:
 
     # Grafik verisi. Kalibrasyon: tahminler 10 eşit aralığa bölünür; iyi tahminde tahmin ≈ gercek.
     kutu = np.minimum((P * 10).astype(int), 9)
+    # Kime göndersem: modelin en yüksek olasılık verdiği %10 hücrede gerçek alım oranı (eşitlikte sıra rastgele).
+    sira = np.lexsort((r.random(P.size), -P.ravel()))[:P.size // 10]
     sonuc["grafik"] = {
+        "ilk_onda": {"model": float(Y.ravel()[sira].mean()), "taban": float(Y.mean())},
         "kategori": [{"kategori": str(k), "tahmin": float(p), "gercek": float(y)}
                      for k, p, y in zip(kategoriler, P.mean(0), Y.mean(0))],
         "kalibrasyon": [{"tahmin": float(P[kutu == b].mean()), "gercek": float(Y[kutu == b].mean()),
