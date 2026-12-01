@@ -1,0 +1,257 @@
+[
+ {
+  "name": "Open E-Commerce 1.0",
+  "folder": "data/open-ecommerce",
+  "used_in": "every experiment",
+  "description": "Amazon purchase histories 2018-2022 of 5,027 US adults, with a short survey.",
+  "paper": {
+   "title": "Open e-commerce 1.0, five years of crowdsourced U.S. Amazon purchase histories with user demographics",
+   "authors": "Berke et al.",
+   "year": 2024,
+   "url": "https://doi.org/10.1038/s41597-024-03329-6"
+  },
+  "data_url": "https://doi.org/10.7910/DVN/YGLYDY",
+  "size": "5,027 people, 1.85 million purchases",
+  "licence": "CC0 1.0",
+  "on_disk": true,
+  "advantages": [
+   "real purchases, not stated intentions",
+   "one person over five years",
+   "demographics for every person"
+  ],
+  "disadvantages": [
+   "survey filled in after the cutoff",
+   "online panel: young and educated",
+   "no returns, browsing or prices on the day"
+  ]
+ },
+ {
+  "name": "Twin-2K-500",
+  "folder": null,
+  "used_in": "not yet; candidate second dataset (target is survey answers, not purchases)",
+  "description": "2,058 US adults answering 500 questions over four waves; the last wave repeats earlier ones.",
+  "paper": {
+   "title": "Twin-2K-500: A dataset for building digital twins of over 2,000 people based on their answers to over 500 questions",
+   "authors": "Toubia et al.",
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2505.17479"
+  },
+  "data_url": "https://huggingface.co/datasets/LLM-Digital-Twin/Twin-2K-500",
+  "size": "2,058 people, 500 questions",
+  "licence": "CC BY 4.0",
+  "on_disk": true,
+  "advantages": [
+   "very rich profile per person",
+   "test-retest wave gives a human ceiling",
+   "includes a pricing survey"
+  ],
+  "disadvantages": [
+   "stated answers, not purchases",
+   "one point in time, no history"
+  ]
+ },
+ {
+  "name": "1,000 people interviews (genagents)",
+  "folder": null,
+  "used_in": "not yet",
+  "description": "Two-hour AI-led interviews with 1,052 US adults, plus GSS items, personality and economic games.",
+  "paper": {
+   "title": "AI Simulations Grounded in Rich Self-Reports Increase Accuracy and Reduce Distortion (first titled: Generative Agent Simulations of 1,000 People)",
+   "authors": "Park et al.",
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2411.10109"
+  },
+  "data_url": "https://github.com/StanfordHCI/genagents",
+  "size": "1,052 people",
+  "licence": "code MIT; interviews by application",
+  "on_disk": "partly: code and 3,505 demographic-only GSS agents, no interviews",
+  "advantages": [
+   "richest persona source in the literature",
+   "human test-retest baseline"
+  ],
+  "disadvantages": [
+   "interviews need an access application",
+   "no purchases"
+  ]
+ },
+ {
+  "name": "OpinionQA",
+  "folder": null,
+  "used_in": "not yet",
+  "description": "Pew American Trends Panel opinion questions with answer distributions for 60 US demographic groups.",
+  "paper": {
+   "title": "Whose Opinions Do Language Models Reflect?",
+   "authors": "Santurkar et al.",
+   "year": 2023,
+   "url": "https://arxiv.org/abs/2303.17548"
+  },
+  "data_url": "https://github.com/tatsu-lab/opinions_qa",
+  "size": "60 groups",
+  "licence": "none stated in the repository",
+  "on_disk": false,
+  "advantages": [
+   "standard benchmark, many papers compare on it",
+   "nationally representative panel"
+  ],
+  "disadvantages": [
+   "group answers, not individuals",
+   "opinions, not purchases"
+  ]
+ },
+ {
+  "name": "GlobalOpinionQA",
+  "folder": null,
+  "used_in": "not yet",
+  "description": "Cross-national survey questions (Pew Global Attitudes, World Values Survey) with answers by country.",
+  "paper": {
+   "title": "Towards Measuring the Representation of Subjective Global Opinions in Language Models",
+   "authors": "Durmus et al.",
+   "year": 2023,
+   "url": "https://arxiv.org/abs/2306.16388"
+  },
+  "data_url": "https://huggingface.co/datasets/Anthropic/llm_global_opinions",
+  "size": "countries, not people",
+  "licence": "CC BY-NC-SA 4.0",
+  "on_disk": false,
+  "advantages": [
+   "many countries"
+  ],
+  "disadvantages": [
+   "country answers, not individuals",
+   "not about the US shopper"
+  ]
+ },
+ {
+  "name": "ANES",
+  "folder": null,
+  "used_in": "not yet",
+  "description": "American National Election Studies: every US presidential election since 1948, demographics and political views.",
+  "paper": {
+   "title": "Out of One, Many: Using Language Models to Simulate Human Samples",
+   "authors": "Argyle et al.",
+   "year": 2023,
+   "url": "https://arxiv.org/abs/2209.06899"
+  },
+  "data_url": "https://iriss.stanford.edu/data-resources/american-national-election-studies",
+  "size": "one study per election since 1948",
+  "licence": "see source",
+  "on_disk": "only distribution files inside the Anthology code",
+  "advantages": [
+   "the dataset behind 'silicon samples'",
+   "individual answers"
+  ],
+  "disadvantages": [
+   "politics, not shopping"
+  ]
+ },
+ {
+  "name": "Psych-101",
+  "folder": null,
+  "used_in": "not yet",
+  "description": "Trial-by-trial choices from 160 psychology experiments, written as text.",
+  "paper": {
+   "title": "Centaur: a foundation model of human cognition",
+   "authors": "Binz et al.",
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2410.20268"
+  },
+  "data_url": "https://huggingface.co/datasets/marcelbinz/Psych-101",
+  "size": "60,000+ people, 10 million+ choices",
+  "licence": "Apache 2.0",
+  "on_disk": false,
+  "advantages": [
+   "huge, individual choices",
+   "used to fine-tune an open model"
+  ],
+  "disadvantages": [
+   "lab tasks, not shopping"
+  ]
+ },
+ {
+  "name": "Social science experiments archive",
+  "folder": null,
+  "used_in": "not yet",
+  "description": "70 pre-registered US survey experiments; the task is predicting each treatment effect.",
+  "paper": {
+   "title": "Large Language Models Can Predict the Results of Social Science Experiments",
+   "authors": "Hewitt, Ashokkumar, Ghezae, Willer",
+   "year": 2024,
+   "url": "https://www.gsb.stanford.edu/faculty-research/publications/large-language-models-can-predict-results-social-science-experiments"
+  },
+  "data_url": null,
+  "size": "70 experiments, 476 effects",
+  "licence": "not public",
+  "on_disk": false,
+  "advantages": [
+   "tests effects of interventions, not just levels"
+  ],
+  "disadvantages": [
+   "archive not released",
+   "no individuals"
+  ]
+ },
+ {
+  "name": "GSS 1972-2024",
+  "folder": null,
+  "used_in": "not yet",
+  "description": "General Social Survey: the main long-running US attitudes survey.",
+  "paper": null,
+  "data_url": "https://gss.norc.org/",
+  "size": "1972-2024 cumulative file (575 MB on disk)",
+  "licence": "see source",
+  "on_disk": true,
+  "advantages": [
+   "nationally representative",
+   "thousands of questions, used by the 1,000 people paper"
+  ],
+  "disadvantages": [
+   "different people from our shoppers",
+   "attitudes, not purchases"
+  ]
+ },
+ {
+  "name": "PersonaHub",
+  "folder": null,
+  "used_in": "not yet",
+  "description": "One billion short synthetic personas written by an LLM.",
+  "paper": {
+   "title": "Scaling Synthetic Data Creation with 1,000,000,000 Personas",
+   "authors": "Ge et al.",
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2406.20094"
+  },
+  "data_url": "https://huggingface.co/datasets/proj-persona/PersonaHub",
+  "size": "1 billion personas (we have a sample)",
+  "licence": "CC BY-NC-SA 4.0",
+  "on_disk": true,
+  "advantages": [
+   "endless variety of people"
+  ],
+  "disadvantages": [
+   "synthetic, no ground truth",
+   "not tied to real shoppers"
+  ]
+ },
+ {
+  "name": "BFI-2",
+  "folder": null,
+  "used_in": "not yet",
+  "description": "A 60-item Big Five personality questionnaire with its scoring key.",
+  "paper": {
+   "title": "The next Big Five Inventory (BFI-2): Developing and assessing a hierarchical model with 15 facets to enhance bandwidth, fidelity, and predictive power",
+   "authors": "Soto and John",
+   "year": 2017,
+   "url": "https://doi.org/10.1037/pspp0000096"
+  },
+  "data_url": null,
+  "size": "60 items",
+  "licence": "see source",
+  "on_disk": true,
+  "advantages": [
+   "standard personality measure for big5 personas"
+  ],
+  "disadvantages": [
+   "a questionnaire, no answers from our shoppers"
+  ]
+ }
+]

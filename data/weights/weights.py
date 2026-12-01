@@ -43,9 +43,9 @@ def targets():
 
 def weights(people, rounds=50, cap=5.0):
     """Raking weights, mean 1, capped near `cap` times the mean (cap, then rescale to mean 1) so a few people cannot dominate."""
-    w = np.ones(len(people))
+    w, margins = np.ones(len(people)), targets()  # read the census files once
     for _ in range(rounds):
-        for col, share in targets().items():
+        for col, share in margins.items():
             answer = people[col].to_numpy()
             known = np.isin(answer, share.index)
             now = pd.Series(w[known]).groupby(answer[known]).sum()
