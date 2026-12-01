@@ -18,7 +18,7 @@ Soru: bu kişi 1 Tem 2022'den sonraki 84 günde (22 Eyl 2022'ye kadar) bu katego
 
 | anahtar | boyut | içerik |
 |---|---|---|
-| kisiler | 4.521 satır | kisi + anketin 22 ham sütunu (Q-demos-age, Q-demos-income, Q-life-changes ...) |
+| kisiler | 4.521 satır | kisi + anketin 22 ham sütunu (Q-demos-age, Q-demos-income, Q-life-changes ...) + bolum (acik 2.298 / test 2.223) |
 | gecmis | 1.452.856 satır | kisi, tarih, kategori, baslik, fiyat, adet (hepsi kesimden önce) |
 | hedef | 90.420 satır | kisi, kategori, aldi (4.521 kişi x 20 kategori; ortalama 0,113) |
 | olaylar | 12 satır | tarih, olay (Prime Day, Black Friday, COVID acil durum ilanı) |
@@ -30,6 +30,8 @@ Seçimler (hepsi `yukle.py` başındaki sabitler):
 - Kişi "tam gözlenen" olmalı: son alımı pencere bitişinde ya da sonra, ilk alımı kesimden önce. 5.027 kişiden 4.521'i kalır.
 - 20 kategori: geçmişte en çok farklı kişinin aldığı Amazon kategorileri.
 - Kategorisi boş satırlar (%5) atılır.
+- `bolum`: kişi kimliğinin md5 özetinin ilk baytı tekse `test`, çiftse `acik`. Kesim değişse de aynı kişi aynı bölümde kalır.
+- `yukle(kesim="2021-07-01")` başka kesimle çağırır (şok deneyi için); kişi kümesi ve kategoriler o kesime göre yeniden seçilir.
 
 ## Anket ne zaman dolduruldu (sızıntı notu)
 
