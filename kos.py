@@ -28,18 +28,27 @@ def istemler(veri, tablo, kisiler, persona_yaz, istem_yaz):
              "cevap": tablo[tablo["kisi"] == x].set_index("kategori")["olasilik"].round(3).to_dict()} for x in kisiler]
 
 
-def kos(ad, veri_adi, persona="taban", tahminci="sabit", kisitlar=None, degisen=""):
+def orneklem(kisiler, n):
+    """Puanlanacak kişileri daraltır: açık kişiler kalır (ayar için), test kişilerinden kimliğe göre sıralı ilk n'i.
+    Örneklemi seçen tek yer burası; aynı n her deneyde aynı kişileri verir."""
+    test = sorted(kisiler.loc[kisiler["bolum"] == "test", "kisi"])[:n]
+    return kisiler[(kisiler["bolum"] == "acik") | kisiler["kisi"].isin(test)].reset_index(drop=True)
+
+
+def kos(ad, veri_adi, persona="taban", tahminci="sabit", kisitlar=None, degisen="", n_test=None):
     kisitlar = kisitlar or {}
     simdi = datetime.datetime.now()
     klasor = DENEYLER / f"{simdi:%Y-%m-%d-%H%M}-{ad}"
     klasor.mkdir(parents=True)
     deney = {"ad": klasor.name, "tarih": simdi.isoformat(timespec="seconds"), "veri": veri_adi, "persona": persona,
-             "tahminci": tahminci, "kisitlar": kisitlar, "degisen": degisen,
+             "tahminci": tahminci, "kisitlar": kisitlar, "degisen": degisen, "n_test": n_test,
              "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=KOK,
                                       capture_output=True, text=True).stdout.strip()}
     try:
         veri = importlib.import_module(f"data.{veri_adi}.yukle").yukle()
         hedef = veri.pop("hedef")  # dürüstlük kuralı: tahmin kodu hedefi hiç eline almaz
+        if n_test:
+            veri["kisiler"] = orneklem(veri["kisiler"], n_test)
         k = veri["kisiler"]
         test = list(k.loc[k["bolum"] == "test", "kisi"]) if "bolum" in k else list(k["kisi"])
         persona_yaz = importlib.import_module(f"model.persona.{persona}.persona").yaz
@@ -49,7 +58,7 @@ def kos(ad, veri_adi, persona="taban", tahminci="sabit", kisitlar=None, degisen=
         tablo = {t: x[x["kisi"].isin(test)] for t, x in tablo.items()}
         hedef = hedef[hedef["kisi"].isin(test)]
         sonuc = importlib.import_module("verification.skor").skorla(tablo[tahminci], hedef, tablo["sabit"])
-        sonuc["puan_kisileri"] = "test" if "bolum" in k else "hepsi"
+        sonuc["puan_kisileri"] = (f"test-{n_test}" if n_test else "test") if "bolum" in k else "hepsi"
         sonuc["ornek_kisi"] = ornek_kisi(veri, hedef, tablo[tahminci], test[0])
         (klasor / "sonuc.json").write_text(json.dumps(sonuc, ensure_ascii=False, indent=1))
         if hasattr(moduller[tahminci], "istem_yaz"):
@@ -70,9 +79,10 @@ if __name__ == "__main__":
     a.add_argument("--persona", default="taban")
     a.add_argument("--tahminci", default="sabit")
     a.add_argument("--kisitlar", default="{}", help='JSON, örn. {"stok": {"ABIS_BOOK": 100}}')
+    a.add_argument("--n-test", type=int, help="yalnız ilk N test kişisi (kimliğe göre sıralı); açık kişiler hep kalır")
     a.add_argument("--degisen", default="", help="bir cümleyle önceki deneye göre ne değişti")
     s = a.parse_args()
-    klasor, sonuc = kos(s.ad, s.veri, s.persona, s.tahminci, json.loads(s.kisitlar), s.degisen)
+    klasor, sonuc = kos(s.ad, s.veri, s.persona, s.tahminci, json.loads(s.kisitlar), s.degisen, s.n_test)
     print(klasor)
     for olcut in ["brier", "dogruluk", "pay_hatasi"]:
         print(olcut, {k: round(v, 4) for k, v in sonuc[olcut].items()}, "| sabit:", round(sonuc["sabit"][olcut]["deger"], 4))
