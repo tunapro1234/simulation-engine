@@ -1,12 +1,34 @@
-"""One end-to-end run: data -> persona -> prediction -> world constraints -> score. Every run writes a new experiment folder.
-Input: a short name and method names (folder names). Output: experiments/YYYY-MM-DD-HHMM-<name>/ with experiment.json, result.json,
-and prompts.json for LLM predictors. Scores only test people; the predictor predicts for everyone but never sees the target.
-Example: .venv/bin/python run.py constant --data open-ecommerce --changed "..." ; after the run, write ABSTRACT.md by hand.
-Not for trial runs: every call is a permanent experiment record. On failure the folder stays and the error is in experiment.json."""
-import argparse, datetime, importlib, json, pathlib, subprocess, traceback
+"""Runs one experiment from its plan: experiments/<name>/plan.json in; result.json, predictions.parquet (and prompts.json for LLMs) out.
+The plan's setup names the data, sample, persona, predictor, model, world constraints and repeats. The prediction is the mean over
+repeats, scored on test people only, compared with the parent on the same people; the hypothesis gets its verdict by rule.
+Usage: .venv/bin/python run.py experiments/<name>  (commit plan.json first; a finished experiment is never re-run; no trial runs here).
+Afterwards write ABSTRACT.md by hand. On failure the traceback goes to error.txt and nothing else is written."""
+import datetime, importlib, json, pathlib, subprocess, sys, time, traceback
+import pandas as pd
+from verification.compare import paired, verdict
+from verification.score import METRICS, score, values
 
 ROOT = pathlib.Path(__file__).parent
 EXPERIMENTS = ROOT / "experiments"
+CODE = ["run.py", "data", "model", "verification"]  # uncommitted changes here mean the commit does not describe the code that ran
+
+
+def git(*args):
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+
+def changed(setup, parent_setup):
+    """Changed variables = every setup key whose value differs from the parent's, as [parent value, this value]."""
+    return {k: [parent_setup.get(k), setup.get(k)] for k in sorted(setup.keys() | parent_setup.keys()) if setup.get(k) != parent_setup.get(k)}
+
+
+def sample(people, name):
+    """'test-all' keeps everyone. 'test-N' keeps all open people (for tuning) plus the first N test people sorted by ID.
+    This is the only place a sample is chosen; the same N gives the same people in every experiment."""
+    if name == "test-all":
+        return people
+    test = sorted(people.loc[people["split"] == "test", "person"])[:int(name.removeprefix("test-"))]
+    return people[(people["split"] == "open") | people["person"].isin(test)].reset_index(drop=True)
 
 
 def example_person(data, target, table, person):
@@ -21,68 +43,74 @@ def example_person(data, target, table, person):
 
 
 def prompts(data, table, people, write_persona, write_prompt):
-    """A few examples for the site's Prompt tab (LLM predictors only): the prompt sent and the probabilities returned for that person."""
+    """A few examples for the site's Prompts tab (LLM predictors only): the prompt sent and the probabilities returned."""
     p, h = data["people"].set_index("person"), data["history"]
     return [{"prompt": write_prompt(write_persona(p.loc[[x]].reset_index().iloc[0], h[h["person"] == x]),
                                     list(data["categories"]), data["cutoff"], data["period_days"]),
              "answer": table[table["person"] == x].set_index("category")["probability"].round(3).to_dict()} for x in people]
 
 
-def sample(people, n):
-    """Narrows the people: all open people stay (for tuning), plus the first n test people sorted by ID.
-    This is the only place the sample is chosen; the same n gives the same people in every experiment."""
-    test = sorted(people.loc[people["split"] == "test", "person"])[:n]
-    return people[(people["split"] == "open") | people["person"].isin(test)].reset_index(drop=True)
+def predict_all(data, s, test):
+    """Calls the predictor once per repeat (data['repeat'] = 0..n-1; data['model'] = setup model, None = predictor default).
+    Returns the tables cut to test people and sorted, and the summed cost plus wall-clock seconds."""
+    write_persona = importlib.import_module(f"model.persona.{s['persona']}.persona").write
+    predict = importlib.import_module(f"model.predictor.{s['predictor']}.predict").predict
+    apply = importlib.import_module("model.world.world").apply
+    tables, cost, start = [], {}, time.time()
+    for r in range(s.get("repeats", 1)):
+        data["repeat"], data["model"] = r, s.get("model")
+        raw = predict(data, write_persona)
+        for k, v in raw.attrs.get("cost", {}).items():
+            cost[k] = v if isinstance(v, str) else cost.get(k, 0) + v
+        t = apply(raw, s.get("constraints") or {})
+        tables.append(t[t["person"].isin(test)].sort_values(["person", "category"]).reset_index(drop=True))
+    assert all(t[["person", "category"]].equals(tables[0][["person", "category"]]) for t in tables), "repeats predicted different grids"
+    return tables, {**cost, "seconds": round(time.time() - start, 1)}, write_persona, predict
 
 
-def run(name, data_name, persona="empty", predictor="constant", constraints=None, changed="", n_test=None):
-    constraints = constraints or {}
-    now = datetime.datetime.now()
-    folder = EXPERIMENTS / f"{now:%Y-%m-%d-%H%M}-{name}"
-    folder.mkdir(parents=True)
-    experiment = {"name": folder.name, "date": now.isoformat(timespec="seconds"), "data": data_name, "persona": persona,
-                  "predictor": predictor, "constraints": constraints, "changed": changed, "n_test": n_test,
-                  "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
-                                           capture_output=True, text=True).stdout.strip()}
-    try:
-        data = importlib.import_module(f"data.{data_name}.load").load()
-        target = data.pop("target")  # honesty rule: prediction code never gets the target
-        if n_test:
-            data["people"] = sample(data["people"], n_test)
-        p = data["people"]
-        test = list(p.loc[p["split"] == "test", "person"]) if "split" in p else list(p["person"])
-        write_persona = importlib.import_module(f"model.persona.{persona}.persona").write
-        apply = importlib.import_module("model.world.world").apply
-        modules = {t: importlib.import_module(f"model.predictor.{t}.predict") for t in {predictor, "constant"}}
-        table = {t: apply(m.predict(data, write_persona), constraints) for t, m in modules.items()}  # the constant runs alongside every experiment
-        table = {t: x[x["person"].isin(test)] for t, x in table.items()}
-        target = target[target["person"].isin(test)]
-        result = importlib.import_module("verification.score").score(table[predictor], target, table["constant"])
-        result["scored_people"] = (f"test-{n_test}" if n_test else "test") if "split" in p else "all"
-        result["example_person"] = example_person(data, target, table[predictor], test[0])
-        (folder / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=1))
-        if hasattr(modules[predictor], "write_prompt"):
-            examples = prompts(data, table[predictor], test[:3], write_persona, modules[predictor].write_prompt)
-            (folder / "prompts.json").write_text(json.dumps(examples, ensure_ascii=False, indent=1))
-    except Exception:
-        experiment["error"] = traceback.format_exc()
-        raise
-    finally:
-        (folder / "experiment.json").write_text(json.dumps(experiment, ensure_ascii=False, indent=1))
-    return folder, result
+def run(folder):
+    folder = pathlib.Path(folder)
+    plan, s = (p := json.loads((folder / "plan.json").read_text())), p["setup"]
+    assert not (folder / "result.json").exists(), "already run: an experiment is a permanent record"
+    (folder / "error.txt").unlink(missing_ok=True)
+    assert git("log", "-1", "--format=%h", "--", str(folder.resolve() / "plan.json")), "commit plan.json before running"
+    data = importlib.import_module(f"data.{s['data']}.load").load(s.get("cutoff"))
+    target = data.pop("target")  # honesty rule: prediction code never gets the target
+    data["people"] = sample(data["people"], s.get("sample", "test-all"))
+    test = sorted(data["people"].loc[data["people"]["split"] == "test", "person"])
+    target = target[target["person"].isin(test)]
+    tables, cost, write_persona, predict = predict_all(data, s, test)
+    mean = tables[0].assign(probability=sum(t["probability"] for t in tables) / len(tables))
+    constant = importlib.import_module("model.predictor.constant.predict").predict(data)
+    constant = constant[constant["person"].isin(test)]
+
+    result = score(mean, target, constant)
+    repeats = [values(t, target) for t in tables]
+    result |= {"repeats": repeats, "repeat_spread": {m: float(pd.Series([r[m] for r in repeats]).std(ddof=1)) if len(repeats) > 1 else 0.0
+                                                     for m in METRICS},
+               "vs_constant": paired(mean, constant, target), "vs_parent": None, "changed": {}, "verdict": None}
+    if plan["parent"]:
+        parent = EXPERIMENTS / plan["parent"]
+        result["vs_parent"] = paired(mean, pd.read_parquet(parent / "predictions.parquet"), target)
+        result["changed"] = changed(s, json.loads((parent / "plan.json").read_text())["setup"])
+        result["verdict"] = verdict(plan["hypothesis"], result["vs_parent"])
+    result |= {"cost": cost, "commit": git("rev-parse", "--short", "HEAD"), "uncommitted": bool(git("status", "--porcelain", "-uno", "--", *CODE)),
+               "date": datetime.datetime.now().isoformat(timespec="seconds"), "example_person": example_person(data, target, mean, test[0])}
+    mean.to_parquet(folder / "predictions.parquet")
+    if hasattr(sys.modules[predict.__module__], "write_prompt"):
+        examples = prompts(data, mean, test[:3], write_persona, sys.modules[predict.__module__].write_prompt)
+        (folder / "prompts.json").write_text(json.dumps(examples, ensure_ascii=False, indent=1))
+    (folder / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=1))
+    return result
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(description=__doc__)
-    a.add_argument("name")
-    a.add_argument("--data", required=True)
-    a.add_argument("--persona", default="empty")
-    a.add_argument("--predictor", default="constant")
-    a.add_argument("--constraints", default="{}", help='JSON, e.g. {"stock": {"ABIS_BOOK": 100}}')
-    a.add_argument("--n-test", type=int, help="only the first N test people (sorted by ID); open people always stay")
-    a.add_argument("--changed", default="", help="one sentence: what changed since the previous experiment")
-    s = a.parse_args()
-    folder, result = run(s.name, s.data, s.persona, s.predictor, json.loads(s.constraints), s.changed, s.n_test)
-    print(folder)
-    for metric in ["brier", "accuracy", "share_error"]:
-        print(metric, {k: round(v, 4) for k, v in result[metric].items()}, "| constant:", round(result["constant"][metric]["value"], 4))
+    try:
+        result = run(sys.argv[1])
+    except Exception:
+        (pathlib.Path(sys.argv[1]) / "error.txt").write_text(traceback.format_exc())
+        raise
+    for m in METRICS:
+        print(f"{m:12} {result[m]['value']:.4f} [{result[m]['low']:.4f}, {result[m]['high']:.4f}]  constant {result['constant'][m]['value']:.4f}",
+              f" vs parent {result['vs_parent'][m]['value']:+.4f}" if result["vs_parent"] else "")
+    print("verdict:", result["verdict"], "| changed:", result["changed"], "| cost:", result["cost"])

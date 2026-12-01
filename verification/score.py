@@ -29,6 +29,12 @@ def _interval(value, samples):
             for name, v, lo, hi in zip(METRICS, value, low, high)}
 
 
+def values(prediction, target) -> dict:
+    """The three measures alone, no interval (used for each repeat)."""
+    return dict(zip(METRICS, map(float, _measure(_matrix(prediction, "probability").to_numpy(float),
+                                                 _matrix(target, "bought").to_numpy(float)))))
+
+
 def score(prediction, target, baseline=None) -> dict:
     Y = _matrix(target, "bought")
     tables = [_matrix(t, "probability") for t in ([prediction] if baseline is None else [prediction, baseline])]
