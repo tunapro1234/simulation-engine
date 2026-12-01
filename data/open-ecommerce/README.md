@@ -1,47 +1,44 @@
-# open-ecommerce
+# Open E-Commerce 1.0
 
-Open E-Commerce 1.0 (Berke, Calacci, Mahari, Yabe, Larson, Pentland; 2024). 5.027 ABD'li Amazon müşterisinin kendi dışa aktardığı 2018-2022 alım geçmişi (1,85 milyon satır) ve kısa bir anket (demografi, hane, Amazon kullanım sıklığı). Lisans CC0 1.0.
+5.027 ABD'li Amazon müşterisi, 2018-2022 arasındaki alımlarını kendi hesaplarından indirip araştırmacılara verdi; yanında kısa bir anket doldurdu (Berke ve ark. 2024, Harvard Dataverse, açık lisans CC0).
 
-Kaynak: Harvard Dataverse, doi:10.7910/DVN/YGLYDY (sürüm 1.0). Ham dosyalar `ham/` altında durur, depoya girmez.
+## Soru
 
-| dosya | bayt | md5 |
-|---|---|---|
-| amazon-purchases.csv | 313070173 | 3549d72735b1211ab009ff0177b94bd9 |
-| survey.csv | 1560714 | 8340a44a5691c3763702683155cb5cc7 |
-| fields.csv | 2532 | 45dcdf6a3f4c51ab5721a0a09e8dfdfe |
+Bir kişi, 1 Temmuz 2022'den sonraki 12 haftada (22 Eylül'e kadar) şu 20 kategorinin her birinden alışveriş yaptı mı? Model yalnız 1 Temmuz öncesini görür.
 
-İndirme: `https://dataverse.harvard.edu/api/access/datafile/<id>?format=original` (id: alımlar 7616235, anket 7616231, alanlar 7616233).
+## Sayılar
 
-## yukle() ne verir
+| | |
+|---|---|
+| kişi | 4.521 (yarısı `acik`: ayar ve eğitim; yarısı `test`: puan) |
+| geçmiş | 1,45 milyon alım, Ocak 2018 - Haziran 2022 |
+| soru | 4.521 kişi × 20 kategori = 90.420 evet/hayır |
+| evet oranı | %11 |
+| kategori | en yaygın 20: kitap, tişört, kablo, telefon kılıfı, gıda takviyesi, pantolon, ayakkabı ... |
 
-Soru: bu kişi 1 Tem 2022'den sonraki 84 günde (22 Eyl 2022'ye kadar) bu kategoriden en az bir şey aldı mı?
+## Neler var
 
-| anahtar | boyut | içerik |
-|---|---|---|
-| kisiler | 4.521 satır | kisi + anketin 22 ham sütunu (Q-demos-age, Q-demos-income, Q-life-changes ...) + bolum (acik 2.298 / test 2.223) |
-| gecmis | 1.452.856 satır | kisi, tarih, kategori, baslik, fiyat, adet (hepsi kesimden önce) |
-| hedef | 90.420 satır | kisi, kategori, aldi (4.521 kişi x 20 kategori; ortalama 0,113) |
-| olaylar | 12 satır | tarih, olay, kaynak (Prime Day, Prime Early Access, Black Friday, COVID acil durum ilanı; her satır kaynaklı) |
-| kategoriler | 20 | puanlanan kategoriler, alfabetik |
-| kesim, donem_gun | 2022-07-01, 84 | |
+- **Alım:** tarih, ürün adı, kategori, birim fiyat, adet, teslimat eyaleti.
+- **Anket:** yaş dilimi, cinsiyet, ırk, eğitim, hane geliri, eyalet, hane büyüklüğü, hesabı kaç kişi kullanıyor, Amazon sıklığı, sigara/alkol/esrar, diyabet, tekerlekli sandalye, 2021'deki hayat değişiklikleri.
+- **Takvim:** Prime Day, Black Friday, COVID acil durum ilanı (12 tarih, her biri kaynaklı).
 
-Seçimler (hepsi `yukle.py` başındaki sabitler):
-- Kesim 2022-07-01, pencere 84 gün (tahmincilerin kullandığı 12 hafta).
-- Kişi "tam gözlenen" olmalı: son alımı pencere bitişinde ya da sonra, ilk alımı kesimden önce. 5.027 kişiden 4.521'i kalır.
-- 20 kategori: geçmişte en çok farklı kişinin aldığı Amazon kategorileri.
-- Kategorisi boş satırlar (%5) atılır.
-- `bolum`: kişi kimliğinin md5 özetinin ilk baytı tekse `test`, çiftse `acik`. Kesim değişse de aynı kişi aynı bölümde kalır.
-- `yukle(kesim="2021-07-01")` başka kesimle çağırır (şok deneyi için); kişi kümesi ve kategoriler o kesime göre yeniden seçilir.
+## Neler yok
 
-## Anket ne zaman dolduruldu (sızıntı notu)
+- İade, sepete ekleyip almama, gezinme, arama: yalnız tamamlanmış alımlar var.
+- Fiyatın o günkü piyasa fiyatı, indirim, stok.
+- Hesabı birden çok kişi kullanıyorsa alımı kimin yaptığı.
+- Kişinin verisini hangi gün indirdiği.
 
-Anket Kas 2022 - Mar 2023 arasında, yani kesimden sonra dolduruldu. Sütunlar ikiye ayrılır:
-- Zamanla değişmez sayılabilir: Q-demos-race, Q-demos-hispanic, Q-demos-gender, Q-sexual-orientation.
-- Anket anında geçerli (kesimde farklı olabilir): Q-demos-age (dilim), Q-demos-education, Q-demos-income, Q-demos-state, Q-amazon-use-howmany, Q-amazon-use-hh-size, Q-amazon-use-how-oft, Q-substance-use-*, Q-personal-diabetes, Q-personal-wheelchair, veri paylaşımı görüş soruları (Q-sell-*, Q-small-biz-use, Q-census-use, Q-research-society).
-- Q-life-changes 2021'deki değişiklikleri sorar: kesimden önceki dönem, ama sonradan hatırlanarak yazılmış.
+## Dikkat
 
-## Ham tablo
+- **Anket kesimden sonra dolduruldu** (Kasım 2022 - Mart 2023). Gelir, eyalet, hane büyüklüğü, Amazon sıklığı gibi cevaplar 2022 sonunu anlatır, Temmuz'u değil. Değişmez sayılabilenler: ırk, Hispanik köken, cinsiyet, cinsel yönelim.
+- **Kişi seçimi:** yalnız 22 Eylül 2022'den sonra da alımı görünen kişiler alındı; yoksa "almadı" ile "verisini erken indirdi" ayırt edilemez. Bu yüzden örnek, alışverişi süren kişilere kayık.
+- **Örneklem:** çevrimiçi panelden; genç ağırlıklı (%60'ı 25-44 yaş, %3'ü 65+). ABD nüfusuna göre ağırlık henüz yok.
 
-`ham/amazon-purchases.csv`: kesilmemiş 1.850.717 satır. Sütunlar: Order Date, Purchase Price Per Unit, Quantity, Shipping Address State, Title, ASIN/ISBN (Product Code), Category, Survey ResponseID. `ham/survey.csv`: 5.027 kişi. Ağırlık sütunu yok. Kişinin ilk ve son sipariş tarihi: `groupby("Survey ResponseID")["Order Date"].agg(["min", "max"])`.
+---
 
-Çalıştır: `/srv/omega/sim/.venv/bin/python -I yukle.py` (yaklaşık 10 sn).
+## Teknik
+
+`yukle(kesim=None)` sözlük döndürür: `kisiler` (kisi, anketin 22 ham `Q-*` sütunu, bolum), `gecmis` (kisi, tarih, kategori, baslik, fiyat, adet), `hedef` (kisi, kategori, aldi), `olaylar` (tarih, olay, kaynak), `kategoriler`, `kesim`, `donem_gun`. Seçimler `yukle.py` başındaki sabitlerde. `bolum`: kişi kimliğinin md5 özetinin ilk baytı tekse test; kesim değişse de aynı kalır. Kategorisi boş alımlar (%5) atılır.
+
+Ham dosyalar `ham/` altında, depoya girmez. İndirme `https://dataverse.harvard.edu/api/access/datafile/<id>?format=original` (alımlar 7616235, md5 3549d72735b1211ab009ff0177b94bd9; anket 7616231, md5 8340a44a5691c3763702683155cb5cc7; alan açıklamaları 7616233). doi:10.7910/DVN/YGLYDY.
