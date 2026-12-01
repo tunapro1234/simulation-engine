@@ -4,5 +4,7 @@
 set -eu
 cd /srv/omega/sim
 nice -n 19 .venv/bin/python site/build.py
-chown -R tunapro:tunapro site && find site/cikti -type f -exec chmod 644 {} + && find site/cikti -type d -exec chmod 755 {} +
+chown -R tunapro:tunapro site
+find site/cikti -type f -exec chmod 644 {} +
+find site/cikti -type d -exec chmod 755 {} +
 sh site/vim/export.sh
