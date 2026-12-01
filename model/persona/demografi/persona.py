@@ -1,6 +1,6 @@
 """Demografi persona: kişinin anket satırını "soru: cevap" satırları olarak yazar (İngilizce).
 Girdi: kisi (kisiler tablosundan bir satır; yalnız ETIKET'teki sütunlar yazılır), gecmis (kullanılmaz).
-Çıktı: kısa profil metni. Anketteki 5 veri paylaşımı görüş sorusu demografi olmadığı için yazılmaz."""
+Çıktı: satır satır profil (başlığı LLM istemi koyar). Anketteki 5 veri paylaşımı görüş sorusu demografi olmadığı için yazılmaz."""
 import re
 
 import pandas as pd
@@ -29,4 +29,4 @@ def yaz(kisi, gecmis) -> str:
             continue
         deger = re.sub(r"\s*,\s*(?!\d)", ", ", str(deger).strip())  # çoklu seçim "a,b" -> "a, b"; "$25,000" kalır
         satirlar.append(f"- {etiket}: {deger}")
-    return "About this customer:\n" + "\n".join(satirlar) if satirlar else ""
+    return "\n".join(satirlar)

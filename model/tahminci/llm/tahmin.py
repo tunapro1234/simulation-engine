@@ -1,6 +1,7 @@
 """LLM tahminci: her kişi için Claude'a tek soru sorar: "kesimden sonraki donem_gun günde şu kategorilerin her birinden en az bir alım yapma olasılığın ne?".
 İstem = persona_yaz(kişi satırı, kişinin geçmişi) metni (boş olabilir) + soru; yanıt kategori -> olasılık JSON'u. Çağrı `claude -p` CLI ile (abonelik, API anahtarı yok).
 Girdi: veri (kisiler, gecmis, kategoriler, kesim, donem_gun okunur; hedef okunmaz), persona_yaz. Çıktı: sütunlar kisi, kategori, olasilik.
+kisiler'de `bolum` varsa yalnız `test` kişilerine sorulur: LLM ayar görmez, açık kişilere sormak boşa çağrı olur.
 Bozuk/eksik yanıt: bir kez yeniden sorulur; yine olmazsa o kişinin tüm kategorileri sabit tahminin değerini alır ve sayısı ekrana yazılır."""
 import hashlib, json, pathlib, subprocess, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -60,6 +61,8 @@ def olasiliklar(istem, kategoriler):
 
 def tahmin(veri, persona_yaz) -> pd.DataFrame:
     kisiler, gecmis, kategoriler = veri["kisiler"], veri["gecmis"], list(veri["kategoriler"])
+    if "bolum" in kisiler:
+        kisiler = kisiler[kisiler["bolum"] == "test"]
     gruplar = dict(tuple(gecmis.groupby("kisi")))
     istemler = {s["kisi"]: istem_yaz(persona_yaz(s, gruplar.get(s["kisi"], gecmis.iloc[:0])), kategoriler, veri["kesim"], veri["donem_gun"])
                 for _, s in kisiler.iterrows()}
