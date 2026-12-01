@@ -101,7 +101,7 @@ def world(graph):
         columns[c].sort(key=lambda v: (any(b == v for a, b in back),  # a loop's target goes to the bottom, next to the loop line
                                         sum(row[a] for a, b in edges if b == v and a in row) / max(1, sum(b == v and a in row for a, b in edges))))
         row |= {v: i for i, v in enumerate(columns[c])}
-    W, H, COL, ROW = 158, 40, 196, 60
+    W, H, COL, ROW = 172, 50, 214, 72
     tall = max(map(len, columns.values()))
     xy = {v: (16 + c * COL, 40 + (tall - len(vs)) * ROW / 2 + i * ROW) for c, vs in columns.items() for i, v in enumerate(vs)}
     bottom = 40 + tall * ROW

@@ -180,7 +180,9 @@ td { padding: 10px 16px 10px 0; border-top: 1px solid var(--border); }
 .badge.accent { background: #eaf1fc; color: var(--accent); }
 .swipe { display: none; }
 @media (max-width: 640px) { .swipe { display: block; } .rows .badge { min-width: 0; } .rows li { flex-wrap: wrap; } .rows .t { flex-basis: 100%; } }
-.graph.world text.b { font-size: 15px; }
+.graph.world text.b { font-size: 16px; }
+.graph.world .node rect { stroke-width: 2; }
+.graph.world .edge { stroke: var(--muted); stroke-width: 2; } .graph.world .tip { fill: var(--muted); }
 .track .zero { border-left: 2px solid var(--text-2); }
 .track.strip { border-bottom: 0; background: linear-gradient(var(--border-strong), var(--border-strong)) 0 50% / 100% 3px no-repeat; }
 .track.strip s { top: 5.5px; }

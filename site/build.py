@@ -62,7 +62,7 @@ if __name__ == "__main__":
     if OUT.exists():
         shutil.rmtree(OUT)  # no stale pages
     OUT.mkdir()
-    for f in ["style.css", "search.js"]:
+    for f in ["style.css", "search.js", "vim.js"]:
         shutil.copy(ROOT / "site" / f, OUT)
     shutil.copytree(ROOT / "site/fonts", OUT / "fonts")
     write = lambda name, title, active, body, side="": (OUT / name).write_text(shell(title, active, body, side))
@@ -82,8 +82,9 @@ if __name__ == "__main__":
     write("data.html", "Data", "data.html", '<section class="head"><h1>Data</h1><p class="sub">Datasets from the most cited human-simulation papers.</p></section>'
           + f'<section class="panel">{pages.flat_list(datasets, used(experiments, ["data"]))}</section>')
     graph = json.loads((ROOT / "model/world/graph.json").read_text())
+    about = graph.get("about", "").removeprefix("World model: ")  # the page title already says it
     legend = "".join(f'<span><span class="dot {c}"></span> {w}</span>' for c, w in [("good", "from data"), ("warn", "assumption"), ("accent", "model")])
-    write("world.html", "World model", "world.html", f'<section class="head"><h1>World model</h1><p class="sub">{e(graph.get("about", ""))}</p></section>'
+    write("world.html", "World model", "world.html", f'<section class="head"><h1>World model</h1><p class="sub">{e(about[:1].upper() + about[1:])}</p></section>'
           f'<section class="panel">{graphs.world(graph)}<p class="note legend">{legend}<span><span class="dash"></span> planned</span></p><p class="note swipe">Swipe the graph sideways to see all of it.</p>'
           f'<details><summary>What each box means</summary><div class="body"><ul class="rows">'
           + "".join(f'<li><span class="t"><b>{e(x["label"])}</b><small>{e(x.get("note", ""))} · {x["status"]}, {x["source"]}</small></span></li>' for x in graph["nodes"])

@@ -22,8 +22,9 @@ def diff(pair, metric):
 def facts(d):
     r, s = d["result"] or {}, d["setup"]
     cost = r.get("cost", {})
-    money = f'${cost["usd"]:.2f}' if cost.get("usd") else "no API cost"
-    items = [("Model", s.get("model") or cost.get("model") or s["predictor"]), ("Cost", f'{money} · {cost.get("seconds", "?")} s'),
+    usd = cost.get("usd")
+    money = "no API cost" if not usd else "under $0.01" if usd < 0.01 else f"${usd:.2f}"
+    items = [("Model", s.get("model") or cost.get("model") or s["predictor"]), ("Cost", f'{money} · {cost["seconds"]} s' if r else "-"),
              ("People", (f'{r["n_people"]:,} test' + (f', {s["weights"]} weights' if r.get("weighted") else "")) if r else s["sample"]), ("Repeats", s.get("repeats", 1)),
              ("Time", r.get("date", "not run yet")[:16].replace("T", " ")), ("Commit", r.get("commit", "-"))]
     return '<dl class="facts">' + "".join(f"<div><dt>{a}</dt><dd>{e(str(b))}</dd></div>" for a, b in items) + "</dl>"
@@ -85,8 +86,8 @@ def results(d, by_name):
     parts.append(chart("Calibration", calibration(g["calibration"]),
                        "Predictions in 10 bins; each dot is a bin's mean prediction against its real rate. Dots on the diagonal mean honest probabilities."))
     reps = r["repeats"]
-    parts.append(chart("Repeats", "".join(dots([x[k] for x in reps], k.replace("_", " "), r[k]["low"], r[k]["high"]) for k in BETTER) if len(reps) > 1 else
-                       f'<p>One run only (repeats = 1).</p>',
+    if len(reps) > 1:
+        parts.append(chart("Repeats", "".join(dots([x[k] for x in reps], k.replace("_", " "), r[k]["low"], r[k]["high"]) for k in BETTER),
                        f"Each dot is one run; the line is the 95% sampling interval. Dots close together mean run-to-run noise is small next to it. The experiment's score is for the mean of the {len(reps)} runs' probabilities, which usually scores better than a single run."))
     return "".join(parts)
 
@@ -96,8 +97,8 @@ def code(d):
     paths = [f"data/{s['data']}/load.py", f"model/persona/{s['persona']}/persona.py", f"model/predictor/{s['predictor']}/predict.py",
              "model/world/world.py", "verification/score.py", "verification/compare.py", "run.py"]
     static = "".join(code_block(p, t) for p in paths if (t := git_show(commit, p)))
-    return (f'<iframe class="vim" src="/vim/?arg={e(d["name"])}" title="Code at commit {commit}" loading="lazy"></iframe>'
-            f'<section class="panel"><p class="note">Read-only vim on the code at commit {commit}. If it does not load, the same files are below.</p>{static}</section>')
+    return (f'<iframe class="vim" data-src="/vim/?arg={e(d["name"])}" title="Code at commit {commit}" hidden></iframe>'
+            f'<section class="panel"><p class="note">The code at commit {commit}, one file per row.</p>{static}</section><script src="vim.js"></script>')
 
 
 def prompts(d):
