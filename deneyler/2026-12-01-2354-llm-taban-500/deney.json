@@ -1,0 +1,11 @@
+{
+ "ad": "2026-12-01-2354-llm-taban-500",
+ "tarih": "2026-12-01T23:54:52",
+ "veri": "open-ecommerce",
+ "persona": "taban",
+ "tahminci": "llm",
+ "kisitlar": {},
+ "degisen": "LLM (claude-haiku-5-5) instead of the constant; no persona",
+ "n_test": 500,
+ "commit": "3f967a5"
+}
