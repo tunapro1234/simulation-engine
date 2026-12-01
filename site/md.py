@@ -1,57 +1,57 @@
-"""Tiny Markdown -> HTML converter to show README and ZORLUKLAR files on the site (so we add no dependency).
+"""Tiny Markdown -> HTML converter to show README and NOTES files on the site (so we add no dependency).
 Input: Markdown text. Output: an HTML piece. Knows: headings, bullets, numbered items, tables, code blocks, paragraphs,
 inline `code`, **bold**, [link](url). Anything else stays a plain paragraph."""
 import html, re
 
 
-def satir_ici(s):
+def inline(s):
     s = html.escape(s)
     s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
     s = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", s)
     return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', s)
 
 
-def cevir(metin):
-    cikti, blok, tur = [], [], None  # tur (block type): p, ul, ol, tablo (table), kod (code)
+def convert(text):
+    out, block, kind = [], [], None  # kind (block type): p, ul, ol, table, code
 
-    def kapat():
-        nonlocal blok, tur
-        if tur == "p":
-            cikti.append("<p>" + satir_ici(" ".join(blok)) + "</p>")
-        elif tur in ("ul", "ol"):
-            cikti.append(f"<{tur}>" + "".join(f"<li>{satir_ici(x)}</li>" for x in blok) + f"</{tur}>")
-        elif tur == "tablo":
-            satirlar = [[h.strip() for h in x.strip("|").split("|")] for x in blok if not re.fullmatch(r"[\s|:-]+", x)]
-            bas = "".join(f"<th>{satir_ici(h)}</th>" for h in satirlar[0])
-            govde = "".join("<tr>" + "".join(f"<td>{satir_ici(h)}</td>" for h in s) + "</tr>" for s in satirlar[1:])
-            cikti.append(f'<div class="tablo"><table><thead><tr>{bas}</tr></thead><tbody>{govde}</tbody></table></div>')
-        elif tur == "kod":
-            cikti.append("<pre>" + html.escape("\n".join(blok)) + "</pre>")
-        blok, tur = [], None
+    def close():
+        nonlocal block, kind
+        if kind == "p":
+            out.append("<p>" + inline(" ".join(block)) + "</p>")
+        elif kind in ("ul", "ol"):
+            out.append(f"<{kind}>" + "".join(f"<li>{inline(x)}</li>" for x in block) + f"</{kind}>")
+        elif kind == "table":
+            rows = [[c.strip() for c in x.strip("|").split("|")] for x in block if not re.fullmatch(r"[\s|:-]+", x)]
+            head = "".join(f"<th>{inline(c)}</th>" for c in rows[0])
+            body = "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in rows[1:])
+            out.append(f'<div class="table-wrap"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>')
+        elif kind == "code":
+            out.append("<pre>" + html.escape("\n".join(block)) + "</pre>")
+        block, kind = [], None
 
-    for satir in metin.splitlines():
-        if tur == "kod":
-            if satir.startswith("```"):
-                kapat()
+    for line in text.splitlines():
+        if kind == "code":
+            if line.startswith("```"):
+                close()
             else:
-                blok.append(satir)
+                block.append(line)
             continue
-        if satir.startswith("```"):
-            kapat(); tur = "kod"
-        elif m := re.match(r"(#{1,4})\s+(.*)", satir):
-            kapat(); n = min(len(m[1]) + 1, 4)
-            cikti.append(f"<h{n}>{satir_ici(m[2])}</h{n}>")
-        elif m := re.match(r"\s*[-*]\s+(.*)", satir):
-            (kapat() if tur != "ul" else None); tur = "ul"; blok.append(m[1])
-        elif m := re.match(r"\s*\d+\.\s+(.*)", satir):
-            (kapat() if tur != "ol" else None); tur = "ol"; blok.append(m[1])
-        elif satir.strip().startswith("|"):
-            (kapat() if tur != "tablo" else None); tur = "tablo"; blok.append(satir.strip())
-        elif not satir.strip():
-            kapat()
-        elif tur in ("ul", "ol") and satir.startswith(" "):
-            blok[-1] += " " + satir.strip()  # continuation line of a bullet
+        if line.startswith("```"):
+            close(); kind = "code"
+        elif m := re.match(r"(#{1,4})\s+(.*)", line):
+            close(); n = min(len(m[1]) + 1, 4)
+            out.append(f"<h{n}>{inline(m[2])}</h{n}>")
+        elif m := re.match(r"\s*[-*]\s+(.*)", line):
+            (close() if kind != "ul" else None); kind = "ul"; block.append(m[1])
+        elif m := re.match(r"\s*\d+\.\s+(.*)", line):
+            (close() if kind != "ol" else None); kind = "ol"; block.append(m[1])
+        elif line.strip().startswith("|"):
+            (close() if kind != "table" else None); kind = "table"; block.append(line.strip())
+        elif not line.strip():
+            close()
+        elif kind in ("ul", "ol") and line.startswith(" "):
+            block[-1] += " " + line.strip()  # continuation line of a bullet
         else:
-            (kapat() if tur != "p" else None); tur = "p"; blok.append(satir.strip())
-    kapat()
-    return "\n".join(cikti)
+            (close() if kind != "p" else None); kind = "p"; block.append(line.strip())
+    close()
+    return "\n".join(out)

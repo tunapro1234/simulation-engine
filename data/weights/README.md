@@ -32,7 +32,7 @@ The overall yes rate barely moves (11.3% → 11.4%). By category, books and scre
 
 ```python
 from weights import weights          # sys.path: data/weights
-w = weights(data["kisiler"])         # Series aligned with the people table, mean 1
+w = weights(data["people"])         # Series aligned with the people table, mean 1
 ```
 
 Raw files under `ham/` (not committed): `https://www2.census.gov/programs-surveys/acs/summary_file/2022/table-based-SF/data/1YRData/acsdt1y2022-<table>.dat` for tables b01001 (sex by age), b19001 (household income), b15001 (education by sex and age). No API key needed; api.census.gov now requires one.

@@ -1,0 +1,11 @@
+{
+ "name": "2026-12-01-2348-lightgbm-500",
+ "date": "2026-12-01T23:48:32",
+ "data": "open-ecommerce",
+ "persona": "empty",
+ "predictor": "lightgbm",
+ "constraints": {},
+ "changed": "LightGBM on the same 500 test people as the LLM experiments.",
+ "n_test": 500,
+ "commit": "f017e7c"
+}

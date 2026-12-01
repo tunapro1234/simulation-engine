@@ -10,7 +10,7 @@ Did this person buy from each of 20 categories in the 12 weeks after 1 July 2022
 
 | | |
 |---|---|
-| people | 4,521 (half `acik`/open: tuning and training; half `test`: scoring) |
+| people | 4,521 (half `open`: tuning and training; half `test`: scoring) |
 | history | 1.45 million purchases, January 2018 - June 2022 |
 | questions | 4,521 people × 20 categories = 90,420 yes/no |
 | share of yes | 11% |
@@ -39,6 +39,6 @@ Did this person buy from each of 20 categories in the 12 weeks after 1 July 2022
 
 ## Technical
 
-`yukle(kesim=None)` returns a dict: `kisiler` (people: kisi, the 22 raw `Q-*` survey columns, bolum), `gecmis` (history: kisi, tarih, kategori, baslik, fiyat, adet), `hedef` (target: kisi, kategori, aldi), `olaylar` (events: tarih, olay, kaynak), `kategoriler`, `kesim` (cutoff), `donem_gun` (window length in days). The choices are constants at the top of `yukle.py`. `bolum` (split): `test` if the first byte of the md5 of the person id is odd; it stays the same when the cutoff changes. Purchases with no category (5%) are dropped.
+`load(cutoff=None)` returns a dict: `people` (person, the 22 raw `Q-*` survey columns, split), `history` (person, date, category, title, price, quantity), `target` (person, category, bought), `events` (date, event, source), `categories`, `cutoff`, `period_days` (window length in days). The choices are constants at the top of `load.py`. `split`: `test` if the first byte of the md5 of the person id is odd; it stays the same when the cutoff changes. Purchases with no category (5%) are dropped.
 
 Raw files are under `ham/` and not committed. Download: `https://dataverse.harvard.edu/api/access/datafile/<id>?format=original` (purchases 7616235, md5 3549d72735b1211ab009ff0177b94bd9; survey 7616231, md5 8340a44a5691c3763702683155cb5cc7; field descriptions 7616233). doi:10.7910/DVN/YGLYDY.

@@ -1,10 +1,10 @@
-"""Homo silicus tarzı persona: "insansın" ön cümlesi + kişiyi tek cümlede tanımlayan bir donatım (Horton 2023;
-Manning ve ark. 2025). Girdi: kisi (Open E-Commerce anket sütunları), gecmis (kullanılmaz). Çıktı: iki cümle.
-Oyunlardaki sosyal tercih tipleri bu veride yok; tek cümle burada yaş, cinsiyet, eyalet, gelir ve sipariş sıklığından kurulur."""
+"""Homo silicus-style persona: a "you are a human" preamble + one sentence endowing the person (Horton 2023;
+Manning et al. 2025). Input: person (Open E-Commerce survey columns), history (unused). Output: two sentences.
+The games' social preference types are not in this data; here the one sentence is built from age, gender, state, income and order frequency."""
 import pandas as pd
 
-ON_CUMLE = "You are a human being with all the cognitive biases and heuristics that come with it."
-PARCA = {  # sütun -> cümle parçası; boş ya da "prefer not" cevabı parçayı düşürür
+PREAMBLE = "You are a human being with all the cognitive biases and heuristics that come with it."
+PARTS = {  # column -> sentence part; an empty or "prefer not" answer drops the part
     "Q-demos-age": "aged {}",
     "Q-demos-state": "living in {}",
     "Q-demos-income": "with a household income of {} a year",
@@ -12,11 +12,11 @@ PARCA = {  # sütun -> cümle parçası; boş ya da "prefer not" cevabı parçay
 }
 
 
-def yaz(kisi, gecmis) -> str:
-    cinsiyet = str(kisi.get("Q-demos-gender", "")).lower()
-    bas = f"You are a {cinsiyet} American Amazon customer" if cinsiyet in ("female", "male") else \
+def write(person, history) -> str:
+    gender = str(person.get("Q-demos-gender", "")).lower()
+    opening = f"You are a {gender} American Amazon customer" if gender in ("female", "male") else \
         "You are an American Amazon customer"
-    parcalar = [k.format(str(kisi[s]).lower() if s == "Q-amazon-use-how-oft" else kisi[s])
-                for s, k in PARCA.items()
-                if s in kisi and not pd.isna(kisi[s]) and not str(kisi[s]).lower().startswith("prefer not")]
-    return f"{ON_CUMLE} {', '.join([bas] + parcalar)}."
+    parts = [t.format(str(person[c]).lower() if c == "Q-amazon-use-how-oft" else person[c])
+             for c, t in PARTS.items()
+             if c in person and not pd.isna(person[c]) and not str(person[c]).lower().startswith("prefer not")]
+    return f"{PREAMBLE} {', '.join([opening] + parts)}."

@@ -1,0 +1,11 @@
+{
+ "name": "2026-12-01-2354-llm-empty-500",
+ "date": "2026-12-01T23:54:52",
+ "data": "open-ecommerce",
+ "persona": "empty",
+ "predictor": "llm",
+ "constraints": {},
+ "changed": "LLM (claude-haiku-5-5) instead of the constant; no persona",
+ "n_test": 500,
+ "commit": "3f967a5"
+}

@@ -1,24 +1,24 @@
-"""Anthology tarzı persona: kişinin kendi ağzından, mülakat sorusuna verilmiş cevap biçiminde bir anlatı (Moon ve ark. 2024).
-Girdi: kisi (anket satırı; cümleleri argyle yöntemi kurar), gecmis (o kişinin alımları). Çıktı: "Question: ... Answer: ..."
-metni. Makaledeki hikayeler LLM yazımı ve kişiye bağlı değil; burada hikaye kişinin gerçek verisinden kurulur, LLM yok."""
-from model.persona.argyle.persona import cumleler
+"""Anthology-style persona: a story in the person's own voice, written as the answer to an interview question (Moon et al. 2024).
+Input: person (survey row; the sentences come from the argyle method), history (that person's purchases). Output: "Question: ... Answer: ..."
+text. The paper's stories are written by an LLM and not tied to a person; here the story is built from the person's real data, no LLM."""
+from model.persona.argyle.persona import sentences
 
-SORU = "Tell me about yourself and how you shop on Amazon."
-SON = ("You are the person who gave this answer. In everything that follows, stay in character and decide exactly as "
-       "this person would.")
+QUESTION = "Tell me about yourself and how you shop on Amazon."
+CLOSING = ("You are the person who gave this answer. In everything that follows, stay in character and decide exactly as "
+           "this person would.")
 
 
-def alisveris(gecmis) -> list:
-    if len(gecmis) == 0:
+def shopping(history) -> list:
+    if len(history) == 0:
         return ["I have not bought anything on Amazon so far."]
-    ay = max((gecmis["tarih"].max() - gecmis["tarih"].min()).days / 30.4, 1)
-    en_cok = gecmis["kategori"].value_counts().head(3).index
-    son = gecmis.dropna(subset=["kategori"]).sort_values("tarih").tail(3)["kategori"].iloc[::-1]
-    return [f"Over {ay:.0f} months I bought {len(gecmis)} items on Amazon, about {len(gecmis) / ay:.1f} a month,"
-            f" and spent around ${(gecmis['fiyat'] * gecmis.get('adet', 1)).sum():,.0f}.",
-            f"What I buy most is {', '.join(en_cok)}.",
-            f"Most recently I ordered {', '.join(dict.fromkeys(son))}."]
+    months = max((history["date"].max() - history["date"].min()).days / 30.4, 1)
+    most = history["category"].value_counts().head(3).index
+    recent = history.dropna(subset=["category"]).sort_values("date").tail(3)["category"].iloc[::-1]
+    return [f"Over {months:.0f} months I bought {len(history)} items on Amazon, about {len(history) / months:.1f} a month,"
+            f" and spent around ${(history['price'] * history.get('quantity', 1)).sum():,.0f}.",
+            f"What I buy most is {', '.join(most)}.",
+            f"Most recently I ordered {', '.join(dict.fromkeys(recent))}."]
 
 
-def yaz(kisi, gecmis) -> str:
-    return f"Question: {SORU}\n\nAnswer: {' '.join(cumleler(kisi) + alisveris(gecmis))}\n\n{SON}"
+def write(person, history) -> str:
+    return f"Question: {QUESTION}\n\nAnswer: {' '.join(sentences(person) + shopping(history))}\n\n{CLOSING}"

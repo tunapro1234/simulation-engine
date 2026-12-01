@@ -1,11 +1,11 @@
-"""Argyle "silicon sampling" persona: anket cevaplarını kısa birinci ağız cümlelere çevirir (Argyle ve ark. 2023).
-Girdi: kisi (Open E-Commerce anket sütunları, örn. Q-demos-age), gecmis (kullanılmaz). Çıktı: "Racially, I am ..."
-tarzı tanıtım, bir rol çerçevesinin içinde. Boş, "No" ya da "prefer not" cevabı cümleyi düşürür (makaledeki gibi)."""
+"""Argyle "silicon sampling" persona: turns survey answers into short first-person sentences (Argyle et al. 2023).
+Input: person (Open E-Commerce survey columns, e.g. Q-demos-age), history (unused). Output: a "Racially, I am ..."
+style self-description inside a role frame. An empty, "No" or "prefer not" answer drops the sentence (as in the paper)."""
 import re
 
 import pandas as pd
 
-CUMLE = {  # sütun -> cümle; "{}" yoksa cümle yalnız cevap "Yes" ise yazılır
+SENTENCE = {  # column -> sentence; without "{}" the sentence is written only if the answer is "Yes"
     "Q-demos-race": "Racially, I am {}.",
     "Q-demos-hispanic": "I am of Hispanic, Latino or Spanish origin.",
     "Q-demos-gender": "I describe my gender as {}.",
@@ -23,25 +23,25 @@ CUMLE = {  # sütun -> cümle; "{}" yoksa cümle yalnız cevap "Yes" ise yazıl�
     "Q-substance-use-alcohol": "Someone in my household drinks alcohol regularly.",
     "Q-life-changes": "In 2021, my household went through these changes: {}.",
 }
-KUCUK = ("Q-demos-gender", "Q-amazon-use-how-oft")  # cümle ortasında küçük harf
-CERCEVE = ('In a survey, you described yourself in these words: "{}" You are this person, and you answer every '
-           'question the way this person would.')
+LOWERCASE = ("Q-demos-gender", "Q-amazon-use-how-oft")  # lower case in mid-sentence
+FRAME = ('In a survey, you described yourself in these words: "{}" You are this person, and you answer every '
+         'question the way this person would.')
 
 
-def cumleler(kisi) -> list:
+def sentences(person) -> list:
     out = []
-    for sutun, kalip in CUMLE.items():
-        v = kisi.get(sutun)
+    for column, template in SENTENCE.items():
+        v = person.get(column)
         if v is None or pd.isna(v):
             continue
         v = re.sub(r"\s*,\s*(?!\d)", ", ", str(v).strip())
-        if v.lower() in ("", "no") or v.lower().startswith("prefer not") or ("{}" not in kalip and v != "Yes"):
+        if v.lower() in ("", "no") or v.lower().startswith("prefer not") or ("{}" not in template and v != "Yes"):
             continue
-        v = v.lower() if sutun in KUCUK else v.replace("1 (just me!)", "1")
-        out.append(kalip.format(v))
+        v = v.lower() if column in LOWERCASE else v.replace("1 (just me!)", "1")
+        out.append(template.format(v))
     return out
 
 
-def yaz(kisi, gecmis) -> str:
-    c = cumleler(kisi)
-    return CERCEVE.format(" ".join(c)) if c else ""
+def write(person, history) -> str:
+    s = sentences(person)
+    return FRAME.format(" ".join(s)) if s else ""

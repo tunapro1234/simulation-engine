@@ -1,0 +1,11 @@
+{
+ "name": "2026-12-01-2348-lightgbm",
+ "date": "2026-12-01T23:48:20",
+ "data": "open-ecommerce",
+ "persona": "empty",
+ "predictor": "lightgbm",
+ "constraints": {},
+ "changed": "First official LightGBM experiment: learns from past purchases, trained on open people only, scored on all test people.",
+ "n_test": null,
+ "commit": "f017e7c"
+}

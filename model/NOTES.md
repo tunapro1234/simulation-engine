@@ -1,0 +1,49 @@
+# Model layer: notes
+
+Format: what was tried, why it did not work, what a company would need to do this.
+
+## 1 Dec 2026
+
+- **The "constant prediction" is not one number but a decision.** The base rate has to be found without seeing the target.
+  Taken from the whole history (20 months) the rate comes out far too high, because the target period is 12 weeks. We took
+  the last 84 days of history; this ignores the season (late summer → autumn). For a company: measure the base rate over a
+  window as long as the target period and, if possible, from the same season; otherwise even the simplest baseline starts biased.
+- **The predictor does not know the length of the target period.** The `predict(data, write_persona)` signature carries no
+  "how many days am I predicting" information; for now it is fixed in the file (84). The LLM question will need it too
+  ("in the next 12 weeks"). I proposed adding `cutoff` and `period_days` to the data dict.
+- **Which person × category cells are scored?** The grid should be fixed on the data side (the `categories` list). If the
+  predictor picked them itself, even choosing the best sellers would be tuning done by looking at the history.
+- **The first assumption in the world model came up at once:** when stock runs short, who cannot buy? The data has no order;
+  we shrank everyone's probability by the same ratio. In reality whoever comes first buys; a company needs order times and
+  stock records. The Amazon panel data has no stock information, so this constraint cannot be tested with this data.
+- **The contract changed mid-work** (v0 locked/hidden folder → v1 Gall). Two subagents stopped halfway when the session
+  closed and were restarted. Small but real: in a multi-agent setup the interface file must be the single source of truth.
+
+## 1 Dec 2026, night (real data connected: Open E-Commerce, 4,521 people × 20 categories)
+
+- **LLM access has one route: `claude -p` (subscription).** No API key, no `anthropic` package. 1-3 s and ~900 tokens per
+  call; 4,521 people with 4 in parallel take roughly an hour. For a company: bulk simulation needs an API key and a batch
+  endpoint; the subscription CLI is for pilots. When the quota ran out, the CLI error looked like a "broken answer" and
+  everyone left would silently have got the constant prediction; now the run stops with an error if more than 10% of people are broken.
+- **With an empty persona the LLM is a single call.** Everyone's prompt is the same, so everyone gets the same 20 numbers. v003
+  ("LLM, no persona") is really "the LLM's guess of the category base rates"; in a 3-person pilot its mean was 0.27, the real
+  rate 0.11: the LLM over-predicts purchases. Adding demographics raised it further (0.33); the history summary lowered it (0.17).
+  3 people are not evidence, only a direction.
+- **The survey was filled in after the cutoff (late 2022).** "Income in the last 12 months", household size and "how often do
+  you order" also cover the target period; demographic personas carry this into the prompt. A small but real leak. For a
+  company: profile fields need a "when was this measured" stamp.
+- **What people say contradicts the records.** One person said "fewer than 5 orders a month"; their record has ~20 items a
+  month (item ≠ order). Both go to the LLM together; which one it believes is unclear.
+- **Half of the persona methods cannot be written with this data.** big5, gps, schwartz, construction and twin2k need
+  personality/value/preference measures; a shopping panel has none. Drawing them at random would be noise unrelated to the
+  person; we did not write them (persona/METHODS.md).
+- **The budget constraint can hurt the score.** The budget proxy (past mean spend) only shrinks probabilities. It improved the
+  constant's Brier slightly (0.1003 → 0.0996) but hurt LightGBM (0.0828 → 0.0854): a good predictor already learned the budget
+  from the history, and shrinking on top is double counting. A world constraint should add something the predictor does not know.
+- **Four of the five constraints cannot be tested with this data.** There are no records for stock, shipping capacity,
+  returns or price floor (not even a returns field; the target is gross purchases). They stay as scenario switches, off by
+  default. For a company: stock, delivery and return records should share the order record's key.
+- **Cutoff and period length now come from the data** (`data["cutoff"]`, `data["period_days"]`); the fixed 84 of the first day is gone.
+- **LLM pilot (100 open people, ~200 calls, haiku-5-5):** Brier empty 0.139, demographic 0.155, history summary 0.092;
+  constant 0.104, LightGBM 0.082. Given only the history, the LLM beats the constant but does not reach LightGBM;
+  demographics push the mean up (0.30, real 0.12) and hurt. The LLM over-predicts purchase frequency: calibration is a must.

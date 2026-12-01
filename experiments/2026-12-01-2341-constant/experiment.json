@@ -1,0 +1,10 @@
+{
+ "name": "2026-12-01-2341-constant",
+ "date": "2026-12-01T23:41:05",
+ "data": "open-ecommerce",
+ "persona": "empty",
+ "predictor": "constant",
+ "constraints": {},
+ "changed": "Scores now use test people only; the constant prediction rerun with the open/test split (rate from open people only).",
+ "commit": "dc6981f"
+}

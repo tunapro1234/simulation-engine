@@ -1,0 +1,10 @@
+{
+ "name": "2026-12-01-2324-constant",
+ "date": "2026-12-01T23:24:00",
+ "data": "open-ecommerce",
+ "persona": "empty",
+ "predictor": "constant",
+ "constraints": {},
+ "changed": "First real experiment: no persona, no LLM; the same probability for everyone and every category.",
+ "commit": "9d06e59"
+}

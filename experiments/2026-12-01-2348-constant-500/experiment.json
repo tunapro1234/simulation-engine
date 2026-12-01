@@ -1,0 +1,11 @@
+{
+ "name": "2026-12-01-2348-constant-500",
+ "date": "2026-12-01T23:48:27",
+ "data": "open-ecommerce",
+ "persona": "empty",
+ "predictor": "constant",
+ "constraints": {},
+ "changed": "Constant prediction on the same 500 test people as the LLM experiments (first 500 by ID).",
+ "n_test": 500,
+ "commit": "f017e7c"
+}

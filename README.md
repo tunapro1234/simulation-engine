@@ -1,9 +1,9 @@
 # simulation-engine
 
-ABD e-ticaret müşterisini gerçek veriyle simüle eden, bilerek küçük tutulan bir sistem. Gall yasasıyla büyür: önce uçtan uca dönen en basit hat, sonra sürüm sürüm tek parça değişir.
+A deliberately small system that simulates US e-commerce customers on real data. It grows by Gall's law: first the simplest line that runs end to end, then one part changes per experiment.
 
-- Kurallar ve klasör düzeni: [SOZLESME.md](SOZLESME.md)
-- Her koşu bir sürümdür: `surumler/vNNN-<ad>/`
-- 1 Aralık 2026 öncesindeki kütüphane (simengine) `old` dalında durur.
+- Rules and folder layout: [CONTRACT.md](CONTRACT.md)
+- Every run is an experiment: `experiments/YYYY-MM-DD-HHMM-<name>/`
+- The library from before 1 December 2026 (simengine) is on the `old` branch.
 
-Lisans: AGPL-3.0-or-later (bkz. LICENSE, NOTICE).
+License: AGPL-3.0-or-later (see LICENSE, NOTICE).

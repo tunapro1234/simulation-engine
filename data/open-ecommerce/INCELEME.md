@@ -1,1 +1,0 @@
-2026-12-01 | omega-model | onay | fazlalik yok; arayuze 3 ek istendi (kategoriler, kesim/donem_gun, tarih datetime) -> 9d06e59'da yapildi; sonra kesim argumani + bolum (388a957) ve olay kaynaklari (d8232e7) eklendi, bunlar omega-main incelemesinde

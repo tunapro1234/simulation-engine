@@ -1,0 +1,11 @@
+# Verification: difficulties
+
+- 1 Dec: The pipeline could not be tested before real data existed. `model/sahte.py` (fake data, now deleted) was plugged in as a fake module and the run script (now `run.py`) ran in a temporary folder, so no real version number was used up.
+- 1 Dec: The constant prediction stays below 0.5, so its accuracy equals saying "nobody buys". With rare purchases accuracy alone misleads; read it together with Brier and category share error.
+- 1 Dec: Category share error is an absolute value, so it drifts upward under resampling; read its interval loosely.
+- 1 Dec: The site overflowed sideways on mobile (a page with `margin: auto` inside a grid grew with its content). `site-kontrol` did not catch it on a `file://` address; only looking at the screenshot did.
+- Open: the site shows code from the experiment's commit. A run made with uncommitted code shows code that is not what ran. Commit before running.
+- 1 Dec night: The contract changed twice mid-work (version numbers became dated experiment names; one page became a tabbed site). The two old records moved from the versions folder to the experiments folder (now `experiments/`); the constant prediction was rerun with the open/test split and did not change (Brier 0.100).
+- 1 Dec night: With tabs and five charts, the site generator (now `site/build.py`) grew to about 130 lines; HTML pieces moved to `site/parts.py`, the Markdown converter to `site/md.py` (our own small converter, to avoid a dependency).
+- 1 Dec night: Bar charts scaled to the largest value made a lone 0.11 bar look full. Probability bars now use a 0 to 1 scale, other bars 0 to a bit above the largest value.
+- 1 Dec night: Language switched to English mid-project. Site text, summaries and docstrings are translated; file, folder and function names stayed Turkish until the coordinated rename (2 Dec), when they became English too.
