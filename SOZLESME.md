@@ -41,11 +41,11 @@ ABD e-ticaret müşterisini gerçek veriyle simüle eden **en basit çalışan s
 
 | Dosya | Fonksiyon | Not |
 |---|---|---|
-| `data/<veri>/yukle.py` | `yukle() -> dict` | anahtarlar: `kisiler` (kişi başına bir satır), `gecmis` (kesim tarihinden önceki alımlar), `hedef` (kesimden sonra: kişi, kategori, aldı 0/1), `olaylar` (tarihli gerçek olaylar) |
+| `data/<veri>/yukle.py` | `yukle() -> dict` | anahtarlar: `kisiler` (kişi başına bir satır), `gecmis` (kesim tarihinden önceki alımlar), `hedef` (kesimden sonra: kişi, kategori, aldı 0/1), `olaylar` (tarihli gerçek olaylar), `kategoriler` (puanlanacak kategori listesi), `kesim` (tarih), `donem_gun` (hedef dönemin uzunluğu) |
 | `model/persona/<yontem>/persona.py` | `yaz(kisi, gecmis) -> str` | `taban` yöntemi boş metin döndürür: hiçbir şey vermez |
 | `model/tahminci/<yontem>/tahmin.py` | `tahmin(veri, persona_yaz) -> DataFrame` | sütunlar: kişi, kategori, olasılık. `hedef`i **okumaz** |
 | `model/dunya/dunya.py` | `uygula(talep, kisitlar) -> DataFrame` | talebe iş kısıtlarını uygular |
-| `verification/skor.py` | `skorla(tahmin, hedef) -> dict` | sayılar + grafik verisi |
+| `verification/skor.py` | `skorla(tahmin, hedef, sabit=None) -> dict` | sayılar + grafik verisi; `sabit` verilirse sabit tahminle fark da hesaplanır |
 
 Tek dürüstlük kuralı: tahmin kodu `hedef`i görmez. Her sonuç sabit tahminle yan yana raporlanır.
 
