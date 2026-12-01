@@ -64,8 +64,6 @@ def score(prediction, target, baseline=None, weights=None) -> dict:
     if B:
         W = [None if w is None else w[i] for i in draws]
         result["constant"] = _interval(_measure(B[0], Y, w), [_measure(B[0][i], Y[i], x) for i, x in zip(draws, W)])
-        result["diff_vs_constant"] = _interval(_measure(P, Y, w) - _measure(B[0], Y, w),
-                                               [_measure(P[i], Y[i], x) - _measure(B[0][i], Y[i], x) for i, x in zip(draws, W)])
 
     # Chart data. Calibration: predictions in 10 equal bins; for a good model, predicted ≈ actual.
     bins = np.minimum((P * 10).astype(int), 9)

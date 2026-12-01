@@ -67,13 +67,12 @@ def person_weights(data, test, name):
     if name is None:
         return None
     assert name == "population", f"unknown weights: {name}"
-    sys.path.insert(0, str(ROOT / "data" / "weights"))
-    from weights import weights
+    weights = importlib.import_module("data.weights.weights").weights
     people = data["people"].set_index("person")
     return weights(people.loc[test])
 
 
-def predict_all(data, s, test):
+def predict_all(data, s, test, parent_setup):
     """Calls the predictor once per repeat (data['repeat'] = 0..n-1; data['model'] = setup model, None = predictor default).
     Stops at once if the predictor reports a model other than the plan's. Returns the tables cut to test people and sorted,
     the summed cost plus wall-clock seconds, the number of fallback people per repeat, and the uncommitted files at import time."""
@@ -81,6 +80,8 @@ def predict_all(data, s, test):
     predict = importlib.import_module(f"model.predictor.{s['predictor']}.predict").predict
     apply = importlib.import_module("model.world.world").apply
     importlib.import_module("model.predictor.constant.predict")  # used later as the baseline; imported now so the check below sees it
+    if s.get("weights") or parent_setup.get("weights"):
+        importlib.import_module("data.weights.weights")  # used later for scoring; imported now so the check below sees it
     loaded_uncommitted = uncommitted()
     tables, cost, fallback, start = [], {}, [], time.time()
     for r in range(s.get("repeats", 1)):
@@ -117,7 +118,11 @@ def run(folder):
     data["people"] = sample(data["people"], s.get("sample", "test-all"))
     test = sorted(data["people"].loc[data["people"]["split"] == "test", "person"])
     target = target[target["person"].isin(test)]
-    tables, cost, fallback, write_persona, predict, loaded_uncommitted = predict_all(data, s, test)
+    parent_setup = {}
+    if plan["parent"]:
+        parent = EXPERIMENTS / plan["parent"]
+        parent_setup = json.loads((parent / "plan.json").read_text())["setup"]
+    tables, cost, fallback, write_persona, predict, loaded_uncommitted = predict_all(data, s, test, parent_setup)
     # The experiment's prediction is the MEAN of the repeats' probabilities (an average of runs scores better than one run;
     # repeat_mean below is the plain mean of the single-run scores, for comparison).
     mean = tables[0].assign(probability=sum(t["probability"] for t in tables) / len(tables))
@@ -134,8 +139,6 @@ def run(folder):
     result["vs_constant"] = paired(mean, constant, target, w, w)
     result["vs_parent"], result["changed"], result["verdict"] = None, {}, None
     if plan["parent"]:
-        parent = EXPERIMENTS / plan["parent"]
-        parent_setup = json.loads((parent / "plan.json").read_text())["setup"]
         parent_w = person_weights(data, test, parent_setup.get("weights"))  # each side scored the way its own plan says
         result["vs_parent"] = paired(mean, pd.read_parquet(parent / "predictions.parquet"), target, w, parent_w)
         result["changed"] = changed(s, parent_setup)
