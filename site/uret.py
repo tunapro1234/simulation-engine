@@ -1,104 +1,131 @@
-"""Site üreteci: surumler/ klasörlerinden talp.tunapro.xyz'nin statik sayfalarını yazar (sürüm başına bir sayfa).
-Girdi: surumler/vNNN-*/surum.json ve sonuc.json. Çıktı: site/cikti/<sürüm>.html; index.html = en yeni sürüm.
-Koş: .venv/bin/python site/uret.py   (JS yok; grafikler HTML çubuk ve satır içi SVG)"""
-import html, json, pathlib, shutil, subprocess
+"""Site üreteci: deneyler/ klasörlerinden ve depodaki belgelerden talp.tunapro.xyz'nin statik sayfalarını yazar.
+Girdi: deneyler/*/deney.json, sonuc.json, (varsa) istemler.json ve OZET.md; model/, data/ altındaki kod ve .md dosyaları.
+Çıktı: site/cikti/: deney başına <ad>.html (Özet), -sonuclar, -kod, (LLM'liyse) -prompt; yontemler, veri, dunya, zorluklar;
+index.html = en yeni deneyin özeti. Koş: .venv/bin/python site/uret.py"""
+import importlib, json, pathlib, shutil, subprocess, sys
 
 KOK = pathlib.Path(__file__).parent.parent
+sys.path[:0] = [str(KOK), str(KOK / "site")]
+from md import cevir
+from parca import cubuklar, deney_listesi, e, grafik, kabuk, kalibrasyon, kod_blogu, kpi, n, sekmeler
+
 CIKTI = KOK / "site" / "cikti"
-e = html.escape
+DEMOGRAFI = {"demografi", "argyle", "anthology", "homo_silicus"}  # anket cevaplarını kullanan persona yöntemleri
+PARCALAR = [("veri", "Veri"), ("persona", "Persona"), ("tahminci", "Tahminci"), ("kisitlar", "Dünya"), ("puan", "Puan")]
 
 
-def n(x):
-    return f"{x:.3f}".replace(".", ",")
+def git_oku(commit, yol):
+    r = subprocess.run(["git", "show", f"{commit}:{yol}"], cwd=KOK, capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else ""
 
 
-def kpi(baslik, olcut, sonuc, kucuk_iyi):
-    d, f = sonuc[olcut], sonuc["sabite_gore_fark"][olcut]
-    iyi, kotu = (f["ust"] < 0, f["alt"] > 0) if kucuk_iyi else (f["alt"] > 0, f["ust"] < 0)
-    renk = "up" if iyi else "down" if kotu else ""
-    return (f'<div class="kpi"><h3>{baslik}</h3><div class="v">{n(d["deger"])}</div><div class="f">%95: {n(d["alt"])} – {n(d["ust"])}'
-            f'<br><span class="{renk}">{n(f["deger"]) if f["deger"] < 0 else "+" + n(f["deger"])}</span> sabite göre</div></div>')
+def docstring(metin):
+    return " ".join(metin.split('"""')[1].split()) if metin.count('"""') >= 2 else ""
 
 
-def cubuklar(satirlar):
-    """satirlar: (etiket, mavi değer, gri değer ya da None). Çubuk boyu en büyük değere göre."""
-    en = max(max(m, g or 0) for _, m, g in satirlar) or 1
-    return "".join(
-        f'<div class="satir"><span>{e(ad)}</span><div><i style="width:{100 * m / en:.1f}%"></i>'
-        + (f'<i class="g" style="width:{100 * g / en:.1f}%"></i>' if g is not None else "")
-        + f'</div><small>{n(m)}{"" if g is None else " / " + n(g)}</small></div>' for ad, m, g in satirlar)
+def ozet(d, onceki):
+    s, degisen = d["sonuc"], {p for p, _ in PARCALAR[:4] if not onceki or d[p] != onceki[p]}
+    notlar = ([f"Bu deneyde anket cevapları kullanıldı. Anket 2022 sonunda, kesimden (1 Tem 2022) sonra dolduruldu; gelir, hane ve sipariş sıklığı gibi cevaplar tahmin dönemini de kapsıyor."]
+              if d["persona"] in DEMOGRAFI else []) + (["Puan tüm kişilerde (açık/test bölmesinden önceki deney)."]
+                                                       if s and s.get("puan_kisileri") != "test" else [])
+    akis = "".join(f'<li class="{"on" if p in degisen else ""}"><b>{ad}</b><small>{e(str(len(d[p])) + " kısıt" if p == "kisitlar" else d.get(p) or ("test kişileri" if s and s.get("puan_kisileri") == "test" else "tüm kişiler"))}</small></li>'
+                   for p, ad in PARCALAR)
+    g = cevir(d["ozet"]) if d["ozet"] else '<p class="note"><span class="dot warn"></span> Özet bekliyor.</p>'
+    g += "".join(f'<p class="note">{x}</p>' for x in notlar) + f'<section class="panel"><ol class="flow">{akis}</ol><p class="note">Mavi: önceki deneye göre değişen parça.</p></section>'
+    if not s:
+        return g + f'<section class="panel"><h2>Koşu hata verdi</h2><pre>{e(d.get("hata", "sonuc.json yok"))}</pre></section>'
+    f = s["sabite_gore_fark"]["brier"]
+    ilk = s["grafik"].get("ilk_onda")
+    return g + '<section class="kpis">' + kpi("Brier (küçük iyi)", n(s["brier"]["deger"]), f'sabit {n(s["sabit"]["brier"]["deger"])} · fark %95 {n(f["alt"])} – {n(f["ust"])}',
+                                              "up" if f["ust"] < 0 else "down" if f["alt"] > 0 else "") \
+        + kpi("Doğruluk", n(s["dogruluk"]["deger"]), f'%95: {n(s["dogruluk"]["alt"])} – {n(s["dogruluk"]["ust"])}') \
+        + kpi("Kategori payı hatası", n(s["pay_hatasi"]["deger"]), f'sabit {n(s["sabit"]["pay_hatasi"]["deger"])}') \
+        + (kpi("İlk %10'da alım", f'%{100 * ilk["model"]:.0f}', f'herkeste %{100 * ilk["taban"]:.0f}') if ilk else
+           kpi("Kişi × kategori", f'{s["n_kisi"]} × {s["n_kategori"]}')) + "</section>"
 
 
-def kalibrasyon(kutular):
-    """Kare SVG: yatay tahmin, dikey gerçek; çapraz çizgi kusursuz tahmin, nokta büyüklüğü hücre sayısı."""
-    x = lambda v: 40 + 260 * v
-    y = lambda v: 300 - 260 * v
-    en = max(k["n"] for k in kutular)
-    noktalar = "".join(f'<circle class="nokta" cx="{x(k["tahmin"]):.1f}" cy="{y(k["gercek"]):.1f}" r="{3 + 9 * (k["n"] / en) ** .5:.1f}"/>'
-                       for k in kutular)
-    return (f'<svg viewBox="0 0 320 340" role="img" aria-label="Kalibrasyon"><line class="grid" x1="40" y1="300" x2="300" y2="300"/>'
-            f'<line class="grid" x1="40" y1="40" x2="40" y2="300"/><line class="grid" x1="40" y1="300" x2="300" y2="40"/>{noktalar}'
-            f'<text class="axis" x="40" y="320">0</text><text class="axis" x="300" y="320" text-anchor="end">tahmin 1</text>'
-            f'<text class="axis" x="34" y="48" text-anchor="end">1</text><text class="axis" x="46" y="30">gerçek</text></svg>')
-
-
-def kod(s):
-    """Sürümde kullanılan dosyalar; önce sürümün commit'inden, yoksa diskteki hâlinden okunur."""
-    parca = []
-    for yol in [f"data/{s['veri']}/yukle.py", f"model/persona/{s['persona']}/persona.py",
-                f"model/tahminci/{s['tahminci']}/tahmin.py", "model/dunya/dunya.py", "verification/skor.py", "kos.py"]:
-        git = subprocess.run(["git", "show", f"{s['commit']}:{yol}"], cwd=KOK, capture_output=True, text=True)
-        metin = git.stdout if git.returncode == 0 else (KOK / yol).read_text() if (KOK / yol).exists() else ""
-        if metin:
-            ozet = metin.split('"""')[1].split("\n")[0] if '"""' in metin else ""
-            parca.append(f'<details><summary><code>{yol}</code> {e(ozet)}</summary><div class="body kod"><pre>{e(metin)}</pre></div></details>')
+def sonuclar(d, deneyler):
+    s, g, parca = d["sonuc"], d["sonuc"]["grafik"], []
+    if o := s.get("ornek_kisi"):
+        alim = "".join(f'<li><span class="t">{e(a["kategori"])}<small>{e(a["baslik"])}</small></span><span class="s">{a["tarih"]} · ${a["fiyat"]:.2f}</span></li>' for a in o["son_alimlar"])
+        bar = cubuklar([(k["kategori"], k["olasilik"], None, n(k["olasilik"], 2) + (' <span class="up">aldı</span>' if k["aldi"] else " almadı")) for k in o["kategoriler"]])
+        parca.append(grafik("Bir kişi üzerinden örnek", f'<h3>Son alımları</h3><ul class="rows">{alim}</ul><h3>Soru: {e(o["soru"])}</h3>{bar}',
+                            "Çubuk modelin bu test kişisine verdiği olasılık; sağda gerçekte ne olduğu. İyi model 'aldı' yazan satırları üste dizer."))
+    if ilk := g.get("ilk_onda"):
+        parca.append(grafik("Kime göndersem", cubuklar([("Modelin ilk %10'u", ilk["model"], None, f'%{100 * ilk["model"]:.0f}'),
+                                                        ("Herkes", ilk["taban"], None, f'%{100 * ilk["taban"]:.0f}')]),
+                            "Modelin en yüksek olasılık verdiği %10 kişi × kategoride gerçek alım oranı, herkesteki oranla yan yana. Fark ne kadar büyükse hedefleme o kadar işe yarar."))
+    benzer = [x for x in reversed(deneyler) if x["sonuc"] and x["veri"] == d["veri"] and x["sonuc"].get("puan_kisileri") == s.get("puan_kisileri")]
+    parca.append(grafik("Deneyler arası", cubuklar([(x["ad"][16:], x["sonuc"]["brier"]["deger"], None, n(x["sonuc"]["brier"]["deger"])) for x in benzer],
+                                                     ref=s["sabit"]["brier"]["deger"]),
+                        "Aynı veri ve aynı kişilerde Brier (kısa çubuk iyi). Kesikli çizgi sabit tahmin: çizginin solunda kalan deney sabitten iyi."))
+    parca.append(grafik("Kategori başına alıcı payı", cubuklar([(k["kategori"], k["tahmin"], k["gercek"], f'{n(k["tahmin"], 2)} / {n(k["gercek"], 2)}') for k in g["kategori"]]),
+                        "Mavi modelin beklediği alıcı payı, gri gerçek pay. İki çubuk eşitse nüfus düzeyinde doğru."))
+    parca.append(grafik("Kalibrasyon", kalibrasyon(g["kalibrasyon"]),
+                        "Tahminler 10 dilime bölündü; nokta dilimin ortalama tahmini ve gerçek oranı. Noktalar çapraz çizgideyse olasılıklar dürüst."))
     return "".join(parca)
 
 
-def sayfa(s, surumler):
-    sonuc = s["sonuc"]
-    yan = "".join(f'<a href="{x["ad"]}.html" class="{"on" if x is s else ""}"><b>{x["ad"]}</b>'
-                  f'<small>{x["tarih"][:10]} · {e(x["tahminci"])} · {e(x["persona"])}</small></a>' for x in surumler)
-    kisit = "".join(f"<li><span class='t'>{e(k)}<small>{e(json.dumps(v, ensure_ascii=False))}</small></span></li>"
-                    for k, v in s["kisitlar"].items()) or "<li><span class='t'>Kısıt yok: talep aynen gerçekleşir.</span></li>"
-    govde = f'''<section class="head"><h1><span class="dot {"good" if sonuc else "bad"}"></span>{s["ad"]}</h1>
-<p class="sub">{e(s["degisen"])}</p><p class="lede">{s["tarih"][:16].replace("T", " ")} · commit {s["commit"]}</p></section>
-<section class="panel"><ol class="flow"><li><b>Veri</b><small>{e(s["veri"])}</small></li><li><b>Persona</b><small>{e(s["persona"])}</small></li>
-<li class="on"><b>Tahminci</b><small>{e(s["tahminci"])}</small></li><li><b>Dünya</b><small>{len(s["kisitlar"])} kısıt</small></li><li><b>Puan</b><small>sabitle yan yana</small></li></ol></section>'''
-    if sonuc:
-        gecmis = [(x["ad"], x["sonuc"]["brier"]["deger"], None) for x in reversed(surumler) if x["sonuc"]]
-        govde += f'''<section class="kpis">{kpi("Brier (küçük iyi)", "brier", sonuc, True)}{kpi("Doğruluk", "dogruluk", sonuc, False)}
-{kpi("Kategori payı hatası", "pay_hatasi", sonuc, True)}
-<div class="kpi"><h3>Kişi × kategori</h3><div class="v">{sonuc["n_kisi"]} × {sonuc["n_kategori"]}</div><div class="f">alım oranı {n(sonuc["alim_orani"])}</div></div></section>
-<section class="panel"><h2>Kategori başına alıcı payı <span class="meta">mavi tahmin · gri gerçek</span></h2>
-<div>{cubuklar([(k["kategori"], k["tahmin"], k["gercek"]) for k in sonuc["grafik"]["kategori"]])}</div></section>
-<section class="panel"><h2>Kalibrasyon <span class="meta">noktalar çizgideyse olasılıklar doğru</span></h2>
-<div class="chart kare">{kalibrasyon(sonuc["grafik"]["kalibrasyon"])}</div></section>
-<section class="panel"><h2>Sürümler arası Brier <span class="meta">küçük iyi</span></h2><div>{cubuklar(gecmis)}</div></section>'''
-    else:
-        govde += f'<section class="panel"><h2>Koşu hata verdi</h2><details open><summary>Hata</summary><div class="body kod"><pre>{e(s.get("hata", "sonuc.json yok"))}</pre></div></details></section>'
-    govde += f'<section class="panel"><h2>Dünya kısıtları</h2><ul class="rows">{kisit}</ul></section><section class="panel"><h2>Kod</h2>{kod(s)}</section>'
-    return f'''<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light"><meta name="robots" content="noindex"><title>talp · {s["ad"]}</title><link rel="stylesheet" href="stil.css"></head>
-<body><header class="top"><span class="brand">simulation-engine</span><span class="meta">{len(surumler)} sürüm</span></header>
-<main><div class="duzen"><nav class="yan"><h2>Sürümler</h2>{yan}</nav><div class="page">{govde}</div></div></main></body></html>'''
+def kod(d):
+    yollar = [f"data/{d['veri']}/yukle.py", f"model/persona/{d['persona']}/persona.py", f"model/tahminci/{d['tahminci']}/tahmin.py",
+              "model/dunya/dunya.py", "verification/skor.py", "kos.py"]
+    return '<p class="note">Dosyalar deneyin commit\'indeki (' + d["commit"] + ') haliyle.</p>' + \
+        "".join(kod_blogu(y, m) for y in yollar if (m := git_oku(d["commit"], y)))
+
+
+def prompt(d):
+    return "".join(f'<section class="panel"><h2>Örnek {i}</h2><pre class="istem">{e(x["istem"])}</pre>'
+                   + cubuklar([(k, v, None, n(v, 2)) for k, v in x["cevap"].items()]) + "</section>" for i, x in enumerate(d["istemler"], 1))
+
+
+def yontemler():
+    g = cevir((KOK / "model/persona/YONTEMLER.md").read_text()) if (KOK / "model/persona/YONTEMLER.md").exists() else ""
+    for grup, dosya in [("persona", "persona.py"), ("tahminci", "tahmin.py")]:
+        g += f"<h2>{grup.capitalize()} yöntemleri</h2>"
+        for yol in sorted((KOK / "model" / grup).glob(f"*/{dosya}")):
+            metin = git_oku("HEAD", str(yol.relative_to(KOK)))
+            if metin:
+                g += f'<section class="panel"><h3>{yol.parent.name}</h3><p>{e(docstring(metin))}</p>{kod_blogu(str(yol.relative_to(KOK)), metin)}</section>'
+    return g
+
+
+def dunya():
+    m = importlib.import_module("model.dunya.dunya")
+    satir = lambda ad, k: (f'<li><span class="dot {"good" if "VARSAYIM" not in k["parametre"] else "warn" if "VERİDEN" in k["parametre"] else ""}"></span>'
+                           f'<span class="t"><b>{e(ad)}</b> {e(k["ne"])}<small>Parametre: {e(k["parametre"])}<br>Basitleştirme: {e(k["basitlestirme"])}'
+                           f'<br>Veriyle sınanır mı: {e(k["sinama"])}</small></span></li>')
+    return (f'<p class="note">{e(docstring(git_oku("HEAD", "model/dunya/dunya.py")))}</p><p class="note"><span class="dot good"></span> veriden · '
+            f'<span class="dot warn"></span> kısmen varsayım · <span class="dot"></span> varsayım</p><ul class="rows">'
+            + "".join(satir(a, k) for a, k in m.KISITLAR.items()) + "</ul>" + kod_blogu("model/dunya/dunya.py", git_oku("HEAD", "model/dunya/dunya.py")))
+
+
+def belgeler(yollar):
+    return "".join(f'<section class="panel md"><p class="note"><code>{y}</code></p>{cevir((KOK / y).read_text())}</section>' for y in yollar if (KOK / y).exists())
 
 
 if __name__ == "__main__":
-    surumler = []
-    for klasor in sorted(KOK.glob("surumler/v[0-9][0-9][0-9]-*"), reverse=True):
-        s = json.loads((klasor / "surum.json").read_text())
-        s["sonuc"] = json.loads((klasor / "sonuc.json").read_text()) if (klasor / "sonuc.json").exists() else None
-        surumler.append(s)
-    CIKTI.mkdir(exist_ok=True)
-    shutil.copy(KOK / "site" / "stil.css", CIKTI)
-    shutil.copytree(KOK / "site" / "fonts", CIKTI / "fonts", dirs_exist_ok=True)
-    for s in surumler:
-        (CIKTI / f"{s['ad']}.html").write_text(sayfa(s, surumler))
-    if surumler:
-        shutil.copy(CIKTI / f"{surumler[0]['ad']}.html", CIKTI / "index.html")
-    else:  # henüz koşu yok: boş durum sayfası
-        (CIKTI / "index.html").write_text('<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-            '<meta name="robots" content="noindex"><title>talp · sürüm yok</title><link rel="stylesheet" href="stil.css"><header class="top"><span class="brand">simulation-engine</span></header>'
-            '<main><div class="page"><section class="head"><h1><span class="dot"></span>Henüz sürüm yok</h1><p class="sub">İlk uçtan uca koşu (v001, sabit tahmin) bitince burada görünecek.</p></section></div></main></html>')
-    print(len(surumler), "sürüm sayfası yazıldı:", CIKTI)
+    deneyler = []
+    for k in sorted(KOK.glob("deneyler/*/deney.json"), reverse=True):
+        d, oku = json.loads(k.read_text()), lambda ad: json.loads((k.parent / ad).read_text()) if (k.parent / ad).exists() else None
+        d.update(sonuc=oku("sonuc.json"), istemler=oku("istemler.json"),
+                 ozet=(k.parent / "OZET.md").read_text() if (k.parent / "OZET.md").exists() else "")
+        deneyler.append(d)
+    if CIKTI.exists():
+        shutil.rmtree(CIKTI)  # silinen sayfa kalmasın
+    CIKTI.mkdir()
+    shutil.copy(KOK / "site/stil.css", CIKTI)
+    shutil.copytree(KOK / "site/fonts", CIKTI / "fonts")
+    yaz = lambda ad, baslik, aktif, govde, yan="": (CIKTI / ad).write_text(kabuk(baslik, aktif, govde, yan))
+    for i, d in enumerate(deneyler):
+        bas = f'<section class="head"><h1>{e(d["ad"])}</h1><p class="sub">{e(d["degisen"])}</p><p class="lede">{d["tarih"][:16].replace("T", " ")} · commit {d["commit"]}</p></section>'
+        yan, onceki = deney_listesi(deneyler, d), (deneyler[i + 1] if i + 1 < len(deneyler) else None)
+        sayfalar = [("", ozet(d, onceki))] + ([("-sonuclar", sonuclar(d, deneyler))] if d["sonuc"] else []) + [("-kod", kod(d))] + ([("-prompt", prompt(d))] if d["istemler"] else [])
+        for ek, govde in sayfalar:
+            yaz(f'{d["ad"]}{ek}.html', d["ad"], "index.html", bas + sekmeler(d, ek) + govde, yan)
+    bos = '<section class="head"><h1>Henüz deney yok</h1><p class="sub">İlk uçtan uca koşu bitince burada görünecek.</p></section>'
+    shutil.copy(CIKTI / f'{deneyler[0]["ad"]}.html', CIKTI / "index.html") if deneyler else yaz("index.html", "Deneyler", "index.html", bos)
+    yaz("yontemler.html", "Yöntemler", "yontemler.html", '<section class="head"><h1>Yöntemler</h1></section>' + yontemler())
+    yaz("veri.html", "Veri", "veri.html", '<section class="head"><h1>Veri</h1></section>' + belgeler(["data/README.md"] + [str(p.relative_to(KOK)) for p in sorted(KOK.glob("data/*/README.md"))]))
+    yaz("dunya.html", "Dünya modeli", "dunya.html", '<section class="head"><h1>Dünya modeli</h1></section>' + dunya())
+    yaz("zorluklar.html", "Zorluklar", "zorluklar.html", '<section class="head"><h1>Zorluklar</h1></section>' + belgeler([f"{k}/ZORLUKLAR.md" for k in ["data", "model", "verification"]]))
+    print(len(deneyler), "deney,", len(list(CIKTI.glob("*.html"))), "sayfa yazıldı:", CIKTI)

@@ -131,3 +131,22 @@ pre { margin: 0; padding: 16px 18px; overflow-x: auto; font: 12.5px/1.5 var(--mo
   .satir { grid-template-columns: 84px minmax(0, 1fr) 84px; gap: 10px; }
 }
 .duzen .page { margin: 0; max-width: none; width: 100%; min-width: 0; }  /* ızgara içinde sayfa taşmasın */
+
+/* --- ana başlık, sekmeler, referans çizgisi, belge sayfaları --- */
+.top { gap: 28px; }
+.ust { display: flex; gap: 22px; overflow-x: auto; margin-left: auto; }
+.ust a, .sekme a { text-decoration: none; color: var(--muted); white-space: nowrap; font-size: 14.5px; }
+.ust a.on { color: var(--text); font-weight: 600; }
+.sekme { display: flex; gap: 26px; border-bottom: 1px solid var(--border); margin-top: -40px; overflow-x: auto; }
+.sekme a { padding: 10px 0; border-bottom: 2px solid transparent; }
+.sekme a.on { color: var(--accent); border-bottom-color: var(--accent); }
+.iz { position: relative; }
+.iz .ref { position: absolute; top: -4px; bottom: -4px; border-left: 1.5px dashed var(--text-2); }
+.panel h3 { font-size: 15px; font-weight: 600; margin-top: 6px; }
+.panel p { margin: 0; max-width: 760px; }
+.md h2, .md h3, .md h4 { margin-top: 8px; } .md ul, .md ol { margin: 0; padding-left: 20px; max-width: 760px; }
+.md li { margin: 4px 0; }
+pre.istem { background: var(--surface-2); border-radius: var(--r); white-space: pre-wrap; }
+.yan h2 { padding-top: 14px; }
+@media (max-width: 860px) { .yan h2 { display: block; padding: 0; align-self: center; } .sekme { margin-top: -28px; } }
+@media (max-width: 640px) { .top { gap: 16px; } .brand { display: none; } .ust { margin-left: 0; gap: 18px; } }
