@@ -1,119 +1,225 @@
-"""The two drawn graphs of the site, as inline SVG made on the server: the experiment tree (home page) and the world model.
-tree(experiments): one box per experiment, left to right from the root; the changed variables sit on top of each box, the box colour the verdict.
-world(graph): model/world/graph.json in layers (causes left, effects right); solid = implemented, dashed = planned, colour = source."""
-from html import escape as e
+"""The two drawn graphs of the site, as inline SVG made on the server: the experiment tree (home page) and the world
+model.
+tree(experiments): one box per experiment, left to right from the root; the changed variables sit on top of each box,
+the box colour is the verdict.
+world(graph): model/world/graph.json in layers (causes left, effects right); solid = implemented, dashed = planned,
+colour = source."""
+from html import escape
 
-COLOUR = {"root": "accent", "held": "good", "failed": "bad", "inconclusive": "warn", None: "idle"}  # verdict -> css class
-PRIORITY = ["predictor", "persona", "data", "constraints", "model", "cutoff", "sample", "repeats"]  # which change names the edge
-SOURCE = {"from data": "good", "assumption": "warn", "model": "accent"}
+# verdict -> css class
+COLOUR = {"root": "accent", "held": "good", "failed": "bad", "inconclusive": "warn", None: "idle"}
+# when an experiment changed several variables, the first of these names the edge
+PRIORITY = ["predictor", "persona", "data", "constraints", "model", "cutoff", "sample", "repeats"]
+SOURCE = {"from data": "good", "assumption": "warn", "model": "accent"}  # world node source -> css class
 
 
-def box(x, y, w, h, cls, lines, href=None, dashed=False, tip=""):
+def box(x, y, width, height, css_class, lines, href=None, dashed=False, tip=""):
     """A rounded box with up to three text lines (first bold); a link if href is given."""
-    top = y + h / 2 + 5 - 9 * (len(lines) - 1)  # lines centred vertically
-    t = "".join(f'<text x="{x + 12}" y="{top + 18 * i:.0f}" class="{"b" if i == 0 else "m"}">{e(s)}</text>' for i, s in enumerate(lines))
-    g = f'<g class="node {cls}{" plan" if dashed else ""}"><title>{e(tip)}</title><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="7"/>{t}</g>'
-    return f'<a href="{href}">{g}</a>' if href else g
+    first_baseline = y + height / 2 + 5 - 9 * (len(lines) - 1)  # lines centred vertically
+    text = ""
+    for i, line in enumerate(lines):
+        weight = "b" if i == 0 else "m"
+        text += f'<text x="{x + 12}" y="{first_baseline + 18 * i:.0f}" class="{weight}">{escape(line)}</text>'
+    plan = " plan" if dashed else ""
+    group = (
+        f'<g class="node {css_class}{plan}"><title>{escape(tip)}</title>'
+        f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="7"/>{text}</g>'
+    )
+    if href:
+        return f'<a href="{href}">{group}</a>'
+    return group
 
 
-def curve(x1, y1, x2, y2, cls=""):
-    m = (x1 + x2) / 2
-    return f'<path class="edge {cls}" d="M{x1},{y1} C{m},{y1} {m},{y2} {x2},{y2}"/>'
+def curve(x1, y1, x2, y2, css_class=""):
+    """A left-to-right S curve from (x1, y1) to (x2, y2)."""
+    middle = (x1 + x2) / 2
+    return f'<path class="edge {css_class}" d="M{x1},{y1} C{middle},{y1} {middle},{y2} {x2},{y2}"/>'
 
 
-def svg(width, height, body, label, cls=""):
-    return (f'<div class="graph {cls}"><svg viewBox="0 0 {width} {height}" style="min-width:{min(width, 720)}px" role="img" aria-label="{label}">'
-            '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
-            f'<path d="M0,0 L10,5 L0,10 z" class="tip"/></marker></defs>{body}</svg></div>')
+def svg(width, height, body, label, css_class=""):
+    """The SVG frame, with the arrowhead marker. On narrow screens it keeps a minimum width and scrolls sideways."""
+    arrow = (
+        '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
+        '<path d="M0,0 L10,5 L0,10 z" class="tip"/></marker></defs>'
+    )
+    return (
+        f'<div class="graph {css_class}">'
+        f'<svg viewBox="0 0 {width} {height}" style="min-width:{min(width, 720)}px" role="img" aria-label="{label}">'
+        f"{arrow}{body}</svg></div>"
+    )
+
+
+def edge_label(changed):
+    """The text above a box: the most important changed variable and its new value, plus '+N' for the others."""
+    if not changed:
+        return "no change"
+    def importance(key):  # lower is more important; variables not in PRIORITY come last
+        if key in PRIORITY:
+            return PRIORITY.index(key)
+        return len(PRIORITY)
+
+    first = sorted(changed, key=importance)[0]
+    new_value = changed[first][1]
+    label = f"{first}: {new_value}"[:30]
+    if len(changed) > 1:
+        label += f" +{len(changed) - 1}"
+    return label
 
 
 def tree(experiments, main_number):
     """experiments: dicts with name, plan, result, verdict, changed. main_number(d) -> short text shown in the box."""
     names = {d["name"] for d in experiments}
-    kids = {}
+    children = {}  # parent name (None for a root) -> child experiments, oldest first
     for d in sorted(experiments, key=lambda d: d["name"]):
-        kids.setdefault(d["plan"]["parent"] if d["plan"]["parent"] in names else None, []).append(d)
-    pos, rows = {}, [0]
+        parent = d["plan"]["parent"] if d["plan"]["parent"] in names else None
+        children.setdefault(parent, []).append(d)
 
-    def place(d, depth):  # leaves take the next row; a parent sits in the middle of its children
-        ys = [place(c, depth + 1) for c in kids.get(d["name"], [])]
-        y = (ys[0] + ys[-1]) / 2 if ys else rows[0]
-        rows[0] += not ys
-        pos[d["name"]] = (depth, y)
-        return y
+    position = {}  # name -> (depth, row)
+    next_free_row = 0
 
-    for root in kids.get(None, []):
+    def place(d, depth):
+        """Leaves take the next free row; a parent sits in the middle of its children. Returns the row."""
+        nonlocal next_free_row
+        child_rows = [place(child, depth + 1) for child in children.get(d["name"], [])]
+        if child_rows:
+            row = (child_rows[0] + child_rows[-1]) / 2
+        else:
+            row = next_free_row
+            next_free_row += 1
+        position[d["name"]] = (depth, row)
+        return row
+
+    for root in children.get(None, []):
         place(root, 0)
-    W, H, COL, ROW = 230, 58, 300, 92
-    xy = {k: (16 + d * COL, 34 + y * ROW) for k, (d, y) in pos.items()}
+
+    BOX_W, BOX_H, COLUMN, ROW = 230, 58, 300, 92
+    xy = {name: (16 + depth * COLUMN, 34 + row * ROW) for name, (depth, row) in position.items()}
     body = ""
     for d in experiments:
-        if d["plan"]["parent"] in xy:
-            (px, py), (x, y) = xy[d["plan"]["parent"]], xy[d["name"]]
-            body += curve(px + W, py + H / 2, x, y + H / 2)
-            keys = sorted(d["changed"], key=lambda k: PRIORITY.index(k) if k in PRIORITY else len(PRIORITY))
-            first = (keys[0], d["changed"][keys[0]]) if keys else None
-            label = f"{first[0]}: {first[1][1]}"[:30] + (f" +{len(d['changed']) - 1}" if len(d["changed"]) > 1 else "") if first else "no change"
-            body += f'<text x="{x + 2}" y="{y - 8}" class="label">{e(label)}</text>'  # the change sits on top of the box it led to
+        parent = d["plan"]["parent"]
+        if parent in xy:
+            parent_x, parent_y = xy[parent]
+            x, y = xy[d["name"]]
+            body += curve(parent_x + BOX_W, parent_y + BOX_H / 2, x, y + BOX_H / 2)
+            # the change sits on top of the box it led to
+            body += f'<text x="{x + 2}" y="{y - 8}" class="label">{escape(edge_label(d["changed"]))}</text>'
     for d in experiments:
         x, y = xy[d["name"]]
-        state = "root" if d["plan"]["parent"] is None and d["result"] else d["verdict"] if d["result"] else None
-        body += box(x, y, W, H, COLOUR[state], [d["name"][16:][:30], main_number(d)], href=f'{d["name"]}.html', dashed=not d["result"],
+        if not d["result"]:
+            state = None
+        elif d["plan"]["parent"] is None:
+            state = "root"
+        else:
+            state = d["verdict"]
+        lines = [d["name"][16:][:30], main_number(d)]
+        body += box(x, y, BOX_W, BOX_H, COLOUR[state], lines, href=f'{d["name"]}.html', dashed=not d["result"],
                     tip=d["plan"].get("question", ""))
-    width = 32 + max((p[0] for p in pos.values()), default=0) * COL + W
-    return svg(width, 50 + rows[0] * ROW - (ROW - H), body, "Experiment tree")
+    deepest = max((depth for depth, _ in position.values()), default=0)
+    width = 32 + deepest * COLUMN + BOX_W
+    height = 50 + next_free_row * ROW - (ROW - BOX_H)
+    return svg(width, height, body, "Experiment tree")
 
 
 def order(nodes, edges):
-    """Left-to-right order that breaks loops sensibly (greedy feedback arc set, Eades et al. 1993): sinks go right, sources go left;
-    inside a loop the most upstream node (most outgoing minus incoming edges, then first in the file) goes first."""
+    """Left-to-right order that breaks loops sensibly (greedy feedback arc set, Eades et al. 1993): sinks go right,
+    sources go left; inside a loop the most upstream node (most outgoing minus incoming edges, then first in the file)
+    goes first. Returns {node: position}."""
+    node_list = list(nodes)
+
+    def incoming(v, among):
+        return sum(a in among for a, b in edges if b == v)
+
+    def outgoing(v, among):
+        return sum(b in among for a, b in edges if a == v)
+
+    def upstream_score(v):
+        return (outgoing(v, nodes) - incoming(v, nodes), -node_list.index(v))
+
     left, right, rest = [], [], list(nodes)
-    ins = lambda v, among: sum(a in among for a, b in edges if b == v)
-    outs = lambda v, among: sum(b in among for a, b in edges if a == v)
     while rest:
-        if sinks := [v for v in rest if not outs(v, rest)]:
+        sinks = [v for v in rest if not outgoing(v, rest)]
+        sources = [v for v in rest if not incoming(v, rest)]
+        if sinks:
             right[:0] = sinks
-        elif sources := [v for v in rest if not ins(v, rest)]:
+        elif sources:
             left += sources
         else:
-            left.append(max(rest, key=lambda v: (outs(v, nodes) - ins(v, nodes), -list(nodes).index(v))))
+            left.append(max(rest, key=upstream_score))
         rest = [v for v in rest if v not in left + right]
     return {v: i for i, v in enumerate(left + right)}
 
 
-def world(graph):
-    nodes, edges = {n["id"]: n for n in graph["nodes"]}, [tuple(x) for x in graph["edges"]]
+def world_layers(nodes, edges, back):
+    """Column of each node: longest path from the sources, ignoring the loop edges (back);
+    then a pure cause moves right before the first thing it affects, so its edge stays short."""
     rank = order(nodes, edges)
-    back = {(a, b) for a, b in edges if rank[a] > rank[b]}  # feedback loops, drawn under the graph
+    forward = [(a, b) for a, b in edges if (a, b) not in back]
     layer = {v: 0 for v in nodes}
-    for v in sorted(nodes, key=rank.get):  # longest path from the sources
-        for a, b in edges:
-            if a == v and (a, b) not in back:
+    for v in sorted(nodes, key=rank.get):
+        for a, b in forward:
+            if a == v:
                 layer[b] = max(layer[b], layer[a] + 1)
-    for v in nodes:  # a pure cause sits right before the first thing it affects, so its edge stays short
-        if not any(b == v and (a, b) not in back for a, b in edges):
-            layer[v] = min([layer[b] - 1 for a, b in edges if a == v and (a, b) not in back] or [0])
+    for v in nodes:
+        has_cause = any(b == v for a, b in forward)
+        if not has_cause:
+            effect_layers = [layer[b] - 1 for a, b in forward if a == v]
+            layer[v] = min(effect_layers or [0])
+    return layer
+
+
+def world_columns(nodes, edges, back, layer):
+    """Nodes per column, top to bottom. Within a column a node sits next to its causes (mean row of its predecessors)
+    to cut crossings; the target of a loop goes to the bottom, next to the loop line."""
     columns = {}
     for v in nodes:
         columns.setdefault(layer[v], []).append(v)
     row = {}
-    for c in sorted(columns):  # within a column, sit next to your causes (mean row of predecessors) to cut crossings
-        columns[c].sort(key=lambda v: (any(b == v for a, b in back),  # a loop's target goes to the bottom, next to the loop line
-                                        sum(row[a] for a, b in edges if b == v and a in row) / max(1, sum(b == v and a in row for a, b in edges))))
-        row |= {v: i for i, v in enumerate(columns[c])}
-    W, H, COL, ROW = 172, 50, 214, 72
-    tall = max(map(len, columns.values()))
-    xy = {v: (16 + c * COL, 40 + (tall - len(vs)) * ROW / 2 + i * ROW) for c, vs in columns.items() for i, v in enumerate(vs)}
-    bottom = 40 + tall * ROW
+    for c in sorted(columns):
+        def sort_key(v):
+            is_loop_target = any(b == v for a, b in back)
+            cause_rows = [row[a] for a, b in edges if b == v and a in row]
+            return (is_loop_target, sum(cause_rows) / max(1, len(cause_rows)))
+
+        columns[c].sort(key=sort_key)
+        for i, v in enumerate(columns[c]):
+            row[v] = i
+    return columns
+
+
+def world(graph):
+    nodes = {n["id"]: n for n in graph["nodes"]}
+    edges = [tuple(x) for x in graph["edges"]]
+    rank = order(nodes, edges)
+    back = {(a, b) for a, b in edges if rank[a] > rank[b]}  # feedback loops, drawn under the graph
+    layer = world_layers(nodes, edges, back)
+    columns = world_columns(nodes, edges, back, layer)
+
+    BOX_W, BOX_H, COLUMN, ROW = 172, 50, 214, 72
+    tallest = max(map(len, columns.values()))
+    xy = {}
+    for c, column in columns.items():
+        offset = (tallest - len(column)) * ROW / 2  # shorter columns are centred
+        for i, v in enumerate(column):
+            xy[v] = (16 + c * COLUMN, 40 + offset + i * ROW)
+    bottom = 40 + tallest * ROW
+
     body = ""
     for a, b in edges:
         (x1, y1), (x2, y2) = xy[a], xy[b]
+        start_mid, end_mid = x1 + BOX_W / 2, x2 + BOX_W / 2
         if (a, b) in back:  # feedback loop: drawn under the graph, right to left
-            body += f'<path class="edge back" d="M{x1 + W / 2},{y1 + H} C{x1 + W / 2},{bottom + 30} {x2 + W / 2},{bottom + 30} {x2 + W / 2},{y2 + H}" marker-end="url(#arrow)"/>'
+            path = (f"M{start_mid},{y1 + BOX_H} C{start_mid},{bottom + 30} {end_mid},{bottom + 30} "
+                    f"{end_mid},{y2 + BOX_H}")
+            body += f'<path class="edge back" d="{path}" marker-end="url(#arrow)"/>'
         elif layer[b] - layer[a] > 1:  # skips a column: arcs over the top instead of hiding behind boxes
-            body += f'<path class="edge" d="M{x1 + W / 2},{y1} C{x1 + W / 2},{-30} {x2 + W / 2},{-30} {x2 + W / 2},{y2}" marker-end="url(#arrow)"/>'
+            path = f"M{start_mid},{y1} C{start_mid},{-30} {end_mid},{-30} {end_mid},{y2}"
+            body += f'<path class="edge" d="{path}" marker-end="url(#arrow)"/>'
         else:
-            body += curve(x1 + W, y1 + H / 2, x2, y2 + H / 2).replace("/>", ' marker-end="url(#arrow)"/>')
+            line = curve(x1 + BOX_W, y1 + BOX_H / 2, x2, y2 + BOX_H / 2)
+            body += line.replace("/>", ' marker-end="url(#arrow)"/>')
     for v, n in nodes.items():
-        body += box(*xy[v], W, H, SOURCE.get(n["source"], "idle"), [n["label"]], dashed=n["status"] != "implemented", tip=n.get("note", ""))
-    return svg(32 + max(columns) * COL + W, bottom + 40, body, "World model graph", "world")
+        x, y = xy[v]
+        body += box(x, y, BOX_W, BOX_H, SOURCE.get(n["source"], "idle"), [n["label"]],
+                    dashed=n["status"] != "implemented", tip=n.get("note", ""))
+    width = 32 + max(columns) * COLUMN + BOX_W
+    return svg(width, bottom + 40, body, "World model graph", "world")
