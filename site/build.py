@@ -4,7 +4,8 @@ Input: experiments/*/plan.json (+ result.json, prompts.json, ABSTRACT.md, error.
 data/datasets.json, model/world/graph.json.
 Output: site/cikti/: index.html (home with the experiment tree), one page per experiment tab, methods, data, world,
 search.json.
-Run: .venv/bin/python site/build.py   (previews: site/build.py <experiments folder> <output folder>)."""
+Publish (build + vim export, as root): sh site/publish.sh
+Build only: .venv/bin/python site/build.py   (previews: site/build.py <experiments folder> <output folder>)."""
 import json
 import pathlib
 import shutil

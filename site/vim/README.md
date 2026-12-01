@@ -10,6 +10,6 @@ How it is kept safe (Tuna: "nobody may get write access to the server"):
 - Limits: 512 MB memory, 64 processes, one CPU, 3 sessions at a time; an idle session closes after 30 minutes.
 - So a shell opened from vim (`:!sh`) is still inside the same box.
 
-Files: `talp-vim.service` (ttyd + sandbox), `talp-vim-proxy.socket` and `talp-vim-proxy.service` (the door), `open.sh` (runs per connection, checks the experiment name), `vimrc`, `export.sh` (copies each experiment's code; run as root after a new experiment), `install.sh` (one-time setup).
+Files: `talp-vim.service` (ttyd + sandbox), `talp-vim-proxy.socket` and `talp-vim-proxy.service` (the door), `open.sh` (runs per connection, checks the experiment name), `vimrc`, `export.sh` (copies each experiment's code; run by `site/publish.sh` after every site build), `install.sh` (one-time setup).
 
 Check: `systemd-analyze security talp-vim.service`; from inside vim, `:!touch /code/x` must fail.
