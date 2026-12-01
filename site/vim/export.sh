@@ -10,8 +10,10 @@ copy() {  # copy <name> <commit>
     rm -rf "$out/code/$1" && mkdir -p "$out/code/$1"
     git -C "$repo" archive "$2" | tar -x -C "$out/code/$1"
 }
-rm -rf "$out/code"   # start clean so removed or renamed experiments do not linger
 mkdir -p "$out/code" "$out/etc"
+# Start clean so removed or renamed experiments do not linger. Empty the folder, never delete it:
+# the running vim service has this folder mounted, and a re-created folder would look empty to it.
+find "$out/code" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 copy dev dev
 for d in "$repo"/experiments/*/; do
     [ -d "$d" ] || continue
