@@ -24,16 +24,16 @@ def docstring(metin):
 
 
 def ozet(d, onceki):
-    s, degisen = d["sonuc"], {p for p, _ in PARCALAR[:4] if not onceki or d[p] != onceki[p]}
+    s, degisen = d["sonuc"], {p for p, _ in PARCALAR[:4] if onceki and d[p] != onceki[p]}
     puan = lambda x: (x["sonuc"] or {}).get("puan_kisileri")
-    degisen |= {"puan"} if not onceki or puan(d) != puan(onceki) else set()
+    degisen |= {"puan"} if onceki and puan(d) != puan(onceki) else set()
     notlar = ([f"Bu deneyde anket cevapları kullanıldı. Anket 2022 sonunda, kesimden (1 Tem 2022) sonra dolduruldu; gelir, hane ve sipariş sıklığı gibi cevaplar tahmin dönemini de kapsıyor."]
               if d["persona"] in DEMOGRAFI else []) + (["Puan tüm kişilerde (açık/test bölmesinden önceki deney)."]
                                                        if s and s.get("puan_kisileri") != "test" else [])
     akis = "".join(f'<li class="{"on" if p in degisen else ""}"><b>{ad}</b><small>{e(str(len(d[p])) + " kısıt" if p == "kisitlar" else d.get(p) or ("test kişileri" if s and s.get("puan_kisileri") == "test" else "tüm kişiler"))}</small></li>'
                    for p, ad in PARCALAR)
     g = f'<section class="panel md">{cevir(d["ozet"])}</section>' if d["ozet"] else '<p class="note"><span class="dot warn"></span> Özet bekliyor.</p>'
-    g += "".join(f'<p class="note"><span class="dot warn"></span> {x}</p>' for x in notlar) + f'<section class="panel"><ol class="flow">{akis}</ol><p class="note">Mavi: önceki deneye göre değişen parça.</p></section>'
+    g += "".join(f'<p class="note"><span class="dot warn"></span> {x}</p>' for x in notlar) + f'<section class="panel"><ol class="flow">{akis}</ol><p class="note">Mavi = bu deneyde değişen parça (bir önceki deneye göre; ilk deneyde hiçbiri).</p></section>'
     if not s:
         return g + f'<section class="panel"><h2>Koşu hata verdi</h2><pre>{e(d.get("hata", "sonuc.json yok"))}</pre></section>'
     f = s["sabite_gore_fark"]["brier"]
