@@ -4,7 +4,7 @@
 
 ## Amaç
 
-ABD e-ticaret müşterisini gerçek veriyle simüle eden **en basit çalışan sistemi** kurmak, sonra onu sürüm sürüm büyütmek. Tuna her sürümü https://talp.tunapro.xyz/ adresinde görecek. Yan amaç: her katmanda neyin zor olduğunu yaşayarak öğrenmek ve `ZORLUKLAR.md` dosyalarına yazmak.
+ABD e-ticaret müşterisini gerçek veriyle simüle eden **en basit çalışan sistemi** kurmak, sonra onu deney deney büyütmek. Tuna her deneyi https://talp.tunapro.xyz/ adresinde görecek. Yan amaç: her katmanda neyin zor olduğunu yaşayarak öğrenmek ve `ZORLUKLAR.md` dosyalarına yazmak.
 
 ## Gall yasası (Tuna'nın kesin isteği)
 
@@ -26,14 +26,14 @@ ABD e-ticaret müşterisini gerçek veriyle simüle eden **en basit çalışan s
 
 ```
 /srv/omega/sim/
-  kos.py                      uçtan uca tek koşu; bir sürüm üretir      (omega-verification)
+  kos.py                      uçtan uca tek koşu; bir deney üretir      (omega-verification)
   data/<veri-adi>/            her veri seti kendi klasöründe             (omega-data)
   model/persona/<yontem>/     persona yazım yöntemleri                   (omega-model)
   model/tahminci/<yontem>/    tahmin yapan şey: sabit, lightgbm, llm...  (omega-model)
   model/dunya/                dünya modeli: iş kısıtları                 (omega-model)
   model/ileri/                base model enjeksiyonu, attention steering (omega-model, ana hattan ayrı)
   verification/               puanlama ve istatistik                     (omega-verification)
-  surumler/vNNN-<ad>/         her koşunun kaydı                          (kos.py yazar)
+  deneyler/<tarih>-<ad>/      her koşunun kaydı                          (kos.py yazar)
   site/                       talp.tunapro.xyz üreteci                   (omega-verification)
 ```
 
@@ -49,21 +49,30 @@ ABD e-ticaret müşterisini gerçek veriyle simüle eden **en basit çalışan s
 
 Tek dürüstlük kuralı: tahmin kodu `hedef`i görmez. Her sonuç sabit tahminle yan yana raporlanır.
 
-**Kesim ve bölme (omega-main kararı, 1 Ara):** Kesim 2022-07-01, hedef dönem 84 gün; `yukle(kesim=None)` tek isteğe bağlı argüman alır (şok sürümü başka kesimle çağırır). `kisiler['bolum']` iki değer alır: `acik` ve `test` (kişi kimliğine göre sabit, yarı yarı). Eğitim, ayar ve prompt denemesi yalnız `acik` kişilerde; sürüm puanı yalnız `test` kişilerde raporlanır. Deneme koşuları `kos.py` ile yapılmaz (sürüm numarası yakar).
+**Kesim ve bölme (omega-main kararı, 1 Ara):** Kesim 2022-07-01, hedef dönem 84 gün; `yukle(kesim=None)` tek isteğe bağlı argüman alır (şok deneyi başka kesimle çağırır). `kisiler['bolum']` iki değer alır: `acik` ve `test` (kişi kimliğine göre sabit, yarı yarı). Eğitim, ayar ve prompt denemesi yalnız `acik` kişilerde; deney puanı yalnız `test` kişilerde raporlanır. Deneme koşuları `kos.py` ile yapılmaz (kalıcı deney kaydı yazar).
 
-## Sürüm
+## Deney (eski adıyla sürüm)
 
-Bir sürüm = bir uçtan uca koşu. `kos.py` şunu yazar: `surumler/vNNN-<ad>/surum.json` (ad, tarih, veri, persona yöntemi, tahminci, dünya kısıtları, bir cümleyle ne değişti, git commit) + `sonuc.json` + grafikler. Site bu klasörlerden üretilir. Sürüm numarası hiç yeniden kullanılmaz; başarısız sürüm de kayıt olarak kalır.
+Bir deney = bir uçtan uca koşu. **Ad tarihe göre verilir:** `deneyler/YYYY-AA-GG-SSDD-<kisa-ad>/` (ör. `2026-12-01-2324-sabit`). Numara yok; sıralama tarihten gelir. Başarısız deney de kayıt olarak kalır.
 
-Beklenen ilk sıra (değişebilir): v001 sabit tahmin → v002 LightGBM → v003 LLM, persona yok → v004 LLM + demografi → v005 LLM + geçmiş özeti → sonra Tuna'nın beebench/edsl yöntemleri, dünya kısıtları, ileri yöntemler.
+`kos.py` şunu yazar: `deney.json` (ad, tarih, veri, persona yöntemi, tahminci, dünya kısıtları, git commit) + `sonuc.json` + grafik verisi + LLM kullandıysa birkaç örnek prompt ve cevap.
+
+Koşudan sonra deneyi koşan agent o klasöre **`OZET.md`** yazar (elle, 3–5 cümle, jargonsuz): ne soruldu, ne yapıldı, ne çıktı, bu ne anlama geliyor. Site her deney sayfasının tepesinde bunu gösterir. Özeti olmayan deney sitede "özet bekliyor" diye görünür.
+
+Beklenen ilk sıra (değişebilir): sabit tahmin → LightGBM → LLM, persona yok → LLM + demografi → LLM + geçmiş özeti → sonra Tuna'nın beebench/edsl yöntemleri, dünya kısıtları, ileri yöntemler.
 
 ## Katman notları
 
 - **Veri (omega-data):** En çok atıf alan insan simülasyonu makalelerinin kullandığı veri setleriyle başla (hangileri, diskte hangisi var: `/mnt/depo1/omega/research-datasets/`). İlk sürüm için ABD e-ticaret verisi gerekir; varsayılan Open E-Commerce 1.0 (Berke ve ark. 2024, Amazon alımları 2018–2022, ~5 bin kişi, demografili). Her veri seti kendi klasöründe, küçük bir `yukle.py` ile.
 - **Model (omega-model):** Önce `taban` persona (boş) ve `sabit` tahminci. Sonra LightGBM/XGBoost (LLM olmayan istatistiksel model de birinci sınıf yöntemdir). Sonra LLM. Tuna'nın beebench ve edsl'de kullandığı persona yöntemleri (`/srv/omega/edsl/`, `/srv/omega/DURUM.md`: baseline, demographic, gss, big5, schwartz, gps, anthology, twin2k, homo_silicus) burada da ayrı klasörler olarak yer alacak. **Paralel iz** (`model/ileri/`): base modele persona enjeksiyonu ve attention steering; ana hat bunları beklemez.
 - **Dünya modeli (omega-model):** Persona kararının dışındaki deterministik kısım. İş çevresindeki kısıtlar açıkça yazılı ve sitede görünür olmalı: stok, kargo kapasitesi, bütçe, fiyat tabanı, iade gibi. Hangisi veriden geliyor, hangisi varsayım, belli olsun.
-- **Doğrulama (omega-verification):** Kasma. Bulunan e-ticaret verisine dayalı en basit istatistik: birey düzeyi (doğruluk, Brier), nüfus düzeyi (kategori payı hatası), güven aralığı, sabit tahminle karşılaştırma. Ek olarak `kos.py`, sürüm kaydı ve site.
-- **Site (omega-verification):** https://talp.tunapro.xyz/ (vhost'u omega-main istiyor; kök `/srv/omega/sim/site/cikti`). Solda sürüm listesi (her sürüm: ad, tarih, kullanılan yöntemler). Ana alanda seçili sürüm: hangi yöntemler kullanıldı, kod nasıl çalışıyor (gerçek kod dosyaları kısa açıklamayla), deney nasıl geçti, dünya kısıtları. **Yazıdan çok grafik.** Statik HTML, sürüm başına bir sayfa; `site-yap` skill'inin stil kuralları ve `site-kontrol` ile ekran görüntüsü kontrolü. Talp hakkındaki tahminler siteye konmaz.
+- **Doğrulama (omega-verification):** Kasma. Bulunan e-ticaret verisine dayalı en basit istatistik: birey düzeyi (doğruluk, Brier), nüfus düzeyi (kategori payı hatası), güven aralığı, sabit tahminle karşılaştırma. Ek olarak `kos.py`, deney kaydı ve site.
+- **Site (omega-verification):** https://talp.tunapro.xyz/ (kök `/srv/omega/sim/site/cikti`). Statik HTML, JS yok; sekme = ayrı sayfa. `site-yap` stil kuralları, yayından önce `site-kontrol` ile masaüstü + mobil ekran görüntüsüne bakılır. Talp hakkındaki tahminler siteye konmaz.
+  - **Ana başlık (her sayfada):** Deneyler · Yöntemler (persona yöntemleri ve tahminciler, her biri bir paragraf + kodu) · Veri · Dünya modeli (kısıtlar; hangisi veriden, hangisi varsayım) · Zorluklar (üç `ZORLUKLAR.md`).
+  - **Deney başlığı (deney sayfalarında):** deney adı + sekmeler: Özet · Sonuçlar · Kod · (LLM varsa) Prompt. Solda tarihe göre gruplanmış deney listesi.
+  - **Özet sekmesi:** en üstte `OZET.md`, sonra akış şeridi (mavi = önceki deneye göre değişen parça), dört ana sayı.
+  - **Sonuçlar sekmesi, yazıdan çok grafik.** Her grafiğin altında tek cümle "nasıl okunur". En az: (1) *bir kişi üzerinden örnek*: bir test kişisinin son alımları → soru → modelin verdiği olasılık → gerçekte ne oldu; (2) *kime göndersem*: modelin en yüksek olasılık verdiği %10'luk dilimde gerçek alım oranı, taban oranla yan yana (iş açısından okunur ölçüt); (3) deneyler arası karşılaştırma, sabit tahmin referans çizgisiyle; (4) kategori başına tahmin ve gerçek; (5) kalibrasyon.
+  - **Kod sekmesi:** o deneyde çalışan dosyalar, kısa açıklamayla, deneyin commit'indeki haliyle.
 
 ## Çalışma kuralları
 
