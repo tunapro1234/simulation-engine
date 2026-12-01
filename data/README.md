@@ -1,11 +1,11 @@
 # data
 
-Her veri seti kendi klasöründe, küçük bir `yukle.py` ile. Ham dosyalar `ham/` altında, depoya girmez.
+Each dataset lives in its own folder with a small `yukle.py` (loader). Raw files sit under `ham/` and are not committed.
 
-| klasör | veri | durum |
+| folder | data | status |
 |---|---|---|
-| open-ecommerce | Open E-Commerce 1.0, Amazon alımları 2018-2022 | hazır (4.521 kişi x 20 kategori, 84 gün) |
+| open-ecommerce | Open E-Commerce 1.0, Amazon purchases 2018-2022 | ready (4,521 people × 20 categories, 84 days) |
 
-Makalelerin kullandığı veri setleri ve diskteki durumları: [VERILER.md](VERILER.md)
+Datasets used by the main human-simulation papers, and which ones we have on disk: [VERILER.md](VERILER.md)
 
-Takılınan yerler: [ZORLUKLAR.md](ZORLUKLAR.md)
+What was hard: [ZORLUKLAR.md](ZORLUKLAR.md)

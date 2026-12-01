@@ -1,44 +1,44 @@
 # Open E-Commerce 1.0
 
-5.027 ABD'li Amazon müşterisi, 2018-2022 arasındaki alımlarını kendi hesaplarından indirip araştırmacılara verdi; yanında kısa bir anket doldurdu (Berke ve ark. 2024, Harvard Dataverse, açık lisans CC0).
+5,027 US Amazon customers downloaded their 2018-2022 purchase history from their own accounts, gave it to researchers, and filled in a short survey (Berke et al. 2024, Harvard Dataverse, CC0 license).
 
-## Soru
+## The question
 
-Bir kişi, 1 Temmuz 2022'den sonraki 12 haftada (22 Eylül'e kadar) şu 20 kategorinin her birinden alışveriş yaptı mı? Model yalnız 1 Temmuz öncesini görür.
+Did this person buy from each of 20 categories in the 12 weeks after 1 July 2022 (up to 22 September)? The model only sees what happened before 1 July.
 
-## Sayılar
+## Numbers
 
 | | |
 |---|---|
-| kişi | 4.521 (yarısı `acik`: ayar ve eğitim; yarısı `test`: puan) |
-| geçmiş | 1,45 milyon alım, Ocak 2018 - Haziran 2022 |
-| soru | 4.521 kişi × 20 kategori = 90.420 evet/hayır |
-| evet oranı | %11 |
-| kategori | en yaygın 20: kitap, tişört, kablo, telefon kılıfı, gıda takviyesi, pantolon, ayakkabı ... |
+| people | 4,521 (half `acik`/open: tuning and training; half `test`: scoring) |
+| history | 1.45 million purchases, January 2018 - June 2022 |
+| questions | 4,521 people × 20 categories = 90,420 yes/no |
+| share of yes | 11% |
+| categories | the 20 most common: books, shirts, cables, phone cases, supplements, pants, shoes ... |
 
-## Neler var
+## What is in it
 
-- **Alım:** tarih, ürün adı, kategori, birim fiyat, adet, teslimat eyaleti.
-- **Anket:** yaş dilimi, cinsiyet, ırk, eğitim, hane geliri, eyalet, hane büyüklüğü, hesabı kaç kişi kullanıyor, Amazon sıklığı, sigara/alkol/esrar, diyabet, tekerlekli sandalye, 2021'deki hayat değişiklikleri.
-- **Takvim:** Prime Day, Black Friday, COVID acil durum ilanı (12 tarih, her biri kaynaklı).
+- **Purchases:** date, product title, category, unit price, quantity, shipping state.
+- **Survey:** age band, gender, race, education, household income, state, household size, how many people share the account, how often they order, smoking/alcohol/marijuana, diabetes, wheelchair use, life changes in 2021.
+- **Calendar:** Prime Day, Black Friday, COVID emergency declaration (12 dates, each with a source).
 
-## Neler yok
+## What is not in it
 
-- İade, sepete ekleyip almama, gezinme, arama: yalnız tamamlanmış alımlar var.
-- Fiyatın o günkü piyasa fiyatı, indirim, stok.
-- Hesabı birden çok kişi kullanıyorsa alımı kimin yaptığı.
-- Kişinin verisini hangi gün indirdiği.
+- Returns, abandoned carts, browsing, search: only completed purchases.
+- The market price on the day, discounts, stock.
+- Who in a shared account made the purchase.
+- The day each person exported their data.
 
-## Dikkat
+## Watch out
 
-- **Anket kesimden sonra dolduruldu** (Kasım 2022 - Mart 2023). Gelir, eyalet, hane büyüklüğü, Amazon sıklığı gibi cevaplar 2022 sonunu anlatır, Temmuz'u değil. Değişmez sayılabilenler: ırk, Hispanik köken, cinsiyet, cinsel yönelim.
-- **Kişi seçimi:** yalnız 22 Eylül 2022'den sonra da alımı görünen kişiler alındı; yoksa "almadı" ile "verisini erken indirdi" ayırt edilemez. Bu yüzden örnek, alışverişi süren kişilere kayık.
-- **Örneklem:** çevrimiçi panelden; genç ağırlıklı (%60'ı 25-44 yaş, %3'ü 65+). ABD nüfusuna göre ağırlık henüz yok.
+- **The survey was filled in after the cutoff** (November 2022 - March 2023). Income, state, household size and order frequency describe late 2022, not July. Fields that can be treated as fixed: race, Hispanic origin, gender, sexual orientation.
+- **Who is included:** only people with a purchase after 22 September 2022; otherwise "did not buy" and "exported early" look the same. So the sample leans toward people who kept shopping.
+- **Sample:** from an online panel; skews young (60% aged 25-44, 3% aged 65+). No weighting to the US population yet.
 
 ---
 
-## Teknik
+## Technical
 
-`yukle(kesim=None)` sözlük döndürür: `kisiler` (kisi, anketin 22 ham `Q-*` sütunu, bolum), `gecmis` (kisi, tarih, kategori, baslik, fiyat, adet), `hedef` (kisi, kategori, aldi), `olaylar` (tarih, olay, kaynak), `kategoriler`, `kesim`, `donem_gun`. Seçimler `yukle.py` başındaki sabitlerde. `bolum`: kişi kimliğinin md5 özetinin ilk baytı tekse test; kesim değişse de aynı kalır. Kategorisi boş alımlar (%5) atılır.
+`yukle(kesim=None)` returns a dict: `kisiler` (people: kisi, the 22 raw `Q-*` survey columns, bolum), `gecmis` (history: kisi, tarih, kategori, baslik, fiyat, adet), `hedef` (target: kisi, kategori, aldi), `olaylar` (events: tarih, olay, kaynak), `kategoriler`, `kesim` (cutoff), `donem_gun` (window length in days). The choices are constants at the top of `yukle.py`. `bolum` (split): `test` if the first byte of the md5 of the person id is odd; it stays the same when the cutoff changes. Purchases with no category (5%) are dropped.
 
-Ham dosyalar `ham/` altında, depoya girmez. İndirme `https://dataverse.harvard.edu/api/access/datafile/<id>?format=original` (alımlar 7616235, md5 3549d72735b1211ab009ff0177b94bd9; anket 7616231, md5 8340a44a5691c3763702683155cb5cc7; alan açıklamaları 7616233). doi:10.7910/DVN/YGLYDY.
+Raw files are under `ham/` and not committed. Download: `https://dataverse.harvard.edu/api/access/datafile/<id>?format=original` (purchases 7616235, md5 3549d72735b1211ab009ff0177b94bd9; survey 7616231, md5 8340a44a5691c3763702683155cb5cc7; field descriptions 7616233). doi:10.7910/DVN/YGLYDY.
