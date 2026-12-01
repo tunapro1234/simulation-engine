@@ -1,0 +1,11 @@
+{
+ "ad": "2026-12-01-2348-lightgbm",
+ "tarih": "2026-12-01T23:48:20",
+ "veri": "open-ecommerce",
+ "persona": "taban",
+ "tahminci": "lightgbm",
+ "kisitlar": {},
+ "degisen": "LightGBM ilk resmi deney: geçmiş alımlardan öğrenen model, yalnız açık kişilerle eğitildi, tüm test kişilerinde puanlandı.",
+ "n_test": null,
+ "commit": "f017e7c"
+}

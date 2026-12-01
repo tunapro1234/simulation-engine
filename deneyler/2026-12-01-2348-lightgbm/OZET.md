@@ -1,0 +1,3 @@
+Soru aynı: test kişisi önümüzdeki 12 haftada her kategoriden bir şey alacak mı? Bu kez kişinin kendi geçmişine bakan bir model denendi: LightGBM, açık kişilerin bir önceki 12 haftasından "kim neyi yeniden alıyor" kalıbını öğrendi; test kişilerine hiç dokunmadı.
+
+Sonuç: Brier 0,083, sabit tahminden (0,100) açıkça iyi; aradaki farkın güven aralığı sıfırı içermiyor. Kategori payı hatası 0,037'den 0,010'a indi. En işe yarar sayı: modelin en olası gördüğü %10 kişi × kategoride gerçek alım oranı %43, herkeste %11; yani geçmişe bakmak hedeflemeyi yaklaşık dört kat isabetli yapıyor. LLM deneylerinin geçmesi gereken çıta bu.

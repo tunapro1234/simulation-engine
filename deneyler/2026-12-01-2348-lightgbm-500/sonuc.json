@@ -1,0 +1,352 @@
+{
+ "n_kisi": 500,
+ "n_kategori": 20,
+ "alim_orani": 0.1136,
+ "brier": {
+  "deger": 0.08164322744769484,
+  "alt": 0.07528377589054489,
+  "ust": 0.08788999901221348
+ },
+ "dogruluk": {
+  "deger": 0.8952,
+  "alt": 0.8855975,
+  "ust": 0.9046
+ },
+ "pay_hatasi": {
+  "deger": 0.012232109813773586,
+  "alt": 0.010922429319907296,
+  "ust": 0.019857585131515698
+ },
+ "sabit": {
+  "brier": {
+   "deger": 0.10073794763070171,
+   "alt": 0.09201051943226828,
+   "ust": 0.10962059123383487
+  },
+  "dogruluk": {
+   "deger": 0.8864,
+   "alt": 0.8750975,
+   "ust": 0.897505
+  },
+  "pay_hatasi": {
+   "deger": 0.03610496083550909,
+   "alt": 0.03230000000000001,
+   "ust": 0.043112049608354984
+  }
+ },
+ "sabite_gore_fark": {
+  "brier": {
+   "deger": -0.01909472018300687,
+   "alt": -0.02296670082139322,
+   "ust": -0.015556318309585862
+  },
+  "dogruluk": {
+   "deger": 0.00880000000000003,
+   "alt": 0.0047000000000000375,
+   "ust": 0.0131
+  },
+  "pay_hatasi": {
+   "deger": -0.023872851021735503,
+   "alt": -0.02901690266110694,
+   "ust": -0.016143663749958875
+  }
+ },
+ "grafik": {
+  "ilk_onda": {
+   "model": 0.458,
+   "taban": 0.1136
+  },
+  "kategori": [
+   {
+    "kategori": "ABIS_BOOK",
+    "tahmin": 0.2525482409679962,
+    "gercek": 0.272
+   },
+   {
+    "kategori": "BATTERY",
+    "tahmin": 0.0951058334671542,
+    "gercek": 0.114
+   },
+   {
+    "kategori": "BEAUTY",
+    "tahmin": 0.08912621033908796,
+    "gercek": 0.092
+   },
+   {
+    "kategori": "CELLULAR_PHONE_CASE",
+    "tahmin": 0.12689289479403199,
+    "gercek": 0.116
+   },
+   {
+    "kategori": "CHARGING_ADAPTER",
+    "tahmin": 0.08502823601112536,
+    "gercek": 0.092
+   },
+   {
+    "kategori": "DRINKING_CUP",
+    "tahmin": 0.0594734489946751,
+    "gercek": 0.042
+   },
+   {
+    "kategori": "ELECTRONIC_CABLE",
+    "tahmin": 0.15538587330578216,
+    "gercek": 0.132
+   },
+   {
+    "kategori": "GIFT_CARD",
+    "tahmin": 0.08452813226996463,
+    "gercek": 0.08
+   },
+   {
+    "kategori": "HEADPHONES",
+    "tahmin": 0.09680809220061483,
+    "gercek": 0.116
+   },
+   {
+    "kategori": "HEALTH_PERSONAL_CARE",
+    "tahmin": 0.15002505002080893,
+    "gercek": 0.162
+   },
+   {
+    "kategori": "HOME",
+    "tahmin": 0.059904572406851334,
+    "gercek": 0.064
+   },
+   {
+    "kategori": "NUTRITIONAL_SUPPLEMENT",
+    "tahmin": 0.16639643214403166,
+    "gercek": 0.176
+   },
+   {
+    "kategori": "PANTS",
+    "tahmin": 0.11261502744162584,
+    "gercek": 0.102
+   },
+   {
+    "kategori": "PORTABLE_ELECTRONIC_DEVICE_COVER",
+    "tahmin": 0.05838846113958826,
+    "gercek": 0.064
+   },
+   {
+    "kategori": "SCREEN_PROTECTOR",
+    "tahmin": 0.08052532829093446,
+    "gercek": 0.088
+   },
+   {
+    "kategori": "SHIRT",
+    "tahmin": 0.1801903232584262,
+    "gercek": 0.166
+   },
+   {
+    "kategori": "SHOES",
+    "tahmin": 0.10775047341280088,
+    "gercek": 0.1
+   },
+   {
+    "kategori": "SKIN_MOISTURIZER",
+    "tahmin": 0.12473162325835095,
+    "gercek": 0.136
+   },
+   {
+    "kategori": "SOCKS",
+    "tahmin": 0.09566234506688624,
+    "gercek": 0.074
+   },
+   {
+    "kategori": "TOYS_AND_GAMES",
+    "tahmin": 0.06726824202217711,
+    "gercek": 0.084
+   }
+  ],
+  "kalibrasyon": [
+   {
+    "tahmin": 0.04398995576175679,
+    "gercek": 0.03905399097557181,
+    "n": 6427
+   },
+   {
+    "tahmin": 0.14019201531327924,
+    "gercek": 0.1466861598440546,
+    "n": 2052
+   },
+   {
+    "tahmin": 0.24087394081988223,
+    "gercek": 0.2660427807486631,
+    "n": 748
+   },
+   {
+    "tahmin": 0.34423709373165856,
+    "gercek": 0.36363636363636365,
+    "n": 308
+   },
+   {
+    "tahmin": 0.44907503014352834,
+    "gercek": 0.48186528497409326,
+    "n": 193
+   },
+   {
+    "tahmin": 0.5459167871782976,
+    "gercek": 0.5655737704918032,
+    "n": 122
+   },
+   {
+    "tahmin": 0.642772944236815,
+    "gercek": 0.6363636363636364,
+    "n": 55
+   },
+   {
+    "tahmin": 0.7536327234196609,
+    "gercek": 0.7906976744186046,
+    "n": 43
+   },
+   {
+    "tahmin": 0.8521914501355636,
+    "gercek": 0.7307692307692307,
+    "n": 26
+   },
+   {
+    "tahmin": 0.9381615808894843,
+    "gercek": 0.8846153846153846,
+    "n": 26
+   }
+  ]
+ },
+ "puan_kisileri": "test-500",
+ "ornek_kisi": {
+  "son_alimlar": [
+   {
+    "tarih": "2022-06-25",
+    "kategori": "VITAMIN",
+    "fiyat": 21.99,
+    "baslik": "Quercetin 1000mg Per Serving - 120 Veggie Capsul"
+   },
+   {
+    "tarih": "2022-06-25",
+    "kategori": "TEA",
+    "fiyat": 13.78,
+    "baslik": "Twinings Irish Breakfast Black Tea, 100 Individu"
+   },
+   {
+    "tarih": "2022-06-25",
+    "kategori": "TOILET_PAPER",
+    "fiyat": 21.99,
+    "baslik": "Amazon Basics 2-Ply Toilet Paper, 6 Rolls (Pack "
+   },
+   {
+    "tarih": "2022-06-26",
+    "kategori": "HOME_MIRROR",
+    "fiyat": 5.0,
+    "baslik": "Diane TV Mirror – Handheld Vanity Mirror with Ha"
+   },
+   {
+    "tarih": "2022-06-26",
+    "kategori": "NUTRITIONAL_SUPPLEMENT",
+    "fiyat": 24.98,
+    "baslik": "Vital Proteins Collagen Peptides Powder, 9.33 oz"
+   }
+  ],
+  "soru": "01.07.2022 sonrasındaki 84 günde bu kategoriden en az bir şey alacak mı?",
+  "kategoriler": [
+   {
+    "kategori": "ABIS_BOOK",
+    "olasilik": 0.5742576639219311,
+    "aldi": 1
+   },
+   {
+    "kategori": "NUTRITIONAL_SUPPLEMENT",
+    "olasilik": 0.5132312137447423,
+    "aldi": 0
+   },
+   {
+    "kategori": "HEALTH_PERSONAL_CARE",
+    "olasilik": 0.4351389530842686,
+    "aldi": 0
+   },
+   {
+    "kategori": "SKIN_MOISTURIZER",
+    "olasilik": 0.3336249131986126,
+    "aldi": 1
+   },
+   {
+    "kategori": "PANTS",
+    "olasilik": 0.300639372897089,
+    "aldi": 1
+   },
+   {
+    "kategori": "SHIRT",
+    "olasilik": 0.24830829496404647,
+    "aldi": 1
+   },
+   {
+    "kategori": "BEAUTY",
+    "olasilik": 0.22771084620177612,
+    "aldi": 0
+   },
+   {
+    "kategori": "ELECTRONIC_CABLE",
+    "olasilik": 0.21488754356455247,
+    "aldi": 0
+   },
+   {
+    "kategori": "BATTERY",
+    "olasilik": 0.2030802532316419,
+    "aldi": 0
+   },
+   {
+    "kategori": "SOCKS",
+    "olasilik": 0.19021100333674934,
+    "aldi": 0
+   },
+   {
+    "kategori": "CHARGING_ADAPTER",
+    "olasilik": 0.1374115863294873,
+    "aldi": 1
+   },
+   {
+    "kategori": "HOME",
+    "olasilik": 0.125757289048942,
+    "aldi": 0
+   },
+   {
+    "kategori": "GIFT_CARD",
+    "olasilik": 0.11807234630576875,
+    "aldi": 0
+   },
+   {
+    "kategori": "HEADPHONES",
+    "olasilik": 0.11582550575426005,
+    "aldi": 0
+   },
+   {
+    "kategori": "SHOES",
+    "olasilik": 0.09518554441842574,
+    "aldi": 0
+   },
+   {
+    "kategori": "SCREEN_PROTECTOR",
+    "olasilik": 0.0867974599577392,
+    "aldi": 0
+   },
+   {
+    "kategori": "CELLULAR_PHONE_CASE",
+    "olasilik": 0.0712332027180801,
+    "aldi": 0
+   },
+   {
+    "kategori": "TOYS_AND_GAMES",
+    "olasilik": 0.04339639365378142,
+    "aldi": 0
+   },
+   {
+    "kategori": "DRINKING_CUP",
+    "olasilik": 0.03386252062668339,
+    "aldi": 0
+   },
+   {
+    "kategori": "PORTABLE_ELECTRONIC_DEVICE_COVER",
+    "olasilik": 0.03386252062668339,
+    "aldi": 0
+   }
+  ]
+ }
+}

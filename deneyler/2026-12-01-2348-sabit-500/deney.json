@@ -1,0 +1,11 @@
+{
+ "ad": "2026-12-01-2348-sabit-500",
+ "tarih": "2026-12-01T23:48:27",
+ "veri": "open-ecommerce",
+ "persona": "taban",
+ "tahminci": "sabit",
+ "kisitlar": {},
+ "degisen": "Sabit tahmin, LLM deneyleriyle aynı 500 test kişisinde (kimliğe göre sıralı ilk 500).",
+ "n_test": 500,
+ "commit": "f017e7c"
+}

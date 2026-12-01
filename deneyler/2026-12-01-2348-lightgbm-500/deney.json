@@ -1,0 +1,11 @@
+{
+ "ad": "2026-12-01-2348-lightgbm-500",
+ "tarih": "2026-12-01T23:48:32",
+ "veri": "open-ecommerce",
+ "persona": "taban",
+ "tahminci": "lightgbm",
+ "kisitlar": {},
+ "degisen": "LightGBM, LLM deneyleriyle aynı 500 test kişisinde.",
+ "n_test": 500,
+ "commit": "f017e7c"
+}
