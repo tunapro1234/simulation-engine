@@ -14,19 +14,32 @@ Kaynak: Harvard Dataverse, doi:10.7910/DVN/YGLYDY (sürüm 1.0). Ham dosyalar `h
 
 ## yukle() ne verir
 
-Soru: bu kişi 1 Tem 2022 - 31 Ara 2022 arasında bu kategoriden en az bir şey aldı mı?
+Soru: bu kişi 1 Tem 2022'den sonraki 84 günde (22 Eyl 2022'ye kadar) bu kategoriden en az bir şey aldı mı?
 
-| anahtar | satır | sütunlar |
+| anahtar | boyut | içerik |
 |---|---|---|
-| kisiler | 2.152 | kisi, yas, cinsiyet, egitim, gelir, irk, hispanik, eyalet, hane, siklik |
-| gecmis | 731.149 | kisi, tarih, kategori, baslik, fiyat, adet (hepsi 1 Tem 2022 öncesi) |
-| hedef | 43.040 | kisi, kategori, aldi (2.152 kişi x 20 kategori; ortalama 0,237) |
-| olaylar | 12 | tarih, olay (Prime Day, Black Friday, COVID acil durum ilanı) |
+| kisiler | 4.521 satır | kisi + anketin 22 ham sütunu (Q-demos-age, Q-demos-income, Q-life-changes ...) |
+| gecmis | 1.452.856 satır | kisi, tarih, kategori, baslik, fiyat, adet (hepsi kesimden önce) |
+| hedef | 90.420 satır | kisi, kategori, aldi (4.521 kişi x 20 kategori; ortalama 0,113) |
+| olaylar | 12 satır | tarih, olay (Prime Day, Black Friday, COVID acil durum ilanı) |
+| kategoriler | 20 | puanlanan kategoriler, alfabetik |
+| kesim, donem_gun | 2022-07-01, 84 | |
 
 Seçimler (hepsi `yukle.py` başındaki sabitler):
-- Kesim 2022-07-01, pencere 6 ay. Veri Kas 2022 - Mar 2023 arasında toplandı; sonrası yok.
-- Kişi "tam gözlenen" olmalı: son alımı 2023-01-01 ya da sonrası. 5.027 kişiden 2.152'si kalır.
-- 20 kategori: geçmişte en çok farklı kişinin aldığı Amazon kategorileri. En sık ABIS_BOOK (0,50), en seyrek GIFT_CARD (0,15).
+- Kesim 2022-07-01, pencere 84 gün (tahmincilerin kullandığı 12 hafta).
+- Kişi "tam gözlenen" olmalı: son alımı pencere bitişinde ya da sonra, ilk alımı kesimden önce. 5.027 kişiden 4.521'i kalır.
+- 20 kategori: geçmişte en çok farklı kişinin aldığı Amazon kategorileri.
 - Kategorisi boş satırlar (%5) atılır.
 
-Çalıştır: `/srv/omega/sim/.venv/bin/python -I yukle.py` (yaklaşık 6 sn).
+## Anket ne zaman dolduruldu (sızıntı notu)
+
+Anket Kas 2022 - Mar 2023 arasında, yani kesimden sonra dolduruldu. Sütunlar ikiye ayrılır:
+- Zamanla değişmez sayılabilir: Q-demos-race, Q-demos-hispanic, Q-demos-gender, Q-sexual-orientation.
+- Anket anında geçerli (kesimde farklı olabilir): Q-demos-age (dilim), Q-demos-education, Q-demos-income, Q-demos-state, Q-amazon-use-howmany, Q-amazon-use-hh-size, Q-amazon-use-how-oft, Q-substance-use-*, Q-personal-diabetes, Q-personal-wheelchair, veri paylaşımı görüş soruları (Q-sell-*, Q-small-biz-use, Q-census-use, Q-research-society).
+- Q-life-changes 2021'deki değişiklikleri sorar: kesimden önceki dönem, ama sonradan hatırlanarak yazılmış.
+
+## Ham tablo
+
+`ham/amazon-purchases.csv`: kesilmemiş 1.850.717 satır. Sütunlar: Order Date, Purchase Price Per Unit, Quantity, Shipping Address State, Title, ASIN/ISBN (Product Code), Category, Survey ResponseID. `ham/survey.csv`: 5.027 kişi. Ağırlık sütunu yok. Kişinin ilk ve son sipariş tarihi: `groupby("Survey ResponseID")["Order Date"].agg(["min", "max"])`.
+
+Çalıştır: `/srv/omega/sim/.venv/bin/python -I yukle.py` (yaklaşık 10 sn).
