@@ -10,11 +10,17 @@ from verification.score import METRICS, score, values
 
 ROOT = pathlib.Path(__file__).parent
 EXPERIMENTS = ROOT / "experiments"
-CODE = ["run.py", "data", "model", "verification"]  # uncommitted changes here mean the commit does not describe the code that ran
 
 
 def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+
+def uncommitted():
+    """Files this run imported that differ from the commit: if any, the commit does not fully describe the code that ran."""
+    paths = [pathlib.Path(m.__file__).resolve() for m in list(sys.modules.values()) if getattr(m, "__file__", None)]
+    files = {str(f.relative_to(ROOT.resolve())) for f in paths if f.is_relative_to(ROOT.resolve())}
+    return sorted(f for f in (x[3:] for x in git("status", "--porcelain", "-uno").splitlines()) if f in files)
 
 
 def changed(setup, parent_setup):
@@ -94,7 +100,7 @@ def run(folder):
         result["vs_parent"] = paired(mean, pd.read_parquet(parent / "predictions.parquet"), target)
         result["changed"] = changed(s, json.loads((parent / "plan.json").read_text())["setup"])
         result["verdict"] = verdict(plan["hypothesis"], result["vs_parent"])
-    result |= {"cost": cost, "commit": git("rev-parse", "--short", "HEAD"), "uncommitted": bool(git("status", "--porcelain", "-uno", "--", *CODE)),
+    result |= {"cost": cost, "commit": git("rev-parse", "--short", "HEAD"), "uncommitted": uncommitted(),
                "date": datetime.datetime.now().isoformat(timespec="seconds"), "example_person": example_person(data, target, mean, test[0])}
     mean.to_parquet(folder / "predictions.parquet")
     if hasattr(sys.modules[predict.__module__], "write_prompt"):
