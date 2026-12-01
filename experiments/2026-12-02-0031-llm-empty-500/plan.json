@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-02-0027-constant",
+ "question": "With no information about the person, does the LLM's own guess of the category rates beat the measured shared rate?",
+ "reasoning": "An empty persona sends the same prompt for everyone, so this is one shared answer: the LLM's guess of the base rates, against a rate measured on open people. In the open pilot the LLM guessed a mean of 0.27 against a true 0.12 (Brier 0.139 vs 0.104), and the old 500-person run scored 0.134 vs 0.101. Five repeats (five calls in total) measure how much that one shared answer moves from run to run.",
+ "hypothesis": {
+  "text": "Brier rises by at least 0.010 against the constant on the same 500 test people, because the LLM overestimates purchase rates.",
+  "metric": "brier",
+  "direction": "higher",
+  "min_change": 0.01
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-500",
+  "persona": "empty",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "repeats": 5
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-02-0031-llm-empty-500",
+ "question": "Does giving the LLM a summary of the person's past purchases improve its predictions?",
+ "reasoning": "Past purchases are the strongest signal for future ones, and the LLM can read them from a short summary. In the open pilot Brier fell from 0.139 (empty) to 0.092, and the mean prediction fell from 0.27 to 0.14 (truth 0.12). One repeat only, for budget; the noise node below measures run-to-run spread.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.020 against the LLM without persona on the same 500 test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.02
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-500",
+  "persona": "history_summary",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "repeats": 1
+ }
+}

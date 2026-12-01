@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-02-0033-llm-history-summary-500",
+ "question": "How much does the LLM's answer move from run to run, and does averaging three runs change the score?",
+ "reasoning": "Single LLM runs cannot be trusted until their run-to-run noise is measured. The first 100 test people are the same people as in the parent, so repeat 0 is the parent's own answers (from the cache) and repeats 1-2 are new calls. We expect a run-to-run Brier sd below 0.003 (reported in repeat_spread) and the 3-run mean to be no worse than the single run.",
+ "hypothesis": {
+  "text": "The 3-repeat mean's Brier is no worse than the single run's by more than 0.005 on the same 100 test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": -0.005
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-100",
+  "persona": "history_summary",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "repeats": 3
+ }
+}

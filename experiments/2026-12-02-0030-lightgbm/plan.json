@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-02-0027-constant",
+ "question": "Does a model trained on purchase history predict the next 84 days better than one shared rate?",
+ "reasoning": "People re-buy the categories they bought before; the constant cannot tell people apart. LightGBM is trained on open people at a fake cutoff (84 days earlier) and predicts test people at the real cutoff. Under the old protocol it scored Brier 0.083 against 0.100 for the constant on all test people.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.010 against the constant on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.01
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "lightgbm",
+  "model": null,
+  "repeats": 1
+ }
+}
