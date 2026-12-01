@@ -4,19 +4,19 @@ Input: data (reads people, history, categories, cutoff, period_days; never targe
 If people has a `split` column, only `test` people are asked: the LLM is not tuned, so asking open people would waste calls.
 Broken/missing answer: asked once more; if it still fails, all of that person's categories get the constant prediction's value and the count is printed.
 Cost: each cached answer keeps the CLI's own usage and USD from when it was asked; predictions.attrs["cost"] sums them (cached answers included,
-so a re-run reports the true original cost) and counts how many came from the cache. data["repeat"] (default 0) enters the cache key."""
+so a re-run reports the true original cost) and counts how many came from the cache; attrs["fallback_people"] counts constant fallbacks.
+data["model"] (default MODEL) and data["repeat"] (default 0) choose the model and enter the cache key."""
 import hashlib, json, pathlib, subprocess, tempfile
 from concurrent.futures import ThreadPoolExecutor
 import pandas as pd
 from model.predictor.constant.predict import predict as constant_predict
 
-MODEL = "claude-haiku-5-5"
+MODEL = "claude-haiku-5-5"  # default; data["model"] (set by run.py from the plan) overrides it
 PARALLEL = 4
 CACHE = pathlib.Path(__file__).parent / "cache"  # the same prompt is never asked twice; must not enter the repo
 SYSTEM = "You simulate a real US Amazon.com customer. Answer only with the JSON object requested, no other text."
-COMMAND = ["claude", "-p", "--model", MODEL, "--effort", "low", "--output-format", "json", "--tools", "",
-           "--no-session-persistence", "--strict-mcp-config", "--setting-sources", "",
-           "--settings", '{"language":"English"}', "--system-prompt", SYSTEM]
+FLAGS = ["--effort", "low", "--output-format", "json", "--tools", "", "--no-session-persistence", "--strict-mcp-config",
+         "--setting-sources", "", "--settings", '{"language":"English"}', "--system-prompt", SYSTEM]
 
 
 def write_prompt(persona, categories, cutoff, days) -> str:
@@ -29,10 +29,10 @@ def write_prompt(persona, categories, cutoff, days) -> str:
             'Reply with one JSON object mapping each category name exactly as written to a number, e.g. {"name": 0.3}.')
 
 
-def call(prompt, cost) -> str:
+def call(prompt, model, cost) -> str:
     """One `claude -p` call in an empty folder (so the project's CLAUDE.md is not loaded); adds the CLI's usage to `cost`."""
     with tempfile.TemporaryDirectory() as empty_dir:
-        r = subprocess.run(COMMAND, input=prompt, capture_output=True, text=True, cwd=empty_dir, timeout=300)
+        r = subprocess.run(["claude", "-p", "--model", model] + FLAGS, input=prompt, capture_output=True, text=True, cwd=empty_dir, timeout=300)
     envelope = json.loads(r.stdout)
     u = envelope.get("usage", {})
     cost["calls"] += 1
@@ -50,16 +50,16 @@ def parse(text, categories) -> dict:
     return {c: min(1.0, max(0.0, float(d[c]))) for c in categories}
 
 
-def probabilities(prompt, categories, repeat):
+def probabilities(prompt, categories, model, repeat):
     """Disk cache first; otherwise at most two tries. Returns (answer or None, cost of asking it, came from cache)."""
-    file = CACHE / (hashlib.sha256(f"{MODEL}{SYSTEM}{prompt}#repeat{repeat}".encode()).hexdigest() + ".json")
+    file = CACHE / (hashlib.sha256(f"{model}{SYSTEM}{prompt}#repeat{repeat}".encode()).hexdigest() + ".json")
     if file.exists():
         saved = json.loads(file.read_text())
         return saved["answer"], saved["cost"], True
     cost = {"calls": 0, "input_tokens": 0, "output_tokens": 0, "usd": 0.0}
     for _ in range(2):
         try:
-            answer = parse(call(prompt, cost), categories)
+            answer = parse(call(prompt, model, cost), categories)
         except (ValueError, KeyError, TypeError, subprocess.SubprocessError):
             continue
         CACHE.mkdir(exist_ok=True)
@@ -72,14 +72,15 @@ def predict(data, write_persona) -> pd.DataFrame:
     people, history, categories = data["people"], data["history"], list(data["categories"])
     if "split" in people:
         people = people[people["split"] == "test"]
+    model = data.get("model") or MODEL
     groups = dict(tuple(history.groupby("person")))
     prompts = {s["person"]: write_prompt(write_persona(s, groups.get(s["person"], history.iloc[:0])), categories, data["cutoff"], data["period_days"])
                for _, s in people.iterrows()}
     unique = list(dict.fromkeys(prompts.values()))  # the same prompt (e.g. empty persona) is asked only once
     with ThreadPoolExecutor(PARALLEL) as pool:
-        results = dict(zip(unique, pool.map(lambda i: probabilities(i, categories, data.get("repeat", 0)), unique)))
+        results = dict(zip(unique, pool.map(lambda i: probabilities(i, categories, model, data.get("repeat", 0)), unique)))
     answers = {prompt: r[0] for prompt, r in results.items()}
-    cost = {"model": MODEL, "cached_calls": sum(r[2] for r in results.values())}
+    cost = {"model": model, "cached_calls": sum(r[2] for r in results.values())}
     for key in ["calls", "input_tokens", "output_tokens", "usd"]:
         cost[key] = sum(r[1][key] for r in results.values())
 
@@ -95,4 +96,5 @@ def predict(data, write_persona) -> pd.DataFrame:
         print(f"llm predictor: answer unreadable for {broken}/{len(prompts)} people, used the constant prediction ({fallback:.3f})")
     predictions = pd.DataFrame(rows, columns=["person", "category", "probability"])
     predictions.attrs["cost"] = cost
+    predictions.attrs["fallback_people"] = broken
     return predictions
