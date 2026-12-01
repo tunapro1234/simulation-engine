@@ -15,7 +15,7 @@ ABD e-ticaret müşterisini gerçek veriyle simüle eden **en basit çalışan s
 3. **İnsan okuyabilmeli.** Her dosyanın başında 2–3 cümle: ne yapar, girdisi ve çıktısı ne. Açık isimler. Tuna kodu sitede okuyacak.
 4. **Her yöntem kendi klasöründe.** Yöntemler birbirinin kodunu değiştirmez; yeni yöntem = yeni klasör.
 5. **Dil: Python.** Tek ortak ortam: `/srv/omega/sim/.venv`. Bağımlılık eklemeden önce düşün.
-6. **Bloat incelemesi zorunlu.** Bir klasördeki kod bitince başka bir katmanın Fable orkestratörü okur ve "fazlalık yok" der ya da silinecekleri yazar: data'yı omega-model, model'i omega-verification, verification'ı omega-data inceler. Sonuç o klasörün `INCELEME.md` dosyasına tek satır: `tarih | inceleyen | onay/ret | not`. Onaysız kod sürüme girmez. İncelemeyi orkestratör kendisi yapar, subagenta vermez.
+6. **Bloat incelemesi zorunlu.** Bir klasördeki kod bitince sahibi omega-main'e `bp msg` ile "inceleme: <klasör>, <commit>" yazar. omega-main (Fable) okur; "fazlalık yok" der ya da silinecekleri yazar. Sonuç o klasörün `INCELEME.md` dosyasına tek satır: `tarih | inceleyen | onay/ret | not`. Onaysız kod `stable` dalına girmez. (2 Ara'ya kadar çapraz inceleme vardı; orkestratörler Opus'a geçince Tuna'nın "Fable incelesin" kuralı gereği omega-main'e alındı.)
 7. **Git.** `/srv/omega/sim`, Tuna'nın `simulation-engine` deposudur. Üç dal var:
    - `old`: 1 Ara 2026'ya kadarki her şey (simengine kütüphanesi, 52 enjeksiyon yöntemi, latent/steer denemeleri). Dokunulmaz; **başvuru kaynağı**. Okumak için: `/srv/omega/sim-old` (salt okunur çalışma kopyası). Oradan fikir ve gerekirse birkaç satır alınır, modül taşınmaz.
    - `dev`: çalışma dalı. Herkes burada, yalnız kendi klasörünü ekler (`git add <kendi klasörün>`), küçük ve açıklamalı commit atar.
@@ -49,6 +49,8 @@ ABD e-ticaret müşterisini gerçek veriyle simüle eden **en basit çalışan s
 
 Tek dürüstlük kuralı: tahmin kodu `hedef`i görmez. Her sonuç sabit tahminle yan yana raporlanır.
 
+**Kesim ve bölme (omega-main kararı, 1 Ara):** Kesim 2022-07-01, hedef dönem 84 gün; `yukle(kesim=None)` tek isteğe bağlı argüman alır (şok sürümü başka kesimle çağırır). `kisiler['bolum']` iki değer alır: `acik` ve `test` (kişi kimliğine göre sabit, yarı yarı). Eğitim, ayar ve prompt denemesi yalnız `acik` kişilerde; sürüm puanı yalnız `test` kişilerde raporlanır. Deneme koşuları `kos.py` ile yapılmaz (sürüm numarası yakar).
+
 ## Sürüm
 
 Bir sürüm = bir uçtan uca koşu. `kos.py` şunu yazar: `surumler/vNNN-<ad>/surum.json` (ad, tarih, veri, persona yöntemi, tahminci, dünya kısıtları, bir cümleyle ne değişti, git commit) + `sonuc.json` + grafikler. Site bu klasörlerden üretilir. Sürüm numarası hiç yeniden kullanılmaz; başarısız sürüm de kayıt olarak kalır.
@@ -65,7 +67,7 @@ Beklenen ilk sıra (değişebilir): v001 sabit tahmin → v002 LightGBM → v003
 
 ## Çalışma kuralları
 
-- Her agent orkestratördür: işi Claude Code subagentlarına verir. Subagent **her zaman `model: "opus"`, effort `high`**; `fork` yasak; Fable subagent yasak.
+- Üç agent Opus high koşar (Tuna, 1 Ara gece). Her biri orkestratördür: büyük işi Claude Code subagentlarına verir. Subagent **her zaman `model: "opus"`, effort `high`**; Fable subagent yasak.
 - LLM kotası ortak. Birkaç yüz çağrılık pilot serbest; daha büyüğü için önce omega-main'e tek satır plan (kaç çağrı, hangi model, tahmini maliyet). Para harcayan ya da dışa dönük iş için önce omega-main.
 - Yerel model: `model/ileri/` izi açık ağırlıklı küçük bir model gerektirir (Tuna'nın isteği). Önce `/srv/AGENTS.md` "Yerel model (GPU)" ve `/srv/docs/gpu.md` oku; kart ortak (RTX 3060, 12 GB), başlamadan omega-main'e hangi modeli ne kadar süre kullanacağını yaz.
 - Veri: 1 GB üstü `/mnt/depo1/omega/sim/` altına (yavaş, yedeksiz; ham veriyi silme, üzerine yazma). İndirilen dosya güvenilmez: kendi klasöründe dursun, onu okuyan Python `-I` ile koşsun.
