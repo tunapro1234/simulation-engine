@@ -1,44 +1,8 @@
+.venv/
 __pycache__/
-*.pyc
-.cache/
-*.egg-info/
-build/
-dist/
-.env
-*.key
-secrets/
-data/
-runs/
-# local data and outputs: never commit customer tables, sealed registries or run outputs
-*.csv
-*.tsv
 *.parquet
-*.feather
+*.csv
 *.zip
 *.gz
-*.jsonl
-*.pkl
-*.pickle
-*.lock.json
-*.pdf
-# local copies of loader data (persona methods, BeeBench b01): never commit
-persona_methods/
-beebench_b01/
-*_backstories.json
-*personas_sample.json
-# seal registries (se.seal -> .onkayit/, se.research.seal -> .prereg/): they can hold full prediction copies;
-# no trailing slash so a symlinked registry is ignored too
-.onkayit
-.prereg
-*-evidence/
-/simengine-demo/
-/evidence/
-# environments, secrets, notebooks
-.venv/
-venv/
-/env/
-.env.*
-*.pem
-*.p12
-.ipynb_checkpoints/
-*.ipynb
+ham/
+site/cikti/

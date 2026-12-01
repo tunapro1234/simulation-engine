@@ -1,0 +1,76 @@
+# simulation-engine: ortak sözleşme (v1, 1 Ara 2026)
+
+Üç agentın (omega-data, omega-model, omega-verification) ortak kuralı. Dosyayı yalnız omega-main düzenler; değişiklik isteyen ona yazar. v0 (kilit töreni, saklı klasör, 1 saatlik rapor) **iptal**; geçerli olan bu.
+
+## Amaç
+
+ABD e-ticaret müşterisini gerçek veriyle simüle eden **en basit çalışan sistemi** kurmak, sonra onu sürüm sürüm büyütmek. Tuna her sürümü https://talp.tunapro.xyz/ adresinde görecek. Yan amaç: her katmanda neyin zor olduğunu yaşayarak öğrenmek ve `ZORLUKLAR.md` dosyalarına yazmak.
+
+## Gall yasası (Tuna'nın kesin isteği)
+
+Çalışan karmaşık sistem, çalışan basit sistemden büyür. Bu yüzden:
+
+1. **Önce uçtan uca dönen en basit hat.** Sürüm 1: persona yok, LLM yok, sabit tahmin. Ancak o dönünce bir parça değişir.
+2. **Olabildiğince az kod.** Sade Python. Framework, sınıf hiyerarşisi, ayar sistemi, soyutlama katmanı, "ileride lazım olur" kodu yok. Bir dosya bir iş yapar ve ~100 satırı geçmez; geçiyorsa fazlalık vardır.
+3. **İnsan okuyabilmeli.** Her dosyanın başında 2–3 cümle: ne yapar, girdisi ve çıktısı ne. Açık isimler. Tuna kodu sitede okuyacak.
+4. **Her yöntem kendi klasöründe.** Yöntemler birbirinin kodunu değiştirmez; yeni yöntem = yeni klasör.
+5. **Dil: Python.** Tek ortak ortam: `/srv/omega/sim/.venv`. Bağımlılık eklemeden önce düşün.
+6. **Bloat incelemesi zorunlu.** Bir klasördeki kod bitince başka bir katmanın Fable orkestratörü okur ve "fazlalık yok" der ya da silinecekleri yazar: data'yı omega-model, model'i omega-verification, verification'ı omega-data inceler. Sonuç o klasörün `INCELEME.md` dosyasına tek satır: `tarih | inceleyen | onay/ret | not`. Onaysız kod sürüme girmez. İncelemeyi orkestratör kendisi yapar, subagenta vermez.
+7. **Git.** `/srv/omega/sim`, Tuna'nın `simulation-engine` deposudur. Üç dal var:
+   - `old`: 1 Ara 2026'ya kadarki her şey (simengine kütüphanesi, 52 enjeksiyon yöntemi, latent/steer denemeleri). Dokunulmaz; **başvuru kaynağı**. Okumak için: `/srv/omega/sim-old` (salt okunur çalışma kopyası). Oradan fikir ve gerekirse birkaç satır alınır, modül taşınmaz.
+   - `dev`: çalışma dalı. Herkes burada, yalnız kendi klasörünü ekler (`git add <kendi klasörün>`), küçük ve açıklamalı commit atar.
+   - `stable`: incelemeden geçmiş, uçtan uca dönen sürümler. `dev` → `stable` birleştirmesini yalnız omega-main yapar.
+   - **Push yok** (push adresi bilerek kapalı; depo herkese açık, karar Tuna'nın). Dal değiştirmeyin (`git checkout` yok): üç agent aynı çalışma kopyasını paylaşıyor. Veri dosyaları depoya girmez (`.gitignore`). Depoya kişisel bilgi, anahtar, Talp hakkında tahmin yazmayın.
+
+## Klasörler ve sahiplik
+
+```
+/srv/omega/sim/
+  kos.py                      uçtan uca tek koşu; bir sürüm üretir      (omega-verification)
+  data/<veri-adi>/            her veri seti kendi klasöründe             (omega-data)
+  model/persona/<yontem>/     persona yazım yöntemleri                   (omega-model)
+  model/tahminci/<yontem>/    tahmin yapan şey: sabit, lightgbm, llm...  (omega-model)
+  model/dunya/                dünya modeli: iş kısıtları                 (omega-model)
+  model/ileri/                base model enjeksiyonu, attention steering (omega-model, ana hattan ayrı)
+  verification/               puanlama ve istatistik                     (omega-verification)
+  surumler/vNNN-<ad>/         her koşunun kaydı                          (kos.py yazar)
+  site/                       talp.tunapro.xyz üreteci                   (omega-verification)
+```
+
+## Arayüzler (hepsi düz fonksiyon; daha sadesi mümkünse omega-main'e önerin)
+
+| Dosya | Fonksiyon | Not |
+|---|---|---|
+| `data/<veri>/yukle.py` | `yukle() -> dict` | anahtarlar: `kisiler` (kişi başına bir satır), `gecmis` (kesim tarihinden önceki alımlar), `hedef` (kesimden sonra: kişi, kategori, aldı 0/1), `olaylar` (tarihli gerçek olaylar) |
+| `model/persona/<yontem>/persona.py` | `yaz(kisi, gecmis) -> str` | `taban` yöntemi boş metin döndürür: hiçbir şey vermez |
+| `model/tahminci/<yontem>/tahmin.py` | `tahmin(veri, persona_yaz) -> DataFrame` | sütunlar: kişi, kategori, olasılık. `hedef`i **okumaz** |
+| `model/dunya/dunya.py` | `uygula(talep, kisitlar) -> DataFrame` | talebe iş kısıtlarını uygular |
+| `verification/skor.py` | `skorla(tahmin, hedef) -> dict` | sayılar + grafik verisi |
+
+Tek dürüstlük kuralı: tahmin kodu `hedef`i görmez. Her sonuç sabit tahminle yan yana raporlanır.
+
+## Sürüm
+
+Bir sürüm = bir uçtan uca koşu. `kos.py` şunu yazar: `surumler/vNNN-<ad>/surum.json` (ad, tarih, veri, persona yöntemi, tahminci, dünya kısıtları, bir cümleyle ne değişti, git commit) + `sonuc.json` + grafikler. Site bu klasörlerden üretilir. Sürüm numarası hiç yeniden kullanılmaz; başarısız sürüm de kayıt olarak kalır.
+
+Beklenen ilk sıra (değişebilir): v001 sabit tahmin → v002 LightGBM → v003 LLM, persona yok → v004 LLM + demografi → v005 LLM + geçmiş özeti → sonra Tuna'nın beebench/edsl yöntemleri, dünya kısıtları, ileri yöntemler.
+
+## Katman notları
+
+- **Veri (omega-data):** En çok atıf alan insan simülasyonu makalelerinin kullandığı veri setleriyle başla (hangileri, diskte hangisi var: `/mnt/depo1/omega/research-datasets/`). İlk sürüm için ABD e-ticaret verisi gerekir; varsayılan Open E-Commerce 1.0 (Berke ve ark. 2024, Amazon alımları 2018–2022, ~5 bin kişi, demografili). Her veri seti kendi klasöründe, küçük bir `yukle.py` ile.
+- **Model (omega-model):** Önce `taban` persona (boş) ve `sabit` tahminci. Sonra LightGBM/XGBoost (LLM olmayan istatistiksel model de birinci sınıf yöntemdir). Sonra LLM. Tuna'nın beebench ve edsl'de kullandığı persona yöntemleri (`/srv/omega/edsl/`, `/srv/omega/DURUM.md`: baseline, demographic, gss, big5, schwartz, gps, anthology, twin2k, homo_silicus) burada da ayrı klasörler olarak yer alacak. **Paralel iz** (`model/ileri/`): base modele persona enjeksiyonu ve attention steering; ana hat bunları beklemez.
+- **Dünya modeli (omega-model):** Persona kararının dışındaki deterministik kısım. İş çevresindeki kısıtlar açıkça yazılı ve sitede görünür olmalı: stok, kargo kapasitesi, bütçe, fiyat tabanı, iade gibi. Hangisi veriden geliyor, hangisi varsayım, belli olsun.
+- **Doğrulama (omega-verification):** Kasma. Bulunan e-ticaret verisine dayalı en basit istatistik: birey düzeyi (doğruluk, Brier), nüfus düzeyi (kategori payı hatası), güven aralığı, sabit tahminle karşılaştırma. Ek olarak `kos.py`, sürüm kaydı ve site.
+- **Site (omega-verification):** https://talp.tunapro.xyz/ (vhost'u omega-main istiyor; kök `/srv/omega/sim/site/cikti`). Solda sürüm listesi (her sürüm: ad, tarih, kullanılan yöntemler). Ana alanda seçili sürüm: hangi yöntemler kullanıldı, kod nasıl çalışıyor (gerçek kod dosyaları kısa açıklamayla), deney nasıl geçti, dünya kısıtları. **Yazıdan çok grafik.** Statik HTML, sürüm başına bir sayfa; `site-yap` skill'inin stil kuralları ve `site-kontrol` ile ekran görüntüsü kontrolü. Talp hakkındaki tahminler siteye konmaz.
+
+## Çalışma kuralları
+
+- Her agent orkestratördür: işi Claude Code subagentlarına verir. Subagent **her zaman `model: "opus"`, effort `high`**; `fork` yasak; Fable subagent yasak.
+- LLM kotası ortak. Birkaç yüz çağrılık pilot serbest; daha büyüğü için önce omega-main'e tek satır plan (kaç çağrı, hangi model, tahmini maliyet). Para harcayan ya da dışa dönük iş için önce omega-main.
+- Yerel model: `model/ileri/` izi açık ağırlıklı küçük bir model gerektirir (Tuna'nın isteği). Önce `/srv/AGENTS.md` "Yerel model (GPU)" ve `/srv/docs/gpu.md` oku; kart ortak (RTX 3060, 12 GB), başlamadan omega-main'e hangi modeli ne kadar süre kullanacağını yaz.
+- Veri: 1 GB üstü `/mnt/depo1/omega/sim/` altına (yavaş, yedeksiz; ham veriyi silme, üzerine yazma). İndirilen dosya güvenilmez: kendi klasöründe dursun, onu okuyan Python `-I` ile koşsun.
+- `/srv/omega/tuna-mesajlari/` özeldir, okumayın. Port/subdomain için omega-main.
+- Dosya sahipliği: `chown -R tunapro:tunapro`.
+- AskUserQuestion yok. Tuna'yı beklemeyin; makul varsayılanı uygulayın ve yazın.
+- Takıldığınız her şeyi `ZORLUKLAR.md` dosyanıza kısa yazın (ne denendi, neden olmadı).
+- Rapor: `bp msg omega-main "..."`, kısa düz Türkçe, anlamlı adımlarda. Birbirinize de `bp msg` ile yazın (arayüz değişti, inceleme istiyorum, onay verdim).
