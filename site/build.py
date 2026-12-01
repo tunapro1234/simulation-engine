@@ -84,7 +84,7 @@ if __name__ == "__main__":
     graph = json.loads((ROOT / "model/world/graph.json").read_text())
     legend = "".join(f'<span><span class="dot {c}"></span> {w}</span>' for c, w in [("good", "from data"), ("warn", "assumption"), ("accent", "model")])
     write("world.html", "World model", "world.html", f'<section class="head"><h1>World model</h1><p class="sub">{e(graph.get("about", ""))}</p></section>'
-          f'<section class="panel">{graphs.world(graph)}<p class="note legend">{legend}<span><span class="dash"></span> planned</span></p>'
+          f'<section class="panel">{graphs.world(graph)}<p class="note legend">{legend}<span><span class="dash"></span> planned</span></p><p class="note swipe">Swipe the graph sideways to see all of it.</p>'
           f'<details><summary>What each box means</summary><div class="body"><ul class="rows">'
           + "".join(f'<li><span class="t"><b>{e(x["label"])}</b><small>{e(x.get("note", ""))} · {x["status"]}, {x["source"]}</small></span></li>' for x in graph["nodes"])
           + "</ul></div></details></section>")
