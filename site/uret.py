@@ -25,18 +25,20 @@ def docstring(metin):
 
 def ozet(d, onceki):
     s, degisen = d["sonuc"], {p for p, _ in PARCALAR[:4] if not onceki or d[p] != onceki[p]}
+    puan = lambda x: (x["sonuc"] or {}).get("puan_kisileri")
+    degisen |= {"puan"} if not onceki or puan(d) != puan(onceki) else set()
     notlar = ([f"Bu deneyde anket cevapları kullanıldı. Anket 2022 sonunda, kesimden (1 Tem 2022) sonra dolduruldu; gelir, hane ve sipariş sıklığı gibi cevaplar tahmin dönemini de kapsıyor."]
               if d["persona"] in DEMOGRAFI else []) + (["Puan tüm kişilerde (açık/test bölmesinden önceki deney)."]
                                                        if s and s.get("puan_kisileri") != "test" else [])
     akis = "".join(f'<li class="{"on" if p in degisen else ""}"><b>{ad}</b><small>{e(str(len(d[p])) + " kısıt" if p == "kisitlar" else d.get(p) or ("test kişileri" if s and s.get("puan_kisileri") == "test" else "tüm kişiler"))}</small></li>'
                    for p, ad in PARCALAR)
-    g = cevir(d["ozet"]) if d["ozet"] else '<p class="note"><span class="dot warn"></span> Özet bekliyor.</p>'
-    g += "".join(f'<p class="note">{x}</p>' for x in notlar) + f'<section class="panel"><ol class="flow">{akis}</ol><p class="note">Mavi: önceki deneye göre değişen parça.</p></section>'
+    g = f'<section class="panel md">{cevir(d["ozet"])}</section>' if d["ozet"] else '<p class="note"><span class="dot warn"></span> Özet bekliyor.</p>'
+    g += "".join(f'<p class="note"><span class="dot warn"></span> {x}</p>' for x in notlar) + f'<section class="panel"><ol class="flow">{akis}</ol><p class="note">Mavi: önceki deneye göre değişen parça.</p></section>'
     if not s:
         return g + f'<section class="panel"><h2>Koşu hata verdi</h2><pre>{e(d.get("hata", "sonuc.json yok"))}</pre></section>'
     f = s["sabite_gore_fark"]["brier"]
     ilk = s["grafik"].get("ilk_onda")
-    return g + '<section class="kpis">' + kpi("Brier (küçük iyi)", n(s["brier"]["deger"]), f'sabit {n(s["sabit"]["brier"]["deger"])} · fark %95 {n(f["alt"])} – {n(f["ust"])}',
+    return g + '<section class="kpis">' + kpi("Brier (küçük iyi)", n(s["brier"]["deger"]), "sabitin kendisi" if d["tahminci"] == "sabit" else f'sabit {n(s["sabit"]["brier"]["deger"])} · fark %95 {n(f["alt"])} – {n(f["ust"])}',
                                               "up" if f["ust"] < 0 else "down" if f["alt"] > 0 else "") \
         + kpi("Doğruluk", n(s["dogruluk"]["deger"]), f'%95: {n(s["dogruluk"]["alt"])} – {n(s["dogruluk"]["ust"])}') \
         + kpi("Kategori payı hatası", n(s["pay_hatasi"]["deger"]), f'sabit {n(s["sabit"]["pay_hatasi"]["deger"])}') \
@@ -79,7 +81,7 @@ def prompt(d):
 
 
 def yontemler():
-    g = cevir((KOK / "model/persona/YONTEMLER.md").read_text()) if (KOK / "model/persona/YONTEMLER.md").exists() else ""
+    g = belgeler(["model/persona/YONTEMLER.md"])
     for grup, dosya in [("persona", "persona.py"), ("tahminci", "tahmin.py")]:
         g += f"<h2>{grup.capitalize()} yöntemleri</h2>"
         for yol in sorted((KOK / "model" / grup).glob(f"*/{dosya}")):

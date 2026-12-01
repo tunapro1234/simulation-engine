@@ -1,0 +1,307 @@
+{
+ "n_kisi": 2223,
+ "n_kategori": 20,
+ "alim_orani": 0.11302294197031039,
+ "brier": {
+  "deger": 0.10028443727316495,
+  "alt": 0.09658914805259058,
+  "ust": 0.1041741688827674
+ },
+ "dogruluk": {
+  "deger": 0.8869770580296896,
+  "alt": 0.8820276653171389,
+  "ust": 0.8916790373369321
+ },
+ "pay_hatasi": {
+  "deger": 0.036818321159395574,
+  "alt": 0.034544794276310985,
+  "ust": 0.03974233006698288
+ },
+ "sabit": {
+  "brier": {
+   "deger": 0.10028443727316495,
+   "alt": 0.09658914805259058,
+   "ust": 0.1041741688827674
+  },
+  "dogruluk": {
+   "deger": 0.8869770580296896,
+   "alt": 0.8820276653171389,
+   "ust": 0.8916790373369321
+  },
+  "pay_hatasi": {
+   "deger": 0.036818321159395574,
+   "alt": 0.034544794276310985,
+   "ust": 0.03974233006698288
+  }
+ },
+ "sabite_gore_fark": {
+  "brier": {
+   "deger": 0.0,
+   "alt": 0.0,
+   "ust": 0.0
+  },
+  "dogruluk": {
+   "deger": 0.0,
+   "alt": 0.0,
+   "ust": 0.0
+  },
+  "pay_hatasi": {
+   "deger": 0.0,
+   "alt": 0.0,
+   "ust": 0.0
+  }
+ },
+ "grafik": {
+  "ilk_onda": {
+   "model": 0.11043634727845254,
+   "taban": 0.11302294197031039
+  },
+  "kategori": [
+   {
+    "kategori": "ABIS_BOOK",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.2762033288349078
+   },
+   {
+    "kategori": "BATTERY",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.09851551956815115
+   },
+   {
+    "kategori": "BEAUTY",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.08052181736392262
+   },
+   {
+    "kategori": "CELLULAR_PHONE_CASE",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.1286549707602339
+   },
+   {
+    "kategori": "CHARGING_ADAPTER",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.09761583445793973
+   },
+   {
+    "kategori": "DRINKING_CUP",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.0553306342780027
+   },
+   {
+    "kategori": "ELECTRONIC_CABLE",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.14619883040935672
+   },
+   {
+    "kategori": "GIFT_CARD",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.0728744939271255
+   },
+   {
+    "kategori": "HEADPHONES",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.11336032388663968
+   },
+   {
+    "kategori": "HEALTH_PERSONAL_CARE",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.148897885739991
+   },
+   {
+    "kategori": "HOME",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.06027890238416554
+   },
+   {
+    "kategori": "NUTRITIONAL_SUPPLEMENT",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.17858749437696805
+   },
+   {
+    "kategori": "PANTS",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.08367071524966262
+   },
+   {
+    "kategori": "PORTABLE_ELECTRONIC_DEVICE_COVER",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.07602339181286549
+   },
+   {
+    "kategori": "SCREEN_PROTECTOR",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.08681961313540261
+   },
+   {
+    "kategori": "SHIRT",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.17183985605038238
+   },
+   {
+    "kategori": "SHOES",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.10886189833558255
+   },
+   {
+    "kategori": "SKIN_MOISTURIZER",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.11875843454790823
+   },
+   {
+    "kategori": "SOCKS",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.0796221322537112
+   },
+   {
+    "kategori": "TOYS_AND_GAMES",
+    "tahmin": 0.10704960835508935,
+    "gercek": 0.07782276203328835
+   }
+  ],
+  "kalibrasyon": [
+   {
+    "tahmin": 0.1070496083550914,
+    "gercek": 0.11302294197031039,
+    "n": 44460
+   }
+  ]
+ },
+ "puan_kisileri": "test",
+ "ornek_kisi": {
+  "son_alimlar": [
+   {
+    "tarih": "2022-06-25",
+    "kategori": "VITAMIN",
+    "fiyat": 21.99,
+    "baslik": "Quercetin 1000mg Per Serving - 120 Veggie Capsul"
+   },
+   {
+    "tarih": "2022-06-25",
+    "kategori": "TEA",
+    "fiyat": 13.78,
+    "baslik": "Twinings Irish Breakfast Black Tea, 100 Individu"
+   },
+   {
+    "tarih": "2022-06-25",
+    "kategori": "TOILET_PAPER",
+    "fiyat": 21.99,
+    "baslik": "Amazon Basics 2-Ply Toilet Paper, 6 Rolls (Pack "
+   },
+   {
+    "tarih": "2022-06-26",
+    "kategori": "HOME_MIRROR",
+    "fiyat": 5.0,
+    "baslik": "Diane TV Mirror – Handheld Vanity Mirror with Ha"
+   },
+   {
+    "tarih": "2022-06-26",
+    "kategori": "NUTRITIONAL_SUPPLEMENT",
+    "fiyat": 24.98,
+    "baslik": "Vital Proteins Collagen Peptides Powder, 9.33 oz"
+   }
+  ],
+  "soru": "01.07.2022 sonrasındaki 84 günde bu kategoriden en az bir şey alacak mı?",
+  "kategoriler": [
+   {
+    "kategori": "ABIS_BOOK",
+    "olasilik": 0.10704960835509138,
+    "aldi": 1
+   },
+   {
+    "kategori": "BATTERY",
+    "olasilik": 0.10704960835509138,
+    "aldi": 0
+   },
+   {
+    "kategori": "BEAUTY",
+    "olasilik": 0.10704960835509138,
+    "aldi": 0
+   },
+   {
+    "kategori": "CELLULAR_PHONE_CASE",
+    "olasilik": 0.10704960835509138,
+    "aldi": 0
+   },
+   {
+    "kategori": "CHARGING_ADAPTER",
+    "olasilik": 0.10704960835509138,
+    "aldi": 1
+   },
+   {
+    "kategori": "DRINKING_CUP",
+    "olasilik": 0.10704960835509138,
+    "aldi": 0
+   },
+   {
+    "kategori": "ELECTRONIC_CABLE",
+    "olasilik": 0.10704960835509138,
+    "aldi": 0
+   },
+   {
+    "kategori": "GIFT_CARD",
+    "olasilik": 0.10704960835509138,
+    "aldi": 0
+   },
+   {
+    "kategori": "HEADPHONES",
+    "olasilik": 0.10704960835509138,
+    "aldi": 0
+   },
+   {
+    "kategori": "HEALTH_PERSONAL_CARE",
+    "olasilik": 0.10704960835509138,
+    "aldi": 0
+   },
+   {
+    "kategori": "HOME",
+    "olasilik": 0.10704960835509138,
+    "aldi": 0
+   },
+   {
+    "kategori": "NUTRITIONAL_SUPPLEMENT",
+    "olasilik": 0.10704960835509138,
+    "aldi": 0
+   },
+   {
+    "kategori": "PANTS",
+    "olasilik": 0.10704960835509138,
+    "aldi": 1
+   },
+   {
+    "kategori": "PORTABLE_ELECTRONIC_DEVICE_COVER",
+    "olasilik": 0.10704960835509138,
+    "aldi": 0
+   },
+   {
+    "kategori": "SCREEN_PROTECTOR",
+    "olasilik": 0.10704960835509138,
+    "aldi": 0
+   },
+   {
+    "kategori": "SHIRT",
+    "olasilik": 0.10704960835509138,
+    "aldi": 1
+   },
+   {
+    "kategori": "SHOES",
+    "olasilik": 0.10704960835509138,
+    "aldi": 0
+   },
+   {
+    "kategori": "SKIN_MOISTURIZER",
+    "olasilik": 0.10704960835509138,
+    "aldi": 1
+   },
+   {
+    "kategori": "SOCKS",
+    "olasilik": 0.10704960835509138,
+    "aldi": 0
+   },
+   {
+    "kategori": "TOYS_AND_GAMES",
+    "olasilik": 0.10704960835509138,
+    "aldi": 0
+   }
+  ]
+ }
+}

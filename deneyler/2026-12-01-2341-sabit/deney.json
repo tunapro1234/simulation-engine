@@ -1,0 +1,10 @@
+{
+ "ad": "2026-12-01-2341-sabit",
+ "tarih": "2026-12-01T23:41:05",
+ "veri": "open-ecommerce",
+ "persona": "taban",
+ "tahminci": "sabit",
+ "kisitlar": {},
+ "degisen": "Puan artık yalnız test kişilerinde; sabit tahmin aynı açık/test bölmesiyle yeniden koşuldu (oran yalnız açık kişilerden).",
+ "commit": "dc6981f"
+}

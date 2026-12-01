@@ -150,3 +150,5 @@ pre.istem { background: var(--surface-2); border-radius: var(--r); white-space: 
 .yan h2 { padding-top: 14px; }
 @media (max-width: 860px) { .yan h2 { display: block; padding: 0; align-self: center; } .sekme { margin-top: -28px; } }
 @media (max-width: 640px) { .top { gap: 16px; } .brand { display: none; } .ust { margin-left: 0; gap: 18px; } }
+.yan h2 { white-space: nowrap; }
+@media (max-width: 640px) { .ust { flex-wrap: wrap; row-gap: 4px; overflow: visible; } .top { height: auto; min-height: 60px; padding-top: 14px; padding-bottom: 14px; } }

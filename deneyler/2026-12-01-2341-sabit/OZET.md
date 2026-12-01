@@ -1,0 +1,3 @@
+Soru: Amazon müşterisi 1 Temmuz 2022'den sonraki 12 haftada 20 kategorinin her birinden en az bir şey alacak mı? Bu deneyde kimseye özel bir şey bilmeyen en basit tahmin denendi: herkese, her kategoride aynı olasılık (yüzde 11). Sayı, açık kişilerin geçmişteki son 12 haftasından ölçüldü; puan yalnız hiç dokunulmamış 2.223 test kişisinde.
+
+Sonuç: Brier 0,100, kategori payı hatası 0,037. Doğruluk 0,887 yüksek görünür ama yanıltıcıdır: alımların yüzde 89'u "almadı" olduğu için "kimse almaz" demek bu kadar isabet ettirir. Bu deney çıtadır; sonraki her yöntem bu sayıların altına inebiliyor mu diye bakılır.
