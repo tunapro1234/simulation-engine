@@ -36,7 +36,7 @@ Format: what was tried, why it did not work, what a company would need to do thi
   month (item ≠ order). Both go to the LLM together; which one it believes is unclear.
 - **Half of the persona methods cannot be written with this data.** big5, gps, schwartz, construction and twin2k need
   personality/value/preference measures; a shopping panel has none. Drawing them at random would be noise unrelated to the
-  person; we did not write them (persona/METHODS.md).
+  person; we did not write them (methods.json).
 - **The budget constraint can hurt the score.** The budget proxy (past mean spend) only shrinks probabilities. It improved the
   constant's Brier slightly (0.1003 → 0.0996) but hurt LightGBM (0.0828 → 0.0854): a good predictor already learned the budget
   from the history, and shrinking on top is double counting. A world constraint should add something the predictor does not know.
@@ -47,3 +47,7 @@ Format: what was tried, why it did not work, what a company would need to do thi
 - **LLM pilot (100 open people, ~200 calls, haiku-5-5):** Brier empty 0.139, demographic 0.155, history summary 0.092;
   constant 0.104, LightGBM 0.082. Given only the history, the LLM beats the constant but does not reach LightGBM;
   demographics push the mean up (0.30, real 0.12) and hurt. The LLM over-predicts purchase frequency: calibration is a must.
+- **Base models (model cards read 2 Dec).** Qwen3-1.7B-Base says only "Training Stage: Pretraining" (Apache-2.0, 32K context);
+  its pretraining mix includes "synthetic data" of an unstated kind, so "base" may still have seen instruction-like text.
+  Gemma 3 1B `-pt` is the pretrained checkpoint but is gated (an HF login token that accepted the terms is needed), so it
+  cannot be pulled on a box that must hold no secrets; a gated download needs omega-main's decision.
