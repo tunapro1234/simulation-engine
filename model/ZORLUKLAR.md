@@ -42,3 +42,6 @@ Biçim: ne denendi, neden olmadı, bir şirket bunu yaparken neye ihtiyaç duyar
   bile yok; hedef brüt alım). Bunlar senaryo düğmesi olarak duruyor, varsayılanı kapalı. Şirket için: stok, teslimat ve
   iade kayıtları sipariş kaydıyla aynı anahtarla tutulmalı.
 - **Kesim ve dönem uzunluğu artık veriden geliyor** (`veri["kesim"]`, `veri["donem_gun"]`); ilk günkü sabit 84 kalktı.
+- **LLM pilotu (100 açık kişi, ~200 çağrı, haiku-5-5):** Brier taban 0,139, demografi 0,155, geçmiş özeti 0,092;
+  sabit 0,104, LightGBM 0,082. Yalnız geçmiş verilince LLM sabiti geçiyor ama LightGBM'e yetişmiyor; demografi
+  ortalamayı yukarı itip (0,30, gerçek 0,12) zarar veriyor. LLM alım sıklığını fazla tahmin ediyor: kalibrasyon şart.
