@@ -66,12 +66,13 @@ An experiment is a **question asked of a parent experiment**: take an existing e
                  "metric": "brier", "direction": "lower", "min_change": 0.010},
   "setup": {"data": "open-ecommerce", "cutoff": "2022-07-01", "sample": "test-all",
             "persona": "empty", "predictor": "lightgbm", "model": null,
-            "constraints": {}, "repeats": 5}
+            "constraints": {}, "repeats": 5, "weights": null}
 }
 ```
 
 - The **root** experiment (constant prediction) has `"parent": null` and no hypothesis.
 - **Change one variable** of `setup` against the parent whenever possible. The changed variables are not written by hand: `run.py` and the site compute them as the difference between the two `setup` blocks.
+- `weights` is how people are counted when scoring: `null` (everyone equal) or `"population"` (raked to US adults, `data/weights`). Each experiment is scored with its own plan's weights.
 - `sample` and `repeats` are variables too. State them deliberately: is the sample large enough to see `min_change`, and is the method random enough to need repeats? `verification/` provides the number to check against (smallest difference we can detect at a given sample size, measured from earlier experiments). LLM predictors need a measured run-to-run noise before single runs are trusted.
 
 **Step 2. Run.** `python run.py experiments/<name>` reads the plan and writes `result.json`:
