@@ -1,0 +1,7 @@
+{
+ "parent": null,
+ "question": "How well does one shared purchase rate predict who buys from each category in the 12 weeks after the cutoff?",
+ "reasoning": "This is the root of the tree: every person gets the same probability, measured on open people in the 84 days before the cutoff. It knows nothing about anyone, so every later experiment must beat it.",
+ "setup": {"data": "open-ecommerce", "cutoff": "2022-07-01", "sample": "test-all", "persona": "empty",
+           "predictor": "constant", "model": null, "constraints": {}, "repeats": 1}
+}
