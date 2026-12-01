@@ -14,7 +14,8 @@ def n(x, basamak=3):
 def kabuk(baslik, aktif, govde, yan=""):
     """Her sayfanın çerçevesi. aktif: ana başlıktaki seçili bağlantı. yan: soldaki deney listesi (yalnız deney sayfalarında)."""
     ust = "".join(f'<a href="{h}" class="{"on" if h == aktif else ""}">{ad}</a>' for h, ad in UST)
-    ic = f'<div class="duzen"><nav class="yan">{yan}</nav><div class="page">{govde}</div></div>' if yan else f'<div class="page">{govde}</div>'
+    mobil = f'<details class="yan-mobil"><summary>Deneyler</summary><nav class="yan">{yan}</nav></details>'  # mobilde kapalı liste
+    ic = f'<div class="duzen"><nav class="yan masa">{yan}</nav><div class="page">{mobil}{govde}</div></div>' if yan else f'<div class="page">{govde}</div>'
     return (f'<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<meta name="color-scheme" content="light"><meta name="robots" content="noindex"><title>{e(baslik)}</title>'
             f'<link rel="stylesheet" href="stil.css"></head><body><header class="top"><span class="brand">simulation-engine</span>'
@@ -28,8 +29,9 @@ def deney_listesi(deneyler, secili):
         if d["ad"][:10] != gun:
             gun = d["ad"][:10]
             parca.append(f"<h2>{gun}</h2>")
+        eski = "" if str((d["sonuc"] or {}).get("puan_kisileri", "")).startswith("test") else " · eski bölme"
         parca.append(f'<a href="{d["ad"]}.html" class="{"on" if d is secili else ""}"><b>{e(d["ad"][16:])}</b>'
-                     f'<small>{d["ad"][11:13]}:{d["ad"][13:15]} · {e(d["tahminci"])} · {e(d["persona"])}</small></a>')
+                     f'<small>{d["ad"][11:13]}:{d["ad"][13:15]} · {e(d["tahminci"])} · {e(d["persona"])}{eski}</small></a>')
     return "".join(parca)
 
 
@@ -43,9 +45,10 @@ def kpi(baslik, deger, alt="", sinif=""):
     return f'<div class="kpi"><h3>{baslik}</h3><div class="v">{deger}</div><div class="f {sinif}">{alt}</div></div>'
 
 
-def cubuklar(satirlar, ref=None):
-    """satirlar: (etiket, mavi değer, gri değer ya da None, sağdaki yazı). ref: tüm satırlarda kesikli dikey çizgi (ör. sabit tahmin)."""
-    en = max([max(m, g or 0) for _, m, g, _ in satirlar] + [ref or 0]) or 1
+def cubuklar(satirlar, ref=None, olcek=None):
+    """satirlar: (etiket, mavi değer, gri değer ya da None, sağdaki yazı). ref: tüm satırlarda kesikli dikey çizgi (ör. sabit tahmin).
+    olcek: çubuğun tam boyu (olasılıkta 1); verilmezse en büyük değerin biraz üstü, böylece tek çubuk hiç tam dolmaz."""
+    en = olcek or 1.15 * max([max(m, g or 0) for _, m, g, _ in satirlar] + [ref or 0]) or 1
     cizgi = f'<b class="ref" style="left:{100 * ref / en:.1f}%"></b>' if ref is not None else ""
     return "<div>" + "".join(
         f'<div class="satir"><span>{e(ad)}</span><div class="iz">{cizgi}<i style="width:{100 * m / en:.1f}%"></i>'

@@ -29,7 +29,7 @@ def ozet(d, onceki):
     degisen |= {"puan"} if onceki and puan(d) != puan(onceki) else set()
     notlar = ([f"Bu deneyde anket cevapları kullanıldı. Anket 2022 sonunda, kesimden (1 Tem 2022) sonra dolduruldu; gelir, hane ve sipariş sıklığı gibi cevaplar tahmin dönemini de kapsıyor."]
               if d["persona"] in DEMOGRAFI else []) + (["Puan tüm kişilerde (açık/test bölmesinden önceki deney)."]
-                                                       if s and s.get("puan_kisileri") != "test" else [])
+                                                       if s and not str(s.get("puan_kisileri")).startswith("test") else [])
     akis = "".join(f'<li class="{"on" if p in degisen else ""}"><b>{ad}</b><small>{e(str(len(d[p])) + " kısıt" if p == "kisitlar" else d.get(p) or ({"test": "test kişileri", "hepsi": "tüm kişiler"}.get((s or {}).get("puan_kisileri"), f'{d.get("n_test")} test kişisi')))}</small></li>'
                    for p, ad in PARCALAR)
     g = f'<section class="panel md">{cevir(d["ozet"])}</section>' if d["ozet"] else '<p class="note"><span class="dot warn"></span> Özet bekliyor.</p>'
@@ -50,7 +50,7 @@ def sonuclar(d, deneyler):
     s, g, parca = d["sonuc"], d["sonuc"]["grafik"], []
     if o := s.get("ornek_kisi"):
         alim = "".join(f'<li><span class="t">{e(a["kategori"])}<small>{e(a["baslik"])}</small></span><span class="s">{a["tarih"]} · ${a["fiyat"]:.2f}</span></li>' for a in o["son_alimlar"])
-        bar = cubuklar([(k["kategori"], k["olasilik"], None, n(k["olasilik"], 2) + (' <span class="up">aldı</span>' if k["aldi"] else " almadı")) for k in o["kategoriler"]])
+        bar = cubuklar([(k["kategori"], k["olasilik"], None, n(k["olasilik"], 2) + (' <span class="up">aldı</span>' if k["aldi"] else " almadı")) for k in o["kategoriler"]], olcek=1)
         parca.append(grafik("Bir kişi üzerinden örnek", f'<h3>Son alımları</h3><ul class="rows">{alim}</ul><h3>Soru: {e(o["soru"])}</h3>{bar}',
                             "Çubuk modelin bu test kişisine verdiği olasılık; sağda gerçekte ne olduğu. İyi model 'aldı' yazan satırları üste dizer."))
     if ilk := g.get("ilk_onda"):
@@ -77,7 +77,7 @@ def kod(d):
 
 def prompt(d):
     return "".join(f'<section class="panel"><h2>Örnek {i}</h2><pre class="istem">{e(x["istem"])}</pre>'
-                   + cubuklar([(k, v, None, n(v, 2)) for k, v in x["cevap"].items()]) + "</section>" for i, x in enumerate(d["istemler"], 1))
+                   + cubuklar([(k, v, None, n(v, 2)) for k, v in x["cevap"].items()], olcek=1) + "</section>" for i, x in enumerate(d["istemler"], 1))
 
 
 def yontemler():
