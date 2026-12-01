@@ -1,7 +1,8 @@
 """LightGBM tahminci: kişinin geçmiş alımlarından, her kategoride kesimden sonraki donem_gun günde en az bir alım olasılığını tahmin eder.
 Eğitim etiketi geçmişin kendisinden gelir: kesimi donem_gun gün geri alıp "sonraki donem_gun günde aldı mı"yı öğrenir, sonra gerçek kesimde tahmin eder.
 Girdi: veri (yukle() sözlüğü; yalnız kisiler, gecmis, kategoriler, kesim, donem_gun okunur; hedef okunmaz), persona_yaz (kullanılmaz).
-Çıktı: kişi × kategori ızgarası, sütunlar: kisi, kategori, olasilik."""
+Çıktı: kişi × kategori ızgarası, sütunlar: kisi, kategori, olasilik.
+kisiler'de `bolum` sütunu varsa model yalnız `acik` kişilerle eğitilir; tahmin herkese (test dahil) verilir."""
 import lightgbm as lgb
 import pandas as pd
 
@@ -46,8 +47,10 @@ def tahmin(veri, persona_yaz=None) -> pd.DataFrame:
     sahte_kesim = kesim - gun
 
     # 1) Eğitim: sahte kesime kadarki geçmişten özellik, sonraki donem_gun günden etiket.
-    X = ozellikler(gecmis, kisiler, kategoriler, sahte_kesim, gun)
-    y = aldi_mi(gecmis, kisiler, kategoriler, sahte_kesim, kesim)
+    k = veri["kisiler"]
+    egitim = list(k.loc[k["bolum"] == "acik", "kisi"]) if "bolum" in k else kisiler
+    X = ozellikler(gecmis, egitim, kategoriler, sahte_kesim, gun)
+    y = aldi_mi(gecmis, egitim, kategoriler, sahte_kesim, kesim)
     model = lgb.train(AYARLAR, lgb.Dataset(X.to_numpy(), y.to_numpy()), num_boost_round=TUR)
 
     # 2) Tahmin: aynı özellikler, bu kez gerçek kesime kadarki tüm geçmişle.
