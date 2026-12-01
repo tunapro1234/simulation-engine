@@ -1,0 +1,50 @@
+# Browser vim for talp.tunapro.xyz: ttyd serving read-only vim inside a sandbox.
+# The sandbox sees only /usr, vim's config and the exported code copies; nothing on the server is writable
+# (only a 16 MB in-memory /tmp), and it has no network: ttyd listens on a loopback that exists only in here.
+[Unit]
+Description=talp.tunapro.xyz browser vim (sandboxed, read-only)
+
+[Service]
+ExecStart=/usr/bin/ttyd --interface lo --port 7681 --writable --url-arg --max-clients 3 --base-path /vim \
+    -t fontSize=14 -t disableLeaveAlert=true /bin/sh /etc/talp-vim/open.sh
+User=talp-vim
+Environment=HOME=/tmp TERM=xterm-256color LANG=C.UTF-8
+Restart=on-failure
+
+# What the sandbox can see.
+RootDirectory=/var/lib/talp-vim/root
+MountAPIVFS=yes
+BindReadOnlyPaths=/usr /etc/vim /etc/alternatives /var/lib/talp-vim/code:/code /var/lib/talp-vim/etc:/etc/talp-vim
+TemporaryFileSystem=/tmp:size=16m,mode=1777,nosuid,nodev /run:ro /dev/shm:ro
+ProtectSystem=strict
+
+# No network, no devices, no privileges.
+PrivateNetwork=yes
+PrivateDevices=yes
+PrivateUsers=yes
+PrivateIPC=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+SystemCallFilter=@system-service
+SystemCallArchitectures=native
+
+# Resource limits.
+MemoryMax=512M
+MemorySwapMax=0
+TasksMax=64
+CPUQuota=100%
+
+[Install]
+WantedBy=multi-user.target

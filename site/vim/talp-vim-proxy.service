@@ -1,0 +1,13 @@
+# Forwards connections from the unix socket into the sandbox's private network.
+[Unit]
+Requires=talp-vim.service
+After=talp-vim.service
+JoinsNamespaceOf=talp-vim.service
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd 127.0.0.1:7681
+PrivateNetwork=yes
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes

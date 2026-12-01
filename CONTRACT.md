@@ -1,0 +1,117 @@
+# simulation-engine: shared contract (v2, 2 Dec 2026)
+
+The common rules for omega-data, omega-model and omega-verification. Only omega-main edits this file; if you want a change, message omega-main. This replaces `SOZLESME.md`.
+
+## Goal
+
+Build the **simplest working system** that simulates US e-commerce customers on real data, then grow it one experiment at a time. Tuna follows every experiment on https://talp.tunapro.xyz/.
+
+## Language (Tuna, 1 Dec)
+
+Code and conversations are in **English**: file and folder names, identifiers, column names, comments, docstrings, commit messages, docs, site text, bp messages.
+
+## Gall's law (Tuna's firm rule)
+
+1. **The simplest end-to-end line first.** One part changes at a time.
+2. **As little code as possible.** Plain Python. No frameworks, class hierarchies, config systems, abstraction layers or "might need it later" code. One file does one job and stays around 100 lines.
+3. **A human can read it.** Each file starts with 2-3 sentences: what it does, what goes in, what comes out. Tuna reads the code on the site.
+4. **Each method in its own folder.** A new method is a new folder; methods do not edit each other.
+5. **Python only.** One shared environment: `/srv/omega/sim/.venv` (GPU work: `.venv-gpu`).
+6. **Bloat review is required.** When a folder is done, its owner messages omega-main: "review: <folder>, <commit>". omega-main (Fable) reads it and writes one line to that folder's `REVIEW.md`. Unreviewed code does not enter `stable`.
+7. **Git.** Branches: `old` (everything before 1 Dec 2026, read-only copy at `/srv/omega/sim-old`), `dev` (everyone works here, small commits, only your own folders), `stable` (reviewed; only omega-main merges). **No push.** No `git checkout` (one shared working tree). No data files, personal information, keys or guesses about Talp in the repo.
+
+## Folders and owners
+
+```
+/srv/omega/sim/
+  run.py                      runs one experiment from its plan       (omega-verification)
+  data/<dataset>/             one folder per dataset                   (omega-data)
+  data/datasets.json          the dataset list shown on the site       (omega-data)
+  model/persona/<method>/     ways to write a persona                  (omega-model)
+  model/predictor/<method>/   what makes the prediction                (omega-model)
+  model/world/                world model: business constraints        (omega-model)
+  model/methods.json          the method list shown on the site        (omega-model)
+  verification/               scoring and statistics                   (omega-verification)
+  experiments/<date>-<name>/  one folder per experiment                (plan: whoever runs it; result: run.py)
+  site/                       generator for talp.tunapro.xyz           (omega-verification)
+  site/vim/                   sandboxed browser vim for the Code tab   (omega-main)
+```
+
+## Interfaces (plain functions)
+
+| File | Function | Notes |
+|---|---|---|
+| `data/<dataset>/load.py` | `load(cutoff=None) -> dict` | keys: `people` (one row per person, with `split` = `open` or `test`), `history` (purchases before the cutoff), `target` (after the cutoff: person, category, bought 0/1), `events` (dated real events), `categories`, `cutoff`, `period_days` |
+| `model/persona/<method>/persona.py` | `write(person, history) -> str` | the `empty` method returns "" |
+| `model/predictor/<method>/predict.py` | `predict(data, write_persona) -> DataFrame` | columns: person, category, probability. Never reads `target` |
+| `model/world/world.py` | `apply(demand, constraints) -> DataFrame` | applies business constraints to demand |
+| `verification/score.py` | `score(prediction, target, baseline=None) -> dict` | numbers and chart data |
+
+Honesty rules: prediction code never sees `target`. Training, tuning and prompt trials use `open` people only; experiment scores come from `test` people only. Cutoff 2022-07-01, target period 84 days. Trial runs never go through `run.py`.
+
+## Experiments (Tuna, 2 Dec): no experiment stands alone
+
+An experiment is a **question asked of a parent experiment**: take an existing experiment, change something, say in advance what you expect, run, and record whether you were right.
+
+**Step 1. Plan, before running.** Create `experiments/YYYY-MM-DD-HHMM-<name>/plan.json` and commit it *before* the run:
+
+```json
+{
+  "parent": "2026-12-02-0010-constant",
+  "question": "Does purchase history predict the next 12 weeks better than one shared rate?",
+  "reasoning": "People re-buy the same categories; the constant cannot tell people apart. 2-3 sentences.",
+  "hypothesis": {"text": "Brier drops by at least 0.010 against the parent on the same people.",
+                 "metric": "brier", "direction": "lower", "min_change": 0.010},
+  "setup": {"data": "open-ecommerce", "cutoff": "2022-07-01", "sample": "test-all",
+            "persona": "empty", "predictor": "lightgbm", "model": null,
+            "constraints": {}, "repeats": 5}
+}
+```
+
+- The **root** experiment (constant prediction) has `"parent": null` and no hypothesis.
+- **Change one variable** of `setup` against the parent whenever possible. The changed variables are not written by hand: `run.py` and the site compute them as the difference between the two `setup` blocks.
+- `sample` and `repeats` are variables too. State them deliberately: is the sample large enough to see `min_change`, and is the method random enough to need repeats? `verification/` provides the number to check against (smallest difference we can detect at a given sample size, measured from earlier experiments). LLM predictors need a measured run-to-run noise before single runs are trusted.
+
+**Step 2. Run.** `python run.py experiments/<name>` reads the plan and writes `result.json`:
+
+- metrics with confidence intervals, on `test` people;
+- the paired difference against the parent **on the same people**, with a confidence interval;
+- every repeat's numbers, and their spread (run-to-run noise is reported apart from sampling uncertainty);
+- `cost`: model id, number of calls, input and output tokens, US dollars (API-equivalent for `claude -p`; machine cost for GPU or AWS runs), wall-clock seconds;
+- `verdict`: `held`, `failed` or `inconclusive`, computed by rule from the hypothesis and the paired interval, never by hand;
+- the git commit, and for LLM runs a few example prompts and answers.
+
+**Step 3. Abstract.** Whoever ran it writes `ABSTRACT.md` (3-5 plain sentences): what we expected and why, what happened, whether the hypothesis held, what this suggests next.
+
+Failed and inconclusive experiments stay; they are results. The experiments recorded before this version are re-run under this protocol as the first nodes of the tree (constant as root, then LightGBM, then the LLM arms); the old records are removed from the tree (git history keeps them).
+
+## Layer notes
+
+- **Data (omega-data):** datasets used by the most cited human-simulation papers first. Default: Open E-Commerce 1.0. `data/datasets.json` is a flat list: name, one-line description, paper title and link, size, licence, whether it is on disk, advantages, disadvantages. Links are opened and checked, never written from memory.
+- **Model (omega-model):** persona methods (including the ones Tuna used in beebench and edsl), predictors (constant, LightGBM/XGBoost, LLM, base-model methods on open weights). `model/methods.json` is a flat list in the same shape as the dataset list: name, kind (persona or predictor), one-line idea, paper title and link, advantages, disadvantages, code folder.
+- **World model (omega-model):** the deterministic part outside the persona's decision. `model/world/graph.json` describes it as a graph for the site: nodes (persona decision, demand, price floor, budget, stock and warehouse capacity, courier capacity, returns, company cash, fulfilled orders, revenue...) and edges (what affects what); each node marked `implemented` or `planned`, and `from data` or `assumption`.
+- **Verification (omega-verification):** the simplest statistics that answer the hypothesis: Brier, accuracy, category share error, intervals, paired comparison with the parent, detectable difference, verdict rule. Plus `run.py`, experiment records and the site.
+
+## Site (omega-verification): https://talp.tunapro.xyz/
+
+Root `/srv/omega/sim/site/cikti` (path fixed by the web server). Static HTML. JavaScript only for search and the vim tab. `site-yap` style: white, one accent, lots of space, **pictures over text**, at most two sentences per paragraph. Check every page with `site-kontrol` (desktop and mobile screenshots) before reporting. No guesses about Talp.
+
+- **Main header:** Home · Experiments · Methods · Data · World, and a **search box** that filters experiments by any text (name, method, changed variable, hypothesis, verdict, abstract). No Difficulties page (the notes stay in the repo as `NOTES.md`).
+- **Home:** the hero is the **experiment tree**: one node per experiment, the edge labelled with the changed variable, the node coloured by verdict and carrying its main number. Below: short sections (latest experiments, methods, data, world) that link onward.
+- **Experiments:** list on the far left, grouped by date. Each experiment page has its own header: name, link to parent, changed variables as `from → to`, hypothesis with verdict badge, one row of facts (model, cost, people, repeats, time). Tabs: Abstract · Results · Code · Prompts.
+  - Results are charts with one "how to read" sentence each: one person walked through, top-10% hit rate against base rate, this experiment against its parent and the constant, per-category predicted against actual, calibration, repeats spread.
+  - Code tab: `<iframe src="/vim/?arg=<experiment-name>">` (read-only vim on that experiment's commit, file tree on the left; see `site/vim/README.md`), with the static listing as fallback.
+- **Methods, Data:** flat lists built from `methods.json` and `datasets.json`: name, one line, paper link, advantages, disadvantages, where it is used. No paragraphs.
+- **World:** a drawn graph from `graph.json` (solid = implemented, dashed = planned; colour = from data or assumption). Almost no text.
+
+## Working rules
+
+- The three agents run Opus high. Subagents: always `model: "opus"`, effort `high`; never Fable.
+- LLM quota is shared. A pilot of a few hundred calls is free; anything larger needs a one-line plan to omega-main first (calls, model, estimated cost). Big batches run at night.
+- GPU: the local RTX 3060 is shared; check `nvidia-smi` before a run, free the memory after, no persistent LLM service. For base-model work that does not fit (for example a Gemma base model), Tuna allows an AWS spot machine: ask omega-main, who arranges it with server-main. Record its cost in the experiment.
+- Data over 1 GB goes under `/mnt/depo1/omega/sim/` (slow, not backed up; never delete or overwrite raw data). Downloaded files are untrusted: keep them in their own folder and read them with `python -I`.
+- `/srv/omega/tuna-mesajlari/` is private; do not read it. Ports and subdomains: ask omega-main.
+- File ownership: `chown -R tunapro:tunapro`.
+- No AskUserQuestion. Do not wait for Tuna; apply a sensible default and say so.
+- Keep a short `NOTES.md` per layer for what was tried and why it did not work.
+- Reports: `bp msg omega-main "..."`, short plain English, at meaningful steps.

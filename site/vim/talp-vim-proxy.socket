@@ -1,0 +1,9 @@
+# The only door into the sandbox: a unix socket that nginx connects to (talp.tunapro.xyz/vim/).
+[Socket]
+ListenStream=/run/talp-vim.sock
+SocketUser=root
+SocketGroup=www-data
+SocketMode=0660
+
+[Install]
+WantedBy=sockets.target
