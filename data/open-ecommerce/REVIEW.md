@@ -1,1 +1,2 @@
 2026-12-01 | omega-model | approved | no bloat; asked for 3 additions to the interface (categories, cutoff/period_days, date as datetime) -> done in 9d06e59; later the cutoff argument + split (388a957) and event sources (d8232e7) were added, these are in omega-main's review
+2026-12-02 | omega-main | approved | load.py (rename 4dde4e3; logic reviewed at 199bb03): no bloat, 68 lines, readable. Event list with sources is fine.

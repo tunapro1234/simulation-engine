@@ -1,0 +1,1 @@
+2026-12-02 | omega-main | conditional | weights.py (bb43dd3) is readable, but nothing uses it yet. Keep it only as an experiment node (weighted vs unweighted scoring of the same predictor); otherwise remove. Fix: targets() is called inside the raking loop and re-reads the census files 200 times; call it once.

@@ -9,6 +9,7 @@ copy() {  # copy <name> <commit>
     rm -rf "$out/code/$1" && mkdir -p "$out/code/$1"
     git -C "$repo" archive "$2" | tar -x -C "$out/code/$1"
 }
+rm -rf "$out/code"   # start clean so removed or renamed experiments do not linger
 mkdir -p "$out/code" "$out/etc"
 copy dev dev
 for d in "$repo"/experiments/*/; do

@@ -1,9 +1,6 @@
-# The only door into the sandbox: a unix socket that nginx connects to (talp.tunapro.xyz/vim/).
+# The only door into the sandbox: 127.0.0.1:3130, which nginx proxies talp.tunapro.xyz/vim/ to (behind a password).
 [Socket]
-ListenStream=/run/talp-vim.sock
-SocketUser=root
-SocketGroup=www-data
-SocketMode=0660
+ListenStream=127.0.0.1:3130
 
 [Install]
 WantedBy=sockets.target

@@ -5,7 +5,7 @@
 Description=talp.tunapro.xyz browser vim (sandboxed, read-only)
 
 [Service]
-ExecStart=/usr/bin/ttyd --interface lo --port 7681 --writable --url-arg --max-clients 3 --base-path /vim \
+ExecStart=/usr/bin/ttyd --interface lo --port 7681 --writable --url-arg --max-clients 3 --check-origin \
     -t fontSize=14 -t disableLeaveAlert=true /bin/sh /etc/talp-vim/open.sh
 User=talp-vim
 Environment=HOME=/tmp TERM=xterm-256color LANG=C.UTF-8
