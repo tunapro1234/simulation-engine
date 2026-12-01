@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-0030-lightgbm",
+ "question": "Does LightGBM look worse when test people are weighted to match US adults?",
+ "reasoning": "The panel is young and educated: 3% are 65+ against 22% of US adults. Weighting to the census makes older and lower-income people count more; their purchases differ (books down about 1 point, supplements and batteries up 2-3), so a model trained mostly on young people should fit them worse. Not blind: a trial on test-500 already showed Brier 0.082 -> 0.090.",
+ "hypothesis": {
+  "text": "Weighted Brier is at least 0.005 higher than unweighted Brier for the same predictions on the same test people.",
+  "metric": "brier",
+  "direction": "higher",
+  "min_change": 0.005
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "lightgbm",
+  "model": null,
+  "repeats": 1,
+  "weights": "population"
+ }
+}
