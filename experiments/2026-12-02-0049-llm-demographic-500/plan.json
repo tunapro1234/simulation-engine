@@ -1,7 +1,7 @@
 {
- "parent": "2026-12-02-0031-llm-empty-500",
+ "parent": "2026-12-02-0047-llm-empty-500-r1",
  "question": "Does telling the LLM who the person is (age, income, household, location...) improve its predictions?",
- "reasoning": "Demographics say little about which of 20 categories someone buys in 12 weeks, and the LLM tends to over-predict for a described person. In the open pilot Brier rose from 0.139 (empty) to 0.155, with the mean prediction rising from 0.27 to 0.30. One repeat only: 500 different prompts already average out much of the call noise, and the budget allows one pass.",
+ "reasoning": "Demographics say little about which of 20 categories someone buys in 12 weeks, and the LLM tends to over-predict for a described person. In the open pilot Brier rose from 0.139 (empty) to 0.155, with the mean prediction rising from 0.27 to 0.30. One repeat only (budget), so the parent is the single-run empty arm and only the persona changes. This replaces the plan 2026-12-02-0032, which had the 5-repeat parent.",
  "hypothesis": {
   "text": "Brier rises by at least 0.005 against the LLM without persona on the same 500 test people.",
   "metric": "brier",

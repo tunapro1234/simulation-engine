@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-02-0031-llm-empty-500",
+ "question": "How much does one run of the shared LLM answer lose against the average of five runs?",
+ "reasoning": "Compared arms must use the same repeats, because the mean of several runs usually beats one run. This node is the single-run version of the empty-persona arm, so persona arms with one repeat can hang under it and change only the persona. It costs no calls: its one answer is repeat 0 of the parent, from the cache, and its Brier (0.1333 vs 0.1320) is already listed in the parent's repeats, so this hypothesis is not a blind guess.",
+ "hypothesis": {
+  "text": "One run's Brier is no worse than the 5-run average's by more than 0.005 on the same 500 test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": -0.005
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-500",
+  "persona": "empty",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "repeats": 1
+ }
+}
