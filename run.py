@@ -95,7 +95,8 @@ def predict_all(data, s, test):
         fallback.append(raw.attrs.get("fallback_people", 0))
         table = apply(raw, s.get("constraints") or {})
         table = table[table["person"].isin(test)].sort_values(["person", "category"]).reset_index(drop=True)
-        assert table[["person", "category"]].equals(tables[0][["person", "category"]]) if tables else True, "repeats predicted different grids"
+        if tables:
+            assert table[["person", "category"]].equals(tables[0][["person", "category"]]), "repeats predicted different grids"
         tables.append(table)
     cost["seconds"] = round(time.time() - start, 1)
     return tables, cost, fallback, write_persona, predict

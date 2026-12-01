@@ -46,8 +46,14 @@ def abstract(d):
     if not r:
         return g + (f'<section class="panel"><h2>The run failed</h2><pre>{e(d["error"])}</pre></section>' if d["error"] else "")
     top, reps = r["charts"]["top_tenth"], r["repeats"]
-    single = f' · single runs {n(sum(x["brier"] for x in reps) / len(reps))}' if len(reps) > 1 else ""
-    return g + '<section class="kpis">' + kpi("Brier (lower is better)", n(r["brier"]["value"]), f'95%: {n(r["brier"]["low"])} to {n(r["brier"]["high"])}{single}') \
+    if len(reps) > 1:
+        runs = [x["brier"] for x in reps]
+        mean_run = sum(runs) / len(runs)
+        sd = (sum((v - mean_run) ** 2 for v in runs) / (len(runs) - 1)) ** .5
+        single = f'average of {len(reps)} repeats · single runs {n(mean_run)} (sd {n(sd, 4)})'
+    else:
+        single = f'one run · 95%: {n(r["brier"]["low"])} to {n(r["brier"]["high"])}'
+    return g + '<section class="kpis">' + kpi("Brier (lower is better)", n(r["brier"]["value"]), single) \
         + kpi("Accuracy", n(r["accuracy"]["value"]), f'constant {n(r["constant"]["accuracy"]["value"])}') \
         + kpi("Category share error", n(r["share_error"]["value"]), f'constant {n(r["constant"]["share_error"]["value"])}') \
         + kpi("Bought in top 10%", f'{100 * top["model"]:.0f}%', f'everyone {100 * top["base"]:.0f}%') + "</section>"
