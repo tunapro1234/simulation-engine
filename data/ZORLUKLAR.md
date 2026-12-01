@@ -8,3 +8,6 @@
 - **The survey was filled in after the cutoff.** Income, household size and order frequency describe late 2022. The earlier the cutoff, the bigger this leak (for example a 2019 cutoff). Field by field notes are in open-ecommerce/README.md.
 - **Interfaces drift when layers are written at the same time.** The first loader renamed survey columns into Turkish and left dates as text; the persona code expected the raw `Q-*` names and the predictors expected datetimes. Switched back to raw names and datetimes.
 - **A test run used up a version number.** Running `kos.py` to try the pipeline end to end created `surumler/v001-deneme-data`. Test runs should call the pieces directly, not `kos.py`.
+- **The Census API now needs a key.** api.census.gov redirects to a missing-key page. The same tables are in the ACS table-based summary files on www2.census.gov, which need no key.
+- **Weighting costs a lot of sample.** People aged 65+ are 3% of the sample but 22% of US adults, so they get large weights. Effective sample size drops from 4,521 to about 1,400.
+- **Survey answers do not line up with census categories.** No "some college" answer in the survey; we had to guess where those people answered.
