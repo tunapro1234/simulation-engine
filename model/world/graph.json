@@ -1,0 +1,26 @@
+{
+ "about": "World model: what sits between a person's wish to buy and a fulfilled order. Solid = implemented, dashed = planned.",
+ "nodes": [
+  {"id": "persona_decision", "label": "Persona decision", "status": "implemented", "source": "model", "note": "probability that a person buys in a category (the predictor)"},
+  {"id": "demand", "label": "Demand", "status": "implemented", "source": "model", "note": "person x category probability before constraints"},
+  {"id": "price_floor", "label": "Price floor", "status": "implemented", "source": "assumption", "note": "floor above the average price lowers demand by price/floor"},
+  {"id": "category_price", "label": "Category price", "status": "implemented", "source": "from data", "note": "average unit price in history"},
+  {"id": "budget", "label": "Budget", "status": "implemented", "source": "from data", "note": "past average spend per period; scales a person down if expected spend exceeds it"},
+  {"id": "stock", "label": "Stock", "status": "implemented", "source": "assumption", "note": "units per category; no stock records in the data"},
+  {"id": "warehouse_capacity", "label": "Warehouse capacity", "status": "planned", "source": "assumption", "note": "units that can be stored and picked per period"},
+  {"id": "courier_capacity", "label": "Courier capacity", "status": "implemented", "source": "assumption", "note": "total deliveries per period"},
+  {"id": "fulfilled_orders", "label": "Fulfilled orders", "status": "implemented", "source": "model", "note": "demand after all supply-side constraints"},
+  {"id": "returns", "label": "Returns", "status": "implemented", "source": "assumption", "note": "net = bought x (1 - return rate); the data has no returns"},
+  {"id": "revenue", "label": "Revenue", "status": "planned", "source": "model", "note": "net orders x price"},
+  {"id": "company_cash", "label": "Company cash", "status": "planned", "source": "assumption", "note": "limits how much stock can be bought next period"},
+  {"id": "events", "label": "Calendar events", "status": "planned", "source": "from data", "note": "Prime Day, Black Friday: shift demand in time"}
+ ],
+ "edges": [
+  ["persona_decision", "demand"], ["events", "demand"],
+  ["category_price", "price_floor"], ["price_floor", "demand"],
+  ["category_price", "budget"], ["budget", "demand"],
+  ["demand", "fulfilled_orders"], ["stock", "fulfilled_orders"], ["warehouse_capacity", "fulfilled_orders"],
+  ["courier_capacity", "fulfilled_orders"], ["fulfilled_orders", "returns"], ["returns", "revenue"],
+  ["category_price", "revenue"], ["revenue", "company_cash"], ["company_cash", "stock"]
+ ]
+}

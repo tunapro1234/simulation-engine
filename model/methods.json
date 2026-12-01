@@ -1,0 +1,203 @@
+[
+ {
+  "name": "empty",
+  "kind": "persona",
+  "idea": "Tell the model nothing about the person.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "the reference every persona is compared with",
+   "one prompt for everyone: one LLM call"
+  ],
+  "disadvantages": [
+   "everyone gets the same answer"
+  ],
+  "code": "model/persona/empty"
+ },
+ {
+  "name": "demographic",
+  "kind": "persona",
+  "idea": "List the person's survey answers as 'question: answer' lines.",
+  "paper": "Quantifying the Persona Effect in LLM Simulations (Hu and Collier, 2024)",
+  "link": "https://arxiv.org/abs/2402.10811",
+  "advantages": [
+   "uses what a company knows from sign-up forms",
+   "no purchase data needed"
+  ],
+  "disadvantages": [
+   "the survey was filled in after the cutoff: a small leak",
+   "depends on the survey's column names (its LABELS table)",
+   "in our pilot it pushed predicted buying up and hurt"
+  ],
+  "code": "model/persona/demographic"
+ },
+ {
+  "name": "history_summary",
+  "kind": "persona",
+  "idea": "Summarise past purchases: how many, how often, spend, top categories, latest items.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "carries the signal that actually predicts buying",
+   "best persona in our pilot"
+  ],
+  "disadvantages": [
+   "long histories are squeezed into a few lines",
+   "the same numbers a statistical model reads directly"
+  ],
+  "code": "model/persona/history_summary"
+ },
+ {
+  "name": "argyle",
+  "kind": "persona",
+  "idea": "Turn survey answers into first-person sentences ('Racially, I am ...') inside a role frame.",
+  "paper": "Out of One, Many: Using Language Models to Simulate Human Samples (Argyle et al., 2023)",
+  "link": "https://doi.org/10.1017/pan.2023.2",
+  "advantages": [
+   "the classic 'silicon sampling' recipe",
+   "reads like a person speaking"
+  ],
+  "disadvantages": [
+   "built for opinion surveys, not shopping",
+   "same post-cutoff survey leak as demographics"
+  ],
+  "code": "model/persona/argyle"
+ },
+ {
+  "name": "anthology",
+  "kind": "persona",
+  "idea": "A first-person interview answer built from the person's own survey and purchases.",
+  "paper": "Virtual Personas for Language Models via an Anthology of Backstories (Moon et al., 2024)",
+  "link": "https://arxiv.org/abs/2407.06576",
+  "advantages": [
+   "combines who the person is with what they buy",
+   "narrative form the paper found more faithful"
+  ],
+  "disadvantages": [
+   "the paper's stories are LLM-written; ours are built from data, so it is an adaptation"
+  ],
+  "code": "model/persona/anthology"
+ },
+ {
+  "name": "homo_silicus",
+  "kind": "persona",
+  "idea": "'You are a human being with cognitive biases' plus one sentence describing the person.",
+  "paper": "Large Language Models as Simulated Economic Agents: What Can We Learn from Homo Silicus? (Horton, 2023)",
+  "link": "https://arxiv.org/abs/2301.07543",
+  "advantages": [
+   "very short prompt",
+   "standard framing in economics simulations"
+  ],
+  "disadvantages": [
+   "the paper's social-preference types do not exist in this data"
+  ],
+  "code": "model/persona/homo_silicus"
+ },
+ {
+  "name": "constant",
+  "kind": "predictor",
+  "idea": "Everyone gets the same probability: the share of person-category cells with a purchase in the last 84 days.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "root of the experiment tree",
+   "cannot overfit"
+  ],
+  "disadvantages": [
+   "cannot tell people apart"
+  ],
+  "code": "model/predictor/constant"
+ },
+ {
+  "name": "lightgbm",
+  "kind": "predictor",
+  "idea": "Gradient-boosted trees on purchase counts; trained on history by moving the cutoff 84 days back.",
+  "paper": "LightGBM: A Highly Efficient Gradient Boosting Decision Tree (Ke et al., 2017)",
+  "link": "https://papers.nips.cc/paper_files/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html",
+  "advantages": [
+   "strong, cheap, seconds on a CPU",
+   "what a company would try first"
+  ],
+  "disadvantages": [
+   "only sees numbers it was given",
+   "says nothing about why"
+  ],
+  "code": "model/predictor/lightgbm"
+ },
+ {
+  "name": "llm",
+  "kind": "predictor",
+  "idea": "Ask Claude, given a persona, for the probability of buying in each category in the next 84 days.",
+  "paper": "Using LLMs for Market Research (Brand, Israeli and Ngwe, 2023; first titled Using GPT for Market Research)",
+  "link": "https://www.hbs.edu/faculty/Pages/item.aspx?num=63859",
+  "advantages": [
+   "needs no training data",
+   "can read any persona text"
+  ],
+  "disadvantages": [
+   "overestimates how often people buy",
+   "costs calls; answers vary run to run"
+  ],
+  "code": "model/predictor/llm"
+ },
+ {
+  "name": "soft_token",
+  "kind": "predictor",
+  "idea": "Feed the person's 20 purchase counts into a frozen open model as one learned virtual token; read P(yes).",
+  "paper": "The Power of Scale for Parameter-Efficient Prompt Tuning (Lester et al., 2021)",
+  "link": "https://arxiv.org/abs/2104.08691",
+  "advantages": [
+   "injects the person without words",
+   "only a small projector is trained"
+  ],
+  "disadvantages": [
+   "needs a GPU and open weights",
+   "may just relearn what LightGBM knows"
+  ],
+  "code": "model/predictor/soft_token"
+ },
+ {
+  "name": "soft_token_swap",
+  "kind": "predictor",
+  "idea": "Control: the same soft token but each person gets someone else's counts.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "shows whether the person's own vector matters"
+  ],
+  "disadvantages": [
+   "a check, not a method"
+  ],
+  "code": "model/predictor/soft_token_swap"
+ },
+ {
+  "name": "numbers_as_text",
+  "kind": "predictor",
+  "idea": "Control: the same 20 counts written as text in the prompt, same open model and readout.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "shows whether the virtual token beats plain words"
+  ],
+  "disadvantages": [
+   "a check, not a method"
+  ],
+  "code": "model/predictor/numbers_as_text"
+ },
+ {
+  "name": "attention_steering",
+  "kind": "predictor",
+  "idea": "Keep the persona in the prompt and make chosen attention heads look at it harder.",
+  "paper": "Tell Your Model Where to Attend: Post-hoc Attention Steering for LLMs (Zhang et al., 2023)",
+  "link": "https://arxiv.org/abs/2311.02262",
+  "advantages": [
+   "no training",
+   "steers attention, not text"
+  ],
+  "disadvantages": [
+   "needs a GPU and hooks into the model",
+   "may not help if the persona carries little signal"
+  ],
+  "code": "model/predictor/attention_steering"
+ }
+]
