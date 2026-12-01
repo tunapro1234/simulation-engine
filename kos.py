@@ -1,8 +1,8 @@
-"""Uçtan uca tek koşu: veri -> persona -> tahmin -> dünya kısıtları -> puan. Her koşu yeni bir deney klasörü yazar.
-Girdi: kısa ad ve yöntem adları (klasör adları). Çıktı: deneyler/YYYY-AA-GG-SSDD-<ad>/ altında deney.json, sonuc.json,
-LLM'li tahmincide istemler.json. Puan yalnız test kişilerinde; tahminci herkese tahmin verir ama hedefi hiç görmez.
-Örnek: .venv/bin/python kos.py sabit --veri open-ecommerce --degisen "..." ; koşudan sonra klasöre elle OZET.md yazılır.
-Deneme koşusu için kullanılmaz: her çağrı kalıcı bir deney kaydıdır. Hata olursa klasör ve hata deney.json'da kalır."""
+"""One end-to-end run: data -> persona -> prediction -> world constraints -> score. Every run writes a new experiment folder.
+Input: a short name and method names (folder names). Output: deneyler/YYYY-MM-DD-HHMM-<name>/ with deney.json, sonuc.json,
+and istemler.json for LLM predictors. Scores only test people; the predictor predicts for everyone but never sees the target.
+Example: .venv/bin/python kos.py sabit --veri open-ecommerce --degisen "..." ; after the run, write OZET.md by hand.
+Not for trial runs: every call is a permanent experiment record. On failure the folder stays and the error is in deney.json."""
 import argparse, datetime, importlib, json, pathlib, subprocess, traceback
 
 KOK = pathlib.Path(__file__).parent
@@ -10,18 +10,18 @@ DENEYLER = KOK / "deneyler"
 
 
 def ornek_kisi(veri, hedef, tablo, kisi):
-    """Sitedeki 'bir kişi üzerinden örnek': son alımları, soru, her kategoride verilen olasılık ve gerçekte ne oldu."""
+    """The site's 'one person as an example': last purchases, the question, the probability per category and what really happened."""
     g = veri["gecmis"][veri["gecmis"]["kisi"] == kisi].tail(5)
     t = tablo[tablo["kisi"] == kisi].merge(hedef, on=["kisi", "kategori"])
     return {"son_alimlar": [{"tarih": f"{s.tarih:%Y-%m-%d}", "kategori": s.kategori, "fiyat": float(s.fiyat),
                              "baslik": str(s.baslik)[:48]} for s in g.itertuples()],
-            "soru": f"{veri['kesim']:%d.%m.%Y} sonrasındaki {veri['donem_gun']} günde bu kategoriden en az bir şey alacak mı?",
+            "soru": f"Will they buy at least one item from this category in the {veri['donem_gun']} days after {veri['kesim']:%d %b %Y}?",
             "kategoriler": [{"kategori": s.kategori, "olasilik": float(s.olasilik), "aldi": int(s.aldi)}
                             for s in t.sort_values("olasilik", ascending=False).itertuples()]}
 
 
 def istemler(veri, tablo, kisiler, persona_yaz, istem_yaz):
-    """LLM'li tahmincide sitenin Prompt sekmesi için birkaç örnek: gönderilen istem ve o kişiye dönen olasılıklar."""
+    """A few examples for the site's Prompt tab (LLM predictors only): the prompt sent and the probabilities returned for that person."""
     k, g = veri["kisiler"].set_index("kisi"), veri["gecmis"]
     return [{"istem": istem_yaz(persona_yaz(k.loc[[x]].reset_index().iloc[0], g[g["kisi"] == x]),
                                 list(veri["kategoriler"]), veri["kesim"], veri["donem_gun"]),
@@ -29,8 +29,8 @@ def istemler(veri, tablo, kisiler, persona_yaz, istem_yaz):
 
 
 def orneklem(kisiler, n):
-    """Puanlanacak kişileri daraltır: açık kişiler kalır (ayar için), test kişilerinden kimliğe göre sıralı ilk n'i.
-    Örneklemi seçen tek yer burası; aynı n her deneyde aynı kişileri verir."""
+    """Narrows the people: all open people stay (for tuning), plus the first n test people sorted by ID.
+    This is the only place the sample is chosen; the same n gives the same people in every experiment."""
     test = sorted(kisiler.loc[kisiler["bolum"] == "test", "kisi"])[:n]
     return kisiler[(kisiler["bolum"] == "acik") | kisiler["kisi"].isin(test)].reset_index(drop=True)
 
@@ -46,7 +46,7 @@ def kos(ad, veri_adi, persona="taban", tahminci="sabit", kisitlar=None, degisen=
                                       capture_output=True, text=True).stdout.strip()}
     try:
         veri = importlib.import_module(f"data.{veri_adi}.yukle").yukle()
-        hedef = veri.pop("hedef")  # dürüstlük kuralı: tahmin kodu hedefi hiç eline almaz
+        hedef = veri.pop("hedef")  # honesty rule: prediction code never gets the target
         if n_test:
             veri["kisiler"] = orneklem(veri["kisiler"], n_test)
         k = veri["kisiler"]
@@ -54,7 +54,7 @@ def kos(ad, veri_adi, persona="taban", tahminci="sabit", kisitlar=None, degisen=
         persona_yaz = importlib.import_module(f"model.persona.{persona}.persona").yaz
         uygula = importlib.import_module("model.dunya.dunya").uygula
         moduller = {t: importlib.import_module(f"model.tahminci.{t}.tahmin") for t in {tahminci, "sabit"}}
-        tablo = {t: uygula(m.tahmin(veri, persona_yaz), kisitlar) for t, m in moduller.items()}  # sabit her deneyde yan yana
+        tablo = {t: uygula(m.tahmin(veri, persona_yaz), kisitlar) for t, m in moduller.items()}  # the constant runs alongside every experiment
         tablo = {t: x[x["kisi"].isin(test)] for t, x in tablo.items()}
         hedef = hedef[hedef["kisi"].isin(test)]
         sonuc = importlib.import_module("verification.skor").skorla(tablo[tahminci], hedef, tablo["sabit"])
@@ -78,9 +78,9 @@ if __name__ == "__main__":
     a.add_argument("--veri", required=True)
     a.add_argument("--persona", default="taban")
     a.add_argument("--tahminci", default="sabit")
-    a.add_argument("--kisitlar", default="{}", help='JSON, örn. {"stok": {"ABIS_BOOK": 100}}')
-    a.add_argument("--n-test", type=int, help="yalnız ilk N test kişisi (kimliğe göre sıralı); açık kişiler hep kalır")
-    a.add_argument("--degisen", default="", help="bir cümleyle önceki deneye göre ne değişti")
+    a.add_argument("--kisitlar", default="{}", help='JSON, e.g. {"stok": {"ABIS_BOOK": 100}}')
+    a.add_argument("--n-test", type=int, help="only the first N test people (sorted by ID); open people always stay")
+    a.add_argument("--degisen", default="", help="one sentence: what changed since the previous experiment")
     s = a.parse_args()
     klasor, sonuc = kos(s.ad, s.veri, s.persona, s.tahminci, json.loads(s.kisitlar), s.degisen, s.n_test)
     print(klasor)

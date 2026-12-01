@@ -1,9 +1,11 @@
-# Doğrulama: zorluklar
+# Verification: difficulties
 
-- 1 Ara: Gerçek veri gelmeden hat denenemiyordu. `model/sahte.py` sahte modül olarak takılıp `kos.py` geçici klasörde koşturuldu; gerçek `surumler/` numarası harcanmadı.
-- 1 Ara: Sabit tahmin 0,5'in altında kaldığı için doğruluğu "hep almadı" demekle aynı; seyrek alımda doğruluk tek başına yanıltır, Brier ve kategori payı hatasıyla birlikte okunmalı.
-- 1 Ara: Kategori payı hatası mutlak değer olduğu için yeniden örneklemede yukarı kayar; aralığı kabaca okuyun.
-- 1 Ara: Site mobilde yatay taştı (ızgara içinde `margin: auto` olan sayfa içeriğine göre genişledi). `site-kontrol` bunu `file://` adresinde yakalamadı, ekran görüntüsüne bakınca görüldü.
-- Açık: sitede gösterilen kod sürümün commit'inden okunur; koşu commit edilmemiş kodla yapıldıysa sayfadaki kod koşan kod olmayabilir. Koşudan önce commit atın.
-- 1 Ara gece: Sözleşme iş sırasında iki kez değişti (sürüm numarası → tarih adlı deney, tek sayfa → sekmeli site). Eski iki kayıt `surumler/`den `deneyler/`e taşındı; sabit tahmin açık/test bölmesiyle yeniden koşuldu, sonuç değişmedi (Brier 0,100).
-- 1 Ara gece: `site/uret.py` sekmeler ve beş grafik gelince ~130 satıra çıktı; HTML parçaları `site/parca.py`ye, Markdown çevirici `site/md.py`ye ayrıldı (bağımlılık eklememek için kendi küçük çeviricimiz).
+- 1 Dec: The pipeline could not be tested before real data existed. `model/sahte.py` (fake data, now deleted) was plugged in as a fake module and `kos.py` ran in a temporary folder, so no real version number was used up.
+- 1 Dec: The constant prediction stays below 0.5, so its accuracy equals saying "nobody buys". With rare purchases accuracy alone misleads; read it together with Brier and category share error.
+- 1 Dec: Category share error is an absolute value, so it drifts upward under resampling; read its interval loosely.
+- 1 Dec: The site overflowed sideways on mobile (a page with `margin: auto` inside a grid grew with its content). `site-kontrol` did not catch it on a `file://` address; only looking at the screenshot did.
+- Open: the site shows code from the experiment's commit. A run made with uncommitted code shows code that is not what ran. Commit before running.
+- 1 Dec night: The contract changed twice mid-work (version numbers became dated experiment names; one page became a tabbed site). The two old records moved from `surumler/` to `deneyler/`; the constant prediction was rerun with the open/test split and did not change (Brier 0.100).
+- 1 Dec night: With tabs and five charts, `site/uret.py` grew to about 130 lines; HTML pieces moved to `site/parca.py`, the Markdown converter to `site/md.py` (our own small converter, to avoid a dependency).
+- 1 Dec night: Bar charts scaled to the largest value made a lone 0.11 bar look full. Probability bars now use a 0 to 1 scale, other bars 0 to a bit above the largest value.
+- 1 Dec night: Language switched to English mid-project. Site text, summaries and docstrings are translated; file, folder and function names stay Turkish until the coordinated rename.

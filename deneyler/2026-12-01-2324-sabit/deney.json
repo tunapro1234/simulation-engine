@@ -5,6 +5,6 @@
  "persona": "taban",
  "tahminci": "sabit",
  "kisitlar": {},
- "degisen": "İlk gerçek sürüm: persona yok, LLM yok; herkese her kategoride aynı olasılık (geçmişin son 12 haftasındaki alım oranı).",
+ "degisen": "First real experiment: no persona, no LLM; the same probability for everyone and every category.",
  "commit": "9d06e59"
 }

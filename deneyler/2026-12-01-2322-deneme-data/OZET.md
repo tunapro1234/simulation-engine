@@ -1,3 +1,3 @@
-Veri katmanının hattı denemek için koştuğu LightGBM denemesi; resmi bir deney değil, numara yeniden kullanılmadığı için kayıtta kaldı. Kişinin geçmiş alımlarından her kategori için olasılık öğrenen model, tüm 4.521 kişide Brier 0,083 aldı (sabit 0,100); kategori payı hatası 0,010.
+A LightGBM trial run by the data layer to test the pipeline; not an official experiment, but it stays on record because experiment records are never deleted. The model learns from each person's past purchases and scored Brier 0.083 on all 4,521 people (constant: 0.100); category share error 0.010.
 
-Açık/test bölmesinden önce, tüm kişilerde puanlandı; karşılaştırma için bölmeli LightGBM deneyini bekleyin.
+It ran before the open/test split and was scored on everyone; for a fair comparison use the LightGBM experiments with the split.

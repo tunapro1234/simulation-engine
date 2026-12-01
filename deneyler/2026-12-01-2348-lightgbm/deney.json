@@ -5,7 +5,7 @@
  "persona": "taban",
  "tahminci": "lightgbm",
  "kisitlar": {},
- "degisen": "LightGBM ilk resmi deney: geçmiş alımlardan öğrenen model, yalnız açık kişilerle eğitildi, tüm test kişilerinde puanlandı.",
+ "degisen": "First official LightGBM experiment: learns from past purchases, trained on open people only, scored on all test people.",
  "n_test": null,
  "commit": "f017e7c"
 }

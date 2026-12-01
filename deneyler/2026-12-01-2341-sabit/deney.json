@@ -5,6 +5,6 @@
  "persona": "taban",
  "tahminci": "sabit",
  "kisitlar": {},
- "degisen": "Puan artık yalnız test kişilerinde; sabit tahmin aynı açık/test bölmesiyle yeniden koşuldu (oran yalnız açık kişilerden).",
+ "degisen": "Scores now use test people only; the constant prediction rerun with the open/test split (rate from open people only).",
  "commit": "dc6981f"
 }

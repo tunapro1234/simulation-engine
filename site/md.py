@@ -1,6 +1,6 @@
-"""Küçük Markdown -> HTML çevirici: README ve ZORLUKLAR dosyalarını sitede göstermek için (bağımlılık eklememek adına).
-Girdi: Markdown metni. Çıktı: HTML parçası. Bilinenler: başlık, madde, numaralı madde, tablo, kod bloğu, paragraf,
-satır içi `kod`, **kalın**, [bağlantı](adres). Gerisi düz paragraf olarak kalır."""
+"""Tiny Markdown -> HTML converter to show README and ZORLUKLAR files on the site (so we add no dependency).
+Input: Markdown text. Output: an HTML piece. Knows: headings, bullets, numbered items, tables, code blocks, paragraphs,
+inline `code`, **bold**, [link](url). Anything else stays a plain paragraph."""
 import html, re
 
 
@@ -12,7 +12,7 @@ def satir_ici(s):
 
 
 def cevir(metin):
-    cikti, blok, tur = [], [], None  # tur: p, ul, ol, tablo, kod
+    cikti, blok, tur = [], [], None  # tur (block type): p, ul, ol, tablo (table), kod (code)
 
     def kapat():
         nonlocal blok, tur
@@ -50,7 +50,7 @@ def cevir(metin):
         elif not satir.strip():
             kapat()
         elif tur in ("ul", "ol") and satir.startswith(" "):
-            blok[-1] += " " + satir.strip()  # maddenin devam satırı
+            blok[-1] += " " + satir.strip()  # continuation line of a bullet
         else:
             (kapat() if tur != "p" else None); tur = "p"; blok.append(satir.strip())
     kapat()

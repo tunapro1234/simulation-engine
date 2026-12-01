@@ -5,7 +5,7 @@
  "persona": "taban",
  "tahminci": "lightgbm",
  "kisitlar": {},
- "degisen": "LightGBM, LLM deneyleriyle aynı 500 test kişisinde.",
+ "degisen": "LightGBM on the same 500 test people as the LLM experiments.",
  "n_test": 500,
  "commit": "f017e7c"
 }

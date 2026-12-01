@@ -1,3 +1,3 @@
-Sabit tahminin (herkese her kategoride %11) LLM deneyleriyle aynı 500 test kişisinde puanı. LLM her kişi için ayrı çağrı istediği için bu gece 500 kişiyle sınırlı; karşılaştırma adil olsun diye sabit ve LightGBM de aynı 500 kişide koşuldu.
+The constant prediction (11% for everyone and every category) scored on the same 500 test people as the LLM experiments. The LLM needs one call per person, so tonight it is limited to 500 people; to keep the comparison fair, the constant and LightGBM run on the same 500.
 
-Sonuç: Brier 0,101, tüm test kişilerindeki 0,100'e çok yakın; 500 kişi bütün test grubunu iyi temsil ediyor. Güven aralığı daha geniş (0,092 – 0,110), çünkü kişi az.
+Result: Brier 0.101, very close to 0.100 on all test people, so the 500 represent the whole test group well. The interval is wider (0.092 to 0.110) because there are fewer people.

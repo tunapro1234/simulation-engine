@@ -5,7 +5,7 @@
  "persona": "taban",
  "tahminci": "sabit",
  "kisitlar": {},
- "degisen": "Sabit tahmin, LLM deneyleriyle aynı 500 test kişisinde (kimliğe göre sıralı ilk 500).",
+ "degisen": "Constant prediction on the same 500 test people as the LLM experiments (first 500 by ID).",
  "n_test": 500,
  "commit": "f017e7c"
 }
