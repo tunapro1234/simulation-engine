@@ -47,6 +47,8 @@ Code and conversations are in **English**: file and folder names, identifiers, c
 | `model/world/world.py` | `apply(demand, constraints) -> DataFrame` | applies business constraints to demand |
 | `verification/score.py` | `score(prediction, target, baseline=None) -> dict` | numbers and chart data |
 
+Run settings ride along in `data`: `run.py` sets `data["repeat"]` (0, 1, 2...) and `data["model"]` (from `setup.model`) before calling a predictor. A predictor that costs money or can fall back returns `predictions.attrs["cost"]` and `predictions.attrs["fallback_people"]`; `run.py` copies both into `result.json` and refuses a run whose reported model differs from `setup.model`.
+
 Honesty rules: prediction code never sees `target`. Training, tuning and prompt trials use `open` people only; experiment scores come from `test` people only. Cutoff 2022-07-01, target period 84 days. Trial runs never go through `run.py`.
 
 ## Experiments (Tuna, 2 Dec): no experiment stands alone
