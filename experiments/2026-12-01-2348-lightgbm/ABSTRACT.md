@@ -1,3 +1,0 @@
-Same question: will a test person buy something from each category in the next 12 weeks? This time a model looks at the person's own history: LightGBM learned "who buys what again" from the open people's previous 12 weeks and never touched the test people.
-
-Result: Brier 0.083, clearly better than the constant (0.100); the interval of the difference does not include zero. Category share error dropped from 0.037 to 0.010. The most useful number: in the 10% of person × category cells the model ranks highest, 43% really bought, against 11% across everyone. Looking at history makes targeting about four times sharper. This is the bar the LLM experiments must beat.

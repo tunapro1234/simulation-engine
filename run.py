@@ -13,14 +13,18 @@ EXPERIMENTS = ROOT / "experiments"
 
 
 def git(*args):
-    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.rstrip()
 
 
 def uncommitted():
     """Files this run imported that differ from the commit: if any, the commit does not fully describe the code that ran."""
-    paths = [pathlib.Path(m.__file__).resolve() for m in list(sys.modules.values()) if getattr(m, "__file__", None)]
-    files = {str(f.relative_to(ROOT.resolve())) for f in paths if f.is_relative_to(ROOT.resolve())}
-    return sorted(f for f in (x[3:] for x in git("status", "--porcelain", "-uno").splitlines()) if f in files)
+    imported = set()
+    for module in list(sys.modules.values()):
+        path = pathlib.Path(getattr(module, "__file__", None) or "/").resolve()
+        if path.is_relative_to(ROOT.resolve()):
+            imported.add(str(path.relative_to(ROOT.resolve())))
+    changed_files = [line[3:] for line in git("status", "--porcelain", "-uno").splitlines()]
+    return sorted(f for f in changed_files if f in imported)
 
 
 def changed(setup, parent_setup):
@@ -58,25 +62,37 @@ def prompts(data, table, people, write_persona, write_prompt):
 
 def predict_all(data, s, test):
     """Calls the predictor once per repeat (data['repeat'] = 0..n-1; data['model'] = setup model, None = predictor default).
-    Returns the tables cut to test people and sorted, and the summed cost plus wall-clock seconds."""
+    Stops at once if the predictor reports a model other than the plan's. Returns the tables cut to test people and sorted,
+    the summed cost plus wall-clock seconds, and the number of fallback people per repeat."""
     write_persona = importlib.import_module(f"model.persona.{s['persona']}.persona").write
     predict = importlib.import_module(f"model.predictor.{s['predictor']}.predict").predict
     apply = importlib.import_module("model.world.world").apply
-    tables, cost, start = [], {}, time.time()
+    tables, cost, fallback, start = [], {}, [], time.time()
     for r in range(s.get("repeats", 1)):
-        data["repeat"], data["model"] = r, s.get("model")
+        data["repeat"] = r
+        data["model"] = s.get("model")
         raw = predict(data, write_persona)
-        for k, v in raw.attrs.get("cost", {}).items():
-            cost[k] = v if isinstance(v, str) else cost.get(k, 0) + v
-        t = apply(raw, s.get("constraints") or {})
-        tables.append(t[t["person"].isin(test)].sort_values(["person", "category"]).reset_index(drop=True))
-    assert all(t[["person", "category"]].equals(tables[0][["person", "category"]]) for t in tables), "repeats predicted different grids"
-    return tables, {**cost, "seconds": round(time.time() - start, 1)}, write_persona, predict
+        reported = raw.attrs.get("cost", {}).get("model")
+        if reported is not None and reported != s.get("model"):
+            raise ValueError(f"predictor used model {reported}, the plan says {s.get('model')}")
+        for key, value in raw.attrs.get("cost", {}).items():
+            if isinstance(value, str):
+                cost[key] = value
+            else:
+                cost[key] = cost.get(key, 0) + value
+        fallback.append(raw.attrs.get("fallback_people", 0))
+        table = apply(raw, s.get("constraints") or {})
+        table = table[table["person"].isin(test)].sort_values(["person", "category"]).reset_index(drop=True)
+        assert table[["person", "category"]].equals(tables[0][["person", "category"]]) if tables else True, "repeats predicted different grids"
+        tables.append(table)
+    cost["seconds"] = round(time.time() - start, 1)
+    return tables, cost, fallback, write_persona, predict
 
 
 def run(folder):
     folder = pathlib.Path(folder)
-    plan, s = (p := json.loads((folder / "plan.json").read_text())), p["setup"]
+    plan = json.loads((folder / "plan.json").read_text())
+    s = plan["setup"]
     assert not (folder / "result.json").exists(), "already run: an experiment is a permanent record"
     (folder / "error.txt").unlink(missing_ok=True)
     assert git("log", "-1", "--format=%h", "--", str(folder.resolve() / "plan.json")), "commit plan.json before running"
@@ -85,26 +101,35 @@ def run(folder):
     data["people"] = sample(data["people"], s.get("sample", "test-all"))
     test = sorted(data["people"].loc[data["people"]["split"] == "test", "person"])
     target = target[target["person"].isin(test)]
-    tables, cost, write_persona, predict = predict_all(data, s, test)
+    tables, cost, fallback, write_persona, predict = predict_all(data, s, test)
+    # The experiment's prediction is the MEAN of the repeats' probabilities (an average of runs scores better than one run;
+    # repeat_mean below is the plain mean of the single-run scores, for comparison).
     mean = tables[0].assign(probability=sum(t["probability"] for t in tables) / len(tables))
     constant = importlib.import_module("model.predictor.constant.predict").predict(data)
     constant = constant[constant["person"].isin(test)]
 
     result = score(mean, target, constant)
-    repeats = [values(t, target) for t in tables]
-    result |= {"repeats": repeats, "repeat_spread": {m: float(pd.Series([r[m] for r in repeats]).std(ddof=1)) if len(repeats) > 1 else 0.0
-                                                     for m in METRICS},
-               "vs_constant": paired(mean, constant, target), "vs_parent": None, "changed": {}, "verdict": None}
+    result["scored"] = f"mean of {len(tables)} repeat(s)' probabilities"
+    result["repeats"] = [values(t, target) for t in tables]
+    result["repeat_mean"] = {m: float(pd.Series([r[m] for r in result["repeats"]]).mean()) for m in METRICS}
+    result["repeat_spread"] = {m: float(pd.Series([r[m] for r in result["repeats"]]).std(ddof=1)) if len(tables) > 1 else 0.0 for m in METRICS}
+    result["fallback_people"] = fallback
+    result["vs_constant"] = paired(mean, constant, target)
+    result["vs_parent"], result["changed"], result["verdict"] = None, {}, None
     if plan["parent"]:
         parent = EXPERIMENTS / plan["parent"]
         result["vs_parent"] = paired(mean, pd.read_parquet(parent / "predictions.parquet"), target)
         result["changed"] = changed(s, json.loads((parent / "plan.json").read_text())["setup"])
         result["verdict"] = verdict(plan["hypothesis"], result["vs_parent"])
-    result |= {"cost": cost, "commit": git("rev-parse", "--short", "HEAD"), "uncommitted": uncommitted(),
-               "date": datetime.datetime.now().isoformat(timespec="seconds"), "example_person": example_person(data, target, mean, test[0])}
+    result["cost"] = cost
+    result["commit"] = git("rev-parse", "--short", "HEAD")
+    result["uncommitted"] = uncommitted()
+    result["date"] = datetime.datetime.now().isoformat(timespec="seconds")
+    result["example_person"] = example_person(data, target, mean, test[0])
     mean.to_parquet(folder / "predictions.parquet")
-    if hasattr(sys.modules[predict.__module__], "write_prompt"):
-        examples = prompts(data, mean, test[:3], write_persona, sys.modules[predict.__module__].write_prompt)
+    module = sys.modules[predict.__module__]
+    if hasattr(module, "write_prompt"):
+        examples = prompts(data, mean, test[:3], write_persona, module.write_prompt)
         (folder / "prompts.json").write_text(json.dumps(examples, ensure_ascii=False, indent=1))
     (folder / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=1))
     return result

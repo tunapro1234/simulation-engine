@@ -9,3 +9,7 @@
 - 1 Dec night: With tabs and five charts, the site generator (now `site/build.py`) grew to about 130 lines; HTML pieces moved to `site/parts.py`, the Markdown converter to `site/md.py` (our own small converter, to avoid a dependency).
 - 1 Dec night: Bar charts scaled to the largest value made a lone 0.11 bar look full. Probability bars now use a 0 to 1 scale, other bars 0 to a bit above the largest value.
 - 1 Dec night: Language switched to English mid-project. Site text, summaries and docstrings are translated; file, folder and function names stayed Turkish until the coordinated rename (2 Dec), when they became English too.
+
+## 2 Dec: run.py v2
+- `git status --porcelain` lines start with a space; `.strip()` on the whole output ate it on the first line, so the first changed file was misread. Use `.rstrip()`.
+- The score is for the mean of the repeats' probabilities; averaging runs usually scores better than one run, so `repeat_mean` (mean of single-run scores) is kept next to it.

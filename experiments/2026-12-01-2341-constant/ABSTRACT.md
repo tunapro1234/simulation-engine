@@ -1,3 +1,0 @@
-Question: will an Amazon customer buy at least one item from each of 20 categories in the 12 weeks after 1 July 2022? This experiment tries the simplest guess, which knows nothing about anyone: the same probability (11%) for everyone and every category. The number comes from the open people's last 12 weeks of history; the score uses only the 2,223 untouched test people.
-
-Result: Brier 0.100, category share error 0.037. Accuracy 0.887 looks high but misleads: 89% of the cells are "did not buy", so saying "nobody buys" already gets that many right. This experiment is the bar; every later method is checked against these numbers.
