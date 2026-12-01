@@ -17,7 +17,8 @@ def git(*args):
 
 
 def uncommitted():
-    """Files this run imported that differ from the commit: if any, the commit does not fully describe the code that ran."""
+    """Files this run imported that differ from the commit: if any, the commit does not fully describe the code that ran.
+    Called right after all imports, because Python runs the code as it was when imported; edits made later do not count."""
     imported = set()
     for module in list(sys.modules.values()):
         path = pathlib.Path(getattr(module, "__file__", None) or "/").resolve()
@@ -75,10 +76,12 @@ def person_weights(data, test, name):
 def predict_all(data, s, test):
     """Calls the predictor once per repeat (data['repeat'] = 0..n-1; data['model'] = setup model, None = predictor default).
     Stops at once if the predictor reports a model other than the plan's. Returns the tables cut to test people and sorted,
-    the summed cost plus wall-clock seconds, and the number of fallback people per repeat."""
+    the summed cost plus wall-clock seconds, the number of fallback people per repeat, and the uncommitted files at import time."""
     write_persona = importlib.import_module(f"model.persona.{s['persona']}.persona").write
     predict = importlib.import_module(f"model.predictor.{s['predictor']}.predict").predict
     apply = importlib.import_module("model.world.world").apply
+    importlib.import_module("model.predictor.constant.predict")  # used later as the baseline; imported now so the check below sees it
+    loaded_uncommitted = uncommitted()
     tables, cost, fallback, start = [], {}, [], time.time()
     for r in range(s.get("repeats", 1)):
         data["repeat"] = r
@@ -99,7 +102,7 @@ def predict_all(data, s, test):
             assert table[["person", "category"]].equals(tables[0][["person", "category"]]), "repeats predicted different grids"
         tables.append(table)
     cost["seconds"] = round(time.time() - start, 1)
-    return tables, cost, fallback, write_persona, predict
+    return tables, cost, fallback, write_persona, predict, loaded_uncommitted
 
 
 def run(folder):
@@ -114,7 +117,7 @@ def run(folder):
     data["people"] = sample(data["people"], s.get("sample", "test-all"))
     test = sorted(data["people"].loc[data["people"]["split"] == "test", "person"])
     target = target[target["person"].isin(test)]
-    tables, cost, fallback, write_persona, predict = predict_all(data, s, test)
+    tables, cost, fallback, write_persona, predict, loaded_uncommitted = predict_all(data, s, test)
     # The experiment's prediction is the MEAN of the repeats' probabilities (an average of runs scores better than one run;
     # repeat_mean below is the plain mean of the single-run scores, for comparison).
     mean = tables[0].assign(probability=sum(t["probability"] for t in tables) / len(tables))
@@ -139,7 +142,7 @@ def run(folder):
         result["verdict"] = verdict(plan["hypothesis"], result["vs_parent"])
     result["cost"] = cost
     result["commit"] = git("rev-parse", "--short", "HEAD")
-    result["uncommitted"] = uncommitted()
+    result["uncommitted"] = loaded_uncommitted
     result["date"] = datetime.datetime.now().isoformat(timespec="seconds")
     result["example_person"] = example_person(data, target, mean, test[0])
     mean.to_parquet(folder / "predictions.parquet")
