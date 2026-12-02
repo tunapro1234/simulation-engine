@@ -12,7 +12,7 @@ import pandas as pd
 from model.predictor.constant.predict import predict as constant_predict
 
 MODEL = "claude-haiku-5-5"  # default; data["model"] (set by run.py from the plan) overrides it
-PARALLEL = 2  # this server has 4 cores and each `claude -p` start is a full Node process (server-main, 2 Dec)
+PARALLEL = 1  # server-main, 2 Dec: one claude -p at a time on this 4-core server
 CACHE = pathlib.Path(__file__).parent / "cache"  # the same prompt is never asked twice; must not enter the repo
 SYSTEM = "You simulate a real US Amazon.com customer. Answer only with the JSON object requested, no other text."
 FLAGS = ["--effort", "low", "--output-format", "json", "--tools", "", "--no-session-persistence", "--strict-mcp-config",
