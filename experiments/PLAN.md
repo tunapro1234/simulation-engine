@@ -1,6 +1,6 @@
 # Persona push: runnable experiments (2 Dec 2026)
 
-## Findings so far (draft, 2 Dec; closes after C2, the demographics node and C1)
+## Findings (2 Dec; every node of the push has its result)
 
 Brier change, this minus its parent, on all 2,223 test people, 95% interval from resampling people; n.s. = the interval crosses 0.
 Calibrated = per-category Platt + own rate (1536's calibration). Ranking change = gap.py DSC (Brier's discrimination part, + is better)
@@ -13,7 +13,7 @@ and AUC mean per category, raw node / calibrated node. Diagnostic only: nothing 
 | 5 similar open people (neighbours) | -0.0016 [-0.0021, -0.0012], [1546](2026-12-02-1546-llm-neighbours-counts.html) | -0.0001 [-0.0003, +0.0001] n.s., [1548](2026-12-02-1548-llm-neighbours-counts-calibrated.html) | DSC -0.0000 [-0.0003, +0.0003] n.s., AUC +0.0028 [-0.0016, +0.0071] n.s. / DSC +0.0001 [-0.0001, +0.0004] n.s., AUC +0.0030 [+0.0003, +0.0058] |
 | Raw dated purchase list | -0.0030 [-0.0038, -0.0021], [1537](2026-12-02-1537-llm-raw-history.html) | -0.0002 [-0.0005, +0.0001] n.s., [1539](2026-12-02-1539-llm-raw-history-calibrated.html) | DSC +0.0001 [-0.0004, +0.0006] n.s., AUC -0.0104 [-0.0159, -0.0050] / DSC +0.0002 [-0.0001, +0.0005] n.s., AUC -0.0053 [-0.0087, -0.0022] (worse ranking) |
 | Item titles | -0.0010 [-0.0014, -0.0005], [1538](2026-12-02-1538-llm-history-titles.html) | not run (stopped by rule) | DSC -0.0001 [-0.0005, +0.0001] n.s., AUC +0.0001 [-0.0037, +0.0040] n.s. / - |
-| Mean of 5 samples | -0.0005 [-0.0007, -0.0003], [1540](2026-12-02-1540-llm-history-counts-mean5.html) | pending tonight (1536 with repeats 5, bar 0.001) | DSC +0.0004 [+0.0003, +0.0006], AUC +0.0044 [+0.0023, +0.0063] / - |
+| Mean of 5 samples | -0.0005 [-0.0007, -0.0003], [1540](2026-12-02-1540-llm-history-counts-mean5.html) | -0.0001 [-0.0002, -0.0000], [1551](2026-12-02-1551-llm-counts-mean5-calibrated.html) (mean of 5 answers, bar 0.001) | DSC +0.0004 [+0.0003, +0.0006], AUC +0.0044 [+0.0023, +0.0063] / DSC +0.0001 [-0.0000, +0.0002] n.s., AUC +0.0018 [+0.0006, +0.0031] |
 | Base rates in the prompt (summary persona) | +0.0005 [-0.0005, +0.0015] n.s., [1542](2026-12-02-1542-llm-history-summary-baserate.html) vs 0941 | not run | DSC +0.0017 [+0.0011, +0.0023], AUC -0.0034 [-0.0102, +0.0034] n.s. / - (calibration worse: MCB +0.0022 [+0.0017, +0.0028]) |
 | Neighbours on the summary persona | -0.0031 [-0.0039, -0.0024], [1543](2026-12-02-1543-llm-neighbours.html) vs 0941 | via 1548 above | DSC +0.0007 [+0.0002, +0.0013], AUC -0.0037 [-0.0105, +0.0037] n.s. / - |
 | Qwen3-1.7B base (GPU, P(yes)) instead of Haiku | - | +0.0019 [+0.0015, +0.0023] (worse), [1549](2026-12-02-1549-llm-counts-calibrated-qwen.html) | - / DSC -0.0015 [-0.0020, -0.0012], AUC -0.0132 [-0.0168, -0.0099] (MCB +0.0003 [+0.0002, +0.0005]: mostly ranking, worse) |
@@ -21,8 +21,9 @@ and AUC mean per category, raw node / calibrated node. Diagnostic only: nothing 
 | Sonnet instead of Haiku (test-500) | - | -0.0009 [-0.0015, -0.0003], [1553](2026-12-02-1553-llm-counts-calibrated500-test500-sonnet.html) vs Haiku [1552](2026-12-02-1552-llm-counts-calibrated500-test500.html) on the same 500 (bar 0.0021) | - / DSC +0.0010 [+0.0003, +0.0017], AUC +0.0055 [-0.0006, +0.0115] n.s. (MCB +0.0001 [-0.0003, +0.0005] n.s.: all ranking) |
 
 **Reading.** Every idea on top of the counts persona lowered raw Brier (by 0.0005 to 0.0030), and almost all of that was
-calibration (MCB): after 1536's calibration none is above -0.0002, far under the 0.001 bar. Only two real ranking gains,
-both small: mean of 5 samples (raw, AUC +0.0044 [+0.0023, +0.0063]) and neighbours (calibrated, AUC +0.0030 [+0.0003, +0.0058]). The one change that moved ranking more than calibration is the model: Sonnet over Haiku, -0.0009 on 500 people, real but under the test-500 bar
+calibration (MCB): after 1536's calibration none is above -0.0002, far under the 0.001 bar. Only small real ranking gains:
+mean of 5 samples (raw AUC +0.0044 [+0.0023, +0.0063], after calibration +0.0018 [+0.0006, +0.0031]) and neighbours (calibrated, AUC +0.0030 [+0.0003, +0.0058]). The one change that moved ranking more than calibration is the model: Sonnet over Haiku, -0.0009 on 500 people, real but under the test-500 bar;
+the small local Qwen3-1.7B lost ranking ([1549](2026-12-02-1549-llm-counts-calibrated-qwen.html), +0.0019 [+0.0015, +0.0023])
 (against LightGBM 1110 on the same 500, diagnostic: Haiku 1552 +0.0011 [+0.0002, +0.0021], DSC -0.0014 [-0.0024, -0.0004], AUC per category -0.0123 [-0.0218, -0.0028];
 Sonnet 1553 +0.0003 [-0.0006, +0.0012] n.s., DSC -0.0005 [-0.0014, +0.0005] n.s., AUC per category -0.0068 [-0.0171, +0.0026] n.s.: Sonnet closes most of Haiku's ranking gap, but is level with LightGBM, not above). The gains that lasted were the counts persona
 itself and the calibration: 0941 to 1536 is -0.0095 in total, reaching LightGBM.
@@ -59,7 +60,7 @@ personal persona (counts based) = max(3 x run-to-run sd, 0.001), never below 0.0
 So personal-persona nodes on test-all: 3 x sd is about 0.0002, the floor decides: **min_change 0.001** (no lower tier). On test-500: x 2.1, 0.0021. Empty-persona nodes keep the repeats rule (their sd does not shrink with people).
 Budget for the batch: 40 USD; any single node above 5 USD needs omega-main's OK.
 
-Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 19:37).
+Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 20:14).
 
 ## A. Calibration of the answers we already have (cheap, fast)
 
@@ -71,7 +72,7 @@ Columns: **cost** = new API spend (cached answers are free), **min** = wall-cloc
 | A4 | ...-shrunk-to-own-rate | A1 | Mixing the calibrated LLM with the person's own past rate per category (weight fit on open): better? | -0.002, toward LightGBM | 0 | 3 | 1 | held: [1532](2026-12-02-1532-llm-history-summary-calibrated-own-rate.html) |
 | A5 | lightgbm-plus-llm | 1110 | Stacking: LightGBM with the LLM probability as one more feature; one self-contained predictor that gets LLM answers for open people at a fake cutoff and fits there (run.py unchanged, no test labels). Does the LLM add signal? | -0.000 to -0.002; the key yes/no for the whole push | 0.7 | 25 | 1 | failed: [1534](2026-12-02-1534-lightgbm-plus-llm.html) |
 | A5b | lightgbm-plus-llm-counts | A5 (1534) | Exception (omega-main): the same stacking with the LLM feature from the counts persona (B1 answers). If it fails, stacking is closed for good | -0.0002 to -0.0005 (bar 0.001) | 0 (cached) | 10 | 1 | failed by rule: [1544](2026-12-02-1544-lightgbm-plus-llm-counts.html) (-0.0002 [-0.0004, -0.0000] vs 1534; DSC +0.0002 [+0.0000, +0.0004], AUC per category -0.0027 [-0.0046, -0.0009]); stacking closed |
-| A6 | llm-history-summary-mean5 | 0941 | Does the mean of 5 samples (the only logprob proxy on Haiku) order people better? | -0.002, top-10% up | 2.8 | 30 | 2 | failed by rule: [1540](2026-12-02-1540-llm-history-counts-mean5.html) (-0.0005 [-0.0007, -0.0003] vs 1533, bar 0.002; DSC +0.0004 [+0.0003, +0.0006], AUC per category +0.0044 [+0.0023, +0.0063]: a small real ranking gain) |
+| A6 | llm-history-summary-mean5 | 0941 | Does the mean of 5 samples (the only logprob proxy on Haiku) order people better? | -0.002, top-10% up | 2.8 | 30 | 2 | failed by rule: [1540](2026-12-02-1540-llm-history-counts-mean5.html) (-0.0005 [-0.0007, -0.0003] vs 1533, bar 0.002; DSC +0.0004 [+0.0003, +0.0006], AUC per category +0.0044 [+0.0023, +0.0063]: a small real ranking gain); calibrated child [1551](2026-12-02-1551-llm-counts-mean5-calibrated.html) failed (-0.0001 [-0.0002, -0.0000] vs 1536, bar 0.001; MCB -0.0000 [-0.0001, +0.0001], DSC +0.0001 [-0.0000, +0.0002], AUC per category +0.0018 [+0.0006, +0.0031]: the ranking gain shrinks but stays real; 2.59 USD new) |
 | A7 | lightgbm-blend-llm | 1110 | Blend: w x LightGBM + (1-w) x calibrated LLM in logit space, w fit on open people (Halawi et al. 2024: blending beat both parts) | -0.001 to -0.003 | 0 after A5's open answers | 5 | 1 | failed: [1535](2026-12-02-1535-lightgbm-blend-llm.html); stacking branch stopped |
 | A8 | lightgbm-llm-init | A5 | LightGBM starting from the LLM logit as its base score instead of a feature (LLM-Boost 2025) | ~= A5 | 0 | 10 | 3 | not run (stacking branch stopped) |
 
