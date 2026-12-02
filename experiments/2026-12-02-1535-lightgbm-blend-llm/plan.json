@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-1110-lightgbm-fixed",
+ "question": "Does a blend in logit space, w x LightGBM + (1 - w) x Platt-calibrated LLM with w fitted on open people, beat LightGBM?",
+ "reasoning": "Halawi et al. 2024 found that blending a model forecast with a strong baseline beat both. w is fitted on open people at the fake cutoff, with out-of-fold LightGBM predictions so the weight does not see in-sample trees; the LLM answers are the same cached calls as 1530 and 0941. On 500 cached open people (fake cutoff only) the blend gave 0.0841 against 0.0865 for out-of-fold LightGBM and 0.0869 for the calibrated LLM, w = 0.45. On test LightGBM is trained on all 2,298 open people and is stronger than those 400-person folds, so I expect a smaller gain, -0.001 to -0.002. Same two setup fields change as in 1534.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1110 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_summary",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "predictor": "lightgbm_blend_llm"
+ }
+}

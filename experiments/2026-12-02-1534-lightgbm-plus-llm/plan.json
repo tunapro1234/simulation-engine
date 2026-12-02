@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-1110-lightgbm-fixed",
+ "question": "Does the LLM's answer, added as one more LightGBM feature, lower the Brier score of LightGBM?",
+ "reasoning": "The key yes/no of the persona push: does Haiku with the history summary know anything the purchase counts do not? The predictor trains on open people at the fake cutoff 2022-04-08 with the LLM's answers as of that date (the same cached calls as 1530's fit) and predicts test people with the cached 0941 answers; no test labels, run.py unchanged. Two setup fields change together (predictor lightgbm -> lightgbm_plus_llm, persona empty -> history_summary) because the new feature needs a persona. In a code check on 500 cached open people the LLM feature got about 10% of the trees' gain. The LLM sees the same history the trees see, so I expect a small gain, about -0.001, at the bar.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1110 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_summary",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "predictor": "lightgbm_plus_llm"
+ }
+}
