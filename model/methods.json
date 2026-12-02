@@ -64,6 +64,50 @@
   "code": "model/persona/history_counts"
  },
  {
+  "name": "raw_history",
+  "kind": "persona",
+  "idea": "The person's buying days in each asked category as a plain dated list, newest first (at most 15), no prose and no summary numbers.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "the model sees the raw pattern, not our summary of it"
+  ],
+  "disadvantages": [
+   "long lists for heavy buyers",
+   "the model has to count by itself"
+  ],
+  "code": "model/persona/raw_history"
+ },
+ {
+  "name": "history_titles",
+  "kind": "persona",
+  "idea": "history_counts plus item titles: the 10 most recent items and the items bought on more than one day.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "titles carry what counts cannot: brand, pack size, refill cycles",
+   "LightGBM never sees them"
+  ],
+  "disadvantages": [
+   "about twice as long as history_counts"
+  ],
+  "code": "model/persona/history_titles"
+ },
+ {
+  "name": "history_lastyear",
+  "kind": "persona",
+  "idea": "history_counts plus what the person bought in the same 84 days one year before the forecast window.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "season and yearly habits in one line"
+  ],
+  "disadvantages": [
+   "LightGBM already has the same number (same_period_last_year)"
+  ],
+  "code": "model/persona/history_lastyear"
+ },
+ {
   "name": "argyle",
   "kind": "persona",
   "idea": "Turn survey answers into first-person sentences ('Racially, I am ...') inside a role frame.",
