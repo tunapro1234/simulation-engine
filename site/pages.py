@@ -201,6 +201,18 @@ def repeats_chart(result):
                  "probabilities, which usually scores better than a single run.")
 
 
+def gap_chart(g):
+    """Calibration or ranking (verification/gap.py, against the parent): where the Brier change comes from."""
+    row = lambda label, key: (label, g[key]["diff"], g[key]["low"], g[key]["high"])
+    brier = intervals([row("Calibration error (MCB)", "MCB (calibration)"), row("Ranking (DSC)", "DSC (discrimination)")])
+    auc = intervals([row("AUC per category", "AUC mean per category"), row("AUC pooled", "AUC pooled")])
+    return chart(f'Calibration or ranking? (against {g["against"][11:15]})',
+                 f"<h3>Parts of Brier, this minus the parent</h3>{brier}<h3>AUC, this minus the parent</h3>{auc}",
+                 "Brier = calibration error - ranking + base-rate spread. Calibration error lower and ranking (DSC) and "
+                 "AUC higher are better. A calibrator can only fix the first; the second is how well the model sorts "
+                 "people. Same people, 95% interval from resampling people (verification/gap.py).")
+
+
 def results(d, by_name):
     """Results tab: example person, targeting, against parent and constant, categories, calibration, repeats."""
     result = d["result"]
@@ -209,6 +221,7 @@ def results(d, by_name):
         example_chart(result["example_person"]),
         targeting_chart(charts["top_tenth"]),
         reference_chart(d, by_name),
+        *([gap_chart(d["gap"])] if d.get("gap") else []),
         category_chart(charts["category"]),
         chart("Calibration", calibration(charts["calibration"]),
               "Predictions in 10 bins; each dot is a bin's mean prediction against its real rate. "

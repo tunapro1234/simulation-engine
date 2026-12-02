@@ -7,12 +7,13 @@ Diagnostic only (omega-main, REVIEW.md): nothing in a plan (parent, setup, thres
 numbers before a run.
 Compared on the people both experiments predicted, unweighted. 95% intervals and SE from resampling people, the same draws
 for both sides. Both must use the same data and cutoff.
-Command line: .venv/bin/python -m verification.gap experiments/<A> experiments/<B>   (prints A, B and A - B)"""
+Command line: .venv/bin/python -m verification.gap experiments/<A> experiments/<B> [--save]   (prints A, B and A - B;
+--save also writes DETAILS/<A>/gap.json, which the site shows on A's Results tab: omega-main, 2 Dec, every arm vs its parent)"""
 import importlib, json, pathlib, sys
 import numpy as np
 import pandas as pd
 from scipy.optimize import isotonic_regression
-from run import detail
+from run import DETAILS, detail
 from verification.score import RESAMPLES, _matrix
 
 NAMES = ["brier", "MCB (calibration)", "DSC (discrimination)", "brier after isotonic", "top-10% hit rate",
@@ -77,3 +78,6 @@ if __name__ == "__main__":
     for n in NAMES:
         x = result[n]
         print(f"{n:24} {x['a']:8.4f} {x['b']:8.4f} {x['diff']:+9.4f}  [{x['low']:+.4f}, {x['high']:+.4f}]  {x['se']:.4f}")
+    if "--save" in sys.argv:
+        (DETAILS / folders[0].name / "gap.json").write_text(json.dumps({"against": folders[1].name, **result}, indent=1))
+        print("saved", DETAILS / folders[0].name / "gap.json")

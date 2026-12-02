@@ -26,7 +26,7 @@ import pages
 import pipeline
 from md import convert
 from parts import LOCAL_GPU, badge, escape, experiment_list, kpi, shell, show, tabs
-from run import changed
+from run import DETAILS, changed
 
 LEDGER = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")  # every paid API call of omega, one JSON per line
 MONTHLY_BUDGET = 500  # USD for omega's Anthropic API key (Tuna, 2 Dec)
@@ -75,6 +75,7 @@ def load(folder):
             "abstract": read_text(experiment_folder / "ABSTRACT.md"),
             "error": read_text(experiment_folder / "error.txt"),
             "verdict": (result or {}).get("verdict"),
+            "gap": read_json(DETAILS / experiment_folder.name / "gap.json"),  # verification/gap.py --save
         })
     by_name = {d["name"]: d for d in experiments}
     for d in experiments:
