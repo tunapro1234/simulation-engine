@@ -1,4 +1,5 @@
 We expected item titles (the 10 most recent items and the items bought on more than one day), added to the per-category lines, to lower uncalibrated Haiku's Brier by about 0.002, because titles are the one thing here LightGBM never sees (brand, pack size, refill cycles).
 The gain was smaller: Brier fell from 0.0879 to 0.0870 (-0.0010 [-0.0014, -0.0005] against 1533). The interval is below zero, but far short of the 0.004 bar, so the hypothesis failed.
 On the site the titles are replaced by "[item title]" in the example prompts and the call downloads, because some are health items (an inhaler, compression stockings); the full text is only in the API request log on the private disk. All 2,223 answers were checked: JSON only, no title quoted. New spend 0.90 USD.
+Against LightGBM (1110; computed by omega-verification) it is still 0.0040 [0.0033, 0.0047] worse: 0.0017 from calibration and 0.0023 from ranking (DSC); top-10% hit rate 0.412 against 0.432, AUC 0.769 against 0.792.
 Titles carry a little information the counts lack, but too little to matter at this size; the last-year line (B3) is the remaining new-information persona.
