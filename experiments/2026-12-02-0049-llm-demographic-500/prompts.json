@@ -1,0 +1,77 @@
+[
+ {
+  "prompt": "About this customer:\n- Age group: 55 - 64 years\n- Gender: Female\n- Race: White or Caucasian\n- Hispanic, Latino or Spanish origin: No\n- Highest education completed: Bachelor's degree\n- Household income before taxes, past 12 months: $25,000 - $49,999\n- State: Pennsylvania\n- Sexual orientation: heterosexual (straight)\n- Household size: 2\n- People using this Amazon account: 1 (just me!)\n- How often the account orders Amazon deliveries: Less than 5 times per month\n- Someone in the household smokes cigarettes: No\n- Someone in the household smokes marijuana: No\n- Someone in the household drinks alcohol regularly: Yes\n- Someone in the household has diabetes: No\n- Someone in the household uses a wheelchair: No\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.25,
+   "BATTERY": 0.2,
+   "BEAUTY": 0.35,
+   "CELLULAR_PHONE_CASE": 0.15,
+   "CHARGING_ADAPTER": 0.15,
+   "DRINKING_CUP": 0.12,
+   "ELECTRONIC_CABLE": 0.25,
+   "GIFT_CARD": 0.1,
+   "HEADPHONES": 0.15,
+   "HEALTH_PERSONAL_CARE": 0.5,
+   "HOME": 0.6,
+   "NUTRITIONAL_SUPPLEMENT": 0.25,
+   "PANTS": 0.3,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.08,
+   "SCREEN_PROTECTOR": 0.08,
+   "SHIRT": 0.35,
+   "SHOES": 0.3,
+   "SKIN_MOISTURIZER": 0.25,
+   "SOCKS": 0.2,
+   "TOYS_AND_GAMES": 0.2
+  }
+ },
+ {
+  "prompt": "About this customer:\n- Age group: 35 - 44 years\n- Gender: Male\n- Race: White or Caucasian\n- Hispanic, Latino or Spanish origin: No\n- Highest education completed: Bachelor's degree\n- Household income before taxes, past 12 months: $50,000 - $74,999\n- State: Virginia\n- Sexual orientation: LGBTQ+\n- Household size: 4+\n- People using this Amazon account: 1 (just me!)\n- How often the account orders Amazon deliveries: Less than 5 times per month\n- Someone in the household smokes cigarettes: No\n- Someone in the household smokes marijuana: No\n- Someone in the household drinks alcohol regularly: No\n- Someone in the household has diabetes: No\n- Someone in the household uses a wheelchair: No\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.25,
+   "BATTERY": 0.2,
+   "BEAUTY": 0.3,
+   "CELLULAR_PHONE_CASE": 0.15,
+   "CHARGING_ADAPTER": 0.15,
+   "DRINKING_CUP": 0.1,
+   "ELECTRONIC_CABLE": 0.3,
+   "GIFT_CARD": 0.15,
+   "HEADPHONES": 0.2,
+   "HEALTH_PERSONAL_CARE": 0.4,
+   "HOME": 0.5,
+   "NUTRITIONAL_SUPPLEMENT": 0.2,
+   "PANTS": 0.3,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.1,
+   "SCREEN_PROTECTOR": 0.08,
+   "SHIRT": 0.35,
+   "SHOES": 0.3,
+   "SKIN_MOISTURIZER": 0.2,
+   "SOCKS": 0.2,
+   "TOYS_AND_GAMES": 0.2
+  }
+ },
+ {
+  "prompt": "About this customer:\n- Age group: 65 and older\n- Gender: Female\n- Race: White or Caucasian\n- Hispanic, Latino or Spanish origin: No\n- Highest education completed: Bachelor's degree\n- Household income before taxes, past 12 months: $75,000 - $99,999\n- State: South Dakota\n- Sexual orientation: heterosexual (straight)\n- Household size: 2\n- People using this Amazon account: 1 (just me!)\n- How often the account orders Amazon deliveries: More than 10 times per month\n- Someone in the household smokes cigarettes: No\n- Someone in the household smokes marijuana: No\n- Someone in the household drinks alcohol regularly: No\n- Someone in the household has diabetes: Yes\n- Someone in the household uses a wheelchair: No\n- Life changes in 2021: Moved place of residence\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.25,
+   "BATTERY": 0.2,
+   "BEAUTY": 0.45,
+   "CELLULAR_PHONE_CASE": 0.2,
+   "CHARGING_ADAPTER": 0.15,
+   "DRINKING_CUP": 0.2,
+   "ELECTRONIC_CABLE": 0.2,
+   "GIFT_CARD": 0.15,
+   "HEADPHONES": 0.12,
+   "HEALTH_PERSONAL_CARE": 0.7,
+   "HOME": 0.6,
+   "NUTRITIONAL_SUPPLEMENT": 0.35,
+   "PANTS": 0.3,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.08,
+   "SCREEN_PROTECTOR": 0.08,
+   "SHIRT": 0.3,
+   "SHOES": 0.3,
+   "SKIN_MOISTURIZER": 0.35,
+   "SOCKS": 0.25,
+   "TOYS_AND_GAMES": 0.15
+  }
+ }
+]
