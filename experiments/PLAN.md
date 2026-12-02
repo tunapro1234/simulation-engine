@@ -24,7 +24,7 @@ personal persona (counts based) = max(3 x run-to-run sd, 0.001), never below 0.0
 So personal-persona nodes on test-all: 3 x sd is about 0.0002, the floor decides: **min_change 0.001** (no lower tier). On test-500: x 2.1, 0.0021. Empty-persona nodes keep the repeats rule (their sd does not shrink with people).
 Budget for the batch: 40 USD; any single node above 5 USD needs omega-main's OK.
 
-Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 17:48).
+Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 17:56).
 
 ## A. Calibration of the answers we already have (cheap, fast)
 
@@ -46,7 +46,7 @@ Columns: **cost** = new API spend (cached answers are free), **min** = wall-cloc
 |---|---|---|---|---|---|---|---|---|
 | B1 | llm-history-counts-all | 0941 | Persona with one line per asked category (count, last date, days since, typical gap) instead of top-8: closer to LightGBM? | -0.004 raw; the biggest single lever | 0.8 | 12 | 1 | held: [1533](2026-12-02-1533-llm-history-counts-all.html) |
 | B2 | llm-history-counts-calibrated | B1 | Same calibration as the best of A on top of B1 | below 0.087, maybe near 0.083 | 0.7 | 15 | 1 | held: [1536](2026-12-02-1536-llm-history-counts-calibrated.html), ties LightGBM |
-| B3 | llm-history-counts-lastyear | B1 | Adding what they bought in the same 84 days one year earlier (season + refill habit) | -0.001 (3 repeats to see it: 2.4 USD) | 0.8 | 12 | 2 | planned: [1541](2026-12-02-1541-llm-history-counts-lastyear.html) |
+| B3 | llm-history-counts-lastyear | B1 | Adding what they bought in the same 84 days one year earlier (season + refill habit) | -0.001 (3 repeats to see it: 2.4 USD) | 0.8 | 12 | 2 | failed by rule: [1541](2026-12-02-1541-llm-history-counts-lastyear.html) (-0.0012 [-0.0017, -0.0008] vs 1533, bar 0.004; MCB -0.0008, DSC +0.0005 [+0.0001, +0.0007], AUC per category +0.0005 [-0.0033, +0.0043]: mostly calibration) |
 | B4 | llm-history-summary-baserate | 0941 | Telling the model each category's average rate in the prompt (anchor) instead of calibrating afterwards | -0.004 raw, ~= Platt | 0.7 | 10 | 2 | planned: [1542](2026-12-02-1542-llm-history-summary-baserate.html) |
 | B5 | llm-history-titles | B1 | Adding item titles of repeated and recent buys (brand, pack size: refill cycles) | -0.001, top-10% up (needs 3 repeats to see) | 1.2 | 15 | 3 | failed by rule: [1538](2026-12-02-1538-llm-history-titles.html) (real -0.0010, calibration only, gap.py vs 1533); titles stopped, calibrated child not run |
 | B6 | llm-neighbours | 0941 | Few-shot: 5 similar open people and what they bought next (kNN on history, open only) | -0.003, risk of copying | 1.0 | 15 | 2 | planned: [1543](2026-12-02-1543-llm-neighbours.html) |
