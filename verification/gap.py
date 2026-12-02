@@ -3,6 +3,8 @@ and a split of Brier into a calibration and a discrimination (ranking) part.
 Split (CORP, Dimitriadis, Gneiting and Jordan 2021): Brier = MCB - DSC + UNC. Isotonic recalibration is fitted on the scored
 cells (pooled over categories); MCB = Brier - Brier after it (miscalibration), DSC = UNC - Brier after it (discrimination),
 UNC = base rate x (1 - base rate). This is a diagnostic on test labels, never a prediction; both sides get the same treatment.
+Diagnostic only (omega-main, REVIEW.md): nothing in a plan (parent, setup, threshold) may be chosen from these test-people
+numbers before a run.
 Compared on the people both experiments predicted, unweighted. 95% intervals and SE from resampling people, the same draws
 for both sides. Both must use the same data and cutoff.
 Command line: .venv/bin/python -m verification.gap experiments/<A> experiments/<B>   (prints A, B and A - B)"""
