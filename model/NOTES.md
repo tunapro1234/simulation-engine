@@ -70,3 +70,6 @@ Format: what was tried, why it did not work, what a company would need to do thi
 ## LightGBM was sample-dependent, not random (2 Dec)
 - 0030 (test-all) and 1100 (test-500) differed by up to 0.16 on the same people. Not threads: seed 0 + deterministic were set and repeated runs were identical.
 - Cause: `category_buyer_share` was averaged over everyone in `data["people"]`, so predictions depended on which test people were sampled (and training used open people only). Fixed in ffc7d1a: measured on open people in both steps, plus `force_row_wise`. Now test-all and test-500 agree exactly on shared rows and two processes give identical predictions; num_threads=1 was not needed. 0030, 0044 and 1100 were scored with the old feature.
+
+## Shared calibration.py (2 Dec)
+- 9653be8 moved logit and fit into model/predictor/calibration.py, unchanged. Check: old and new functions give identical outputs on random arrays (500, 20k and 300k rows), and the 1021/1030/1031 replays from cache give the same a, b and predictions (max diff 0.0). The 46-min GPU rerun of 0830 was skipped (omega-main): only the import moved, so its numbers cannot change.
