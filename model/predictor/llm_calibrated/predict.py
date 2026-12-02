@@ -1,30 +1,17 @@
 """LLM predictor with a calibration step: the llm predictor's answers are passed through sigmoid(a * logit(p) + b).
 a and b are fitted (logistic regression) on OPEN people at a fake cutoff one period earlier: the LLM is asked about
 N_FIT open people as of cutoff - period_days, with only the purchases before that date, and the fit compares its answers
-with what they really bought in the following period. Same fit as numbers_as_text_calibrated (copied: that file needs torch).
+with what they really bought in the following period. The fit is model/predictor/calibration.py.
 Input: data (people, history, categories, cutoff, period_days; target is never read), write_persona.
 Output: test people only (everyone if there is no split), columns person, category, probability; attrs cost,
 fallback_people, calls and fit_calls (person -> cache file of the test and fit answers) and calibration {a, b, n_fit, fake_cutoff}."""
 import numpy as np
 import pandas as pd
+from model.predictor.calibration import fit, logit
 from model.predictor.lightgbm.predict import bought_in
 from model.predictor.llm.predict import predict as ask
 
 N_FIT = 500  # open people the fit is made on (fixed draw, seed 0)
-
-
-def logit(p):
-    p = np.clip(p, 1e-6, 1 - 1e-6)
-    return np.log(p / (1 - p))
-
-
-def fit(z, y, steps=30) -> np.ndarray:
-    """Logistic regression of y on z (slope and intercept) by Newton's method; returns [a, b]."""
-    X, w = np.stack([z, np.ones_like(z)], 1), np.array([1.0, 0.0])
-    for _ in range(steps):
-        p = 1 / (1 + np.exp(-X @ w))
-        w -= np.linalg.solve((X * (p * (1 - p))[:, None]).T @ X + 1e-9 * np.eye(2), X.T @ (p - y))
-    return w
 
 
 def predict(data, write_persona) -> pd.DataFrame:

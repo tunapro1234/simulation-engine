@@ -3,7 +3,8 @@
 "looks at" the persona more; alpha = 1 is exactly the plain prompt. The raw P(yes) = sigmoid(logit(" Yes") - logit(" No")) is
 then calibrated as in numbers_as_text_calibrated (slope and intercept fitted on open people at a fake cutoff).
 Input: data (people, history, categories, cutoff, period_days; target is never read), write_persona(person row, that person's history).
-Output: grid for test people only (everyone if there is no split), columns person, category, probability; attrs["cost"].
+Output: grid for test people only (everyone if there is no split), columns person, category, probability;
+attrs["cost"] and attrs["calibration"] {a, b, n_fit, fake_cutoff, alpha}.
 ALPHA = 2 had the best ranking in an open-people trial (AUC 0.669 / 0.678 / 0.671 at 1 / 2 / 4, within noise); LAYERS is a guess."""
 import math
 import time
@@ -13,9 +14,9 @@ import torch
 from transformers import AttentionInterface, AttentionMaskInterface
 from transformers.masking_utils import eager_mask
 from transformers.models.qwen3.modeling_qwen3 import eager_attention_forward
+from model.predictor.calibration import fit, logit
 from model.predictor.lightgbm.predict import bought_in
 from model.predictor.numbers_as_text.predict import MODEL, load_model, machine_cost, question, yes_probability
-from model.predictor.numbers_as_text_calibrated.predict import fit, logit
 
 ALPHA = 2.0            # attention boost towards persona tokens
 LAYERS = range(8, 20)  # which of the 28 layers are steered
@@ -62,4 +63,6 @@ def predict(data, write_persona, alpha=ALPHA) -> pd.DataFrame:
     grid = pd.MultiIndex.from_product([people, categories], names=["person", "category"])
     predictions = grid.to_frame(index=False).assign(probability=1 / (1 + np.exp(-(a * z + b))))
     predictions.attrs["cost"] = machine_cost(name, start)
+    predictions.attrs["calibration"] = {"a": float(a), "b": float(b), "n_fit": len(train), "fake_cutoff": f"{fake:%Y-%m-%d}",
+                                        "alpha": alpha}
     return predictions

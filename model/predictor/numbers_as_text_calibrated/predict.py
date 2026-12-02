@@ -2,27 +2,15 @@
 P = sigmoid(a * z + b) of its raw yes/no logit z. a and b are fitted on open people's labels at a fake cutoff
 (cutoff - period_days, label = bought in the next period_days days), the same labels soft_token trains on; ranking is unchanged.
 Input: data (people, history, categories, cutoff, period_days; target is never read), write_persona (unused).
-Output: grid for test people only (everyone if there is no split), columns person, category, probability; attrs["cost"]."""
+Output: grid for test people only (everyone if there is no split), columns person, category, probability;
+attrs["cost"] and attrs["calibration"] {a, b, n_fit, fake_cutoff}."""
 import time
 import numpy as np
 import pandas as pd
 import torch
+from model.predictor.calibration import fit, logit
 from model.predictor.lightgbm.predict import bought_in
 from model.predictor.numbers_as_text.predict import MODEL, load_model, machine_cost, prompt_ids, yes_probability
-
-
-def logit(p):
-    p = np.clip(p, 1e-6, 1 - 1e-6)
-    return np.log(p / (1 - p))
-
-
-def fit(z, y, steps=30) -> np.ndarray:
-    """Logistic regression of y on z (slope and intercept) by Newton's method; returns [a, b]."""
-    X, w = np.stack([z, np.ones_like(z)], 1), np.array([1.0, 0.0])
-    for _ in range(steps):
-        p = 1 / (1 + np.exp(-X @ w))
-        w -= np.linalg.solve((X * (p * (1 - p))[:, None]).T @ X + 1e-9 * np.eye(2), X.T @ (p - y))
-    return w
 
 
 def predict(data, write_persona=None) -> pd.DataFrame:
@@ -42,4 +30,5 @@ def predict(data, write_persona=None) -> pd.DataFrame:
     grid = pd.MultiIndex.from_product([people, categories], names=["person", "category"])
     predictions = grid.to_frame(index=False).assign(probability=1 / (1 + np.exp(-(a * z + b))))
     predictions.attrs["cost"] = machine_cost(name, start)
+    predictions.attrs["calibration"] = {"a": float(a), "b": float(b), "n_fit": len(train), "fake_cutoff": f"{fake:%Y-%m-%d}"}
     return predictions
