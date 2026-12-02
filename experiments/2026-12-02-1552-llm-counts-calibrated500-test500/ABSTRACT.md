@@ -1,4 +1,5 @@
 We expected the 1536 setup with its calibrator fitted on 500 open people instead of all 2,298 to lose at most about 0.0002 Brier on the first 500 test people, because the calibrator has about 42 numbers and 500 people give 10,000 cells; this node is the Haiku reference for the Sonnet node (1553), which changes only the model.
 On the same 500 test people Brier was 0.0827 against 1536's predictions, +0.0001 [-0.0000, +0.0003]; the hypothesis (no more than 0.001 worse) held, so the cheaper fit costs almost nothing.
 The 500-person fit chose the same strength (10) and alpha (0.35) and nearly the same slope (a 0.67) as the full fit; the top-10% hit rate on these 500 people is 0.439. All answers came from the cache and it ran with no key file: 0 USD.
+omega-verification's gap.py split against 1536 on the same 500 people shows no change in calibration (MCB -0.0001 [-0.0003, +0.0001]) or in ranking within categories (AUC per category +0.0001 [-0.0003, +0.0004]); only the pooled AUC dropped a little (-0.0015 [-0.0029, -0.0001]).
 Sonnet (1553) now runs on exactly this setup, so its verdict against 1552 measures the model alone.
