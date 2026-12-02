@@ -16,7 +16,7 @@ and AUC mean per category, raw node / calibrated node. Diagnostic only: nothing 
 | Mean of 5 samples | -0.0005 [-0.0007, -0.0003], [1540](2026-12-02-1540-llm-history-counts-mean5.html) | pending tonight (1536 with repeats 5, bar 0.001) | DSC +0.0004 [+0.0003, +0.0006], AUC +0.0044 [+0.0023, +0.0063] / - |
 | Base rates in the prompt (summary persona) | +0.0005 [-0.0005, +0.0015] n.s., [1542](2026-12-02-1542-llm-history-summary-baserate.html) vs 0941 | not run | DSC +0.0017 [+0.0011, +0.0023], AUC -0.0034 [-0.0102, +0.0034] n.s. / - (calibration worse: MCB +0.0022 [+0.0017, +0.0028]) |
 | Neighbours on the summary persona | -0.0031 [-0.0039, -0.0024], [1543](2026-12-02-1543-llm-neighbours.html) vs 0941 | via 1548 above | DSC +0.0007 [+0.0002, +0.0013], AUC -0.0037 [-0.0105, +0.0037] n.s. / - |
-| C2: Qwen3-1.7B on the counts persona | pending tonight | | |
+| Qwen3-1.7B base (GPU, P(yes)) instead of Haiku | - | +0.0019 [+0.0015, +0.0023] (worse), [1549](2026-12-02-1549-llm-counts-calibrated-qwen.html) | - / DSC -0.0015 [-0.0020, -0.0012], AUC -0.0132 [-0.0168, -0.0099] (MCB +0.0003 [+0.0002, +0.0005]: mostly ranking, worse) |
 | Survey demographics (age, income, state, household...) | not run (calibrated directly) | -0.0000 [-0.0002, +0.0002] n.s., [1550](2026-12-02-1550-llm-counts-demographics-calibrated.html) | - / DSC +0.0000 [-0.0002, +0.0002] n.s., AUC -0.0018 [-0.0043, +0.0006] n.s. |
 | Sonnet instead of Haiku (test-500) | - | -0.0009 [-0.0015, -0.0003], [1553](2026-12-02-1553-llm-counts-calibrated500-test500-sonnet.html) vs Haiku [1552](2026-12-02-1552-llm-counts-calibrated500-test500.html) on the same 500 (bar 0.0021) | - / DSC +0.0010 [+0.0003, +0.0017], AUC +0.0055 [-0.0006, +0.0115] n.s. (MCB +0.0001 [-0.0003, +0.0005] n.s.: all ranking) |
 
@@ -59,7 +59,7 @@ personal persona (counts based) = max(3 x run-to-run sd, 0.001), never below 0.0
 So personal-persona nodes on test-all: 3 x sd is about 0.0002, the floor decides: **min_change 0.001** (no lower tier). On test-500: x 2.1, 0.0021. Empty-persona nodes keep the repeats rule (their sd does not shrink with people).
 Budget for the batch: 40 USD; any single node above 5 USD needs omega-main's OK.
 
-Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 19:33).
+Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 19:37).
 
 ## A. Calibration of the answers we already have (cheap, fast)
 
@@ -100,7 +100,7 @@ Columns: **cost** = new API spend (cached answers are free), **min** = wall-cloc
 |---|---|---|---|---|---|---|---|---|
 | C1 | best-B-sonnet-500 | best B node on test-500 | Does Sonnet read the per-category persona better (1031: +0.0018 on the summary)? | -0.002 | 2.5 | 10 | 3 | done: Haiku reference [1552](2026-12-02-1552-llm-counts-calibrated500-test500.html) (1536's setup on test-500, 500-person fit, 0 USD) held: +0.0001 [-0.0000, +0.0003] vs 1536 on the same 500, MCB -0.0001 [-0.0003, +0.0001], DSC -0.0002 [-0.0004, +0.0000], AUC per category +0.0001 [-0.0003, +0.0004]; Sonnet: failed by rule [1553](2026-12-02-1553-llm-counts-calibrated500-test500-sonnet.html) (-0.0009 [-0.0015, -0.0003] vs 1552, bar 0.0021; MCB +0.0001 [-0.0003, +0.0005], DSC +0.0010 [+0.0003, +0.0017], AUC per category +0.0055 [-0.0006, +0.0115]: a real gain, all ranking; 2.96 USD) |
 | C3 | ensemble-haiku-sonnet-qwen | best calibrated B node | Trimmed mean in logit space of Haiku, Sonnet (500) and Qwen, then Platt (Wisdom of the Silicon Crowd 2024) | -0.001 | 0 if C1/C2 ran | 5 | 3 | not run |
-| C2 | numbers-as-text-history-counts | 0830 | Base model (Qwen3-1.7B, GPU, free) reading the B1 persona, calibrated | ~0.090 | 0 (GPU) | 45 | 3 | not run |
+| C2 | numbers-as-text-history-counts | 0830 | Base model (Qwen3-1.7B, GPU, free) reading the B1 persona, calibrated | ~0.090 | 0 (GPU) | 45 | 3 | failed: [1549](2026-12-02-1549-llm-counts-calibrated-qwen.html) (parent 1536: 0.0851, +0.0019 [+0.0015, +0.0023], bar 0.001; MCB +0.0003 [+0.0002, +0.0005], DSC -0.0015 [-0.0020, -0.0012], AUC per category -0.0132 [-0.0168, -0.0099]: the small local model ranks worse; 0 USD) |
 
 ## From the literature (links opened and checked)
 
