@@ -1,7 +1,7 @@
 {
  "parent": "2026-12-02-1536-llm-history-counts-calibrated",
  "question": "With the same calibration as 1536, does averaging 5 Haiku answers per person (repeats 5) lower Brier?",
- "reasoning": "1540 gave a real gain on the raw counts line from 5 answers instead of one, -0.0005 [-0.0007, -0.0003] against 1533, short of its 0.002 bar; this node asks whether it survives 1536's calibration. One change against 1536: repeats 1 -> 5. run.py calls the predictor once per repeat, so each repeat fits its own calibrator on that repeat's open answers at the fake cutoff and the 5 calibrated tables are averaged. Test answers for repeats 1-4 are 1540's, cached; the open answers at the fake cutoff for repeats 1-4 are new, 4 x 2,298 calls, about 2.8 USD. Raw dates (1539), last year (1545) and neighbours (1548) all lost their uncalibrated gains under this calibration; averaging is different in kind (less sampling noise, not new information), but its raw gain is small, so I expect about -0.0003, below the 0.001 bar: the hypothesis likely fails. Bar 0.001 per omega-main's rule for test-all (run noise about 0.0002, verification.md sec 4). Approved by omega-main on 2 Dec as the last node of the push; if it fails, repeats are closed too.",
+ "reasoning": "1540 gave a real gain on the raw counts line from the mean of 5 answers instead of one, -0.0005 [-0.0007, -0.0003] against 1533, short of its 0.002 bar; this node asks whether it survives 1536's calibration. One change against 1536: llm_repeats 1 -> 5, so the calibrator is fitted once, on the mean of 5 answers per open person at the fake cutoff, and applied to the mean of 5 test answers. This is exactly 1540's averaging plus 1536's calibration step (the mean of the 5 cached test repeats equals 1540's predictions exactly). It replaces the first version of this plan (setup repeats 5: a calibrator per repeat, the 5 calibrated tables averaged), changed before the run at omega-talp's question, because one fit on the means reads more cleanly as 'does 1540's gain survive calibration'. Test answers for repeats 1-4 are 1540's, cached; the open answers at the fake cutoff for repeats 1-4 are new, 4 x 2,298 calls, about 2.8 USD. Raw dates (1539), last year (1545) and neighbours (1548) all lost their uncalibrated gains under this calibration; averaging is different in kind (less sampling noise, not new information), but its raw gain is small, so I expect about -0.0003, below the 0.001 bar: the hypothesis likely fails. Bar 0.001 per omega-main's rule for test-all (run noise about 0.0002, verification.md sec 4). Approved by omega-main on 2 Dec as the last node of the push; if it fails, repeats are closed too.",
  "hypothesis": {
   "text": "Brier drops by at least 0.001 against 1536 on the same test people.",
   "metric": "brier",
@@ -17,7 +17,8 @@
   "predictor": "llm_calibrated",
   "model": "claude-haiku-5-5",
   "access": "api",
-  "repeats": 5,
-  "calibrator": "percategory-own-rate"
+  "repeats": 1,
+  "calibrator": "percategory-own-rate",
+  "llm_repeats": 5
  }
 }
