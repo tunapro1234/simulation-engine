@@ -1,0 +1,4 @@
+We expected 5 similar open people and which asked categories they bought in the following 84 days (all before the cutoff), added to the history summary, to lower uncalibrated Haiku's Brier by about 0.003, because the examples show both the level and what people like this buy next.
+Brier fell from 0.0927 to 0.0896, -0.0031 [-0.0039, -0.0024] against 0941, so the hypothesis (at least -0.001, the bar amended before the run from 0.004) held; under the old 0.004 bar it would have failed.
+The mean answer fell from 0.148 to 0.137 (true rate about 0.11), so part of the gain is level; the top-10% hit rate rose from 0.363 to 0.373. New spend 0.67 USD.
+As omega-main set before any claim, two nodes follow: the same neighbours on the counts persona (against 1533), and a kNN control without the LLM (the neighbours' own next-period rates as the prediction), to show whether Haiku adds anything beyond the neighbours.
