@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-1534-lightgbm-plus-llm",
+ "question": "Does the LLM feature from the per-category counts persona, instead of the history summary, make the LLM column lower LightGBM's Brier?",
+ "reasoning": "The stacking branch was stopped by rule after 1534 and 1535 failed; this node is an exception approved by omega-main, because the counts persona became the best LLM persona by verdict after 1534 ran (1533 held against 0941, 1536 held against 1533). One change against 1534: persona history_summary -> history_counts. Training uses the cached counts answers of the open people at the fake cutoff 2022-04-08 (asked for 1536's fit), test uses 1533's cached answers; it runs with no key file, so it cannot make an API call (0 USD). The counts answers are better than the summary's (1533 vs 0941: -0.0048), but that gain is mostly level, which the trees learn from their own features anyway, and the counts persona is even closer to the trees' inputs (per-category counts and recency). I expect -0.0002 to -0.0005, below the 0.001 bar, so most likely it fails; if it does, stacking is closed for good. Verdict by the Brier rule only; the gap.py split goes beside it.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1534 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "predictor": "lightgbm_plus_llm"
+ }
+}
