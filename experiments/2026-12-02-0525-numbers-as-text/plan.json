@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-02-0027-constant",
+ "question": "Can a frozen base model that reads a person's purchase counts as text beat one shared rate, with no training at all?",
+ "reasoning": "Qwen3-1.7B-Base (pretraining only) reads the 20 category counts of the last 365 days and we take P(Yes) against P(No) as the probability. Nothing is fitted, so the yes/no readout is uncalibrated: on 300 open people its mean was 0.33 against a true 0.116 and Brier 0.142 against 0.102 for the constant. It is the text control for the soft token. Deterministic, so one repeat; local RTX 3060.",
+ "hypothesis": {
+  "text": "Brier rises by at least 0.020 against the constant on all test people, because the raw yes/no readout over-predicts.",
+  "metric": "brier",
+  "direction": "higher",
+  "min_change": 0.02
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "sample": "test-all",
+  "persona": "empty",
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "constraints": {},
+  "repeats": 1,
+  "predictor": "numbers_as_text"
+ }
+}

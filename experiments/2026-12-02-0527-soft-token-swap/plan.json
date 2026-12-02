@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-02-0526-soft-token",
+ "question": "Does the soft token carry information about the person, or only a good average?",
+ "reasoning": "Same training, but at prediction every test person gets another person's purchase vector (fixed derangement, seed 0). If the token carried only the base rate, swapping would not matter; if it carries the person's history, the score should fall to about the constant (0.100) or worse. In the open trial the soft token beat the constant by 0.007.",
+ "hypothesis": {
+  "text": "Brier rises by at least 0.005 against the soft token on all test people.",
+  "metric": "brier",
+  "direction": "higher",
+  "min_change": 0.005
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "sample": "test-all",
+  "persona": "empty",
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "constraints": {},
+  "repeats": 1,
+  "predictor": "soft_token_swap"
+ }
+}

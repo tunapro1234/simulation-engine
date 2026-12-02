@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-02-0525-numbers-as-text",
+ "question": "Does the same base model predict better when the counts enter as one trained virtual token instead of text?",
+ "reasoning": "The soft token is a Linear map from the 21 log-counts to one input embedding, trained with BCE on open people at a fake cutoff (84 days earlier) while the model stays frozen; training also calibrates the readout. On 300 held-out open people it scored Brier 0.095 (mean 0.134, true 0.116) against 0.142 for numbers as text. Only the predictor changes; one repeat (seed 0); local RTX 3060.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.030 against numbers as text on all test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.03
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "sample": "test-all",
+  "persona": "empty",
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "constraints": {},
+  "repeats": 1,
+  "predictor": "soft_token"
+ }
+}
