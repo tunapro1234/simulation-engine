@@ -147,7 +147,8 @@ def home(experiments):
         f'<section class="panel hero">{graphs.tree(experiments, main_number)}'
         f'<p class="note legend">{tree_legend}</p>'
         '<p class="note swipe">Swipe the tree sideways to see all of it.</p>'
-        f'<p class="note">API spend this month (counted since 2 Dec): {api_spend(experiments):.2f} USD of {MONTHLY_BUDGET}</p>'
+        f'<p class="note">API spend this month (counted since 2 Dec): {api_spend(experiments):.2f} USD '
+        f"of {MONTHLY_BUDGET}</p>"
         "</section>"
     )
     latest = (
