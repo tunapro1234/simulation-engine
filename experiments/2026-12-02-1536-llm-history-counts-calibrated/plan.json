@@ -1,0 +1,23 @@
+{
+ "parent": "2026-12-02-1533-llm-history-counts-all",
+ "question": "Does the best calibration from group A (per-category Platt mixed with the person's own past rate) lower the Brier of Haiku with the per-category persona?",
+ "reasoning": "On the history summary this calibration took Haiku from 0.0927 to 0.0842 (1530 -> 1531 -> 1532). With history_counts the level is already close to right (mean answer 0.113 against a true rate of about 0.11) and the persona already shows per-category recency, so both the calibration and the own-rate mix should gain less here. Two setup fields change together (predictor llm -> llm_calibrated, calibrator percategory-own-rate) because the calibrator is part of that predictor. New cost: the 2,298 open people's answers with this persona at the fake cutoff, about 0.75 USD. I expect about 0.0825 (-0.005), at or just above LightGBM's 0.0829 and below 1532's 0.0842.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.004 against 1533 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.004
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate"
+ }
+}
