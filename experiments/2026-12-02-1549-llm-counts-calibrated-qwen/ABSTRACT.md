@@ -1,4 +1,5 @@
 We expected the local Qwen3-1.7B-Base (P(yes) from the yes - no logit on the GPU) in place of Haiku, on 1536's counts persona and calibrator, to score about 0.086, about 0.003 worse than 1536, because earlier Qwen nodes with Platt only (0830, 0905) were well behind Haiku.
 Brier was 0.0851, +0.0019 [+0.0015, +0.0023] against 1536, so the hypothesis (at least -0.001) failed; Qwen did somewhat better than expected but stays clearly behind Haiku.
 The fit leaned on the person's own past rate far more than for Haiku (alpha 0.65 against 0.35, weakest pull toward the pooled fit), accuracy fell by 0.0029 [0.0019, 0.0041] and the top-10% hit rate is 0.417 (1536: 0.431), so the small model's answers rank people less well than Haiku's.
+omega-verification's gap.py split against 1536 puts most of the loss in ranking (DSC -0.0015 [-0.0020, -0.0012], AUC per category -0.0132 [-0.0168, -0.0099]) and a little in calibration (MCB +0.0003 [+0.0002, +0.0005]).
 It ran on the RTX 3060 in about 32 minutes with no key file: 0 USD.
