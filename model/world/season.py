@@ -60,5 +60,7 @@ def weekly(data, people, constraints) -> pd.Series:
     if constraints.get("events") == "prime_day":
         lift = prime_day_lift(data)
         for day in prime_days(data, cutoff, cutoff + pd.Timedelta(days=n * BLOCK)):
+            # lift blocks start 4 weeks before Prime Day, forecast blocks at the cutoff: a 2-day Prime Day split over two forecast
+            # blocks lifts only the first (not the case in 2019 or 2022)
             forecast[(day - cutoff).days // BLOCK] *= lift
     return forecast
