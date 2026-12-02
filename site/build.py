@@ -189,8 +189,8 @@ def home(experiments, tree):
     if any(d.get("other_tree") for d in members):
         entries.append(("", "from another tree (grey box)"))
     tree_legend = legend(entries)
-    switch = "".join(f'<a href="{page}"{" class=on" * (key == tree)}>{name}</a>'
-                     for key, (page, name, _) in TREES.items())
+    others = "".join(f'<a href="{page}">{name} →</a>' for key, (page, name, _) in TREES.items() if key != tree)
+    switch = f"<h2>{TREES[tree][1]}</h2>{others}"  # this tree as the title, the other one small on the right (Tuna)
     if any(d["plan"]["parent"] for d in members):
         picture = (f'<div class="canvas">{graphs.tree(members, main_number)}</div>'  # tree.js: pan and zoom
                    f'<p class="note legend">{tree_legend}</p>'

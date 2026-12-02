@@ -93,9 +93,9 @@ main { padding: 52px var(--gutter) 120px; }
 .graph text.label { font-size: 12px; fill: var(--accent); }
 .graph .edge { fill: none; stroke: var(--border-strong); stroke-width: 1.5; } .graph .edge.back { stroke-dasharray: 4 4; }
 .graph .tip { fill: var(--border-strong); }
-.trees { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 6px; }
-.trees a { text-decoration: none; color: var(--muted); padding-bottom: 4px; border-bottom: 2px solid transparent; }
-.trees a.on { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+.trees { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; }
+.trees h2 { margin: 0; }
+.trees a { color: var(--muted); font-size: 14px; text-decoration: none; } .trees a:hover { color: var(--accent); }
 .graph .node.other rect { fill: #f2f2ef; } .graph .node.other text { fill: var(--muted); }
 .empty { color: var(--muted); padding: 32px 0; }
 /* tree.js turns the tree into a canvas (pan, zoom); without it the static tree above stays. */
