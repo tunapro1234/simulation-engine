@@ -10,6 +10,18 @@ Two questions drive the list:
 Rules as in CONTRACT: plan and hypothesis before the run, one setup change per node, calibration fitted on open people only (2,298 fully observed), test people only through run.py.
 Haiku 5.5 by default. What we can see (omega-verification): on all test people a paired Brier change of about **0.001** when the LLM answers are the same (calibration nodes, group A), but about **0.004** between two single LLM runs (run-to-run noise, sd 0.0009 per run with the history persona); 3 repeats bring that to about 0.0027. Top-10% hit rate: about 0.02 on all test people.
 So group A nodes set min_change 0.001, group B nodes 0.004 (or 3 repeats where the expected gain is smaller).
+
+**New bar (omega-main, 2 Dec, after 1540; plans written from now on only, earlier verdicts stay):** min_change for nodes on a
+personal persona (counts based) = max(3 x run-to-run sd, 0.001), never below 0.001. Run-to-run sd of Brier between single runs:
+
+| persona | sd | runs | people | source |
+|---|---|---|---|---|
+| history_counts | 0.00007 | 5 | 2,223 | [1540](2026-12-02-1540-llm-history-counts-mean5.html) |
+| history_summary | 0.0009 (about 0.0002 scaled to 2,223, not measured) | 3 | 100 | [0034](2026-12-02-0034-llm-history-summary-noise-100.html) |
+| empty | 0.0059 | 20 | 2,223 | [1020](2026-12-02-1020-llm-empty-all-r20.html) |
+| empty | 0.0049 | 5 | 500 | [0031](2026-12-02-0031-llm-empty-500.html) |
+
+So counts nodes: max(0.0002, 0.001) = **0.001**.
 Budget for the batch: 40 USD; any single node above 5 USD needs omega-main's OK.
 
 Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 17:48).
