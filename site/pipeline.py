@@ -93,7 +93,8 @@ def numbers(root, d):
         write = importlib.import_module(f"model.persona.{setup['persona']}.persona").write
         rows = people.set_index("person", drop=False)
         groups = dict(tuple(data["history"][data["history"]["person"].isin(test[:PERSONAS_MEASURED])].groupby("person")))
-        texts = [write(rows.loc[p], groups.get(p, data["history"].iloc[:0])) for p in test[:PERSONAS_MEASURED]]
+        seen = {k: v for k, v in data.items() if k not in ("target", "target_orders")} | {"people": people}  # as run.py passes it
+        texts = [write(rows.loc[p], groups.get(p, data["history"].iloc[:0]), seen) for p in test[:PERSONAS_MEASURED]]
         out["persona"] = {"example": texts[0], "lengths": shares([len(t) for t in texts], LENGTH_BINS)}
     predictions = pd.read_parquet(detail(d["name"], "predictions.parquet"))
     out["answers"] = shares(predictions["probability"], np.linspace(0, 1, 21))
