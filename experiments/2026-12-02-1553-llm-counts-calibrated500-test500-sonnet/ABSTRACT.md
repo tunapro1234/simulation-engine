@@ -1,0 +1,4 @@
+We expected Sonnet 5.5 in place of Haiku 5.5, on 1552's setup (counts persona, per-category Platt mixed with the own past rate, fitted on the same 500 open people), to lower Brier by about 0.001, at or under the 0.0021 bar for 500 test people, because every persona change today moved calibration more than ordering and the calibrator removes both.
+On the same 500 test people Brier went from 0.0827 to 0.0818, -0.0009 [-0.0015, -0.0003] against 1552: a real gain, but short of the bar, so the hypothesis failed.
+Accuracy rose by +0.0027 [+0.0006, +0.0049] and the top-10% hit rate from 0.439 to 0.447; the fit needed a steeper slope (a 0.90 against 0.67) and less of the own rate (alpha 0.25 against 0.35), so Sonnet's raw answers carry more of the signal than Haiku's, and no person fell back.
+All 1,000 calls ran in three Message Batches (half price, ids recorded before polling): new spend 2.96 USD (ledger), under the 5 USD limit.
