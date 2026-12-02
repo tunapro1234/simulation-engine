@@ -20,9 +20,8 @@ import pages
 from parts import badge, escape, experiment_list, shell, show, tabs
 from run import changed
 
-TRIAL_COSTS = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")  # paid calls outside run.py, one JSON per line
+LEDGER = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")  # every paid API call of omega, one JSON per line
 MONTHLY_BUDGET = 500  # USD for omega's Anthropic API key (Tuna, 2 Dec)
-FIRST_API_RUN = "2026-12-02-0930"  # experiments named before this used claude -p, which is not paid from the API key
 OUT = ROOT / "site" / "cikti"  # default: the web server root (fixed path)
 if len(sys.argv) > 2:
     OUT = pathlib.Path(sys.argv[2])
@@ -88,23 +87,17 @@ def state(d):
     return d["verdict"]
 
 
-def api_spend(experiments):
-    """USD spent on the API key this month: every API-era result's cost.usd plus the trial log.
-    A log line without a date counts too."""
+def api_spend():
+    """USD spent on omega's API key this month, summed from the ledger (one JSON line per paid call, with date and usd).
+    result.json costs are not summed: they count cached answers again."""
     month = datetime.date.today().isoformat()[:7]
     total = 0.0
-    for d in experiments:
-        result = d["result"] or {}
-        if d["name"] >= FIRST_API_RUN and result.get("date", "")[:7] == month:
-            total += result.get("cost", {}).get("usd") or 0
-    if TRIAL_COSTS.exists():
-        for line in TRIAL_COSTS.read_text().splitlines():
-            if not line.strip():
-                continue
-            entry = json.loads(line)
-            date = str(entry.get("date") or entry.get("time") or month)
-            if date[:7] == month:
-                total += entry.get("usd") or 0
+    if LEDGER.exists():
+        for line in LEDGER.read_text().splitlines():
+            if line.strip():
+                entry = json.loads(line)
+                if str(entry.get("date", ""))[:7] == month:
+                    total += entry.get("usd") or 0
     return total
 
 
@@ -147,7 +140,7 @@ def home(experiments):
         f'<section class="panel hero">{graphs.tree(experiments, main_number)}'
         f'<p class="note legend">{tree_legend}</p>'
         '<p class="note swipe">Swipe the tree sideways to see all of it.</p>'
-        f'<p class="note">API spend this month (counted since 2 Dec): {api_spend(experiments):.2f} USD '
+        f'<p class="note">API spend this month (counted since 2 Dec): {api_spend():.2f} USD '
         f"of {MONTHLY_BUDGET}</p>"
         "</section>"
     )
