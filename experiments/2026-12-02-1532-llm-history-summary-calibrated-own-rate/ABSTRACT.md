@@ -1,0 +1,4 @@
+We expected that mixing the per-category calibrated LLM with the person's own past rate in each category (the share of earlier 84-day windows with a purchase) would lower Brier by about 0.003, because the history summary hides most categories and all per-category recency.
+Brier fell from 0.0869 to 0.0842 (-0.0027 [-0.0032, -0.0023] against 1531) with the weight alpha = 0.5 fitted on open people; the hypothesis (at least -0.001) held, and the score is now 0.0013 above LightGBM's 0.0829.
+Before the run the parent was moved from 1530 to 1531 and the mix was made to start from the per-category fit (d123b37, 9dd6c90); no new API cost.
+Half of the weight sits on a rule that uses no LLM, so this does not show that the LLM adds anything; the stack and blend with LightGBM (1534, 1535) test that directly.
