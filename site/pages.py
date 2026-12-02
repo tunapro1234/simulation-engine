@@ -207,8 +207,11 @@ def results(d, by_name):
 
 
 def prompts(d):
-    """Prompts tab: a few example prompts with the answer the model gave per category."""
+    """Prompts tab: a few example prompts with the experiment's probabilities per category."""
     sections = ""
+    if d["setup"]["predictor"] != "llm":  # e.g. llm_calibrated: the bars are after its own step
+        sections += ('<p class="note">The bars are this experiment\'s final probabilities for the person '
+                     f'(after the {escape(d["setup"]["predictor"])} step), not the LLM\'s raw answer.</p>')
     for i, example in enumerate(d["prompts"], 1):
         answer = bars([(category, p, None, number(p, 2)) for category, p in example["answer"].items()], scale=1)
         sections += (
