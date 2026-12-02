@@ -24,7 +24,7 @@ def backfill(folder):
     plan, result = json.loads((folder / "plan.json").read_text()), json.loads((folder / "result.json").read_text())
     s = plan["setup"]
     data = importlib.import_module(f"data.{s['data']}.load").load(s.get("cutoff"))
-    data.pop("target")
+    data.pop("target"), data.pop("target_orders", None)  # honesty rule: the predictor never sees either
     data["people"] = run.sample(data["people"], s.get("sample", "test-all"))
     test = sorted(data["people"].loc[data["people"]["split"] == "test", "person"])
     write_persona = importlib.import_module(f"model.persona.{s['persona']}.persona").write
