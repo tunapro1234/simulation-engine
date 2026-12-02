@@ -1,0 +1,23 @@
+{
+ "parent": "2026-12-02-1536-llm-history-counts-calibrated",
+ "question": "With the same calibration as 1536 (per-category Platt mixed with the own past rate), do the 5 neighbours on the counts persona beat the counts persona alone?",
+ "reasoning": "omega-main set before any claim from 1543 that the neighbours are repeated on the counts persona (1546, held: -0.0016 [-0.0021, -0.0012] against 1533) and that, if that holds, this calibrated child against 1536 decides the claim. One change against 1536: persona history_counts -> neighbours_counts. The two persona ideas whose raw gain looked partly like level lost it under this calibration (raw dates 1539, last year 1545); here the mean answer barely moved in 1546 (0.113 -> 0.115), so the gain is less likely to be level. New cost: the open people's answers with neighbours_counts at the fake cutoff 2022-04-08 (neighbours matched and their 'next period' taken before that date), about 0.7 USD; the test answers are 1546's, cached. Bar 0.001 per omega-main's rule for personal-persona nodes on test-all (run noise about 0.0002, verification.md sec 4). I expect about -0.0007, short of the bar.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1536 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "neighbours_counts",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate"
+ }
+}
