@@ -48,6 +48,22 @@
   "code": "model/persona/history_summary"
  },
  {
+  "name": "history_counts",
+  "kind": "persona",
+  "idea": "The history summary's overall lines plus one line per asked category: purchases, days, last date, days before the cutoff, typical gap; 'never' for zeros.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "gives the LLM what LightGBM sees, in words",
+   "zeros and recency are explicit"
+  ],
+  "disadvantages": [
+   "longer prompt (about 1,900 characters)",
+   "the LLM may only copy the counts"
+  ],
+  "code": "model/persona/history_counts"
+ },
+ {
   "name": "argyle",
   "kind": "persona",
   "idea": "Turn survey answers into first-person sentences ('Racially, I am ...') inside a role frame.",
@@ -143,7 +159,7 @@
  {
   "name": "llm_calibrated",
   "kind": "predictor",
-  "idea": "The LLM's answers, rescaled by a two-number logistic fit learned on 500 open people asked as of 84 days earlier.",
+  "idea": "The LLM's answers, rescaled by a calibrator learned on open people asked as of 84 days earlier; setup 'calibrator' picks platt-500 (default), platt-allopen, platt-percategory, isotonic or own-rate.",
   "paper": "Predicting Good Probabilities With Supervised Learning (Niculescu-Mizil & Caruana, 2005)",
   "link": "https://www.cs.cornell.edu/~alexn/papers/calibration.icml05.crc.rev3.pdf",
   "advantages": [
@@ -155,6 +171,22 @@
    "doubles the calls on the first run"
   ],
   "code": "model/predictor/llm_calibrated"
+ },
+ {
+  "name": "lightgbm_plus_llm",
+  "kind": "predictor",
+  "idea": "LightGBM on purchase counts with the LLM's answer as one more feature; trained on open people at a fake cutoff 84 days earlier.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "shows directly whether the LLM adds anything to the history model",
+   "no calibration step needed"
+  ],
+  "disadvantages": [
+   "asks the LLM about every open person too",
+   "a gain may come from the persona's counts, not the LLM's knowledge"
+  ],
+  "code": "model/predictor/lightgbm_plus_llm"
  },
  {
   "name": "soft_token",
