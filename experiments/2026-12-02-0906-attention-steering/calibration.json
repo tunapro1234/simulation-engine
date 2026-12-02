@@ -1,0 +1,12 @@
+{
+ "per_repeat": [
+  {
+   "a": 1.061,
+   "b": -2.576,
+   "n_fit": 2298,
+   "fake_cutoff": "2022-04-08",
+   "alpha": 2.0
+  }
+ ],
+ "note": "from the run's log, sent by omega-model on 2 Dec (3 decimals); the run started before run.py recorded calibration in result.json"
+}
