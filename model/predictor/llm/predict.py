@@ -3,13 +3,15 @@ from each of these categories in the period_days days after the cutoff?".
 Prompt = the write_persona(person row, that person's history) text (may be empty) + the question; the answer is a
 category -> probability JSON. Calls go to the Anthropic API (SDK, effort low); the key is read from the file named by
 the env var OMEGA_ANTHROPIC_KEY_FILE (default KEY_FILE) and never printed. Until 2 Dec 2026 the prompts went through `claude -p`.
-Input: data (reads people, history, categories, cutoff, period_days; never target), write_persona. Output: columns person, category, probability.
+Input: data (reads people, history, categories, cutoff, period_days; never target), write_persona.
+Output: columns person, category, probability.
 If people has a `split` column, only `test` people are asked: the LLM is not tuned, so asking open people would waste calls.
 Broken/missing answer: asked once more; if it still fails, all of that person's categories get the constant
 prediction's value and the count is printed.
 Cost: real tokens x list price, kept with each cached answer; attrs["cost"] sums them (cached answers included, so a
 re-run reports the true original cost) and counts how many came from the cache; attrs["fallback_people"] counts constant
-fallbacks. Every paid call is also appended to the omega-wide LEDGER. data["model"] and data["repeat"] enter the cache key."""
+fallbacks; attrs["calls"] maps each person to the cache file (full request and response) that answered.
+Every paid call is also appended to the omega-wide LEDGER. data["model"] and data["repeat"] enter the cache key."""
 import datetime, hashlib, json, os, pathlib, threading
 from concurrent.futures import ThreadPoolExecutor
 import anthropic
@@ -50,10 +52,17 @@ def client():
     return anthropic.Anthropic(api_key=key, max_retries=5, timeout=120.0)
 
 
-def call(api, prompt, model, cost) -> str:
-    """One API call; adds its tokens and list-price USD to `cost`, returns the text of the answer."""
-    r = api.messages.create(model=model, max_tokens=MAX_TOKENS, system=SYSTEM, output_config={"effort": "low"},
-                            messages=[{"role": "user", "content": prompt}])
+def call(api, prompt, model, cost, tries) -> str:
+    """One API call; adds its tokens and list-price USD to `cost`, appends the full request and response (or the error)
+    to `tries` (never headers or the key), returns the text of the answer."""
+    request = {"model": model, "max_tokens": MAX_TOKENS, "system": SYSTEM, "output_config": {"effort": "low"},
+               "messages": [{"role": "user", "content": prompt}]}
+    try:
+        r = api.messages.create(**request)
+    except TRANSIENT as e:
+        tries.append({"request": request, "error": repr(e)})
+        raise
+    tries.append({"request": request, "response": r.to_dict(mode="json")})
     u, (usd_in, usd_out, usd_read) = r.usage, PRICE[model]
     read, write = u.cache_read_input_tokens or 0, u.cache_creation_input_tokens or 0
     cost["calls"] += 1
@@ -81,21 +90,26 @@ def cache_file(prompt, model, repeat):
 
 
 def probabilities(api, prompt, categories, model, repeat):
-    """Disk cache first; otherwise at most two tries. Returns (answer or None, cost of asking it, came from cache)."""
+    """Disk cache first; otherwise at most two tries, every try kept in full in the cache file ("tries"; entries made
+    before 2 Dec 11:00 have none). A still-broken answer is not cached (a rerun asks again); its tries go to <sha>.broken.json.
+    Returns (answer or None, cost of asking it, came from cache, the file that holds it)."""
     file = cache_file(prompt, model, repeat)
     if file.exists():
         saved = json.loads(file.read_text())
-        return saved["answer"], saved["cost"], True
-    cost = {"calls": 0, "input_tokens": 0, "output_tokens": 0, "usd": 0.0}
+        return saved["answer"], saved["cost"], True, file
+    cost, tries = {"calls": 0, "input_tokens": 0, "output_tokens": 0, "usd": 0.0}, []
+    CACHE.mkdir(exist_ok=True)
     for _ in range(2):
         try:
-            answer = parse(call(api, prompt, model, cost), categories)
+            answer = parse(call(api, prompt, model, cost, tries), categories)
         except (ValueError, KeyError, TypeError) + TRANSIENT:
             continue
-        CACHE.mkdir(exist_ok=True)
-        file.write_text(json.dumps({"answer": answer, "cost": cost}))
-        return answer, cost, False
-    return None, cost, False
+        file.write_text(json.dumps({"answer": answer, "cost": cost, "tries": tries}))
+        return answer, cost, False, file
+    broken = file.with_name(file.stem + ".broken.json")
+    old = json.loads(broken.read_text())["tries"] if broken.exists() else []
+    broken.write_text(json.dumps({"answer": None, "cost": cost, "tries": old + tries}))
+    return None, cost, False, broken
 
 
 def predict(data, write_persona) -> pd.DataFrame:
@@ -104,8 +118,8 @@ def predict(data, write_persona) -> pd.DataFrame:
         people = people[people["split"] == "test"]
     model = data.get("model") or MODEL
     groups = dict(tuple(history.groupby("person")))
-    prompts = {s["person"]: write_prompt(write_persona(s, groups.get(s["person"], history.iloc[:0])), categories, data["cutoff"], data["period_days"])
-               for _, s in people.iterrows()}
+    persona = lambda s: write_persona(s, groups.get(s["person"], history.iloc[:0]))
+    prompts = {s["person"]: write_prompt(persona(s), categories, data["cutoff"], data["period_days"]) for _, s in people.iterrows()}
     unique = list(dict.fromkeys(prompts.values()))  # the same prompt (e.g. empty persona) is asked only once
     repeat = data.get("repeat", 0)
     api = client() if any(not cache_file(i, model, repeat).exists() for i in unique) else None  # a fully cached re-run needs no key
@@ -130,4 +144,6 @@ def predict(data, write_persona) -> pd.DataFrame:
     predictions = pd.DataFrame(rows, columns=["person", "category", "probability"])
     predictions.attrs["cost"] = cost
     predictions.attrs["fallback_people"] = broken
+    root = pathlib.Path(__file__).resolve().parents[3]  # which cache file answered each person in this repeat
+    predictions.attrs["calls"] = {str(p): str(results[prompt][3].resolve().relative_to(root)) for p, prompt in prompts.items()}
     return predictions
