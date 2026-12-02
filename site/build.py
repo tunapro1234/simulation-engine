@@ -4,7 +4,7 @@ Input: experiments/*/plan.json (+ result.json, prompts.json, ABSTRACT.md, error.
 data/datasets.json, model/world/graph.json.
 Output: site/cikti/: index.html (home with the experiment tree), one page per experiment tab, methods, data, world,
 search.json.
-Publish (build + vim export, as root): sh site/publish.sh
+Publish (as root): sh site/publish.sh
 Build only: .venv/bin/python site/build.py   (previews: site/build.py <experiments folder> <output folder>)."""
 import json
 import pathlib
@@ -13,6 +13,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "site")]
+import browser
 import graphs
 import pages
 from parts import badge, escape, experiment_list, shell, show, tabs
@@ -219,16 +220,20 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)  # no stale pages
     OUT.mkdir()
-    for f in ["style.css", "search.js", "vim.js"]:
+    for f in ["style.css", "search.js", "code.js"]:
         shutil.copy(ROOT / "site" / f, OUT)
     shutil.copytree(ROOT / "site/fonts", OUT / "fonts")
+    (OUT / "code.css").write_text(browser.style())
+    head = browser.git(ROOT, "rev-parse", "--short", "HEAD").decode().strip()  # not-run experiments: the newest code
 
     for d in experiments:
         side = experiment_list(experiments, d)
         bodies = [("", pages.abstract(d))]
         if d["result"]:
             bodies.append(("-results", pages.results(d, by_name)))
-        bodies.append(("-code", pages.code(d)))
+        commit = (d["result"] or {}).get("commit", head)
+        used = browser.used_files(d["setup"])
+        bodies.append(("-code", browser.page(ROOT, OUT, d, commit, head, used, first=used[2])))
         if d["prompts"]:
             bodies.append(("-prompts", pages.prompts(d)))
         for suffix, body in bodies:

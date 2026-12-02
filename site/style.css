@@ -139,14 +139,13 @@ main { padding: 52px var(--gutter) 120px; }
 .chart .point { fill: var(--accent); opacity: .75; }
 .square { max-width: 440px; }
 
-/* Details, code, prompts, vim. */
+/* Details, code, prompts. */
 details summary { cursor: pointer; color: var(--muted); list-style: none; width: max-content; max-width: 100%; }
 details summary::-webkit-details-marker { display: none; }
 details summary::after { content: " +"; } details[open] summary::after { content: " \2212"; }
 details .body { margin-top: 10px; font-size: 14px; color: var(--text-2); background: var(--surface-2); border-radius: var(--r); padding: 16px 18px; }
 details .body.code { padding: 0; }
 pre.prompt { background: var(--surface-2); border-radius: var(--r); white-space: pre-wrap; }
-iframe.vim { width: 100%; height: 640px; border: 1px solid var(--border-strong); border-radius: var(--r); background: #1c1c1c; }
 .md h2, .md h3, .md h4 { margin-top: 8px; } .md ul, .md ol { margin: 0; padding-left: 20px; max-width: 760px; } .md li { margin: 4px 0; }
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
@@ -173,7 +172,6 @@ td { padding: 10px 16px 10px 0; border-top: 1px solid var(--border); }
   .pm { grid-template-columns: minmax(0, 1fr); }
   .bar-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
   .bar-row > span { grid-column: 1 / -1; white-space: normal; }
-  iframe.vim { height: 480px; }
 }
 .graph a { text-decoration: none; }
 .rows .badge { min-width: 108px; justify-content: center; align-self: center; }
@@ -188,3 +186,15 @@ td { padding: 10px 16px 10px 0; border-top: 1px solid var(--border); }
 .track.strip s { top: 5.5px; }
 .items .name small.disk { margin-top: 6px; display: flex; gap: 7px; align-items: baseline; } .items .name small.disk .dot { flex: none; transform: translateY(-1px); }
 .graph tspan.worse { fill: var(--bad); } .graph tspan.better { fill: #06730a; }
+/* Code tab: file tree left, file right; on phones the tree (closed) sits above the file. */
+.browser { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; align-items: start; }
+.files nav { font-size: 13.5px; margin-top: 10px; overflow-wrap: anywhere; }
+.files nav summary { color: var(--text); padding: 3px 0; } .files nav summary::after { content: ""; }
+.files nav details > div { padding-left: 14px; border-left: 1px solid var(--border); margin-left: 3px; }
+.files nav a { display: flex; gap: 7px; align-items: center; padding: 3px 0; text-decoration: none; color: var(--text-2); }
+.files nav a.on { color: var(--accent); font-weight: 600; }
+#file h3 { font: 600 13.5px var(--mono); margin-bottom: 10px; }
+#file .hl { background: var(--surface-2); border-radius: var(--r); overflow-x: auto; }
+.hl table { width: auto; } .hl td { padding: 0; border: 0; vertical-align: top; }
+.hl pre { padding: 14px 14px 14px 10px; } .hl .linenos pre { color: var(--muted); text-align: right; user-select: none; padding-right: 8px; }
+@media (max-width: 860px) { .browser { grid-template-columns: minmax(0, 1fr); gap: 20px; } }

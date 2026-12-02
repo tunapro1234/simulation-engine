@@ -1,6 +1,0 @@
-# The only door into the sandbox: 127.0.0.1:3130, which nginx proxies talp.tunapro.xyz/vim/ to (behind a password).
-[Socket]
-ListenStream=127.0.0.1:3130
-
-[Install]
-WantedBy=sockets.target

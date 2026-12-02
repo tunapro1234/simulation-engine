@@ -1,24 +1,12 @@
-"""Page bodies: the experiment header and its four tabs (Abstract, Results, Code, Prompts), and the flat Methods and
-Data lists.
+"""Page bodies: the experiment header and its tabs (Abstract, Results, Prompts; the Code tab is browser.py), and the
+flat Methods and Data lists.
 Input: one experiment dict (name, plan, setup, result, verdict, changed, prompts, abstract) or the JSON lists from
 the repo.
 Output: HTML text. Charts follow CONTRACT.md "Site": a picture first, one "how to read" sentence under it."""
-import pathlib
-import subprocess
-
 from md import convert
-from parts import badge, bars, calibration, chart, code_block, dots, escape, intervals, kpi, number, show
+from parts import badge, bars, calibration, chart, dots, escape, intervals, kpi, number, show
 
-ROOT = pathlib.Path(__file__).parent.parent
 BETTER = {"brier": "lower", "accuracy": "higher", "share_error": "lower"}  # metric -> which direction is better
-
-
-def git_show(commit, path):
-    """A file as it was at a commit; empty text if it did not exist there."""
-    finished = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=ROOT, capture_output=True, text=True)
-    if finished.returncode != 0:
-        return ""
-    return finished.stdout
 
 
 def difference(pair, metric):
@@ -228,31 +216,6 @@ def results(d, by_name):
     if len(result["repeats"]) > 1:  # one run has nothing to show here
         parts.append(repeats_chart(result))
     return "".join(parts)
-
-
-def code(d):
-    """Code tab: read-only vim in an iframe (shown by vim.js only when /vim/ answers), then the same files as text."""
-    setup = d["setup"]
-    commit = (d["result"] or {}).get("commit", "HEAD")
-    paths = [
-        f"data/{setup['data']}/load.py",
-        f"model/persona/{setup['persona']}/persona.py",
-        f"model/predictor/{setup['predictor']}/predict.py",
-        "model/world/world.py",
-        "verification/score.py",
-        "verification/compare.py",
-        "run.py",
-    ]
-    files = ""
-    for path in paths:
-        text = git_show(commit, path)
-        if text:
-            files += code_block(path, text)
-    frame = (f'<iframe class="vim" data-src="/vim/?arg={escape(d["name"])}" title="Code at commit {commit}" '
-             "hidden></iframe>")
-    note = f'<p class="note">The code at commit {commit}, one file per row.</p>'
-    listing = f'<section class="panel">{note}{files}</section>'
-    return frame + listing + '<script src="vim.js"></script>'
 
 
 def prompts(d):

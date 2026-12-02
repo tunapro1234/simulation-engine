@@ -1,7 +1,7 @@
 """Site pieces: the page shell (main header with search, experiment list, tabs) and small charts drawn on the server
 (HTML bars, interval rows, repeat dots, calibration SVG).
 Input: ready HTML pieces and numbers. Output: HTML text. Used by site/build.py and pages.py.
-The only JavaScript is search.js (the search box) and vim.js (the Code tab)."""
+The only JavaScript is search.js (the search box) and code.js (the Code tab file browser)."""
 import html
 
 MENU = [
@@ -216,14 +216,3 @@ def calibration(bins):
 def chart(title, inner, how_to_read):
     """One chart section: title, chart, and one 'how to read' sentence below."""
     return f'<section class="panel"><h2>{title}</h2>{inner}<p class="note">{how_to_read}</p></section>'
-
-
-def code_block(path, text):
-    """One source file, folded; the summary shows its path and the first line of its docstring."""
-    first_line = ""
-    if text.count('"""') >= 2:
-        first_line = text.split('"""')[1].split("\n")[0]
-    return (
-        f"<details><summary><code>{escape(path)}</code> {escape(first_line)}</summary>"
-        f'<div class="body code"><pre>{escape(text)}</pre></div></details>'
-    )
