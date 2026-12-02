@@ -1,0 +1,4 @@
+We expected the mean of 5 Haiku answers per person (counts persona) to lower Brier by about 0.002 against a single answer (1533), because averaging smooths the sampled probabilities and can reorder people; the bar was 0.002 instead of 0.004 because the 5 answers share one run with the parent.
+Brier fell from 0.0879 to 0.0874, -0.0005 [-0.0007, -0.0003] against 1533. This is a real gain (the whole interval is below zero) that fell far short of the 0.002 bar, so the verdict by rule is failed, not "no effect".
+The 5 single answers scored almost the same Brier (0.0877 to 0.0879, sd 0.00007), so Haiku's samples hardly vary and averaging has little to smooth; the plan's noise figure (sd 0.0009 between runs) was too high by about ten times. The top-10% hit rate moved from 0.414 to 0.416. New spend 2.78 USD for the 4 extra repeats.
+Averaging is not a useful lever for this persona at this cost; the last-year line (1541) runs next, then base rates and neighbours.
