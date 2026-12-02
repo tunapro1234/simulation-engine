@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-02-0525-numbers-as-text",
+ "question": "Is the soft token's gain over numbers as text only calibration, or does it also rank people better?",
+ "reasoning": "The soft token beat numbers as text by 0.044 Brier, but their top-10% hit rates are almost the same (28% vs 29%) while the share error fell from 0.209 to 0.038, so the gain looks like calibration. This node keeps the text predictor's raw yes/no logit and its ranking, and only fits P = sigmoid(a z + b) on open people's labels at the fake cutoff, the same labels the soft token trains on. If calibration is the whole story, it should land within 0.005 of the soft token (0.096).",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.039 against numbers as text on all test people (within 0.005 of the soft token's 0.096).",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.039
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "sample": "test-all",
+  "persona": "empty",
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "constraints": {},
+  "repeats": 1,
+  "predictor": "numbers_as_text_calibrated"
+ }
+}
