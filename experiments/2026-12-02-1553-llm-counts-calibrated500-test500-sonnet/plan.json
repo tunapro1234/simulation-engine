@@ -1,0 +1,25 @@
+{
+ "parent": "2026-12-02-1552-llm-counts-calibrated500-test500",
+ "question": "With the counts persona and the same calibration, does Sonnet 5.5 beat Haiku 5.5 on 500 test people?",
+ "reasoning": "C1 (omega-talp, approved under 5 USD): one change against 1552, model claude-haiku-5-5 -> claude-sonnet-5-5. The calibrator is fitted on the same 500 open people, so Sonnet answers 500 open people at the fake cutoff and 500 test people, 1,000 calls through the Message Batches API at half price: about 1,330 input and 300-500 output tokens per call, 0.0028-0.0038 USD, so about 3-4 USD; the run stops itself before 5 USD (usd_limit). The gap to LightGBM is ordering within categories, and a stronger model may read the counts better; but every persona change today moved calibration more than ordering, and the calibrator removes level and spread. I expect about -0.001, at the bar, so the result may be inconclusive. Bar on test-500: 0.0021 (omega-talp: 0.001 x 2.1 for test-500, verification.md sec 4).",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.0021 against 1552 on the same 500 test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0021
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-500",
+  "persona": "history_counts",
+  "predictor": "llm_calibrated",
+  "model": "claude-sonnet-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate-500",
+  "batch": true,
+  "usd_limit": 5
+ }
+}
