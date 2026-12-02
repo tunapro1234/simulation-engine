@@ -1,0 +1,77 @@
+[
+ {
+  "prompt": "About this customer:\nAmazon purchase history:\n- 1053 purchases on 269 different days from 2018-01-18 to 2022-06-26 (about 19.8 purchases a month)\n- total spend $14,952, median item price $9.99\n- most bought categories: PET_FOOD (62), ABIS_BOOK (28), GROCERY (25), MEDICATION (24), FOOD (20), TEA (19), HEALTH_PERSONAL_CARE (18), PET_SUPPLIES (17)\n- most recent purchases: 2022-06-26 NUTRITIONAL_SUPPLEMENT $24.98; 2022-06-26 HOME_MIRROR $5.00; 2022-06-25 TOILET_PAPER $21.99; 2022-06-25 VITAMIN $21.99; 2022-06-25 TEA $13.78\nShare of Amazon customers who bought in each category in the 84 days before 2022-07-01:\n- ABIS_BOOK: 27%\n- BATTERY: 9%\n- BEAUTY: 8%\n- CELLULAR_PHONE_CASE: 11%\n- CHARGING_ADAPTER: 8%\n- DRINKING_CUP: 6%\n- ELECTRONIC_CABLE: 14%\n- GIFT_CARD: 7%\n- HEADPHONES: 9%\n- HEALTH_PERSONAL_CARE: 15%\n- HOME: 6%\n- NUTRITIONAL_SUPPLEMENT: 17%\n- PANTS: 9%\n- PORTABLE_ELECTRONIC_DEVICE_COVER: 7%\n- SCREEN_PROTECTOR: 8%\n- SHIRT: 18%\n- SHOES: 10%\n- SKIN_MOISTURIZER: 12%\n- SOCKS: 8%\n- TOYS_AND_GAMES: 7%\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.6,
+   "BATTERY": 0.25,
+   "BEAUTY": 0.25,
+   "CELLULAR_PHONE_CASE": 0.3,
+   "CHARGING_ADAPTER": 0.25,
+   "DRINKING_CUP": 0.2,
+   "ELECTRONIC_CABLE": 0.35,
+   "GIFT_CARD": 0.2,
+   "HEADPHONES": 0.25,
+   "HEALTH_PERSONAL_CARE": 0.6,
+   "HOME": 0.35,
+   "NUTRITIONAL_SUPPLEMENT": 0.6,
+   "PANTS": 0.3,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.2,
+   "SCREEN_PROTECTOR": 0.2,
+   "SHIRT": 0.4,
+   "SHOES": 0.3,
+   "SKIN_MOISTURIZER": 0.3,
+   "SOCKS": 0.25,
+   "TOYS_AND_GAMES": 0.25
+  }
+ },
+ {
+  "prompt": "About this customer:\nAmazon purchase history:\n- 153 purchases on 90 different days from 2018-01-13 to 2022-04-08 (about 3.0 purchases a month)\n- total spend $3,427, median item price $14.99\n- most bought categories: MEDICATION (35), ABIS_BOOK (6), CHOCOLATE_CANDY (5), COAT (5), PHYSICAL_MOVIE (4), GIFT_CARD (4), TEA (3), PHYSICAL_TV_SERIES (3)\n- most recent purchases: 2022-04-08 SCREEN_PROTECTOR $7.89; 2022-04-08 PANTS $13.20; 2022-04-08 GUN_HOLSTER $21.99; 2022-03-15 DISHWARE_PLATE $18.89; 2022-03-10 ABIS_BOOK $13.69\nShare of Amazon customers who bought in each category in the 84 days before 2022-07-01:\n- ABIS_BOOK: 27%\n- BATTERY: 9%\n- BEAUTY: 8%\n- CELLULAR_PHONE_CASE: 11%\n- CHARGING_ADAPTER: 8%\n- DRINKING_CUP: 6%\n- ELECTRONIC_CABLE: 14%\n- GIFT_CARD: 7%\n- HEADPHONES: 9%\n- HEALTH_PERSONAL_CARE: 15%\n- HOME: 6%\n- NUTRITIONAL_SUPPLEMENT: 17%\n- PANTS: 9%\n- PORTABLE_ELECTRONIC_DEVICE_COVER: 7%\n- SCREEN_PROTECTOR: 8%\n- SHIRT: 18%\n- SHOES: 10%\n- SKIN_MOISTURIZER: 12%\n- SOCKS: 8%\n- TOYS_AND_GAMES: 7%\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.2,
+   "BATTERY": 0.07,
+   "BEAUTY": 0.06,
+   "CELLULAR_PHONE_CASE": 0.08,
+   "CHARGING_ADAPTER": 0.06,
+   "DRINKING_CUP": 0.04,
+   "ELECTRONIC_CABLE": 0.1,
+   "GIFT_CARD": 0.05,
+   "HEADPHONES": 0.06,
+   "HEALTH_PERSONAL_CARE": 0.14,
+   "HOME": 0.04,
+   "NUTRITIONAL_SUPPLEMENT": 0.12,
+   "PANTS": 0.08,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.05,
+   "SCREEN_PROTECTOR": 0.06,
+   "SHIRT": 0.12,
+   "SHOES": 0.08,
+   "SKIN_MOISTURIZER": 0.09,
+   "SOCKS": 0.06,
+   "TOYS_AND_GAMES": 0.05
+  }
+ },
+ {
+  "prompt": "About this customer:\nAmazon purchase history:\n- 355 purchases on 118 different days from 2018-01-23 to 2022-06-30 (about 6.7 purchases a month)\n- total spend $8,739, median item price $15.19\n- most bought categories: ABIS_BOOK (31), HEALTH_PERSONAL_CARE (14), SHAMPOO (12), SHOES (10), WRITING_INSTRUMENT (9), SOCKS (8), SKIN_CLEANING_AGENT (8), INKJET_PRINTER_INK (7)\n- most recent purchases: 2022-06-30 VITAMIN $15.83; 2022-06-30 HEALTH_PERSONAL_CARE $19.40; 2022-06-30 VEHICLE_WIND_DEFLECTOR $8.76; 2022-06-23 ABIS_BOOK $19.99; 2022-06-23 DRINKING_CUP $7.99\nShare of Amazon customers who bought in each category in the 84 days before 2022-07-01:\n- ABIS_BOOK: 27%\n- BATTERY: 9%\n- BEAUTY: 8%\n- CELLULAR_PHONE_CASE: 11%\n- CHARGING_ADAPTER: 8%\n- DRINKING_CUP: 6%\n- ELECTRONIC_CABLE: 14%\n- GIFT_CARD: 7%\n- HEADPHONES: 9%\n- HEALTH_PERSONAL_CARE: 15%\n- HOME: 6%\n- NUTRITIONAL_SUPPLEMENT: 17%\n- PANTS: 9%\n- PORTABLE_ELECTRONIC_DEVICE_COVER: 7%\n- SCREEN_PROTECTOR: 8%\n- SHIRT: 18%\n- SHOES: 10%\n- SKIN_MOISTURIZER: 12%\n- SOCKS: 8%\n- TOYS_AND_GAMES: 7%\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.7,
+   "BATTERY": 0.15,
+   "BEAUTY": 0.15,
+   "CELLULAR_PHONE_CASE": 0.15,
+   "CHARGING_ADAPTER": 0.12,
+   "DRINKING_CUP": 0.3,
+   "ELECTRONIC_CABLE": 0.2,
+   "GIFT_CARD": 0.12,
+   "HEADPHONES": 0.15,
+   "HEALTH_PERSONAL_CARE": 0.5,
+   "HOME": 0.12,
+   "NUTRITIONAL_SUPPLEMENT": 0.35,
+   "PANTS": 0.2,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.12,
+   "SCREEN_PROTECTOR": 0.12,
+   "SHIRT": 0.3,
+   "SHOES": 0.4,
+   "SKIN_MOISTURIZER": 0.2,
+   "SOCKS": 0.3,
+   "TOYS_AND_GAMES": 0.12
+  }
+ }
+]
