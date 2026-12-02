@@ -1,9 +1,9 @@
 {
- "parent": "2026-12-02-1530-llm-history-summary-calibrated-allopen",
- "question": "Does mixing the calibrated LLM answer with the person's own past rate in the category beat the calibrated LLM alone?",
- "reasoning": "The history summary shows only the top 8 categories and no per-category recency, so the LLM misses part of what the person's own record says. The mix is (1 - alpha) x calibrated LLM + alpha x the share of earlier 84-day windows with a purchase in that category; alpha is fitted on open people at the fake cutoff. On the 500 cached open people alpha came out at 0.6, so the own rate carries a lot. Same answers as the parent, no new API cost. I expect -0.002 to -0.003, still above LightGBM's 0.0829.",
+ "parent": "2026-12-02-1531-llm-history-summary-calibrated-percategory",
+ "question": "Does mixing the per-category calibrated LLM answer with the person's own past rate in the category beat the per-category calibration alone?",
+ "reasoning": "Built on 1531, the best calibrator so far (parent changed from 1530 before the run, at omega-talp's request; the own-rate mix now starts from the per-category fit, not the pooled one). The history summary shows only the top 8 categories and no per-category recency, so the LLM misses part of what the person's own record says. The mix is (1 - alpha) x per-category calibrated LLM + alpha x the share of earlier 84-day windows with a purchase in that category; alpha is fitted on all open people at the fake cutoff. On open people at the fake cutoff alpha came out at 0.5, and the own rate alone scored 0.0836 there (in-sample), so it carries a lot; if this holds, the next question is how much of the gain the LLM keeps (1534, 1535). Same answers as the parent, no new API cost. I expect about -0.003, near LightGBM's 0.0829.",
  "hypothesis": {
-  "text": "Brier drops by at least 0.001 against 1530 on the same test people.",
+  "text": "Brier drops by at least 0.001 against 1531 on the same test people.",
   "metric": "brier",
   "direction": "lower",
   "min_change": 0.001
@@ -18,6 +18,6 @@
   "model": "claude-haiku-5-5",
   "access": "api",
   "repeats": 1,
-  "calibrator": "own-rate"
+  "calibrator": "percategory-own-rate"
  }
 }
