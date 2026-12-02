@@ -38,6 +38,9 @@ def carry(old, new):
     return True
 
 
+TITLE = re.compile(rb'("title":\s*)"(?:[^"\\]|\\.)*"')  # a JSON "title" value
+
+
 def files(root, commit, paths):
     """The given files or folders at a commit, as file paths, without the ones the browser does not show."""
     shown = []
@@ -56,8 +59,11 @@ def write(root, out, live, commit, paths):
     shown = []
     for path in paths:
         piece = f"code/{commit}/{path}.html"
-        if (commit, path) not in written and not carry(live / piece, out / piece):
+        private = path.endswith("result.json")  # example_person item titles: never on a site page (omega-main, 2 Dec)
+        if (commit, path) not in written and (private or not carry(live / piece, out / piece)):
             raw = git(root, "show", f"{commit}:{path}")
+            if private:
+                raw = TITLE.sub(rb'\1"[item title]"', raw)
             if b"\0" in raw:
                 continue
             try:

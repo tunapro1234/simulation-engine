@@ -115,7 +115,7 @@ def example_chart(person):
     purchases = ""
     for p in person["last_purchases"]:
         purchases += (
-            f'<li><span class="t">{escape(p["category"])}<small>{escape(p["title"])}</small></span>'
+            f'<li><span class="t">{escape(p["category"])}</span>'  # no item titles on the site (omega-main, 2 Dec)
             f'<span class="s">{p["date"]} · ${p["price"]:.2f}</span></li>'
         )
     rows = []

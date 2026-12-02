@@ -213,8 +213,10 @@ def page(d, n, methods):
     """The tab body. methods: predictor name -> its one-line idea (model/methods.json)."""
     steps = [people_step(n), persona_step(n, d["setup"])]
     if d["prompts"]:
+        masks = hasattr(importlib.import_module(f"model.persona.{d['setup']['persona']}.persona"), "public")
+        note = '<p class="note">Item titles are masked here: some example people bought health items.</p>' if masks else ""
         steps.append(f'<section class="panel"><h2>Prompt</h2><pre class="prompt">{escape(d["prompts"][0]["prompt"])}'
-                     "</pre></section>")
+                     f"</pre>{note}</section>")
     steps += [model_step(d, n, methods), answers_step(n)]
     if n["calibration"]:
         steps.append(calibration_step(n))

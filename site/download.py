@@ -18,7 +18,7 @@ import pandas as pd
 from browser import carry, git, used_files
 from run import DETAILS, detail
 
-VERSION = "2"  # change when the download's shape changes: every download is then written again
+VERSION = "3"  # change when the download's shape changes: every download is then written again
 SITE = "https://talp.tunapro.xyz/"
 INPUTS = ["plan.json", "result.json", "ABSTRACT.md", "error.txt", "calibration.json"]  # in git
 DETAIL_INPUTS = ["calls.json.gz", "fit_calls.json.gz", "requests.json.gz"]  # on the HDD (run.detail)
@@ -72,6 +72,13 @@ def call_entries(calls):
     if isinstance(calls, dict):
         return [(person, file, "predict") for person, file in calls.items()]
     return [(c["person"], c["file"], c["step"]) for c in calls or []]
+
+
+def untitled(person):
+    """The example person without item titles: the site shows none (omega-main, 2 Dec); old result.json keep them."""
+    if not person:
+        return person
+    return {**person, "last_purchases": [{k: v for k, v in p.items() if k != "title"} for p in person["last_purchases"]]}
 
 
 def masked(x, public):
@@ -132,7 +139,7 @@ def experiment(root, d, path):
         "page": f"{SITE}{d['name']}.html",
         "commit": commit,
         "plan": d["plan"],
-        "result": result,
+        "result": result and {**result, "example_person": untitled(result.get("example_person"))},
         "abstract": d["abstract"],
         "error": d["error"] or None,
         "calibration": calibration,
