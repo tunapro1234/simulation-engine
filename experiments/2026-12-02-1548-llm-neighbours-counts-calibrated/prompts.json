@@ -1,0 +1,77 @@
+[
+ {
+  "prompt": "About this customer:\nAmazon purchase history:\n- 1053 purchases on 269 different days from 2018-01-18 to 2022-06-26 (about 19.8 purchases a month)\n- total spend $14,952, median item price $9.99\n- most recent purchases: 2022-06-26 NUTRITIONAL_SUPPLEMENT $24.98; 2022-06-26 HOME_MIRROR $5.00; 2022-06-25 TOILET_PAPER $21.99; 2022-06-25 VITAMIN $21.99; 2022-06-25 TEA $13.78\nPurchases per category before 2022-07-01:\n- ABIS_BOOK: 28 purchases on 24 days, last 2022-06-22 (9 days before 2022-07-01), typically every 55 days\n- BATTERY: 5 purchases on 5 days, last 2022-03-27 (96 days before 2022-07-01), typically every 155 days\n- BEAUTY: 7 purchases on 6 days, last 2022-05-26 (36 days before 2022-07-01), typically every 63 days\n- CELLULAR_PHONE_CASE: 1 purchase on 1 day, last 2019-07-16 (1081 days before 2022-07-01), bought on one day only\n- CHARGING_ADAPTER: 3 purchases on 3 days, last 2022-03-27 (96 days before 2022-07-01), typically every 632 days\n- DRINKING_CUP: never\n- ELECTRONIC_CABLE: 6 purchases on 6 days, last 2021-12-22 (191 days before 2022-07-01), typically every 286 days\n- GIFT_CARD: 6 purchases on 5 days, last 2021-06-22 (374 days before 2022-07-01), typically every 92 days\n- HEADPHONES: 3 purchases on 3 days, last 2021-01-17 (530 days before 2022-07-01), typically every 198 days\n- HEALTH_PERSONAL_CARE: 18 purchases on 18 days, last 2022-01-20 (162 days before 2022-07-01), typically every 39 days\n- HOME: 6 purchases on 6 days, last 2021-06-05 (391 days before 2022-07-01), typically every 125 days\n- NUTRITIONAL_SUPPLEMENT: 14 purchases on 14 days, last 2022-06-26 (5 days before 2022-07-01), typically every 57 days\n- PANTS: 14 purchases on 11 days, last 2021-11-16 (227 days before 2022-07-01), typically every 100 days\n- PORTABLE_ELECTRONIC_DEVICE_COVER: never\n- SCREEN_PROTECTOR: 1 purchase on 1 day, last 2021-06-18 (378 days before 2022-07-01), bought on one day only\n- SHIRT: 9 purchases on 6 days, last 2021-12-14 (199 days before 2022-07-01), typically every 180 days\n- SHOES: 2 purchases on 2 days, last 2020-05-31 (761 days before 2022-07-01), typically every 149 days\n- SKIN_MOISTURIZER: 9 purchases on 8 days, last 2022-03-05 (118 days before 2022-07-01), typically every 100 days\n- SOCKS: 6 purchases on 6 days, last 2021-11-12 (231 days before 2022-07-01), typically every 141 days\n- TOYS_AND_GAMES: 2 purchases on 2 days, last 2018-12-15 (1294 days before 2022-07-01), typically every 123 days\nCustomers with a similar purchase mix in the year before a given day, and which of the asked categories they bought in the next 84 days:\n- similar customer 1: ABIS_BOOK, BEAUTY, HEADPHONES, HEALTH_PERSONAL_CARE, NUTRITIONAL_SUPPLEMENT, PANTS\n- similar customer 2: BEAUTY, SKIN_MOISTURIZER\n- similar customer 3: HEALTH_PERSONAL_CARE, NUTRITIONAL_SUPPLEMENT, SCREEN_PROTECTOR\n- similar customer 4: ABIS_BOOK, HOME, NUTRITIONAL_SUPPLEMENT, SHIRT, SKIN_MOISTURIZER\n- similar customer 5: ABIS_BOOK, BATTERY, BEAUTY, ELECTRONIC_CABLE, HOME, NUTRITIONAL_SUPPLEMENT, PANTS, SCREEN_PROTECTOR, SKIN_MOISTURIZER, SOCKS\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.623,
+   "BATTERY": 0.206,
+   "BEAUTY": 0.307,
+   "CELLULAR_PHONE_CASE": 0.055,
+   "CHARGING_ADAPTER": 0.083,
+   "DRINKING_CUP": 0.02,
+   "ELECTRONIC_CABLE": 0.223,
+   "GIFT_CARD": 0.152,
+   "HEADPHONES": 0.103,
+   "HEALTH_PERSONAL_CARE": 0.45,
+   "HOME": 0.178,
+   "NUTRITIONAL_SUPPLEMENT": 0.656,
+   "PANTS": 0.226,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.019,
+   "SCREEN_PROTECTOR": 0.058,
+   "SHIRT": 0.243,
+   "SHOES": 0.084,
+   "SKIN_MOISTURIZER": 0.305,
+   "SOCKS": 0.201,
+   "TOYS_AND_GAMES": 0.054
+  }
+ },
+ {
+  "prompt": "About this customer:\nAmazon purchase history:\n- 153 purchases on 90 different days from 2018-01-13 to 2022-04-08 (about 3.0 purchases a month)\n- total spend $3,427, median item price $14.99\n- most recent purchases: 2022-04-08 SCREEN_PROTECTOR $7.89; 2022-04-08 PANTS $13.20; 2022-04-08 GUN_HOLSTER $21.99; 2022-03-15 DISHWARE_PLATE $18.89; 2022-03-10 ABIS_BOOK $13.69\nPurchases per category before 2022-07-01:\n- ABIS_BOOK: 6 purchases on 6 days, last 2022-03-10 (113 days before 2022-07-01), typically every 135 days\n- BATTERY: 1 purchase on 1 day, last 2018-12-10 (1299 days before 2022-07-01), bought on one day only\n- BEAUTY: 1 purchase on 1 day, last 2018-01-13 (1630 days before 2022-07-01), bought on one day only\n- CELLULAR_PHONE_CASE: 1 purchase on 1 day, last 2018-12-15 (1294 days before 2022-07-01), bought on one day only\n- CHARGING_ADAPTER: never\n- DRINKING_CUP: 1 purchase on 1 day, last 2018-12-16 (1293 days before 2022-07-01), bought on one day only\n- ELECTRONIC_CABLE: 1 purchase on 1 day, last 2021-10-08 (266 days before 2022-07-01), bought on one day only\n- GIFT_CARD: 4 purchases on 3 days, last 2022-02-19 (132 days before 2022-07-01), typically every 458 days\n- HEADPHONES: never\n- HEALTH_PERSONAL_CARE: never\n- HOME: never\n- NUTRITIONAL_SUPPLEMENT: never\n- PANTS: 3 purchases on 2 days, last 2022-04-08 (84 days before 2022-07-01), typically every 459 days\n- PORTABLE_ELECTRONIC_DEVICE_COVER: 1 purchase on 1 day, last 2018-12-16 (1293 days before 2022-07-01), bought on one day only\n- SCREEN_PROTECTOR: 1 purchase on 1 day, last 2022-04-08 (84 days before 2022-07-01), bought on one day only\n- SHIRT: 2 purchases on 2 days, last 2022-01-29 (153 days before 2022-07-01), typically every 103 days\n- SHOES: never\n- SKIN_MOISTURIZER: never\n- SOCKS: never\n- TOYS_AND_GAMES: never\nCustomers with a similar purchase mix in the year before a given day, and which of the asked categories they bought in the next 84 days:\n- similar customer 1: ABIS_BOOK, PANTS, SHIRT\n- similar customer 2: none of these categories\n- similar customer 3: NUTRITIONAL_SUPPLEMENT, SOCKS\n- similar customer 4: GIFT_CARD\n- similar customer 5: ABIS_BOOK, BATTERY, CELLULAR_PHONE_CASE, CHARGING_ADAPTER, ELECTRONIC_CABLE, HEALTH_PERSONAL_CARE, HOME, SHIRT\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.248,
+   "BATTERY": 0.044,
+   "BEAUTY": 0.037,
+   "CELLULAR_PHONE_CASE": 0.055,
+   "CHARGING_ADAPTER": 0.033,
+   "DRINKING_CUP": 0.037,
+   "ELECTRONIC_CABLE": 0.069,
+   "GIFT_CARD": 0.097,
+   "HEADPHONES": 0.037,
+   "HEALTH_PERSONAL_CARE": 0.055,
+   "HOME": 0.031,
+   "NUTRITIONAL_SUPPLEMENT": 0.042,
+   "PANTS": 0.101,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.036,
+   "SCREEN_PROTECTOR": 0.064,
+   "SHIRT": 0.19,
+   "SHOES": 0.037,
+   "SKIN_MOISTURIZER": 0.028,
+   "SOCKS": 0.037,
+   "TOYS_AND_GAMES": 0.015
+  }
+ },
+ {
+  "prompt": "About this customer:\nAmazon purchase history:\n- 355 purchases on 118 different days from 2018-01-23 to 2022-06-30 (about 6.7 purchases a month)\n- total spend $8,739, median item price $15.19\n- most recent purchases: 2022-06-30 VITAMIN $15.83; 2022-06-30 HEALTH_PERSONAL_CARE $19.40; 2022-06-30 VEHICLE_WIND_DEFLECTOR $8.76; 2022-06-23 ABIS_BOOK $19.99; 2022-06-23 DRINKING_CUP $7.99\nPurchases per category before 2022-07-01:\n- ABIS_BOOK: 31 purchases on 19 days, last 2022-06-23 (8 days before 2022-07-01), typically every 30 days\n- BATTERY: 4 purchases on 4 days, last 2021-06-11 (385 days before 2022-07-01), typically every 243 days\n- BEAUTY: 2 purchases on 2 days, last 2020-11-01 (607 days before 2022-07-01), typically every 979 days\n- CELLULAR_PHONE_CASE: 2 purchases on 2 days, last 2021-12-25 (188 days before 2022-07-01), typically every 214 days\n- CHARGING_ADAPTER: 1 purchase on 1 day, last 2020-11-05 (603 days before 2022-07-01), bought on one day only\n- DRINKING_CUP: 7 purchases on 5 days, last 2022-06-23 (8 days before 2022-07-01), typically every 88 days\n- ELECTRONIC_CABLE: 2 purchases on 2 days, last 2021-11-27 (216 days before 2022-07-01), typically every 1347 days\n- GIFT_CARD: never\n- HEADPHONES: 2 purchases on 1 day, last 2019-12-10 (934 days before 2022-07-01), bought on one day only\n- HEALTH_PERSONAL_CARE: 14 purchases on 13 days, last 2022-06-30 (1 days before 2022-07-01), typically every 50 days\n- HOME: 2 purchases on 2 days, last 2021-11-27 (216 days before 2022-07-01), typically every 302 days\n- NUTRITIONAL_SUPPLEMENT: 1 purchase on 1 day, last 2018-02-26 (1586 days before 2022-07-01), bought on one day only\n- PANTS: 5 purchases on 3 days, last 2021-03-03 (485 days before 2022-07-01), typically every 188 days\n- PORTABLE_ELECTRONIC_DEVICE_COVER: 4 purchases on 4 days, last 2021-10-04 (270 days before 2022-07-01), typically every 276 days\n- SCREEN_PROTECTOR: 2 purchases on 2 days, last 2021-12-28 (185 days before 2022-07-01), typically every 1395 days\n- SHIRT: 4 purchases on 3 days, last 2021-12-10 (203 days before 2022-07-01), typically every 564 days\n- SHOES: 10 purchases on 8 days, last 2022-03-16 (107 days before 2022-07-01), typically every 109 days\n- SKIN_MOISTURIZER: 3 purchases on 3 days, last 2020-11-05 (603 days before 2022-07-01), typically every 354 days\n- SOCKS: 8 purchases on 8 days, last 2022-05-12 (50 days before 2022-07-01), typically every 155 days\n- TOYS_AND_GAMES: 4 purchases on 4 days, last 2021-12-08 (205 days before 2022-07-01), typically every 37 days\nCustomers with a similar purchase mix in the year before a given day, and which of the asked categories they bought in the next 84 days:\n- similar customer 1: ABIS_BOOK, DRINKING_CUP, NUTRITIONAL_SUPPLEMENT, SHOES, TOYS_AND_GAMES\n- similar customer 2: ABIS_BOOK, BEAUTY, SHIRT\n- similar customer 3: ABIS_BOOK, CELLULAR_PHONE_CASE, DRINKING_CUP, HOME, NUTRITIONAL_SUPPLEMENT, SHIRT\n- similar customer 4: ABIS_BOOK, DRINKING_CUP\n- similar customer 5: ABIS_BOOK, CHARGING_ADAPTER, ELECTRONIC_CABLE, NUTRITIONAL_SUPPLEMENT, SHIRT, SKIN_MOISTURIZER\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.596,
+   "BATTERY": 0.14,
+   "BEAUTY": 0.066,
+   "CELLULAR_PHONE_CASE": 0.117,
+   "CHARGING_ADAPTER": 0.059,
+   "DRINKING_CUP": 0.306,
+   "ELECTRONIC_CABLE": 0.095,
+   "GIFT_CARD": 0.018,
+   "HEADPHONES": 0.054,
+   "HEALTH_PERSONAL_CARE": 0.587,
+   "HOME": 0.075,
+   "NUTRITIONAL_SUPPLEMENT": 0.101,
+   "PANTS": 0.099,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.151,
+   "SCREEN_PROTECTOR": 0.075,
+   "SHIRT": 0.236,
+   "SHOES": 0.324,
+   "SKIN_MOISTURIZER": 0.126,
+   "SOCKS": 0.303,
+   "TOYS_AND_GAMES": 0.177
+  }
+ }
+]
