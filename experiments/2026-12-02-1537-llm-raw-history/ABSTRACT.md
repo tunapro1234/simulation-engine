@@ -1,4 +1,4 @@
 We expected a plain dated list of buying days per category (at most 15, newest first; the idea of Kinzinger et al. 2026, arXiv 2606.04592, tried on purchases) to do about as well as the per-category summary lines, since Haiku must count and subtract dates itself.
-It did better than expected: Brier fell from 0.0879 to 0.0849 (-0.0030 [-0.0038, -0.0021] against 1533). The whole interval is below zero, so the gain is real, but it is also short of the 0.004 bar I set for single LLM runs, so the verdict by rule is failed.
+It did better than expected: Brier fell from 0.0879 to 0.0849, -0.0030 [-0.0038, -0.0021] against 1533. This is a real gain (the whole interval is below zero) that fell short of the 0.004 bar set for single LLM runs, so the verdict by rule is failed, not "no effect".
 The mean answer fell further, from 0.113 to 0.103 (true rate about 0.11), so part of the gain may again be level rather than ordering; calibration would show which. New spend 0.61 USD.
 Uncalibrated, raw dates beat our summary numbers; a calibrated child against 1536 would tell whether the dates also order people better.
