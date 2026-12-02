@@ -141,6 +141,22 @@
   "code": "model/predictor/llm"
  },
  {
+  "name": "llm_calibrated",
+  "kind": "predictor",
+  "idea": "The LLM's answers, rescaled by a two-number logistic fit learned on 500 open people asked as of 84 days earlier.",
+  "paper": "Predicting Good Probabilities With Supervised Learning (Niculescu-Mizil & Caruana, 2005)",
+  "link": "https://www.cs.cornell.edu/~alexn/papers/calibration.icml05.crc.rev3.pdf",
+  "advantages": [
+   "brings the LLM's level to the true rate",
+   "fit costs one extra call per open person, once"
+  ],
+  "disadvantages": [
+   "rescales only: cannot reorder people",
+   "doubles the calls on the first run"
+  ],
+  "code": "model/predictor/llm_calibrated"
+ },
+ {
   "name": "soft_token",
   "kind": "predictor",
   "idea": "Feed the person's 20 purchase counts into a frozen open model as one learned virtual token; read P(yes).",
@@ -185,9 +201,25 @@
   "code": "model/predictor/numbers_as_text"
  },
  {
+  "name": "numbers_as_text_calibrated",
+  "kind": "predictor",
+  "idea": "The counts-as-text answer, rescaled by a two-number logistic fit learned on open people at a cutoff 84 days earlier.",
+  "paper": "Predicting Good Probabilities With Supervised Learning (Niculescu-Mizil & Caruana, 2005)",
+  "link": "https://www.cs.cornell.edu/~alexn/papers/calibration.icml05.crc.rev3.pdf",
+  "advantages": [
+   "fixes the base model's far too high yes-rate",
+   "two numbers, fitted in seconds"
+  ],
+  "disadvantages": [
+   "rescales only: cannot reorder people",
+   "needs an earlier period to fit on"
+  ],
+  "code": "model/predictor/numbers_as_text_calibrated"
+ },
+ {
   "name": "attention_steering",
   "kind": "predictor",
-  "idea": "Keep the persona in the prompt and make chosen attention heads look at it harder.",
+  "idea": "Keep the persona in the prompt, make the model's middle layers attend to it harder, then calibrate like numbers_as_text_calibrated.",
   "paper": "Tell Your Model Where to Attend: Post-hoc Attention Steering for LLMs (Zhang et al., 2023)",
   "link": "https://arxiv.org/abs/2311.02262",
   "advantages": [
@@ -199,5 +231,19 @@
    "may not help if the persona carries little signal"
   ],
   "code": "model/predictor/attention_steering"
+ },
+ {
+  "name": "persona_text_calibrated",
+  "kind": "predictor",
+  "idea": "Control: the persona text in the prompt of the open base model, calibrated the same way, with no attention steering.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "shows what attention steering adds"
+  ],
+  "disadvantages": [
+   "a check, not a method"
+  ],
+  "code": "model/predictor/persona_text_calibrated"
  }
 ]
