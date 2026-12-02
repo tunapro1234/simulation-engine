@@ -254,6 +254,10 @@ def mix_chart(m):
     if m.get("parent"):
         text += (f', parent {number(m["parent"]["value"], 4)}, difference {number(m["vs_parent"]["value"], 4)} '
                  f'[{number(m["vs_parent"]["low"], 4)}, {number(m["vs_parent"]["high"], 4)}]')
+    g = m.get("without_gift_card")
+    if g and g.get("vs_parent"):
+        text += (f'; without GIFT_CARD {number(g["pd_mix_error"]["value"], 4)}, parent {number(g["parent"]["value"], 4)}, '
+                 f'difference {number(g["vs_parent"]["value"], 4)} [{number(g["vs_parent"]["low"], 4)}, {number(g["vs_parent"]["high"], 4)}]')
     return chart("Prime Day week: category mix", bars(rows),
                  f"Share of each category in the {m['orders']:,} orders (person, day, category) of the {m['n_people']:,} scored "
                  f"people in the block from {m['block']}: blue this forecast, grey real. {text}: mean absolute gap over the "
