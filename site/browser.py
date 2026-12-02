@@ -56,7 +56,8 @@ def write(root, out, commit, paths):
 
 
 def folder_html(paths, used, prefix=""):
-    """Nested folders (<details>, open on click) and file links (#path); used files get an accent dot."""
+    """Nested folders (<details>, open on click) and file links (#path); used files get an accent dot, and folders
+    holding a used file start open so the dots show."""
     folders, here = {}, []
     for path in paths:
         rest = path[len(prefix):]
@@ -67,7 +68,8 @@ def folder_html(paths, used, prefix=""):
     html = ""
     for name in sorted(folders):
         inside = folder_html(folders[name], used, f"{prefix}{name}/")
-        html += f"<details><summary>{escape(name)}/</summary><div>{inside}</div></details>"
+        is_open = " open" if any(path in used for path in folders[name]) else ""
+        html += f"<details{is_open}><summary>{escape(name)}/</summary><div>{inside}</div></details>"
     for path in here:
         dot = '<span class="dot accent"></span>' if path in used else ""
         html += f'<a href="#{escape(path)}">{escape(path[len(prefix):])}{dot}</a>'
@@ -93,8 +95,9 @@ def page(root, out, d, commit, head, used, first):
     own = f"experiments/{d['name']}/"
     own_files = write(root, out, head, files(root, head, own))
     repo_files = write(root, out, commit, [p for p in files(root, commit) if not p.startswith("experiments/")])
-    tree = (f'<details open><summary>{escape(d["name"])}/</summary><div>{folder_html(own_files, used, own)}</div></details>'
-            + folder_html(repo_files, used))
+    own_list = folder_html(own_files, used, own)
+    own_folder = f'<details open><summary>{escape(d["name"])}/</summary><div>{own_list}</div></details>'
+    tree = own_folder + folder_html(repo_files, used)
     return (
         '<link rel="stylesheet" href="code.css">'
         f'<div class="browser"><details class="files" id="tree"><summary>Files at commit {commit}</summary>'

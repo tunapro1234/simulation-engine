@@ -6,6 +6,7 @@ Output: site/cikti/: index.html (home with the experiment tree), one page per ex
 search.json.
 Publish (as root): sh site/publish.sh
 Build only: .venv/bin/python site/build.py   (previews: site/build.py <experiments folder> <output folder>)."""
+import datetime
 import json
 import pathlib
 import shutil
@@ -19,6 +20,8 @@ import pages
 from parts import badge, escape, experiment_list, shell, show, tabs
 from run import changed
 
+TRIAL_COSTS = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")  # paid calls outside run.py, one JSON per line
+MONTHLY_BUDGET = 500  # USD for omega's Anthropic API key (Tuna, 2 Dec)
 OUT = ROOT / "site" / "cikti"  # default: the web server root (fixed path)
 if len(sys.argv) > 2:
     OUT = pathlib.Path(sys.argv[2])
@@ -84,6 +87,25 @@ def state(d):
     return d["verdict"]
 
 
+def api_spend(experiments):
+    """USD spent this month: every result's cost.usd plus the trial log. A log line without a date counts too."""
+    month = datetime.date.today().isoformat()[:7]
+    total = 0.0
+    for d in experiments:
+        result = d["result"] or {}
+        if result.get("date", "")[:7] == month:
+            total += result.get("cost", {}).get("usd") or 0
+    if TRIAL_COSTS.exists():
+        for line in TRIAL_COSTS.read_text().splitlines():
+            if not line.strip():
+                continue
+            entry = json.loads(line)
+            date = str(entry.get("date") or entry.get("time") or month)
+            if date[:7] == month:
+                total += entry.get("usd") or 0
+    return total
+
+
 def legend(entries):
     """A row of coloured dots with words. entries: (css colour class, word)."""
     return "".join(f'<span><span class="dot {colour}"></span> {word}</span>' for colour, word in entries)
@@ -122,7 +144,8 @@ def home(experiments):
     hero = (
         f'<section class="panel hero">{graphs.tree(experiments, main_number)}'
         f'<p class="note legend">{tree_legend}</p>'
-        '<p class="note swipe">Swipe the tree sideways to see all of it.</p></section>'
+        '<p class="note swipe">Swipe the tree sideways to see all of it.</p>'
+        f'<p class="note">API spend this month: {api_spend(experiments):.2f} USD of {MONTHLY_BUDGET}</p></section>'
     )
     latest = (
         '<section class="panel"><h2>Latest experiments</h2>'

@@ -11,7 +11,7 @@
     tree.querySelectorAll("a").forEach(function (a) {
       var on = a.getAttribute("href") === "#" + path;
       a.classList.toggle("on", on);
-      for (var d = a.closest("details"); on && d; d = d.parentElement.closest("details")) d.open = true;
+      for (var d = a.closest("details"); on && d !== tree; d = d.parentElement.closest("details")) d.open = true;
     });
     fetch("code/" + commit + "/" + path + ".html").then(function (r) {
       if (!r.ok) throw new Error(r.status);
