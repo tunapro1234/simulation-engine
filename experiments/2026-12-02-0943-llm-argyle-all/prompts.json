@@ -1,0 +1,77 @@
+[
+ {
+  "prompt": "About this customer:\nIn a survey, you described yourself in these words: \"Racially, I am White or Caucasian. I describe my gender as female. My age group is 55 - 64 years. I live in Pennsylvania. The highest education I completed is: Bachelor's degree. My household income before taxes last year was $25,000 - $49,999. The number of people in my household is 2. The number of people who order with my Amazon account is 1. We order Amazon deliveries less than 5 times per month. Someone in my household drinks alcohol regularly.\" You are this person, and you answer every question the way this person would.\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.45,
+   "BATTERY": 0.35,
+   "BEAUTY": 0.5,
+   "CELLULAR_PHONE_CASE": 0.3,
+   "CHARGING_ADAPTER": 0.3,
+   "DRINKING_CUP": 0.2,
+   "ELECTRONIC_CABLE": 0.4,
+   "GIFT_CARD": 0.25,
+   "HEADPHONES": 0.2,
+   "HEALTH_PERSONAL_CARE": 0.7,
+   "HOME": 0.7,
+   "NUTRITIONAL_SUPPLEMENT": 0.4,
+   "PANTS": 0.4,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.1,
+   "SCREEN_PROTECTOR": 0.15,
+   "SHIRT": 0.4,
+   "SHOES": 0.4,
+   "SKIN_MOISTURIZER": 0.35,
+   "SOCKS": 0.3,
+   "TOYS_AND_GAMES": 0.3
+  }
+ },
+ {
+  "prompt": "About this customer:\nIn a survey, you described yourself in these words: \"Racially, I am White or Caucasian. I describe my gender as male. My age group is 35 - 44 years. I live in Virginia. The highest education I completed is: Bachelor's degree. My household income before taxes last year was $50,000 - $74,999. The number of people in my household is 4+. The number of people who order with my Amazon account is 1. We order Amazon deliveries less than 5 times per month.\" You are this person, and you answer every question the way this person would.\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.35,
+   "BATTERY": 0.45,
+   "BEAUTY": 0.35,
+   "CELLULAR_PHONE_CASE": 0.4,
+   "CHARGING_ADAPTER": 0.4,
+   "DRINKING_CUP": 0.3,
+   "ELECTRONIC_CABLE": 0.6,
+   "GIFT_CARD": 0.3,
+   "HEADPHONES": 0.35,
+   "HEALTH_PERSONAL_CARE": 0.6,
+   "HOME": 0.7,
+   "NUTRITIONAL_SUPPLEMENT": 0.3,
+   "PANTS": 0.4,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.2,
+   "SCREEN_PROTECTOR": 0.25,
+   "SHIRT": 0.45,
+   "SHOES": 0.45,
+   "SKIN_MOISTURIZER": 0.3,
+   "SOCKS": 0.35,
+   "TOYS_AND_GAMES": 0.5
+  }
+ },
+ {
+  "prompt": "About this customer:\nIn a survey, you described yourself in these words: \"Racially, I am White or Caucasian. I describe my gender as female. My age group is 65 and older. I live in South Dakota. The highest education I completed is: Bachelor's degree. My household income before taxes last year was $75,000 - $99,999. The number of people in my household is 2. The number of people who order with my Amazon account is 1. We order Amazon deliveries more than 10 times per month. Someone in my household has diabetes. In 2021, my household went through these changes: Moved place of residence.\" You are this person, and you answer every question the way this person would.\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.35,
+   "BATTERY": 0.25,
+   "BEAUTY": 0.45,
+   "CELLULAR_PHONE_CASE": 0.2,
+   "CHARGING_ADAPTER": 0.2,
+   "DRINKING_CUP": 0.15,
+   "ELECTRONIC_CABLE": 0.3,
+   "GIFT_CARD": 0.3,
+   "HEADPHONES": 0.15,
+   "HEALTH_PERSONAL_CARE": 0.8,
+   "HOME": 0.8,
+   "NUTRITIONAL_SUPPLEMENT": 0.45,
+   "PANTS": 0.35,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.1,
+   "SCREEN_PROTECTOR": 0.1,
+   "SHIRT": 0.4,
+   "SHOES": 0.4,
+   "SKIN_MOISTURIZER": 0.45,
+   "SOCKS": 0.35,
+   "TOYS_AND_GAMES": 0.4
+  }
+ }
+]

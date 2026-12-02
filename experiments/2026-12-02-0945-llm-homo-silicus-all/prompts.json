@@ -1,0 +1,77 @@
+[
+ {
+  "prompt": "About this customer:\nYou are a human being with all the cognitive biases and heuristics that come with it. You are a female American Amazon customer, aged 55 - 64 years, living in Pennsylvania, with a household income of $25,000 - $49,999 a year, whose household orders from Amazon less than 5 times per month.\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.12,
+   "BATTERY": 0.15,
+   "BEAUTY": 0.35,
+   "CELLULAR_PHONE_CASE": 0.12,
+   "CHARGING_ADAPTER": 0.12,
+   "DRINKING_CUP": 0.1,
+   "ELECTRONIC_CABLE": 0.2,
+   "GIFT_CARD": 0.1,
+   "HEADPHONES": 0.08,
+   "HEALTH_PERSONAL_CARE": 0.5,
+   "HOME": 0.6,
+   "NUTRITIONAL_SUPPLEMENT": 0.25,
+   "PANTS": 0.2,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.05,
+   "SCREEN_PROTECTOR": 0.06,
+   "SHIRT": 0.25,
+   "SHOES": 0.25,
+   "SKIN_MOISTURIZER": 0.3,
+   "SOCKS": 0.2,
+   "TOYS_AND_GAMES": 0.3
+  }
+ },
+ {
+  "prompt": "About this customer:\nYou are a human being with all the cognitive biases and heuristics that come with it. You are a male American Amazon customer, aged 35 - 44 years, living in Virginia, with a household income of $50,000 - $74,999 a year, whose household orders from Amazon less than 5 times per month.\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.35,
+   "BATTERY": 0.3,
+   "BEAUTY": 0.3,
+   "CELLULAR_PHONE_CASE": 0.3,
+   "CHARGING_ADAPTER": 0.3,
+   "DRINKING_CUP": 0.15,
+   "ELECTRONIC_CABLE": 0.4,
+   "GIFT_CARD": 0.25,
+   "HEADPHONES": 0.25,
+   "HEALTH_PERSONAL_CARE": 0.6,
+   "HOME": 0.7,
+   "NUTRITIONAL_SUPPLEMENT": 0.3,
+   "PANTS": 0.4,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.12,
+   "SCREEN_PROTECTOR": 0.15,
+   "SHIRT": 0.45,
+   "SHOES": 0.4,
+   "SKIN_MOISTURIZER": 0.25,
+   "SOCKS": 0.35,
+   "TOYS_AND_GAMES": 0.35
+  }
+ },
+ {
+  "prompt": "About this customer:\nYou are a human being with all the cognitive biases and heuristics that come with it. You are a female American Amazon customer, aged 65 and older, living in South Dakota, with a household income of $75,000 - $99,999 a year, whose household orders from Amazon more than 10 times per month.\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.25,
+   "BATTERY": 0.35,
+   "BEAUTY": 0.55,
+   "CELLULAR_PHONE_CASE": 0.25,
+   "CHARGING_ADAPTER": 0.3,
+   "DRINKING_CUP": 0.2,
+   "ELECTRONIC_CABLE": 0.35,
+   "GIFT_CARD": 0.2,
+   "HEADPHONES": 0.2,
+   "HEALTH_PERSONAL_CARE": 0.8,
+   "HOME": 0.85,
+   "NUTRITIONAL_SUPPLEMENT": 0.5,
+   "PANTS": 0.4,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.1,
+   "SCREEN_PROTECTOR": 0.12,
+   "SHIRT": 0.4,
+   "SHOES": 0.4,
+   "SKIN_MOISTURIZER": 0.45,
+   "SOCKS": 0.35,
+   "TOYS_AND_GAMES": 0.35
+  }
+ }
+]
