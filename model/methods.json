@@ -151,6 +151,21 @@
   "code": "model/persona/neighbours_counts"
  },
  {
+  "name": "history_counts_demographics",
+  "kind": "persona",
+  "idea": "history_counts plus the person's survey demographics (age, gender, race, Hispanic origin, education, income, state, household size, people on the account); no health, substance, orientation or life-event answers, and not the self-reported order frequency.",
+  "paper": "Park et al. 2024, Generative agent simulations of 1,000 people (demographics alone predicted far worse than interviews)",
+  "link": "https://arxiv.org/abs/2411.10109",
+  "advantages": [
+   "the one input type not yet tried on the counts persona"
+  ],
+  "disadvantages": [
+   "demographics are weak for individual prediction",
+   "the survey is from late 2022, after the cutoff (slow-changing answers)"
+  ],
+  "code": "model/persona/history_counts_demographics"
+ },
+ {
   "name": "knn",
   "kind": "predictor",
   "idea": "No LLM: the same 5 similar open people as the neighbours persona; probability = (neighbours who bought + m x category share) / (5 + m), m fitted on open people at a fake cutoff. A control for the neighbours persona.",
