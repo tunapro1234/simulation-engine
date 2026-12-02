@@ -12,7 +12,7 @@ Haiku 5.5 by default. What we can see (omega-verification): on all test people a
 So group A nodes set min_change 0.001, group B nodes 0.004 (or 3 repeats where the expected gain is smaller).
 Budget for the batch: 40 USD; any single node above 5 USD needs omega-main's OK.
 
-Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 17:45).
+Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 17:16).
 
 ## A. Calibration of the answers we already have (cheap, fast)
 
