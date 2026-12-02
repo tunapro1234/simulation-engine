@@ -233,8 +233,9 @@ def weekly_chart(w):
                  f'[{number(w["vs_parent"]["low"], 3)}, {number(w["vs_parent"]["high"], 3)}]')
     return chart("Weekly orders", lines(series, labels),
                  f"Orders (person and day) of the {w['n_people']:,} scored people per 7-day block from the cutoff, "
-                 f"labelled by the block's first day. {text}: mean absolute % gap to the real totals.")
-
+                 f"labelled by the block's first day. {text}: mean absolute % gap to the real totals. "
+                 "The intervals come from resampling people; an absolute % error grows under resampling, "
+                 "so they lean high (a resampled error is rarely below the real one).")
 
 
 def disk(item):
