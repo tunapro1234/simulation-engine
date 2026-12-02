@@ -12,7 +12,7 @@ Haiku 5.5 by default. What we can see (omega-verification): on all test people a
 So group A nodes set min_change 0.001, group B nodes 0.004 (or 3 repeats where the expected gain is smaller).
 Budget for the batch: 40 USD; any single node above 5 USD needs omega-main's OK.
 
-Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 17:15).
+Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 17:45).
 
 ## A. Calibration of the answers we already have (cheap, fast)
 
@@ -23,7 +23,7 @@ Columns: **cost** = new API spend (cached answers are free), **min** = wall-cloc
 | A3 | ...-calibrated-isotonic | A1 | Does isotonic beat the 2-parameter fit? | ~0 (Platt is enough) | 0 | 3 | 3 | dropped: low prio; isotonic removed (d77c333) |
 | A4 | ...-shrunk-to-own-rate | A1 | Mixing the calibrated LLM with the person's own past rate per category (weight fit on open): better? | -0.002, toward LightGBM | 0 | 3 | 1 | held: [1532](2026-12-02-1532-llm-history-summary-calibrated-own-rate.html) |
 | A5 | lightgbm-plus-llm | 1110 | Stacking: LightGBM with the LLM probability as one more feature; one self-contained predictor that gets LLM answers for open people at a fake cutoff and fits there (run.py unchanged, no test labels). Does the LLM add signal? | -0.000 to -0.002; the key yes/no for the whole push | 0.7 | 25 | 1 | failed: [1534](2026-12-02-1534-lightgbm-plus-llm.html) |
-| A6 | llm-history-summary-mean5 | 0941 | Does the mean of 5 samples (the only logprob proxy on Haiku) order people better? | -0.002, top-10% up | 2.8 | 30 | 2 | planned: [1540](2026-12-02-1540-llm-history-counts-mean5.html) |
+| A6 | llm-history-summary-mean5 | 0941 | Does the mean of 5 samples (the only logprob proxy on Haiku) order people better? | -0.002, top-10% up | 2.8 | 30 | 2 | running: [1540](2026-12-02-1540-llm-history-counts-mean5.html) |
 | A7 | lightgbm-blend-llm | 1110 | Blend: w x LightGBM + (1-w) x calibrated LLM in logit space, w fit on open people (Halawi et al. 2024: blending beat both parts) | -0.001 to -0.003 | 0 after A5's open answers | 5 | 1 | failed: [1535](2026-12-02-1535-lightgbm-blend-llm.html); stacking branch stopped |
 | A8 | lightgbm-llm-init | A5 | LightGBM starting from the LLM logit as its base score instead of a feature (LLM-Boost 2025) | ~= A5 | 0 | 10 | 3 | not run (stacking branch stopped) |
 
@@ -39,7 +39,7 @@ Columns: **cost** = new API spend (cached answers are free), **min** = wall-cloc
 | B6 | llm-neighbours | 0941 | Few-shot: 5 similar open people and what they bought next (kNN on history, open only) | -0.003, risk of copying | 1.0 | 15 | 2 | planned: [1543](2026-12-02-1543-llm-neighbours.html) |
 | B7 | llm-retrieved-log | 0941 | Raw purchases of the asked categories only (old LogRetrieved) instead of a summary | ~0 vs B1 | 1.0 | 12 | 3 | not run |
 | B8 | llm-anthology-calibrated | 0944 | Anthology already reached 0.113 uncalibrated; calibrated, does demographics plus story beat history alone? | -0.015 vs 0944, still above 1021 | 0.7 | 12 | 3 | not run |
-| B9 | llm-raw-history | 0941 | The person's purchases of each asked category as a dated list (no prose); a 2026 study found raw history beat a narrative summary in every cell | -0.002 vs B1 | 1.2 | 15 | 2 | failed by rule: [1537](2026-12-02-1537-llm-raw-history.html) (real -0.0030); calibrated child [1539](2026-12-02-1539-llm-raw-history-calibrated.html) running |
+| B9 | llm-raw-history | 0941 | The person's purchases of each asked category as a dated list (no prose); a 2026 study found raw history beat a narrative summary in every cell | -0.002 vs B1 | 1.2 | 15 | 2 | failed by rule: [1537](2026-12-02-1537-llm-raw-history.html) (real -0.0030); calibrated child [1539](2026-12-02-1539-llm-raw-history-calibrated.html) failed (-0.0002 [-0.0005, +0.0001] vs 1536; DSC +0.0002 [-0.0001, +0.0005], AUC per category -0.0053 [-0.0087, -0.0022]); raw_history stopped |
 
 ## C. Bigger model and open weights (only where A/B show a gain)
 
