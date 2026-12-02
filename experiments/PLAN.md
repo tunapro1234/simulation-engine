@@ -17,7 +17,7 @@ and AUC mean per category, raw node / calibrated node. Diagnostic only: nothing 
 | Base rates in the prompt (summary persona) | +0.0005 [-0.0005, +0.0015] n.s., [1542](2026-12-02-1542-llm-history-summary-baserate.html) vs 0941 | not run | DSC +0.0017 [+0.0011, +0.0023], AUC -0.0034 [-0.0102, +0.0034] n.s. / - (calibration worse: MCB +0.0022 [+0.0017, +0.0028]) |
 | Neighbours on the summary persona | -0.0031 [-0.0039, -0.0024], [1543](2026-12-02-1543-llm-neighbours.html) vs 0941 | via 1548 above | DSC +0.0007 [+0.0002, +0.0013], AUC -0.0037 [-0.0105, +0.0037] n.s. / - |
 | C2: Qwen3-1.7B on the counts persona | pending tonight | | |
-| Demographics node | pending tonight | | |
+| Survey demographics (age, income, state, household...) | not run (calibrated directly) | -0.0000 [-0.0002, +0.0002] n.s., [1550](2026-12-02-1550-llm-counts-demographics-calibrated.html) | - / DSC +0.0000 [-0.0002, +0.0002] n.s., AUC -0.0018 [-0.0043, +0.0006] n.s. |
 | C1: Sonnet on test-500 | pending tonight | | |
 
 **Reading.** Every idea on top of the counts persona lowered raw Brier (by 0.0005 to 0.0030), and almost all of that was
@@ -57,7 +57,7 @@ personal persona (counts based) = max(3 x run-to-run sd, 0.001), never below 0.0
 So personal-persona nodes on test-all: 3 x sd is about 0.0002, the floor decides: **min_change 0.001** (no lower tier). On test-500: x 2.1, 0.0021. Empty-persona nodes keep the repeats rule (their sd does not shrink with people).
 Budget for the batch: 40 USD; any single node above 5 USD needs omega-main's OK.
 
-Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 19:12).
+Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 19:23).
 
 ## A. Calibration of the answers we already have (cheap, fast)
 
@@ -90,6 +90,7 @@ Columns: **cost** = new API spend (cached answers are free), **min** = wall-cloc
 | B7 | llm-retrieved-log | 0941 | Raw purchases of the asked categories only (old LogRetrieved) instead of a summary | ~0 vs B1 | 1.0 | 12 | 3 | not run |
 | B8 | llm-anthology-calibrated | 0944 | Anthology already reached 0.113 uncalibrated; calibrated, does demographics plus story beat history alone? | -0.015 vs 0944, still above 1021 | 0.7 | 12 | 3 | not run |
 | B9 | llm-raw-history | 0941 | The person's purchases of each asked category as a dated list (no prose); a 2026 study found raw history beat a narrative summary in every cell | -0.002 vs B1 | 1.2 | 15 | 2 | failed by rule: [1537](2026-12-02-1537-llm-raw-history.html) (real -0.0030); calibrated child [1539](2026-12-02-1539-llm-raw-history-calibrated.html) failed (-0.0002 [-0.0005, +0.0001] vs 1536; DSC +0.0002 [-0.0001, +0.0005], AUC per category -0.0053 [-0.0087, -0.0022]); raw_history stopped |
+| B10 | llm-counts-demographics-calibrated | 1536 | Same calibration as 1536: do the person's survey demographics added to the counts persona lower Brier? | about 0 (-0.0003 to +0.0003) | 1.45 | - | - | failed: [1550](2026-12-02-1550-llm-counts-demographics-calibrated.html) (-0.0000 [-0.0002, +0.0002] vs 1536, bar 0.001; MCB -0.0000 [-0.0001, +0.0001], DSC +0.0000 [-0.0002, +0.0002], AUC per category -0.0018 [-0.0043, +0.0006]: nothing moved) |
 
 ## C. Bigger model and open weights (only where A/B show a gain)
 
