@@ -6,7 +6,7 @@ Output: HTML text. Charts follow CONTRACT.md "Site": a picture first, one "how t
 from md import convert
 from parts import badge, bars, calibration, chart, dots, escape, intervals, kpi, lines, number, run_cost, show
 
-BETTER = {"brier": "lower", "accuracy": "higher", "share_error": "lower"}  # metric -> which direction is better
+BETTER = {"brier": "lower", "accuracy": "higher", "share_error": "lower", "weekly_error": "lower"}  # metric -> which direction is better
 
 
 def difference(pair, metric):
@@ -148,9 +148,13 @@ def reference_chart(d, by_name):
     metric = hypothesis["metric"] if hypothesis else "brier"
     metric_name = metric.replace("_", " ")
 
-    values = [("Constant", result["constant"][metric]["value"])]
+    values = []  # weekly_error has no constant, and the parent's is scored in this run (result weekly.parent)
+    if metric in result["constant"]:
+        values.append(("Constant", result["constant"][metric]["value"]))
     parent = by_name.get(d["plan"]["parent"])
-    if parent and parent["result"]:
+    if (result.get("weekly") or {}).get("parent") and metric == "weekly_error":
+        values.append(("Parent", result["weekly"]["parent"]["value"]))
+    elif parent and parent["result"] and metric in parent["result"]:
         values.append(("Parent", parent["result"][metric]["value"]))
     values.append(("This", result[metric]["value"]))
     value_bars = bars([(label, value, None, number(value, 4)) for label, value in values])
@@ -158,7 +162,8 @@ def reference_chart(d, by_name):
     rows = []
     if result["vs_parent"]:
         rows.append(("vs parent", *difference(result["vs_parent"], metric)))
-    rows.append(("vs constant", *difference(result["vs_constant"], metric)))
+    if metric in result["vs_constant"]:
+        rows.append(("vs constant", *difference(result["vs_constant"], metric)))
     goal = None
     if hypothesis:
         goal = hypothesis["min_change"] if hypothesis["direction"] == "higher" else -hypothesis["min_change"]
@@ -186,7 +191,7 @@ def repeats_chart(result):
     """One row per metric, one dot per repeat on the 95% sampling interval."""
     repeats = result["repeats"]
     rows = ""
-    for metric in BETTER:
+    for metric in [m for m in BETTER if m in repeats[0]]:  # weekly_error is not scored per repeat
         label = metric.replace("_", " ")
         rows += dots([x[metric] for x in repeats], label, result[metric]["low"], result[metric]["high"])
     return chart("Repeats", rows,

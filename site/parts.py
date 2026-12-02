@@ -268,14 +268,14 @@ def chart(title, inner, how_to_read):
 def lines(series, labels):
     """Lines over the same x positions (e.g. weekly totals). series: (css class, name, values); labels: x texts (every
     other one is drawn). The y axis starts near the smallest value, so small differences show; its ends are labelled."""
-    left, right, top, bottom = 56, 590, 20, 190
+    left, right, top, bottom = 72, 590, 20, 190
     values = [v for _, _, vs in series for v in vs]
     low, high = min(values) * 0.95, max(values) * 1.03
     x = lambda i: left + i * (right - left) / max(len(labels) - 1, 1)
     y = lambda v: bottom - (bottom - top) * (v - low) / (high - low)
     body = f'<line class="grid" x1="{left}" y1="{bottom}" x2="{right}" y2="{bottom}"/>'
-    body += "".join(f'<text class="axis" x="{left - 8}" y="{y(v) + 4:.1f}" text-anchor="end">{v:,.0f}</text>'
-                    for v in [low, high])
+    body += "".join(f'<text class="axis" x="{left - 10}" y="{y(v) + shift:.1f}" text-anchor="end">{v:,.0f}</text>'
+                    for v, shift in [(low, -4), (high, 10)])  # inside the plot height, clear of the dates
     for i, text in enumerate(labels):
         if i % 2 == 0:
             body += f'<text class="axis" x="{x(i):.1f}" y="{bottom + 18}" text-anchor="middle">{escape(text)}</text>'
