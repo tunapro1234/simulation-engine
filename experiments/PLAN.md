@@ -18,11 +18,12 @@ and AUC mean per category, raw node / calibrated node. Diagnostic only: nothing 
 | Neighbours on the summary persona | -0.0031 [-0.0039, -0.0024], [1543](2026-12-02-1543-llm-neighbours.html) vs 0941 | via 1548 above | DSC +0.0007 [+0.0002, +0.0013], AUC -0.0037 [-0.0105, +0.0037] n.s. / - |
 | C2: Qwen3-1.7B on the counts persona | pending tonight | | |
 | Survey demographics (age, income, state, household...) | not run (calibrated directly) | -0.0000 [-0.0002, +0.0002] n.s., [1550](2026-12-02-1550-llm-counts-demographics-calibrated.html) | - / DSC +0.0000 [-0.0002, +0.0002] n.s., AUC -0.0018 [-0.0043, +0.0006] n.s. |
-| C1: Sonnet on test-500 | pending tonight | | |
+| Sonnet instead of Haiku (test-500) | - | -0.0009 [-0.0015, -0.0003], [1553](2026-12-02-1553-llm-counts-calibrated500-test500-sonnet.html) vs Haiku [1552](2026-12-02-1552-llm-counts-calibrated500-test500.html) on the same 500 (bar 0.0021) | - / DSC +0.0010 [+0.0003, +0.0017], AUC +0.0055 [-0.0006, +0.0115] n.s. (MCB +0.0001 [-0.0003, +0.0005] n.s.: all ranking) |
 
 **Reading.** Every idea on top of the counts persona lowered raw Brier (by 0.0005 to 0.0030), and almost all of that was
 calibration (MCB): after 1536's calibration none is above -0.0002, far under the 0.001 bar. Only two real ranking gains,
-both small: mean of 5 samples (raw, AUC +0.0044 [+0.0023, +0.0063]) and neighbours (calibrated, AUC +0.0030 [+0.0003, +0.0058]). The gains that lasted were the counts persona
+both small: mean of 5 samples (raw, AUC +0.0044 [+0.0023, +0.0063]) and neighbours (calibrated, AUC +0.0030 [+0.0003, +0.0058]). The one change that moved ranking more than calibration is the model: Sonnet over Haiku, -0.0009 on 500 people, real but under the test-500 bar
+(and on those 500 still +0.0003 [-0.0006, +0.0012] n.s. from LightGBM). The gains that lasted were the counts persona
 itself and the calibration: 0941 to 1536 is -0.0095 in total, reaching LightGBM.
 Stacking with LightGBM (parent 1110, so not in the table): the LLM as a feature +0.0000 [-0.0001, +0.0002] n.s. ([1534](2026-12-02-1534-lightgbm-plus-llm.html)), from
 the counts persona -0.0002 [-0.0004, -0.0000] more ([1544](2026-12-02-1544-lightgbm-plus-llm-counts.html), 0.0828, the only node below LightGBM, by a hair);
@@ -57,7 +58,7 @@ personal persona (counts based) = max(3 x run-to-run sd, 0.001), never below 0.0
 So personal-persona nodes on test-all: 3 x sd is about 0.0002, the floor decides: **min_change 0.001** (no lower tier). On test-500: x 2.1, 0.0021. Empty-persona nodes keep the repeats rule (their sd does not shrink with people).
 Budget for the batch: 40 USD; any single node above 5 USD needs omega-main's OK.
 
-Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 19:23).
+Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 19:33).
 
 ## A. Calibration of the answers we already have (cheap, fast)
 
@@ -96,7 +97,7 @@ Columns: **cost** = new API spend (cached answers are free), **min** = wall-cloc
 
 | # | name | parent | question | expected | cost | min | prio | status |
 |---|---|---|---|---|---|---|---|---|
-| C1 | best-B-sonnet-500 | best B node on test-500 | Does Sonnet read the per-category persona better (1031: +0.0018 on the summary)? | -0.002 | 2.5 | 10 | 3 | running: Haiku reference [1552](2026-12-02-1552-llm-counts-calibrated500-test500.html) (1536's setup on test-500, 500-person fit, 0 USD) held: +0.0001 [-0.0000, +0.0003] vs 1536 on the same 500, MCB -0.0001 [-0.0003, +0.0001], DSC -0.0002 [-0.0004, +0.0000], AUC per category +0.0001 [-0.0003, +0.0004]; Sonnet 1553 next |
+| C1 | best-B-sonnet-500 | best B node on test-500 | Does Sonnet read the per-category persona better (1031: +0.0018 on the summary)? | -0.002 | 2.5 | 10 | 3 | done: Haiku reference [1552](2026-12-02-1552-llm-counts-calibrated500-test500.html) (1536's setup on test-500, 500-person fit, 0 USD) held: +0.0001 [-0.0000, +0.0003] vs 1536 on the same 500, MCB -0.0001 [-0.0003, +0.0001], DSC -0.0002 [-0.0004, +0.0000], AUC per category +0.0001 [-0.0003, +0.0004]; Sonnet: failed by rule [1553](2026-12-02-1553-llm-counts-calibrated500-test500-sonnet.html) (-0.0009 [-0.0015, -0.0003] vs 1552, bar 0.0021; MCB +0.0001 [-0.0003, +0.0005], DSC +0.0010 [+0.0003, +0.0017], AUC per category +0.0055 [-0.0006, +0.0115]: a real gain, all ranking; 2.96 USD) |
 | C3 | ensemble-haiku-sonnet-qwen | best calibrated B node | Trimmed mean in logit space of Haiku, Sonnet (500) and Qwen, then Platt (Wisdom of the Silicon Crowd 2024) | -0.001 | 0 if C1/C2 ran | 5 | 3 | not run |
 | C2 | numbers-as-text-history-counts | 0830 | Base model (Qwen3-1.7B, GPU, free) reading the B1 persona, calibrated | ~0.090 | 0 (GPU) | 45 | 3 | not run |
 
