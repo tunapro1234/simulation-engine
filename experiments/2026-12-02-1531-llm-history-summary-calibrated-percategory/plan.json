@@ -1,0 +1,23 @@
+{
+ "parent": "2026-12-02-1530-llm-history-summary-calibrated-allopen",
+ "question": "Does one Platt fit per category, pulled toward the pooled fit, beat one fit for all categories?",
+ "reasoning": "The LLM's level is likely off by different amounts per category (e.g. books versus gift cards), which one shared (a, b) cannot fix. Each category gets its own (a, b), pulled toward the pooled fit; the pull is chosen by 5-fold cross-validation over open people. On the 500 cached open people the CV chose the weakest pull, a sign that the categories do differ. Same answers as the parent, no new API cost. I expect about -0.0015.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1530 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_summary",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "platt-percategory"
+ }
+}

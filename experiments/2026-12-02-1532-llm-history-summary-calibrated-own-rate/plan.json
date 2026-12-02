@@ -1,0 +1,23 @@
+{
+ "parent": "2026-12-02-1530-llm-history-summary-calibrated-allopen",
+ "question": "Does mixing the calibrated LLM answer with the person's own past rate in the category beat the calibrated LLM alone?",
+ "reasoning": "The history summary shows only the top 8 categories and no per-category recency, so the LLM misses part of what the person's own record says. The mix is (1 - alpha) x calibrated LLM + alpha x the share of earlier 84-day windows with a purchase in that category; alpha is fitted on open people at the fake cutoff. On the 500 cached open people alpha came out at 0.6, so the own rate carries a lot. Same answers as the parent, no new API cost. I expect -0.002 to -0.003, still above LightGBM's 0.0829.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1530 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_summary",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "own-rate"
+ }
+}

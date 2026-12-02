@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-0941-llm-history-summary-all",
+ "question": "Does a persona with one line per asked category (count, last date, days before the cutoff, typical gap, 'never' for zeros) beat the history summary for uncalibrated Haiku?",
+ "reasoning": "The history summary lists only the top 8 categories and the last 5 purchases, so for most categories the LLM does not know whether the person ever bought there or how recently; LightGBM's strongest features are exactly these. history_counts gives them in words. Risk: Haiku already answers too high (mean 0.15 against 0.11) and more lines may raise it further, which Brier punishes. New answers for all test people, about 0.7 USD. I expect about -0.003; the 0.004 bar (run-to-run noise between two single runs) may not be met.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.004 against 0941 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.004
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1
+ }
+}

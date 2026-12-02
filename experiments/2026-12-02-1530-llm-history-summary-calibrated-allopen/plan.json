@@ -1,0 +1,23 @@
+{
+ "parent": "2026-12-02-1021-llm-history-summary-calibrated-all",
+ "question": "Does fitting the Platt calibration on all 2,298 open people instead of 500 lower the Brier score?",
+ "reasoning": "1021 fitted two numbers (a, b) on 500 open people, i.e. 10,000 person-category cells, which already pins two parameters well. More people should move a and b only a little. Test answers are the cached 0941 answers; the new cost is the fake-cutoff answers of the other 1,798 open people (about 0.55 USD). I expect a change below 0.0005, so the hypothesis most likely fails; this node is the parent of the other calibrators, which all fit on all open people.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1021 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_summary",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "platt-allopen"
+ }
+}
