@@ -23,7 +23,8 @@ and AUC mean per category, raw node / calibrated node. Diagnostic only: nothing 
 **Reading.** Every idea on top of the counts persona lowered raw Brier (by 0.0005 to 0.0030), and almost all of that was
 calibration (MCB): after 1536's calibration none is above -0.0002, far under the 0.001 bar. Only two real ranking gains,
 both small: mean of 5 samples (raw, AUC +0.0044 [+0.0023, +0.0063]) and neighbours (calibrated, AUC +0.0030 [+0.0003, +0.0058]). The one change that moved ranking more than calibration is the model: Sonnet over Haiku, -0.0009 on 500 people, real but under the test-500 bar
-(and on those 500 still +0.0003 [-0.0006, +0.0012] n.s. from LightGBM). The gains that lasted were the counts persona
+(against LightGBM 1110 on the same 500, diagnostic: Haiku 1552 +0.0011 [+0.0002, +0.0021], DSC -0.0014 [-0.0024, -0.0004], AUC per category -0.0123 [-0.0218, -0.0028];
+Sonnet 1553 +0.0003 [-0.0006, +0.0012] n.s., DSC -0.0005 [-0.0014, +0.0005] n.s., AUC per category -0.0068 [-0.0171, +0.0026] n.s.: Sonnet closes most of Haiku's ranking gap, but is level with LightGBM, not above). The gains that lasted were the counts persona
 itself and the calibration: 0941 to 1536 is -0.0095 in total, reaching LightGBM.
 Stacking with LightGBM (parent 1110, so not in the table): the LLM as a feature +0.0000 [-0.0001, +0.0002] n.s. ([1534](2026-12-02-1534-lightgbm-plus-llm.html)), from
 the counts persona -0.0002 [-0.0004, -0.0000] more ([1544](2026-12-02-1544-lightgbm-plus-llm-counts.html), 0.0828, the only node below LightGBM, by a hair);
