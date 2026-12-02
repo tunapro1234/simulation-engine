@@ -39,6 +39,6 @@ Did this person buy from each of 20 categories in the 12 weeks after 1 July 2022
 
 ## Technical
 
-`load(cutoff=None)` returns a dict: `people` (person, the 22 raw `Q-*` survey columns, split), `history` (person, date, category, title, price, quantity), `target` (person, category, bought), `events` (date, event, source), `categories`, `cutoff`, `period_days` (window length in days). The choices are constants at the top of `load.py`. `split`: `test` if the first byte of the md5 of the person id is odd; it stays the same when the cutoff changes. Purchases with no category (5%) are dropped.
+`load(cutoff=None)` returns a dict: `people` (person, the 22 raw `Q-*` survey columns, split), `history` (person, date, category, title, price, quantity), `target` (person, category, bought), `target_orders` (person, date: one row per person per day with a purchase in the window; there is no order id), `events` (date, event, source), `categories`, `cutoff`, `period_days` (window length in days). The choices are constants at the top of `load.py`. `split`: `test` if the first byte of the md5 of the person id is odd; it stays the same when the cutoff changes. Purchases with no category (5%) are dropped.
 
 Raw files are under `ham/` and not committed. Download: `https://dataverse.harvard.edu/api/access/datafile/<id>?format=original` (purchases 7616235, md5 3549d72735b1211ab009ff0177b94bd9; survey 7616231, md5 8340a44a5691c3763702683155cb5cc7; field descriptions 7616233). doi:10.7910/DVN/YGLYDY.

@@ -1,6 +1,6 @@
 """Open E-Commerce 1.0 (Berke et al. 2024): 2018-2022 purchases and survey of 5,027 US Amazon customers.
 Input: ham/amazon-purchases.csv and ham/survey.csv (download: README.md).
-Output: load(cutoff=None) -> {people, history, target, events, categories, cutoff, period_days}. people["split"]: open or test (fixed by ID). Question: did the person buy from this category in the 84 days after the cutoff?
+Output: load(cutoff=None) -> {people, history, target, target_orders, events, categories, cutoff, period_days}. people["split"]: open or test (fixed by ID). Question: did the person buy from this category in the 84 days after the cutoff?
 """
 import hashlib
 from pathlib import Path
@@ -56,10 +56,12 @@ def load(cutoff=None):
     buyers = set(zip(window["person"], window["category"]))
     target = pd.MultiIndex.from_product([people["person"], categories], names=["person", "category"]).to_frame(index=False)
     target["bought"] = [int(pair in buyers) for pair in zip(target["person"], target["category"])]
+    # Real orders in the window, for weekly totals. There is no order id, so one order = one person on one day.
+    target_orders = window[["person", "date"]].drop_duplicates().sort_values(["date", "person"]).reset_index(drop=True)
 
     events = pd.DataFrame(EVENTS, columns=["date", "event", "source"]).sort_values("date").reset_index(drop=True)
     events["date"] = pd.to_datetime(events["date"])
-    return {"people": people, "history": history, "target": target, "events": events,
+    return {"people": people, "history": history, "target": target, "target_orders": target_orders, "events": events,
             "categories": categories, "cutoff": cutoff, "period_days": PERIOD_DAYS}
 
 
