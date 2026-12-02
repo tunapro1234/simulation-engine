@@ -23,6 +23,7 @@ import download
 import graphs
 import pages
 import pipeline
+from md import convert
 from parts import LOCAL_GPU, badge, escape, experiment_list, kpi, shell, show, tabs
 from run import changed
 
@@ -32,6 +33,7 @@ LIVE = ROOT / "site" / "cikti"  # default: the web server root (fixed path)
 if len(sys.argv) > 2:
     LIVE = pathlib.Path(sys.argv[2])
 OUT = LIVE.with_name(LIVE.name + "-new")  # the build goes here first
+PLAN = ROOT / "experiments" / "PLAN.md"  # the current plan (omega-talp), one page linked from Home when it exists
 TREES = {  # CONTRACT, Trees: tree -> (its Home page, name, its question and how it is scored)
     "persona": ("index.html", "Persona injection", "How to put a person into a model. Scored per person on what they "
                 "really bought (Brier, top-10%); LightGBM is the bar to beat."),
@@ -204,7 +206,9 @@ def home(experiments, tree):
         '<section class="head"><h1>Experiment tree</h1>'
         '<p class="sub">Each box is an experiment. The blue line above a box is what it changed against its parent; '
         "the colour is its verdict; the arrow is how Brier moved against the parent (red: worse, green: better)."
-        "</p></section>"
+        "</p>"
+        + ('<p class="note"><a href="plan.html">The plan: what we test next →</a></p>' if PLAN.exists() else "")
+        + "</section>"
     )
     hero = (
         f'<section class="panel hero"><nav class="trees">{switch}</nav><p class="note">{TREES[tree][2]}</p>'
@@ -259,6 +263,15 @@ def data_page(experiments):
         '<p class="sub">Datasets from the most cited human-simulation papers.</p></section>'
         f'<section class="panel">{listing}</section>'
     )
+
+
+def plan_page():
+    """PLAN.md as it is; its first '# ' line becomes the page title."""
+    title, _, rest = read_text(PLAN).partition("\n")
+    if not title.startswith("# "):
+        title, rest = "# Plan", read_text(PLAN)
+    return (f'<section class="head"><h1>{escape(title[2:])}</h1></section>'
+            f'<section class="panel md plan">{convert(rest)}</section>')
 
 
 def world_page():
@@ -351,6 +364,8 @@ def main():
     write("methods.html", "Methods", "methods.html", methods_page(experiments))
     write("data.html", "Data", "data.html", data_page(experiments))
     write("world.html", "World model", "world.html", world_page())
+    if PLAN.exists():
+        write("plan.html", "Plan", "index.html", plan_page())
     (OUT / "search.json").write_text(search_index(experiments))
     pages_written = len(list(OUT.glob("*.html")))
     swap(OUT, LIVE)

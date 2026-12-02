@@ -230,3 +230,5 @@ td { padding: 10px 16px 10px 0; border-top: 1px solid var(--border); }
 .pairs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; font-size: 14px; margin: 0; }
 .pairs dt { color: var(--muted); } .pairs dd { margin: 0; overflow-wrap: anywhere; }
 .chart.histogram .axis { font-size: 17px; }
+.plan table { min-width: 760px; } /* plan.html: on phones the tables scroll sideways instead of squeezing the question column */
+.plan td { vertical-align: top; }

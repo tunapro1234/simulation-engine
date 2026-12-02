@@ -1,0 +1,65 @@
+# Persona push: runnable experiments (2 Dec 2026)
+
+Goal (Tuna): find something meaningful in Persona injection. The bar: LightGBM on purchase history, Brier **0.0829** (1110, all test people).
+Best LLM so far: Haiku + history summary + Platt calibration on 500 open people, **0.0893** (1021). The gap is 0.006.
+
+Two questions drive the list:
+1. **Can the LLM reach LightGBM** once it sees what LightGBM sees (per-category counts and recency) and is calibrated well?
+2. **Does the LLM add anything to LightGBM** (stacking), or only repeat it?
+
+Rules as in CONTRACT: plan and hypothesis before the run, one setup change per node, calibration fitted on open people only (2,298 fully observed), test people only through run.py.
+Haiku 5.5 by default. What we can see (omega-verification): on all test people a paired Brier change of about **0.001** when the LLM answers are the same (calibration nodes, group A), but about **0.004** between two single LLM runs (run-to-run noise, sd 0.0009 per run with the history persona); 3 repeats bring that to about 0.0027. Top-10% hit rate: about 0.02 on all test people.
+So group A nodes set min_change 0.001, group B nodes 0.004 (or 3 repeats where the expected gain is smaller).
+Budget for the batch: 40 USD; any single node above 5 USD needs omega-main's OK.
+
+Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock.
+
+## A. Calibration of the answers we already have (cheap, fast)
+
+| # | name | parent | question | expected | cost | min | prio |
+|---|---|---|---|---|---|---|---|
+| A1 | llm-history-summary-calibrated-allopen | 1021 | Does fitting Platt on all 2,298 open people instead of 500 help? | small, ~-0.0005 | 0.6 | 12 | 1 |
+| A2 | ...-calibrated-percategory | A1 | Does one Platt fit per category (shrunk to the pooled fit) beat one fit for all? | -0.001 to -0.002 | 0 | 3 | 1 |
+| A3 | ...-calibrated-isotonic | A1 | Does isotonic beat the 2-parameter fit? | ~0 (Platt is enough) | 0 | 3 | 3 |
+| A4 | ...-shrunk-to-own-rate | A1 | Mixing the calibrated LLM with the person's own past rate per category (weight fit on open): better? | -0.002, toward LightGBM | 0 | 3 | 1 |
+| A5 | lightgbm-plus-llm | 1110 | Stacking: LightGBM with the LLM probability as one more feature; one self-contained predictor that gets LLM answers for open people at a fake cutoff and fits there (run.py unchanged, no test labels). Does the LLM add signal? | -0.000 to -0.002; the key yes/no for the whole push | 0.7 | 25 | 1 |
+| A6 | llm-history-summary-mean5 | 0941 | Does the mean of 5 samples (the only logprob proxy on Haiku) order people better? | -0.002, top-10% up | 2.8 | 30 | 2 |
+| A7 | lightgbm-blend-llm | 1110 | Blend: w x LightGBM + (1-w) x calibrated LLM in logit space, w fit on open people (Halawi et al. 2024: blending beat both parts) | -0.001 to -0.003 | 0 after A5's open answers | 5 | 1 |
+| A8 | lightgbm-llm-init | A5 | LightGBM starting from the LLM logit as its base score instead of a feature (LLM-Boost 2025) | ~= A5 | 0 | 10 | 3 |
+
+## B. Persona text that carries more signal (new Haiku answers)
+
+| # | name | parent | question | expected | cost | min | prio |
+|---|---|---|---|---|---|---|---|
+| B1 | llm-history-counts-all | 0941 | Persona with one line per asked category (count, last date, days since, typical gap) instead of top-8: closer to LightGBM? | -0.004 raw; the biggest single lever | 0.8 | 12 | 1 |
+| B2 | llm-history-counts-calibrated | B1 | Same calibration as the best of A on top of B1 | below 0.087, maybe near 0.083 | 0.7 | 15 | 1 |
+| B3 | llm-history-counts-lastyear | B1 | Adding what they bought in the same 84 days one year earlier (season + refill habit) | -0.001 (3 repeats to see it: 2.4 USD) | 0.8 | 12 | 2 |
+| B4 | llm-history-summary-baserate | 0941 | Telling the model each category's average rate in the prompt (anchor) instead of calibrating afterwards | -0.004 raw, ~= Platt | 0.7 | 10 | 2 |
+| B5 | llm-history-titles | B1 | Adding item titles of repeated and recent buys (brand, pack size: refill cycles) | -0.001, top-10% up (needs 3 repeats to see) | 1.2 | 15 | 3 |
+| B6 | llm-neighbours | 0941 | Few-shot: 5 similar open people and what they bought next (kNN on history, open only) | -0.003, risk of copying | 1.0 | 15 | 2 |
+| B7 | llm-retrieved-log | 0941 | Raw purchases of the asked categories only (old LogRetrieved) instead of a summary | ~0 vs B1 | 1.0 | 12 | 3 |
+| B8 | llm-anthology-calibrated | 0944 | Anthology already reached 0.113 uncalibrated; calibrated, does demographics plus story beat history alone? | -0.015 vs 0944, still above 1021 | 0.7 | 12 | 3 |
+| B9 | llm-raw-history | 0941 | The person's purchases of each asked category as a dated list (no prose); a 2026 study found raw history beat a narrative summary in every cell | -0.002 vs B1 | 1.2 | 15 | 2 |
+
+## C. Bigger model and open weights (only where A/B show a gain)
+
+| # | name | parent | question | expected | cost | min | prio |
+|---|---|---|---|---|---|---|---|
+| C1 | best-B-sonnet-500 | best B node on test-500 | Does Sonnet read the per-category persona better (1031: +0.0018 on the summary)? | -0.002 | 2.5 | 10 | 3 |
+| C3 | ensemble-haiku-sonnet-qwen | best calibrated B node | Trimmed mean in logit space of Haiku, Sonnet (500) and Qwen, then Platt (Wisdom of the Silicon Crowd 2024) | -0.001 | 0 if C1/C2 ran | 5 | 3 |
+| C2 | numbers-as-text-history-counts | 0830 | Base model (Qwen3-1.7B, GPU, free) reading the B1 persona, calibrated | ~0.090 | 0 (GPU) | 45 | 3 |
+
+## From the literature (links opened and checked)
+
+- Rich self-reports beat demographics for individual prediction (Park et al. 2024, [arXiv 2411.10109](https://arxiv.org/abs/2411.10109): 60.4% demographics vs 72.8% combined). Our demographic and backstory personas agree: worse than the constant.
+- Rich personas alone move individual accuracy little (Toubia et al. 2025, [2509.19088](https://arxiv.org/abs/2509.19088): r = 0.20 over 164 outcomes). Expect small gains from text; the bigger lever is combining with a statistical model.
+- Raw item history beat a narrative summary in every model cell ([2606.04592](https://arxiv.org/abs/2606.04592), 2026): B1 and B9.
+- Blending a model forecast with a stronger baseline beat both (Halawi et al. 2024, [2402.18563](https://arxiv.org/abs/2402.18563): .146 vs .149 crowd, .179 model); isotonic did not help them: A3 is low priority, A5/A7 high.
+- An LLM score as the GBDT's starting point or feature beats either alone (LLM-Boost 2025, [2502.02672](https://arxiv.org/abs/2502.02672)): A5, A8.
+- Stated probabilities: calibrate in logit space with temperature or Platt ([2410.06707](https://arxiv.org/abs/2410.06707)): our Platt already does this.
+
+## Order and stop rules
+
+Run in this order: A1, A2, A4, B1, A5, A7, B2, then B9, A6, B3, B4, B6, then the rest.
+Stop a branch when two children in a row are inconclusive or failed. Stop everything at 40 USD and report.
+Whole list: about 15 USD and 4 to 5 hours of wall-clock if run one after another.
