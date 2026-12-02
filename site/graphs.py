@@ -63,7 +63,12 @@ def edge_label(changed):
         return len(PRIORITY)
 
     first = sorted(changed, key=importance)[0]
-    new_value = changed[first][1]
+    old_value, new_value = changed[first]
+    if isinstance(new_value, dict):  # e.g. constraints: name the setting that changed, not the whole dict
+        old_value = old_value if isinstance(old_value, dict) else {}
+        keys = [k for k in new_value if new_value[k] != old_value.get(k)] or [k for k in old_value if k not in new_value]
+        if keys:
+            first, new_value = keys[0], new_value.get(keys[0], "off")
     label = f"{first}: {new_value}"[:30]
     if len(changed) > 1:
         label += f" +{len(changed) - 1}"
