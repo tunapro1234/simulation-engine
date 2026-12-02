@@ -1,6 +1,6 @@
 """Download button (Tuna, 2 Dec): everything about one experiment as files other people can analyse.
-The files live on the HDD next to the experiment's other bulky files, DETAILS/<name>/ (run.py), and the site serves
-them through one link, site/cikti/download -> DETAILS; so the URL is download/<name>/<file>.
+The files live on the HDD next to the experiment's other bulky files, DETAILS/<name>/ (run.py); nginx serves that
+folder as /download/ (alias set by server-main, 2 Dec), so the URL is download/<name>/<file> and a publish never copies them.
 <name>.json: plan, result, abstract, commit, the code files it used (path + text at its commit), every
 prediction with the real outcome, the calibration numbers. <name>-calls.jsonl.gz (LLM runs over the API): one
 line per API call with the people and repeats it answered and the cache record (full request and response for calls
@@ -22,10 +22,9 @@ VERSION = "2"  # change when the download's shape changes: every download is the
 SITE = "https://talp.tunapro.xyz/"
 INPUTS = ["plan.json", "result.json", "ABSTRACT.md", "error.txt", "calibration.json"]  # in git
 DETAIL_INPUTS = ["calls.json.gz", "fit_calls.json.gz", "requests.json.gz"]  # on the HDD (run.detail)
-# True once nginx may serve the HDD folder (talp vhost has disable_symlinks on, and www-data cannot enter
-# /mnt/depo1/omega; asked server-main via omega-main, 2 Dec). Until then the files are copied into the build
-# (hard links to the live site's copies when unchanged).
-SERVE_FROM_HDD = False
+# True: nginx serves DETAILS as /download/. False (a fallback): the files are copied into the build (hard links to
+# the live site's copies when unchanged).
+SERVE_FROM_HDD = True
 datasets = {}  # (data, cutoff) -> the loaded data (people, history, categories, target...), once per build
 
 
@@ -141,8 +140,6 @@ def build(root, out, live, experiments):
     """Writes the downloads that are missing or out of date on the HDD, serves them (SERVE_FROM_HDD), writes
     experiments.json and sets d["download"] for the page header. A file is written under a temporary name and renamed,
     so the web server never serves half of one."""
-    if SERVE_FROM_HDD:
-        (out / "download").symlink_to(DETAILS, target_is_directory=True)
     listing = []
     for d in experiments:
         name = d["name"]

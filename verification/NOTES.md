@@ -37,6 +37,7 @@
   so those runs have no call records.
 - Bulky experiment files moved to the HDD (CONTRACT, Disk): run.DETAILS = /mnt/depo1/omega/sim/experiments/<name>/
   (predictions.parquet, calls/fit_calls/requests .json.gz, the download files + download-key.txt). run.detail() falls back
-  to the git folder for runs whose files are not moved yet. The planned site/cikti/download -> DETAILS link gives 404:
-  the talp vhost has disable_symlinks on and www-data cannot enter /mnt/depo1/omega (770). Until server-main changes
-  that, download.SERVE_FROM_HDD = False copies the files into the build (hard links from the live copy when unchanged).
+  to the git folder for runs whose files are not moved yet. A site/cikti/download -> DETAILS link gave 404
+  (talp vhost has disable_symlinks on; www-data could not enter /mnt/depo1/omega). server-main added an nginx alias
+  /download/ -> DETAILS instead (no listing), so the build has no link and copies nothing. Everything in DETAILS is
+  public that way (predictions.parquet and call indexes too). download.SERVE_FROM_HDD = False would copy again.
