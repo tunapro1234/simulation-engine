@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-0940-llm-empty-all",
+ "question": "Does an Anthology-style first-person story built from survey and purchases improve Haiku's predictions?",
+ "reasoning": "The story carries the person's real purchase history as well as the survey (Moon et al. 2024 style, written without an LLM). History helped strongly as a summary, so the story should help too, perhaps a little less.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.020 against Haiku with no persona on all test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.02
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "anthology",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-0940-llm-empty-all",
+ "question": "Do survey demographics as question: answer lines change Haiku's predictions on all test people?",
+ "reasoning": "On 500 test people demographics raised Brier from 0.133 to 0.150: the model guesses stereotypes and stays too high. Expected to repeat on the full test.",
+ "hypothesis": {
+  "text": "Brier rises by at least 0.010 against Haiku with no persona on all test people.",
+  "metric": "brier",
+  "direction": "higher",
+  "min_change": 0.01
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "demographic",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1
+ }
+}

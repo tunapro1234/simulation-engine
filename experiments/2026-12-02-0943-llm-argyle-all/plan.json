@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-0940-llm-empty-all",
+ "question": "Do Argyle-style first-person demographic sentences change Haiku's predictions?",
+ "reasoning": "The same survey facts as the demographic persona, written as first-person sentences in a role frame (Argyle et al. 2023). No purchase history, so like demographic it should add stereotype noise.",
+ "hypothesis": {
+  "text": "Brier rises by at least 0.005 against Haiku with no persona on all test people.",
+  "metric": "brier",
+  "direction": "higher",
+  "min_change": 0.005
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "argyle",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1
+ }
+}

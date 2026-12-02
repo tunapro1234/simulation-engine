@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-0940-llm-empty-all",
+ "question": "Does a homo-silicus endowment sentence improve Haiku's predictions?",
+ "reasoning": "A 'you are a human' preamble and one sentence with age, gender, state, income and order frequency (Horton 2023). Order frequency tells how active a shopper is, which should pull rates towards the truth a little.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.005 against Haiku with no persona on all test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.005
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "homo_silicus",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1
+ }
+}

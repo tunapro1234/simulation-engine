@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-0940-llm-empty-all",
+ "question": "Does the purchase-history summary improve Haiku's predictions on all test people?",
+ "reasoning": "Past purchases are the strongest signal; on 500 test people the summary cut Brier from 0.133 to 0.092. The 500 people already asked come from the cache.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.030 against Haiku with no persona on all test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.03
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_summary",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1
+ }
+}
