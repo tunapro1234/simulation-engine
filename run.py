@@ -75,10 +75,12 @@ def prompt_writer(predict, predictor):
 
 def prompts(data, table, people, write_persona, write_prompt):
     """A few examples for the site's Prompts tab (LLM predictors only): the prompt sent and the experiment's final
-    probabilities for that person (for calibrated predictors: after calibration, not the LLM's raw answer)."""
+    probabilities for that person (for calibrated predictors: after calibration, not the LLM's raw answer). If the persona
+    module has public(text), the prompt goes through it (history_titles masks item titles); the requests sent are unchanged."""
     p, h = data["people"].set_index("person"), data["history"]
-    return [{"prompt": write_prompt(write_persona(p.loc[[x]].reset_index().iloc[0], h[h["person"] == x], data),
-                                    list(data["categories"]), data["cutoff"], data["period_days"]),
+    public = getattr(sys.modules[write_persona.__module__], "public", lambda text: text)  # a persona may mask what the site must not show
+    return [{"prompt": public(write_prompt(write_persona(p.loc[[x]].reset_index().iloc[0], h[h["person"] == x], data),
+                                    list(data["categories"]), data["cutoff"], data["period_days"])),
              "answer": table[table["person"] == x].set_index("category")["probability"].round(3).to_dict()} for x in people]
 
 
