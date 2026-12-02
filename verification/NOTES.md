@@ -13,3 +13,9 @@
 ## 2 Dec: run.py v2
 - `git status --porcelain` lines start with a space; `.strip()` on the whole output ate it on the first line, so the first changed file was misread. Use `.rstrip()`.
 - The score is for the mean of the repeats' probabilities; averaging runs usually scores better than one run, so `repeat_mean` (mean of single-run scores) is kept next to it.
+
+## 2 Dec: site work
+- Before `site-kontrol` (Chromium), wait for a quiet server: no `claude -p` running (`pgrep -c -f '^claude -p --model'` is 0) and 1-minute load below 8 (`cut -d' ' -f1 /proc/loadavg`). Put the wait loop in a script file; `pgrep -f`/`pkill -f` with an unanchored pattern match the calling shell itself.
+- The git index is shared by all omega agents: commit with explicit paths (`git commit <paths> -m ...`), never leave files staged.
+- Code tab: vim behind a password was replaced by a static file browser (`site/browser.py`, `site/code.js`). An experiment's own folder is read from the newest commit, because its result and abstract are committed after the run.
+- Screenshots live in /srv/omega/screens/ (outside the repo, so they are never committed).
