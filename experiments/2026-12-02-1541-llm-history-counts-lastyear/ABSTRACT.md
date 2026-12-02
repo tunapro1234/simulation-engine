@@ -1,0 +1,4 @@
+We expected a line with what the person bought in the same 84 days one year earlier, added to the per-category lines, to lower uncalibrated Haiku's Brier by about 0.001, because yearly habits are missing from history_counts but carried little gain in LightGBM.
+Brier fell from 0.0879 to 0.0867, -0.0012 [-0.0017, -0.0008] against 1533. This is a real gain (the whole interval is below zero) that fell short of the 0.004 bar this plan kept, so the verdict by rule is failed, not "no effect"; under the 0.001 bar used for plans amended later the same day it would have held.
+The mean answer fell from 0.113 to 0.107 (true rate about 0.11), so part of the gain may be level; the top-10% hit rate moved from 0.414 to 0.420. New spend 0.70 USD.
+The last-year line is the first new-information line with a gain of this size on the counts persona; a calibrated child against 1536 would show whether it survives calibration, as raw dates (1539) did not.
