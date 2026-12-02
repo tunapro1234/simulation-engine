@@ -17,8 +17,9 @@ import pandas as pd
 from model.predictor.constant.predict import predict as constant_predict
 
 MODEL = "claude-haiku-5-5"  # default; data["model"] (set by run.py from the plan) overrides it
-# USD per million input / output tokens (prompts under 100K tokens); cache read 0.1x, cache write 1.25x input
-PRICE = {"claude-haiku-5-5": (0.10, 0.50)}
+# USD per million input / output / cache-read tokens (claude-api skill, 2 Dec 2026; Haiku: prompts under 100K tokens);
+# a cache write costs 1.25x input. Prompts here set no cache_control, so cache tokens should stay 0.
+PRICE = {"claude-haiku-5-5": (0.10, 0.50, 0.01), "claude-sonnet-5-5": (2.00, 10.00, 0.10)}
 KEY_FILE = "/etc/omega/anthropic_api_key"  # omega's own key, readable by omega-model only
 LEDGER = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")  # one line per paid call, for the monthly total
 PARALLEL = 8  # API calls do not load this server (CONTRACT, LLM access)
@@ -53,12 +54,12 @@ def call(api, prompt, model, cost) -> str:
     """One API call; adds its tokens and list-price USD to `cost`, returns the text of the answer."""
     r = api.messages.create(model=model, max_tokens=MAX_TOKENS, system=SYSTEM, output_config={"effort": "low"},
                             messages=[{"role": "user", "content": prompt}])
-    u, (usd_in, usd_out) = r.usage, PRICE[model]
+    u, (usd_in, usd_out, usd_read) = r.usage, PRICE[model]
     read, write = u.cache_read_input_tokens or 0, u.cache_creation_input_tokens or 0
     cost["calls"] += 1
     cost["input_tokens"] += u.input_tokens + read + write
     cost["output_tokens"] += u.output_tokens
-    usd = (u.input_tokens * usd_in + read * 0.1 * usd_in + write * 1.25 * usd_in + u.output_tokens * usd_out) / 1e6
+    usd = (u.input_tokens * usd_in + read * usd_read + write * 1.25 * usd_in + u.output_tokens * usd_out) / 1e6
     cost["usd"] += usd
     line = {"date": datetime.datetime.now().isoformat(timespec="seconds"), "model": model, "input_tokens": u.input_tokens + read + write,
             "output_tokens": u.output_tokens, "usd": round(usd, 6), "who": "omega-model", "what": "llm predictor"}

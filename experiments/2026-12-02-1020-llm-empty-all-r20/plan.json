@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-0940-llm-empty-all",
+ "question": "How much does Haiku with no persona move from one answer to the next, and how good is the mean of 20 answers?",
+ "reasoning": "The empty arm gives everyone the same prompt, so one run is one draw; the people interval hides that (0.153 here, 0.133 and 0.132 for earlier draws). 20 draws (19 new calls) give the spread of single-draw Brier and a stable parent for the persona arms.",
+ "hypothesis": {
+  "text": "The mean of 20 answers scores at least 0.010 Brier better than the single answer of the parent.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.01
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 20
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-0941-llm-history-summary-all",
+ "question": "Does a calibration step fitted on open people bring Haiku with the history summary closer to LightGBM?",
+ "reasoning": "Haiku's answers are too high (mean 0.15 against 0.11). The same two-parameter fit that took base-model text from 0.140 to 0.093 is fitted on 500 open people at a fake cutoff one period earlier (about 0.25 USD); test answers are reused from 0941's cache. Haiku is already roughly ordered and only mildly too high, so I expect about 0.087, still short of LightGBM's 0.083.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.004 against uncalibrated Haiku with the history summary on all test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.004
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_summary",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1
+ }
+}

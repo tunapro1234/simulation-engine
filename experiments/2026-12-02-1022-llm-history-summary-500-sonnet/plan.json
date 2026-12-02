@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-0930-llm-history-summary-500-api",
+ "question": "Does a larger model (Sonnet 5.5 instead of Haiku 5.5) predict better from the same history summary?",
+ "reasoning": "Same prompts and people, effort low; only the model changes. In a 3-call open trial Sonnet's mean answer was 0.09-0.11, near the true rate, where Haiku's is about 0.15, so calibration alone should help. About 2.3 USD (0.0046 per call).",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.005 against Haiku on the same 500 test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.005
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-500",
+  "persona": "history_summary",
+  "predictor": "llm",
+  "model": "claude-sonnet-5-5",
+  "access": "api",
+  "repeats": 1
+ }
+}
