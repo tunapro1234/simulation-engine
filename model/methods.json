@@ -67,8 +67,8 @@
   "name": "raw_history",
   "kind": "persona",
   "idea": "The person's buying days in each asked category as a plain dated list, newest first (at most 15), no prose and no summary numbers.",
-  "paper": null,
-  "link": null,
+  "paper": "Synthetic Personalities: How Well Can LLMs Mimic Individual Respondents Using Socio-Economic Microdata? (Kinzinger et al., 2026)",
+  "link": "https://arxiv.org/abs/2606.04592",
   "advantages": [
    "the model sees the raw pattern, not our summary of it"
   ],

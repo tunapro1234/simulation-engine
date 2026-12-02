@@ -1,5 +1,6 @@
 """Raw history persona (B9): the person's purchases in each asked category as a plain dated list, no prose and no summary
-numbers (a 2026 study found raw history beat a narrative summary). At most MAX_DATES dates per category, newest first.
+numbers. Kinzinger et al. 2026 (arXiv 2606.04592): a raw history of a person's past answers beat a narrative persona
+summary in every model cell (survey panel answers, not purchases; this persona tries the same idea on purchases). At most MAX_DATES dates per category, newest first.
 Input: person (unused), history (that person's purchases before the cutoff), data (reads categories and cutoff only).
 Output: English text."""
 

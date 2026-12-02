@@ -1,7 +1,7 @@
 {
  "parent": "2026-12-02-1533-llm-history-counts-all",
  "question": "Does a plain dated list of buying days per category beat the per-category summary lines for uncalibrated Haiku?",
- "reasoning": "A 2026 study found raw history beat a narrative summary in every cell. history_counts already turns the history into per-category numbers (count, last date, gap); raw_history gives only the dates (at most 15 per category, newest first) and lets the model judge the rhythm itself. Both show every asked category, with 'none' or 'never' for zeros, so the level should stay close. Haiku must count and subtract dates itself, which it does poorly, so I expect no clear change (0 +- 0.003), likely inconclusive at the 0.004 bar (run-to-run noise between two single runs). New answers for all test people, about 0.7 USD.",
+ "reasoning": "Kinzinger et al. 2026 (arXiv 2606.04592, https://arxiv.org/abs/2606.04592) found that a raw history of a person's past answers beat a narrative persona summary in every model cell; their history was German panel survey answers, not purchases. history_counts already turns the history into per-category numbers (count, last date, gap); raw_history gives only the dates (at most 15 per category, newest first) and lets the model judge the rhythm itself. Both show every asked category, with 'none' or 'never' for zeros, so the level should stay close. Haiku must count and subtract dates itself, which it does poorly, so I expect no clear change (0 +- 0.003), likely inconclusive at the 0.004 bar (run-to-run noise between two single runs). New answers for all test people, about 0.7 USD.",
  "hypothesis": {
   "text": "Brier drops by at least 0.004 against 1533 on the same test people.",
   "metric": "brier",
