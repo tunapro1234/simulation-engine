@@ -21,6 +21,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "site")]
 import browser
 import download
 import graphs
+import listing
 import pages
 import pipeline
 from md import convert
@@ -149,10 +150,11 @@ def latest_rows(experiments):
     rows = ""
     for d in experiments[:6]:
         change = ", ".join(f"{key}: {show(old)} → {show(new)}" for key, (old, new) in d["changed"].items())
+        number = f'<span class="s">{main_number(d)}</span>' if d["result"] else ""  # not run: the badge says it (Tuna)
         rows += (
-            f'<li><span class="t"><a href="{d["name"]}.html">{escape(d["name"][16:])}</a>'
+            f'<li class="b"><span class="t"><a href="{d["name"]}.html">{escape(d["name"][16:])}</a>'
             f'<small>{escape(change or d["plan"].get("question", ""))}</small></span>'
-            f'<span class="s">{main_number(d)}</span>{badge(state(d))}</li>'
+            f'{number}{badge(state(d))}</li>'
         )
     return rows
 
@@ -294,17 +296,21 @@ def world_page():
     )
 
 
+def words(d):
+    """All the words of an experiment that the search box and the Experiments page filter look through."""
+    return " ".join(str(w) for w in [d["name"], *d["setup"].values(), d["changed"], (d["plan"].get("hypothesis") or {}).get("text", ""),
+                                     d["verdict"], d["plan"].get("question", ""), d["abstract"]] if w)
+
+
 def search_index(experiments):
     """search.json: one entry per experiment with all its words in lower case (read by search.js)."""
     entries = []
     for d in experiments:
-        words = [d["name"], *d["setup"].values(), d["changed"], (d["plan"].get("hypothesis") or {}).get("text", ""),
-                 d["verdict"], d["plan"].get("question", ""), d["abstract"]]
         entries.append({
             "href": f'{d["name"]}.html',
             "title": d["name"][16:],
             "sub": f'{d["name"][:10]} · {d["verdict"] or ("root" if not d["plan"]["parent"] else "not run")}',
-            "text": " ".join(map(str, words)).lower(),
+            "text": words(d).lower(),
         })
     return json.dumps(entries)
 
@@ -337,7 +343,7 @@ def main():
         shutil.rmtree(OUT)  # left over from a build that failed
     OUT.mkdir()
     download.build(ROOT, OUT, LIVE, experiments)
-    for f in ["style.css", "search.js", "code.js", "tree.js"]:
+    for f in ["style.css", "search.js", "code.js", "tree.js", "list.js"]:
         shutil.copy(ROOT / "site" / f, OUT)
     shutil.copytree(ROOT / "site/fonts", OUT / "fonts")
     (OUT / "code.css").write_text(browser.style())
@@ -359,8 +365,7 @@ def main():
 
     for tree, (page, name, _) in TREES.items():
         write(page, f"Experiment tree: {name}", "index.html", home(experiments, tree))
-    if experiments:  # the Experiments menu opens the newest experiment
-        shutil.copy(OUT / f'{experiments[0]["name"]}.html', OUT / "experiments.html")
+    write("experiments.html", "Experiments", "experiments.html", listing.page(experiments, tree_of, words))  # the menu's list
     write("methods.html", "Methods", "methods.html", methods_page(experiments))
     write("data.html", "Data", "data.html", data_page(experiments))
     write("world.html", "World model", "world.html", world_page())

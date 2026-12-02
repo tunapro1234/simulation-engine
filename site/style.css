@@ -232,3 +232,23 @@ td { padding: 10px 16px 10px 0; border-top: 1px solid var(--border); }
 .chart.histogram .axis { font-size: 17px; }
 .plan table { min-width: 760px; } /* plan.html: on phones the tables scroll sideways instead of squeezing the question column */
 .plan td { vertical-align: top; }
+/* Experiment pages: the left list scrolls inside itself instead of making the page long (Tuna, 2 Dec) */
+.side.desktop { max-height: calc(100vh - 48px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; padding-right: 10px; }
+.side-mobile .side { max-height: 55vh; overflow-y: auto; scrollbar-width: thin; border-bottom: 1px solid var(--border); }
+/* Experiments page: filters and the table (list.js) */
+.filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; margin-bottom: 20px; }
+.filters label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.filters select, .filters input { font: inherit; font-size: 14px; color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--border); padding: 4px 0; min-width: 110px; }
+.filters select:focus, .filters input:focus { outline: none; border-bottom-color: var(--accent); }
+.filters .count { color: var(--muted); font-size: 13px; padding-bottom: 6px; }
+.list table { font-size: 14px; }
+.list th, .list td { white-space: nowrap; padding-right: 14px; }
+.page:has(.list) { max-width: 1400px; } /* the table needs the width; other pages keep theirs */
+.list th { cursor: pointer; user-select: none; } .list th:hover { color: var(--accent); }
+.list th.up::after { content: " ↑"; } .list th.down::after { content: " ↓"; }
+.list td.n { text-align: right; }
+.list .name, .list th:nth-child(2) { position: sticky; left: 0; background: var(--bg); z-index: 1; }
+.columns { margin: -8px 0 16px; } .columns summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.columns .ticks { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 0 4px; font-size: 13px; color: var(--text-2); }
+.columns .ticks label { white-space: nowrap; cursor: pointer; }
+.rows li.b { align-items: center; } /* Latest experiments: the number and the badge centred on one line */

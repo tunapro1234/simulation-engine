@@ -1,5 +1,5 @@
 // Search box in the main header: filters experiments by any text (name, method, changed variable, hypothesis, verdict, abstract).
-// Reads search.json (written by site/build.py); Enter opens the first match. The only script on the site besides the vim tab.
+// Reads search.json (written by site/build.py); Enter opens the first match.
 (function () {
   var box = document.getElementById("q"), hits = document.getElementById("hits"), items = [];
   if (!box) return;
@@ -19,4 +19,17 @@
     if (a) location.href = a.href;
   });
   document.addEventListener("click", function (ev) { if (!box.form.contains(ev.target)) hits.hidden = true; });
+})();
+
+// Experiment pages: the list on the left scrolls inside itself (style.css); open it at the current experiment.
+(function () {
+  document.querySelectorAll(".side").forEach(function (side) {
+    var on = side.querySelector("a.on");
+    var show = function () {  // positions on screen, not offsetTop: the box is not always the link's offsetParent
+      if (on) side.scrollTop += on.getBoundingClientRect().top - side.getBoundingClientRect().top - side.clientHeight / 3;
+    };
+    show();
+    var details = side.closest("details");  // phones: the list is collapsed until opened
+    if (details) details.addEventListener("toggle", show);
+  });
 })();
