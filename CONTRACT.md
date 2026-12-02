@@ -40,7 +40,7 @@ Code and conversations are in **English**: file and folder names, identifiers, c
 
 | File | Function | Notes |
 |---|---|---|
-| `data/<dataset>/load.py` | `load(cutoff=None) -> dict` | keys: `people` (one row per person, with `split` = `open` or `test`), `history` (purchases before the cutoff), `target` (after the cutoff: person, category, bought 0/1), `target_orders` (after the cutoff: person, date; one order = one person on one day), `events` (dated real events), `categories`, `cutoff`, `period_days` |
+| `data/<dataset>/load.py` | `load(cutoff=None) -> dict` | keys: `people` (one row per person, with `split` = `open` or `test`), `history` (purchases before the cutoff), `target` (after the cutoff: person, category, bought 0/1), `target_orders` (after the cutoff: person, date, category; one order = one person on one day, counted per category when the category matters), `events` (dated real events), `categories`, `cutoff`, `period_days` |
 | `model/persona/<method>/persona.py` | `write(person, history) -> str` | the `empty` method returns "" |
 | `model/predictor/<method>/predict.py` | `predict(data, write_persona) -> DataFrame` | columns: person, category, probability. Never reads `target` or `target_orders` |
 | `model/world/world.py` | `apply(demand, constraints, data=None) -> DataFrame` | applies business constraints to demand; `model/world/season.py` `weekly(data, people, constraints)` gives the weekly order forecast |
