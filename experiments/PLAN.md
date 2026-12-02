@@ -21,7 +21,7 @@ personal persona (counts based) = max(3 x run-to-run sd, 0.001), never below 0.0
 | empty | 0.0059 | 20 | 2,223 | [1020](2026-12-02-1020-llm-empty-all-r20.html) |
 | empty | 0.0049 | 5 | 500 | [0031](2026-12-02-0031-llm-empty-500.html) |
 
-So counts nodes: max(0.0002, 0.001) = **0.001**.
+So personal-persona nodes on test-all: 3 x sd is about 0.0002, the floor decides: **min_change 0.001** (no lower tier). On test-500: x 2.1, 0.0021. Empty-persona nodes keep the repeats rule (their sd does not shrink with people).
 Budget for the batch: 40 USD; any single node above 5 USD needs omega-main's OK.
 
 Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 17:48).
