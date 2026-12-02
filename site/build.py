@@ -89,7 +89,9 @@ def main_number(d):
     """The short number in a tree box and on the home rows."""
     if not d["result"]:
         return "not run yet"
-    return f'Brier {d["result"]["brier"]["value"]:.3f}'
+    metric = graphs.main_metric(d)
+    name = {"brier": "Brier", "share_error": "share error", "weekly_error": "weekly error"}[metric]
+    return f'{name} {d["result"][metric]["value"]:.3f}'
 
 
 def state(d):

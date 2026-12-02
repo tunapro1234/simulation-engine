@@ -4,7 +4,7 @@ Input: one experiment dict (name, plan, setup, result, verdict, changed, prompts
 the repo.
 Output: HTML text. Charts follow CONTRACT.md "Site": a picture first, one "how to read" sentence under it."""
 from md import convert
-from parts import badge, bars, calibration, chart, dots, escape, intervals, kpi, number, run_cost, show
+from parts import badge, bars, calibration, chart, dots, escape, intervals, kpi, lines, number, run_cost, show
 
 BETTER = {"brier": "lower", "accuracy": "higher", "share_error": "lower"}  # metric -> which direction is better
 
@@ -210,7 +210,26 @@ def results(d, by_name):
     ]
     if len(result["repeats"]) > 1:  # one run has nothing to show here
         parts.append(repeats_chart(result))
+    if result.get("weekly"):
+        parts.insert(0, weekly_chart(result["weekly"]))
     return "".join(parts)
+
+
+def weekly_chart(w):
+    """Weekly order totals of the scored people: real, this experiment's forecast, the parent's (verification/weekly.py)."""
+    b = w["blocks"]
+    series = [("real", "real orders", b["real"]), ("model", "this forecast", b["forecast"])]
+    if b.get("parent"):
+        series.append(("parent", "parent's forecast", b["parent"]))
+    labels = [f"{s[8:10]}.{s[5:7]}" for s in b["start"]]
+    text = f'weekly_error {number(w["weekly_error"]["value"], 3)}'
+    if w.get("parent"):
+        text += (f', parent {number(w["parent"]["value"], 3)}, difference {number(w["vs_parent"]["value"], 3)} '
+                 f'[{number(w["vs_parent"]["low"], 3)}, {number(w["vs_parent"]["high"], 3)}]')
+    return chart("Weekly orders", lines(series, labels),
+                 f"Orders (person and day) of the {w['n_people']:,} scored people per 7-day block from the cutoff, "
+                 f"labelled by the block's first day. {text}: mean absolute % gap to the real totals.")
+
 
 
 def disk(item):

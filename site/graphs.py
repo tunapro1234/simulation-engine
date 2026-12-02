@@ -75,13 +75,20 @@ def edge_label(changed):
     return label
 
 
+def main_metric(d):
+    """The metric a tree box shows: the plan's own when it is one of these (all lower is better, e.g. the World tree's
+    weekly_error), else Brier."""
+    metric = d["plan"].get("hypothesis", {}).get("metric")
+    return metric if metric in ("share_error", "weekly_error") and metric in (d["result"] or {}) else "brier"
+
+
 def change_vs_parent(d):
-    """Arrow and size of the Brier change against the parent, coloured by whether it got better (lower) or worse.
+    """Arrow and size of the main metric's change against the parent, coloured by whether it got better (lower) or worse.
     The verdict colour says whether the hypothesis held; this says which way the score moved."""
     result = d["result"]
-    if not result or not result.get("vs_parent"):
+    if not result or not result.get("vs_parent") or main_metric(d) not in result["vs_parent"]:
         return ""
-    change = result["vs_parent"]["brier"]["value"]  # this minus parent
+    change = result["vs_parent"][main_metric(d)]["value"]  # this minus parent
     if change > 0:
         return f'<tspan class="worse"> ↑ {change:.3f}</tspan>'
     if change < 0:

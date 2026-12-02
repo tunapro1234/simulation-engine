@@ -220,6 +220,11 @@ td { padding: 10px 16px 10px 0; border-top: 1px solid var(--border); }
 @media (max-width: 860px) { .browser { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 .side a small.cost { font-variant-numeric: tabular-nums; }
 .chart .bar { fill: var(--accent); opacity: .85; } .chart .before { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.chart .line { fill: none; stroke-width: 2; } .chart .line.real { stroke: var(--text); }
+.chart .line.model { stroke: var(--accent); } .chart .line.parent { stroke: var(--muted); stroke-dasharray: 5 4; }
+.chart.lines { max-width: 640px; } .chart.lines .axis { font-size: 14px; }
+.swatch { display: inline-block; width: 22px; border-top: 2px solid var(--text); } .swatch.model { border-color: var(--accent); }
+.swatch.parent { border-top: 2px dashed var(--muted); }
 .chart .marker { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 4 3; } .chart .mark { fill: var(--text); }
 .steps { counter-reset: step; display: flex; flex-direction: column; gap: 64px; } .chart.histogram { max-width: 640px; } .steps > .panel > h2::before { counter-increment: step; content: counter(step) "  "; color: var(--accent); }
 .pairs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; font-size: 14px; margin: 0; }

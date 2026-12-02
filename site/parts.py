@@ -265,6 +265,28 @@ def chart(title, inner, how_to_read):
     return f'<section class="panel"><h2>{title}</h2>{inner}<p class="note">{how_to_read}</p></section>'
 
 
+def lines(series, labels):
+    """Lines over the same x positions (e.g. weekly totals). series: (css class, name, values); labels: x texts (every
+    other one is drawn). The y axis starts near the smallest value, so small differences show; its ends are labelled."""
+    left, right, top, bottom = 56, 590, 20, 190
+    values = [v for _, _, vs in series for v in vs]
+    low, high = min(values) * 0.95, max(values) * 1.03
+    x = lambda i: left + i * (right - left) / max(len(labels) - 1, 1)
+    y = lambda v: bottom - (bottom - top) * (v - low) / (high - low)
+    body = f'<line class="grid" x1="{left}" y1="{bottom}" x2="{right}" y2="{bottom}"/>'
+    body += "".join(f'<text class="axis" x="{left - 8}" y="{y(v) + 4:.1f}" text-anchor="end">{v:,.0f}</text>'
+                    for v in [low, high])
+    for i, text in enumerate(labels):
+        if i % 2 == 0:
+            body += f'<text class="axis" x="{x(i):.1f}" y="{bottom + 18}" text-anchor="middle">{escape(text)}</text>'
+    for css_class, _, vs in series:
+        points = " ".join(f"{x(i):.1f},{y(v):.1f}" for i, v in enumerate(vs))
+        body += f'<polyline class="line {css_class}" points="{points}"/>'
+    key = "".join(f'<span><span class="swatch {c}"></span> {escape(name)}</span>' for c, name, _ in series)
+    return (f'<div class="chart lines"><svg viewBox="0 0 600 220" role="img" aria-label="Lines">{body}</svg>'
+            f'<p class="note legend">{key}</p></div>')
+
+
 def histogram(shares, ticks, marker=None, marker_text="", before=None):
     """Vertical bars over an axis from 0 to 1: shares[i] is the share of values in bin i (equal-width bins).
     ticks: (position 0..1, text) under the axis. marker: a dashed line at that position, e.g. the real rate.

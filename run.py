@@ -8,6 +8,7 @@ import datetime, gzip, importlib, json, pathlib, subprocess, sys, time, tracebac
 import pandas as pd
 from verification.compare import paired, verdict
 from verification.score import METRICS, score, values
+from verification import weekly
 
 ROOT = pathlib.Path(__file__).parent
 EXPERIMENTS = ROOT / "experiments"
@@ -122,7 +123,7 @@ def predict_all(data, s, test, parent_setup):
         fallback.append(raw.attrs.get("fallback_people", 0))
         for key in extra:
             extra[key].append(raw.attrs.get(key))
-        table = apply(raw, s.get("constraints") or {})
+        table = apply(raw, s.get("constraints") or {}, data)
         table = table[table["person"].isin(test)].sort_values(["person", "category"]).reset_index(drop=True)
         if tables:
             assert table[["person", "category"]].equals(tables[0][["person", "category"]]), "repeats predicted different grids"
@@ -140,6 +141,7 @@ def run(folder):
     assert git("log", "-1", "--format=%h", "--", str(folder.resolve() / "plan.json")), "commit plan.json before running"
     data = importlib.import_module(f"data.{s['data']}.load").load(s.get("cutoff"))
     target = data.pop("target")  # honesty rule: prediction code never gets the target
+    target_orders = data.pop("target_orders", None)  # the real orders after the cutoff (weekly_error), same rule
     data["people"] = sample(data["people"], s.get("sample", "test-all"))
     test = sorted(data["people"].loc[data["people"]["split"] == "test", "person"])
     target = target[target["person"].isin(test)]
@@ -167,6 +169,14 @@ def run(folder):
         parent_w = person_weights(data, test, parent_setup.get("weights"))  # each side scored the way its own plan says
         result["vs_parent"] = paired(mean, pd.read_parquet(detail(plan["parent"], "predictions.parquet")), target, w, parent_w)
         result["changed"] = changed(s, parent_setup)
+    if plan["hypothesis"]["metric"] == "weekly_error":  # weekly order totals (verification/weekly.py), parent on the same people
+        assert target_orders is not None, "weekly_error needs the loader's target_orders"
+        result["weekly"] = weekly.score(data, target_orders, test, s.get("constraints") or {},
+                                        (parent_setup.get("constraints") or {}) if plan["parent"] else None)
+        result["weekly_error"] = result["weekly"]["weekly_error"]
+        if plan["parent"]:
+            result["vs_parent"]["weekly_error"] = result["weekly"]["vs_parent"]
+    if plan["parent"]:
         result["verdict"] = verdict(plan["hypothesis"], result["vs_parent"])
     result["cost"] = cost
     result["commit"] = git("rev-parse", "--short", "HEAD")
