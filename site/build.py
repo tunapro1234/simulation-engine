@@ -115,7 +115,8 @@ def home(experiments):
     head = (
         '<section class="head"><h1>Experiment tree</h1>'
         '<p class="sub">Each box is an experiment. The blue line above a box is what it changed against its parent; '
-        "the colour is its verdict.</p></section>"
+        "the colour is its verdict; the arrow is how Brier moved against the parent (red: worse, green: better)."
+        "</p></section>"
     )
     hero = (
         f'<section class="panel hero">{graphs.tree(experiments, main_number)}'

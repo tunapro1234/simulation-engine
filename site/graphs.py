@@ -13,13 +13,15 @@ PRIORITY = ["predictor", "persona", "data", "constraints", "model", "cutoff", "s
 SOURCE = {"from data": "good", "assumption": "warn", "model": "accent"}  # world node source -> css class
 
 
-def box(x, y, width, height, css_class, lines, href=None, dashed=False, tip=""):
-    """A rounded box with up to three text lines (first bold); a link if href is given."""
+def box(x, y, width, height, css_class, lines, href=None, dashed=False, tip="", tail=""):
+    """A rounded box with up to three text lines (first bold); a link if href is given.
+    tail: ready SVG (a coloured <tspan>) added at the end of the last line."""
     first_baseline = y + height / 2 + 5 - 9 * (len(lines) - 1)  # lines centred vertically
     text = ""
     for i, line in enumerate(lines):
         weight = "b" if i == 0 else "m"
-        text += f'<text x="{x + 12}" y="{first_baseline + 18 * i:.0f}" class="{weight}">{escape(line)}</text>'
+        end = tail if i == len(lines) - 1 else ""
+        text += f'<text x="{x + 12}" y="{first_baseline + 18 * i:.0f}" class="{weight}">{escape(line)}{end}</text>'
     plan = " plan" if dashed else ""
     group = (
         f'<g class="node {css_class}{plan}"><title>{escape(tip)}</title>'
@@ -64,6 +66,20 @@ def edge_label(changed):
     if len(changed) > 1:
         label += f" +{len(changed) - 1}"
     return label
+
+
+def change_vs_parent(d):
+    """Arrow and size of the Brier change against the parent, coloured by whether it got better (lower) or worse.
+    The verdict colour says whether the hypothesis held; this says which way the score moved."""
+    result = d["result"]
+    if not result or not result.get("vs_parent"):
+        return ""
+    change = result["vs_parent"]["brier"]["value"]  # this minus parent
+    if change > 0:
+        return f'<tspan class="worse"> ↑ {change:.3f}</tspan>'
+    if change < 0:
+        return f'<tspan class="better"> ↓ {-change:.3f}</tspan>'
+    return ' <tspan>= parent</tspan>'
 
 
 def tree(experiments, main_number):
@@ -113,7 +129,7 @@ def tree(experiments, main_number):
             state = d["verdict"]
         lines = [d["name"][16:][:30], main_number(d)]
         body += box(x, y, BOX_W, BOX_H, COLOUR[state], lines, href=f'{d["name"]}.html', dashed=not d["result"],
-                    tip=d["plan"].get("question", ""))
+                    tip=d["plan"].get("question", ""), tail=change_vs_parent(d))
     deepest = max((depth for depth, _ in position.values()), default=0)
     width = 32 + deepest * COLUMN + BOX_W
     height = 50 + next_free_row * ROW - (ROW - BOX_H)

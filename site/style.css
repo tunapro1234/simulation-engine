@@ -187,3 +187,4 @@ td { padding: 10px 16px 10px 0; border-top: 1px solid var(--border); }
 .track.strip { border-bottom: 0; background: linear-gradient(var(--border-strong), var(--border-strong)) 0 50% / 100% 3px no-repeat; }
 .track.strip s { top: 5.5px; }
 .items .name small.disk { margin-top: 6px; display: flex; gap: 7px; align-items: baseline; } .items .name small.disk .dot { flex: none; transform: translateY(-1px); }
+.graph tspan.worse { fill: var(--bad); } .graph tspan.better { fill: #06730a; }
