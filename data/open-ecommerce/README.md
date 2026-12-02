@@ -33,7 +33,7 @@ Did this person buy from each of 20 categories in the 12 weeks after 1 July 2022
 
 - **The survey was filled in after the cutoff** (November 2022 - March 2023). Income, state, household size and order frequency describe late 2022, not July. Fields that can be treated as fixed: race, Hispanic origin, gender, sexual orientation.
 - **Who is included:** only people with a purchase after 22 September 2022; otherwise "did not buy" and "exported early" look the same. So the sample leans toward people who kept shopping.
-- **Sample:** from an online panel; skews young (60% aged 25-44, 3% aged 65+). No weighting to the US population yet.
+- **Sample:** from an online panel; skews young (60% aged 25-44, 3% aged 65+). Population weights to US adults: `data/weights` (tried in experiment 2026-12-02-0044: no clear change in Brier).
 
 ---
 
