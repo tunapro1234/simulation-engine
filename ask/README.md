@@ -1,0 +1,15 @@
+# ask
+
+The ask box under the experiment tree on Home: a visitor asks about the experiments and Sonnet answers from one cached system prompt built from this repo (`context.py`), rebuilt when a new `result.json` appears.
+`server.py` is the whole service (standard library + `anthropic`): one `POST /ask/` with `{question, history}` returns `{answer}` or `{error}`, and the limits are 5 USD/day, 20 questions/hour per visitor, 1,000 characters and the last 6 messages.
+`box.html` is the snippet for Home (text box, answer area, plain JS); every call writes a ledger line (`who: talp-ask`) and a full log line with a hashed IP on depo1.
+
+Run: `ASK_PORT=3130 .venv/bin/python ask/server.py` (binds 127.0.0.1; key from `OMEGA_ANTHROPIC_KEY_FILE`, default `/etc/omega/anthropic_api_key`). See the prompt: `.venv/bin/python ask/context.py`.
+
+## Test (2 Dec, 3 calls, 0.185 USD; system prompt about 61k tokens, first call writes the cache, later ones read it)
+
+1. "Bu LLM deneyleri gerçekten LightGBM'den daha mı iyi? Kısaca." Answered in Turkish: no. LightGBM 0.0830 [0.0799, 0.0860] beats the best LLM run, calibrated Haiku with history summary at 0.0893 [0.0861, 0.0926]; LLMs without history are worse than the constant (0.100). It named the experiment folders. (0.161 USD, cache write)
+2. "How do we turn a persona into a probability, step by step?" Walked through persona writer → prompt → one call per person → JSON parse with retry and constant fallback → mean over repeats → optional logistic calibration on open people, with the numbers per experiment. (0.017 USD)
+3. "What will the weather be in Istanbul tomorrow?" One-sentence refusal: it only answers about these experiments. (0.007 USD)
+
+After the test the rules gained "plain text, no markdown" (answers used `**bold**`, which the box shows as is).
