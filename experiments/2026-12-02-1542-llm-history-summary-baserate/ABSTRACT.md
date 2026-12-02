@@ -1,0 +1,4 @@
+We expected each category's share of buyers in the 84 days before the cutoff (about 11% on average), added to the history summary, to pull Haiku's too-high answers down toward the true level and lower Brier by about 0.003, close to what Platt calibration gave (1021).
+The opposite happened: Haiku raised its answers (mean 0.148 to 0.176, true rate about 0.11) and Brier went from 0.0927 to 0.0932, +0.0005 [-0.0005, +0.0015] against 0941; the hypothesis (at least -0.001) failed.
+Haiku read the shares as a floor for an average customer and scaled them up for active ones (in the published example a heavy buyer gets 0.2 to 0.6 where the shares are 6% to 27%); it also wrote about twice as many output tokens, so the run cost 1.23 USD instead of about 0.7. The top-10% hit rate rose from 0.363 to 0.378, so the order may have moved a little even though the level got worse.
+Base rates in the prompt do not fix Haiku's level; calibration after the fact remains the way to set it.
