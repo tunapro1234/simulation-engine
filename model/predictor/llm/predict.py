@@ -10,7 +10,7 @@ Broken/missing answer: asked once more; if it still fails, all of that person's 
 prediction's value and the count is printed.
 Cost: real tokens x list price, kept with each cached answer; attrs["cost"] sums them (cached answers included, so a
 re-run reports the true original cost) and counts how many came from the cache; attrs["fallback_people"] counts constant
-fallbacks; attrs["calls"] lists, per person, the cache file (full request and response) that answered.
+fallbacks; attrs["calls"] maps each person to the cache file (full request and response) that answered.
 Every paid call is also appended to the omega-wide LEDGER. data["model"] and data["repeat"] enter the cache key."""
 import datetime, hashlib, json, os, pathlib, threading
 from concurrent.futures import ThreadPoolExecutor
@@ -145,6 +145,5 @@ def predict(data, write_persona) -> pd.DataFrame:
     predictions.attrs["cost"] = cost
     predictions.attrs["fallback_people"] = broken
     root = pathlib.Path(__file__).resolve().parents[3]  # which cache file answered each person in this repeat
-    predictions.attrs["calls"] = [{"person": p, "file": str(results[prompt][3].resolve().relative_to(root)), "step": "predict"}
-                                  for p, prompt in prompts.items()]
+    predictions.attrs["calls"] = {p: str(results[prompt][3].resolve().relative_to(root)) for p, prompt in prompts.items()}
     return predictions

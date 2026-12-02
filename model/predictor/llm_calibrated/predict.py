@@ -4,7 +4,7 @@ N_FIT open people as of cutoff - period_days, with only the purchases before tha
 with what they really bought in the following period. Same fit as numbers_as_text_calibrated (copied: that file needs torch).
 Input: data (people, history, categories, cutoff, period_days; target is never read), write_persona.
 Output: test people only (everyone if there is no split), columns person, category, probability; attrs cost,
-fallback_people, calls (cache files of the test answers and the fit answers) and calibration {a, b, n_fit, fake_cutoff}."""
+fallback_people, calls and fit_calls (person -> cache file of the test and fit answers) and calibration {a, b, n_fit, fake_cutoff}."""
 import numpy as np
 import pandas as pd
 from model.predictor.lightgbm.predict import bought_in
@@ -44,6 +44,6 @@ def predict(data, write_persona) -> pd.DataFrame:
     out = test.assign(probability=1 / (1 + np.exp(-(a * logit(test["probability"].to_numpy()) + b))))
     out.attrs["cost"] = {k: v + asked.attrs["cost"][k] if k != "model" else v for k, v in test.attrs["cost"].items()}
     out.attrs["fallback_people"] = test.attrs["fallback_people"] + asked.attrs["fallback_people"]
-    out.attrs["calls"] = test.attrs["calls"] + [{**c, "step": "calibration fit"} for c in asked.attrs["calls"]]
+    out.attrs["calls"], out.attrs["fit_calls"] = test.attrs["calls"], asked.attrs["calls"]
     out.attrs["calibration"] = {"a": float(a), "b": float(b), "n_fit": len(fit_people), "fake_cutoff": f"{fake:%Y-%m-%d}"}
     return out
