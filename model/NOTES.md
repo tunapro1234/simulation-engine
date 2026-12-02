@@ -56,3 +56,6 @@ Format: what was tried, why it did not work, what a company would need to do thi
   as the embedding of the word " customer" (weights still zero), which trains normally (open-people trial, 2 Dec).
 - **Raw base-model yes/no is far too high.** numbers_as_text on 300 open people: Brier 0.142 vs constant 0.102, mean
   P(yes) 0.33 vs true 0.116. Without training the readout is uncalibrated, so it is a weak control for soft_token.
+- **The soft token was calibration, not signal.** numbers_as_text plus a two-parameter logistic fit (open people, fake
+  cutoff) scored Brier 0.093 on all test people, slightly better than the soft token (0.096) with the same ranking
+  (top-10% 29% vs 28%). Any base-model method must be compared with calibrated text, not raw text.
