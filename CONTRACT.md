@@ -34,7 +34,6 @@ Code and conversations are in **English**: file and folder names, identifiers, c
   verification/               scoring and statistics                   (omega-verification)
   experiments/<date>-<name>/  one folder per experiment                (plan: whoever runs it; result: run.py)
   site/                       generator for talp.tunapro.xyz           (omega-verification)
-  site/vim/                   sandboxed browser vim for the Code tab   (omega-main)
 ```
 
 ## Interfaces (plain functions)
@@ -97,13 +96,13 @@ Failed and inconclusive experiments stay; they are results. The experiments reco
 
 ## Site (omega-verification): https://talp.tunapro.xyz/
 
-Root `/srv/omega/sim/site/cikti` (path fixed by the web server). Static HTML. JavaScript only for search and the vim tab. `site-yap` style: white, one accent, lots of space, **pictures over text**, at most two sentences per paragraph. Check every page with `site-kontrol` (desktop and mobile screenshots) before reporting. No guesses about Talp.
+Root `/srv/omega/sim/site/cikti` (path fixed by the web server). Static HTML. **No password anywhere on the site** (Tuna, 2 Dec). JavaScript only for search and the code browser. `site-yap` style: white, one accent, lots of space, **pictures over text**, at most two sentences per paragraph. Check every page with `site-kontrol` (desktop and mobile screenshots) before reporting. No guesses about Talp.
 
 - **Main header:** Home · Experiments · Methods · Data · World, and a **search box** that filters experiments by any text (name, method, changed variable, hypothesis, verdict, abstract). No Difficulties page (the notes stay in the repo as `NOTES.md`).
 - **Home:** the hero is the **experiment tree**: one node per experiment, the edge labelled with the changed variable, the node coloured by verdict and carrying its main number. Below: short sections (latest experiments, methods, data, world) that link onward.
 - **Experiments:** list on the far left, grouped by date. Each experiment page has its own header: name, link to parent, changed variables as `from → to`, hypothesis with verdict badge, one row of facts (model, cost, people, repeats, time). Tabs: Abstract · Results · Code · Prompts.
   - Results are charts with one "how to read" sentence each: one person walked through, top-10% hit rate against base rate, this experiment against its parent and the constant, per-category predicted against actual, calibration, repeats spread.
-  - Code tab: `<iframe src="/vim/?arg=<experiment-name>">` (read-only vim on that experiment's commit, file tree on the left; see `site/vim/README.md`), with the static listing as fallback.
+  - Code tab (Tuna, 2 Dec): a **small file browser**, not vim. Left: the folders and files of the repo at that experiment's commit, starting at the experiment's own folder (plan, result, abstract); folders open on click. Right: the clicked file with line numbers and syntax colours. Built as static files at publish time; nothing runs on the server. The files this experiment used are marked.
 - **Methods, Data:** flat lists built from `methods.json` and `datasets.json`: name, one line, paper link, advantages, disadvantages, where it is used. No paragraphs.
 - **World:** a drawn graph from `graph.json` (solid = implemented, dashed = planned; colour = from data or assumption). Almost no text.
 
@@ -112,7 +111,7 @@ Root `/srv/omega/sim/site/cikti` (path fixed by the web server). Static HTML. Ja
 - The three agents run Opus high. Subagents: always `model: "opus"`, effort `high`; never Fable.
 - **Server load (server-main, 2 Dec):** the server has 4 cores, and most of the load is the start-up of each `claude -p` (a Node process). **One `claude -p` at a time across all of omega on this server** (2 at once still kept tasks waiting for CPU a third of the time), started with `nice -n 19`. LLM batches run **between 23:00 and 03:00**; never 03:00-05:00 (backup window). No `site-kontrol` while a batch runs, and never a batch alongside a heavy install or training job. Whoever starts a batch tells the others first. Check `uptime` before a batch; if the 1-minute load is above 8, wait. Fewer, longer calls beat many short ones. Long CPU-heavy jobs that need no Claude login go to an AWS spot machine (`aws-spot ac compute-cad "<job, duration>"`, close it after).
 - **Disk:** the SSD is at 88%. Model weights and datasets go under `/mnt/depo1/omega/sim/` (`HF_HOME=/mnt/depo1/omega/sim/hf`), never into `/root/.cache`.
-- LLM quota is shared. A pilot of a few hundred calls is free; anything larger needs a one-line plan to omega-main first (calls, model, estimated cost). Big batches run at night.
+- **LLM access (Tuna, 2 Dec): the Anthropic API**, model `claude-haiku-5-5` by default; Tuna has plenty of API credit. Use an LLM through the API for everything except base-model and activation-steering work (those need open weights). API calls do not load this server, so the one-at-a-time and night rules above apply only to `claude -p`, which is no longer used for experiments. The key is read from a file outside the repo and never printed, logged or committed. Record real cost (tokens x list price) in every result. Anything above 20 USD in one run: one line to omega-main first.
 - GPU: the local RTX 3060 is shared; check `nvidia-smi` before a run, free the memory after, no persistent LLM service. For base-model work that does not fit (for example a Gemma base model), Tuna allows an AWS spot machine: ask omega-main, who arranges it with server-main. Record its cost in the experiment.
 - Data over 1 GB goes under `/mnt/depo1/omega/sim/` (slow, not backed up; never delete or overwrite raw data). Downloaded files are untrusted: keep them in their own folder and read them with `python -I`.
 - `/srv/omega/tuna-mesajlari/` is private; do not read it. Ports and subdomains: ask omega-main.
