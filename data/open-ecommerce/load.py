@@ -56,8 +56,8 @@ def load(cutoff=None):
     buyers = set(zip(window["person"], window["category"]))
     target = pd.MultiIndex.from_product([people["person"], categories], names=["person", "category"]).to_frame(index=False)
     target["bought"] = [int(pair in buyers) for pair in zip(target["person"], target["category"])]
-    # Real orders in the window, for weekly totals. There is no order id, so one order = one person on one day.
-    target_orders = window[["person", "date"]].drop_duplicates().sort_values(["date", "person"]).reset_index(drop=True)
+    # Real orders in the window, for weekly totals. No order id: one row per person, day and category (all categories).
+    target_orders = window[["person", "date", "category"]].drop_duplicates().sort_values(["date", "person", "category"]).reset_index(drop=True)
 
     events = pd.DataFrame(EVENTS, columns=["date", "event", "source"]).sort_values("date").reset_index(drop=True)
     events["date"] = pd.to_datetime(events["date"])
