@@ -59,3 +59,5 @@ Format: what was tried, why it did not work, what a company would need to do thi
 - **The soft token was calibration, not signal.** numbers_as_text plus a two-parameter logistic fit (open people, fake
   cutoff) scored Brier 0.093 on all test people, slightly better than the soft token (0.096) with the same ranking
   (top-10% 29% vs 28%). Any base-model method must be compared with calibrated text, not raw text.
+- **Attention steering barely moves ranking.** Open trial (150 people, history summary, uncalibrated): AUC 0.669 / 0.678 /
+  0.671 and top-10% hit rate 35.0% / 35.7% / 35.0% at alpha 1 / 2 / 4; raw mean P(yes) 0.50-0.62 (true 0.12).
