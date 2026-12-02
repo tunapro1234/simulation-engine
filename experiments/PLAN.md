@@ -12,7 +12,7 @@ Haiku 5.5 by default. What we can see (omega-verification): on all test people a
 So group A nodes set min_change 0.001, group B nodes 0.004 (or 3 repeats where the expected gain is smaller).
 Budget for the batch: 40 USD; any single node above 5 USD needs omega-main's OK.
 
-Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 17:16).
+Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 17:23).
 
 ## A. Calibration of the answers we already have (cheap, fast)
 
@@ -23,6 +23,7 @@ Columns: **cost** = new API spend (cached answers are free), **min** = wall-cloc
 | A3 | ...-calibrated-isotonic | A1 | Does isotonic beat the 2-parameter fit? | ~0 (Platt is enough) | 0 | 3 | 3 | dropped: low prio; isotonic removed (d77c333) |
 | A4 | ...-shrunk-to-own-rate | A1 | Mixing the calibrated LLM with the person's own past rate per category (weight fit on open): better? | -0.002, toward LightGBM | 0 | 3 | 1 | held: [1532](2026-12-02-1532-llm-history-summary-calibrated-own-rate.html) |
 | A5 | lightgbm-plus-llm | 1110 | Stacking: LightGBM with the LLM probability as one more feature; one self-contained predictor that gets LLM answers for open people at a fake cutoff and fits there (run.py unchanged, no test labels). Does the LLM add signal? | -0.000 to -0.002; the key yes/no for the whole push | 0.7 | 25 | 1 | failed: [1534](2026-12-02-1534-lightgbm-plus-llm.html) |
+| A5b | lightgbm-plus-llm-counts | A5 (1534) | Exception (omega-main): the same stacking with the LLM feature from the counts persona (B1 answers). If it fails, stacking is closed for good | -0.0002 to -0.0005 (bar 0.001) | 0 (cached) | 10 | 1 | running: [1544](2026-12-02-1544-lightgbm-plus-llm-counts.html) |
 | A6 | llm-history-summary-mean5 | 0941 | Does the mean of 5 samples (the only logprob proxy on Haiku) order people better? | -0.002, top-10% up | 2.8 | 30 | 2 | running: [1540](2026-12-02-1540-llm-history-counts-mean5.html) |
 | A7 | lightgbm-blend-llm | 1110 | Blend: w x LightGBM + (1-w) x calibrated LLM in logit space, w fit on open people (Halawi et al. 2024: blending beat both parts) | -0.001 to -0.003 | 0 after A5's open answers | 5 | 1 | failed: [1535](2026-12-02-1535-lightgbm-blend-llm.html); stacking branch stopped |
 | A8 | lightgbm-llm-init | A5 | LightGBM starting from the LLM logit as its base score instead of a feature (LLM-Boost 2025) | ~= A5 | 0 | 10 | 3 | not run (stacking branch stopped) |
