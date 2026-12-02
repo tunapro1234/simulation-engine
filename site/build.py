@@ -22,6 +22,7 @@ from run import changed
 
 TRIAL_COSTS = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")  # paid calls outside run.py, one JSON per line
 MONTHLY_BUDGET = 500  # USD for omega's Anthropic API key (Tuna, 2 Dec)
+FIRST_API_RUN = "2026-12-02-0930"  # experiments named before this used claude -p, which is not paid from the API key
 OUT = ROOT / "site" / "cikti"  # default: the web server root (fixed path)
 if len(sys.argv) > 2:
     OUT = pathlib.Path(sys.argv[2])
@@ -88,12 +89,13 @@ def state(d):
 
 
 def api_spend(experiments):
-    """USD spent this month: every result's cost.usd plus the trial log. A log line without a date counts too."""
+    """USD spent on the API key this month: every API-era result's cost.usd plus the trial log.
+    A log line without a date counts too."""
     month = datetime.date.today().isoformat()[:7]
     total = 0.0
     for d in experiments:
         result = d["result"] or {}
-        if result.get("date", "")[:7] == month:
+        if d["name"] >= FIRST_API_RUN and result.get("date", "")[:7] == month:
             total += result.get("cost", {}).get("usd") or 0
     if TRIAL_COSTS.exists():
         for line in TRIAL_COSTS.read_text().splitlines():
@@ -145,7 +147,8 @@ def home(experiments):
         f'<section class="panel hero">{graphs.tree(experiments, main_number)}'
         f'<p class="note legend">{tree_legend}</p>'
         '<p class="note swipe">Swipe the tree sideways to see all of it.</p>'
-        f'<p class="note">API spend this month: {api_spend(experiments):.2f} USD of {MONTHLY_BUDGET}</p></section>'
+        f'<p class="note">API spend this month (counted since 2 Dec): {api_spend(experiments):.2f} USD of {MONTHLY_BUDGET}</p>'
+        "</section>"
     )
     latest = (
         '<section class="panel"><h2>Latest experiments</h2>'
