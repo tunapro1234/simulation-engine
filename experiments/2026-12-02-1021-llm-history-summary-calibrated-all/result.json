@@ -1,0 +1,417 @@
+{
+ "n_people": 2223,
+ "n_categories": 20,
+ "purchase_rate": 0.11302294197031039,
+ "weighted": false,
+ "brier": {
+  "value": 0.08933729607224317,
+  "low": 0.08613623320209189,
+  "high": 0.0925922805960694
+ },
+ "accuracy": {
+  "value": 0.8914754835807466,
+  "low": 0.8871345029239766,
+  "high": 0.8957726045883941
+ },
+ "share_error": {
+  "value": 0.03394759117739967,
+  "low": 0.03119110779114902,
+  "high": 0.03716019196534151
+ },
+ "constant": {
+  "brier": {
+   "value": 0.1002844372731649,
+   "low": 0.09658914805259049,
+   "high": 0.10417416888276737
+  },
+  "accuracy": {
+   "value": 0.8869770580296894,
+   "low": 0.882027665317139,
+   "high": 0.8916790373369322
+  },
+  "share_error": {
+   "value": 0.03681832115939572,
+   "low": 0.034544794276311276,
+   "high": 0.03974233006698303
+  }
+ },
+ "charts": {
+  "top_tenth": {
+   "model": 0.3630229419703104,
+   "base": 0.11302294197031039
+  },
+  "category": [
+   {
+    "category": "ABIS_BOOK",
+    "predicted": 0.21331579924852065,
+    "actual": 0.2762033288349078
+   },
+   {
+    "category": "BATTERY",
+    "predicted": 0.09080497443608657,
+    "actual": 0.09851551956815115
+   },
+   {
+    "category": "BEAUTY",
+    "predicted": 0.13091389932751313,
+    "actual": 0.08052181736392262
+   },
+   {
+    "category": "CELLULAR_PHONE_CASE",
+    "predicted": 0.0909503757652101,
+    "actual": 0.1286549707602339
+   },
+   {
+    "category": "CHARGING_ADAPTER",
+    "predicted": 0.07983322865314446,
+    "actual": 0.09761583445793973
+   },
+   {
+    "category": "DRINKING_CUP",
+    "predicted": 0.06134818430284797,
+    "actual": 0.0553306342780027
+   },
+   {
+    "category": "ELECTRONIC_CABLE",
+    "predicted": 0.12207262051909668,
+    "actual": 0.14619883040935672
+   },
+   {
+    "category": "GIFT_CARD",
+    "predicted": 0.11660260112976513,
+    "actual": 0.0728744939271255
+   },
+   {
+    "category": "HEADPHONES",
+    "predicted": 0.07589827108954222,
+    "actual": 0.11336032388663968
+   },
+   {
+    "category": "HEALTH_PERSONAL_CARE",
+    "predicted": 0.19479814246060279,
+    "actual": 0.148897885739991
+   },
+   {
+    "category": "HOME",
+    "predicted": 0.18344099510940476,
+    "actual": 0.06027890238416554
+   },
+   {
+    "category": "NUTRITIONAL_SUPPLEMENT",
+    "predicted": 0.14891383231168842,
+    "actual": 0.17858749437696805
+   },
+   {
+    "category": "PANTS",
+    "predicted": 0.09516820389409184,
+    "actual": 0.08367071524966262
+   },
+   {
+    "category": "PORTABLE_ELECTRONIC_DEVICE_COVER",
+    "predicted": 0.05676915307232974,
+    "actual": 0.07602339181286549
+   },
+   {
+    "category": "SCREEN_PROTECTOR",
+    "predicted": 0.06315083774466769,
+    "actual": 0.08681961313540261
+   },
+   {
+    "category": "SHIRT",
+    "predicted": 0.12155158007612231,
+    "actual": 0.17183985605038238
+   },
+   {
+    "category": "SHOES",
+    "predicted": 0.0931871685756086,
+    "actual": 0.10886189833558255
+   },
+   {
+    "category": "SKIN_MOISTURIZER",
+    "predicted": 0.09966656624064865,
+    "actual": 0.11875843454790823
+   },
+   {
+    "category": "SOCKS",
+    "predicted": 0.076728456488076,
+    "actual": 0.0796221322537112
+   },
+   {
+    "category": "TOYS_AND_GAMES",
+    "predicted": 0.12785824409061725,
+    "actual": 0.07782276203328835
+   }
+  ],
+  "calibration": [
+   {
+    "predicted": 0.0564632925460427,
+    "actual": 0.060780772436788,
+    "n": 28792
+   },
+   {
+    "predicted": 0.13938346425054957,
+    "actual": 0.1359683794466403,
+    "n": 8855
+   },
+   {
+    "predicted": 0.23357647904710585,
+    "actual": 0.21841541755888652,
+    "n": 4203
+   },
+   {
+    "predicted": 0.3381048624569347,
+    "actual": 0.3553299492385787,
+    "n": 1379
+   },
+   {
+    "predicted": 0.43060715393308446,
+    "actual": 0.4047186932849365,
+    "n": 551
+   },
+   {
+    "predicted": 0.5319040091877733,
+    "actual": 0.544,
+    "n": 250
+   },
+   {
+    "predicted": 0.6567586813414488,
+    "actual": 0.6691729323308271,
+    "n": 266
+   },
+   {
+    "predicted": 0.7628164524050052,
+    "actual": 0.7037037037037037,
+    "n": 81
+   },
+   {
+    "predicted": 0.8343908552633497,
+    "actual": 0.8,
+    "n": 55
+   },
+   {
+    "predicted": 0.9146804767852866,
+    "actual": 0.8928571428571429,
+    "n": 28
+   }
+  ]
+ },
+ "scored": "mean of 1 repeat(s)' probabilities",
+ "repeats": [
+  {
+   "brier": 0.08933729607224317,
+   "accuracy": 0.8914754835807466,
+   "share_error": 0.03394759117739967
+  }
+ ],
+ "repeat_mean": {
+  "brier": 0.08933729607224317,
+  "accuracy": 0.8914754835807466,
+  "share_error": 0.03394759117739967
+ },
+ "repeat_spread": {
+  "brier": 0.0,
+  "accuracy": 0.0,
+  "share_error": 0.0
+ },
+ "fallback_people": [
+  0
+ ],
+ "vs_constant": {
+  "n_people": 2223,
+  "brier": {
+   "value": -0.010947141200921731,
+   "low": -0.012113880847838845,
+   "high": -0.009735915286724363,
+   "se": 0.0005917246405042245
+  },
+  "accuracy": {
+   "value": 0.0044984255510571725,
+   "low": 0.0032383040935671987,
+   "high": 0.005713562753036457,
+   "se": 0.0006282506430940649
+  },
+  "share_error": {
+   "value": -0.0028707299819960494,
+   "low": -0.006026253747559202,
+   "high": -4.4360098492335214e-05,
+   "se": 0.0015182802003058035
+  }
+ },
+ "vs_parent": {
+  "n_people": 2223,
+  "brier": {
+   "value": -0.0033823957856065484,
+   "low": -0.004001017036062082,
+   "high": -0.0028165819328999603,
+   "se": 0.00030705292264202836
+  },
+  "accuracy": {
+   "value": 0.008187134502923854,
+   "low": 0.00645524066576697,
+   "high": 0.009986504723346617,
+   "se": 0.0008973156911016879
+  },
+  "share_error": {
+   "value": -0.006687361589132093,
+   "low": -0.010871769563488256,
+   "high": -0.002742408990039966,
+   "se": 0.0020339977056856484
+  }
+ },
+ "changed": {
+  "predictor": [
+   "llm",
+   "llm_calibrated"
+  ]
+ },
+ "verdict": "inconclusive",
+ "cost": {
+  "model": "claude-haiku-5-5",
+  "cached_calls": 2223,
+  "calls": 2723,
+  "input_tokens": 1895311,
+  "output_tokens": 1987480,
+  "usd": 1.1832711,
+  "seconds": 214.5
+ },
+ "commit": "0c2a462",
+ "uncommitted": [],
+ "date": "2026-12-02T10:23:03",
+ "example_person": {
+  "last_purchases": [
+   {
+    "date": "2022-06-25",
+    "category": "VITAMIN",
+    "price": 21.99,
+    "title": "Quercetin 1000mg Per Serving - 120 Veggie Capsul"
+   },
+   {
+    "date": "2022-06-25",
+    "category": "TEA",
+    "price": 13.78,
+    "title": "Twinings Irish Breakfast Black Tea, 100 Individu"
+   },
+   {
+    "date": "2022-06-25",
+    "category": "TOILET_PAPER",
+    "price": 21.99,
+    "title": "Amazon Basics 2-Ply Toilet Paper, 6 Rolls (Pack "
+   },
+   {
+    "date": "2022-06-26",
+    "category": "HOME_MIRROR",
+    "price": 5.0,
+    "title": "Diane TV Mirror – Handheld Vanity Mirror with Ha"
+   },
+   {
+    "date": "2022-06-26",
+    "category": "NUTRITIONAL_SUPPLEMENT",
+    "price": 24.98,
+    "title": "Vital Proteins Collagen Peptides Powder, 9.33 oz"
+   }
+  ],
+  "question": "Will they buy at least one item from this category in the 84 days after 01 Jul 2022?",
+  "categories": [
+   {
+    "category": "HEALTH_PERSONAL_CARE",
+    "probability": 0.42619164464937964,
+    "bought": 0
+   },
+   {
+    "category": "ABIS_BOOK",
+    "probability": 0.3107998721791281,
+    "bought": 1
+   },
+   {
+    "category": "NUTRITIONAL_SUPPLEMENT",
+    "probability": 0.3107998721791281,
+    "bought": 0
+   },
+   {
+    "category": "HOME",
+    "probability": 0.24217589793841418,
+    "bought": 0
+   },
+   {
+    "category": "BEAUTY",
+    "probability": 0.14524437535303084,
+    "bought": 0
+   },
+   {
+    "category": "SKIN_MOISTURIZER",
+    "probability": 0.14524437535303084,
+    "bought": 1
+   },
+   {
+    "category": "TOYS_AND_GAMES",
+    "probability": 0.11313339608294465,
+    "bought": 0
+   },
+   {
+    "category": "BATTERY",
+    "probability": 0.09352165979011941,
+    "bought": 0
+   },
+   {
+    "category": "ELECTRONIC_CABLE",
+    "probability": 0.08017567263987883,
+    "bought": 0
+   },
+   {
+    "category": "SOCKS",
+    "probability": 0.08017567263987883,
+    "bought": 0
+   },
+   {
+    "category": "GIFT_CARD",
+    "probability": 0.08017567263987883,
+    "bought": 0
+   },
+   {
+    "category": "SHIRT",
+    "probability": 0.06649935198996737,
+    "bought": 1
+   },
+   {
+    "category": "DRINKING_CUP",
+    "probability": 0.06649935198996737,
+    "bought": 0
+   },
+   {
+    "category": "CHARGING_ADAPTER",
+    "probability": 0.06649935198996737,
+    "bought": 1
+   },
+   {
+    "category": "PANTS",
+    "probability": 0.06649935198996737,
+    "bought": 1
+   },
+   {
+    "category": "SHOES",
+    "probability": 0.05949228192110434,
+    "bought": 0
+   },
+   {
+    "category": "CELLULAR_PHONE_CASE",
+    "probability": 0.05233796765874935,
+    "bought": 0
+   },
+   {
+    "category": "HEADPHONES",
+    "probability": 0.05233796765874935,
+    "bought": 0
+   },
+   {
+    "category": "SCREEN_PROTECTOR",
+    "probability": 0.037420804425999654,
+    "bought": 0
+   },
+   {
+    "category": "PORTABLE_ELECTRONIC_DEVICE_COVER",
+    "probability": 0.037420804425999654,
+    "bought": 0
+   }
+  ]
+ }
+}
