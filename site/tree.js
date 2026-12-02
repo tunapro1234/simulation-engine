@@ -31,6 +31,16 @@
     view.y = tree.y - (r.height / view.s - tree.h) / 2;
     draw();
   }
+  function opening() {  // phones (narrow canvas): a readable 0.7 with the root in view, not a fit at ~0.2; desktop: fit
+    fit();
+    var r = rect(), root = svg.querySelector(".node.accent rect");
+    if (r.width >= 640 || view.s >= 0.6 || !root) return;
+    var b = root.getBBox();
+    view.s = 0.7;
+    view.x = b.x - PAD / view.s;
+    view.y = b.y + b.height / 2 - r.height / 2 / view.s;
+    draw();
+  }
   function zoom(factor, px, py) {  // px, py: the point on the canvas (pixels) that stays where it is
     var s = Math.min(4, Math.max(smallest, view.s * factor));
     view.x += px / view.s - px / s;
@@ -108,7 +118,7 @@
     zoom(Math.exp(-step * (e.ctrlKey ? 0.01 : 0.002)), p.x, p.y);  // ctrlKey: a trackpad pinch
   }, { passive: false });
 
-  // Starts fitted; on resize it fits again until the reader has moved it.
-  fit();
-  new ResizeObserver(function () { if (touched) draw(); else fit(); }).observe(box);
+  // Starts fitted (phones: readable, root in view); on resize again until the reader has moved it.
+  opening();
+  new ResizeObserver(function () { if (touched) draw(); else opening(); }).observe(box);
 })();
