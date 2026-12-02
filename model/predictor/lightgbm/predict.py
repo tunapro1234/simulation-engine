@@ -7,12 +7,15 @@ import lightgbm as lgb
 import pandas as pd
 
 YEAR = pd.Timedelta(days=365)
-PARAMS = {"objective": "binary", "learning_rate": 0.05, "num_leaves": 15, "seed": 0, "deterministic": True, "verbose": -1}
+# seed + deterministic + force_row_wise: bit-identical runs (row/col-wise is otherwise chosen by timing)
+PARAMS = {"objective": "binary", "learning_rate": 0.05, "num_leaves": 15, "seed": 0, "deterministic": True,
+          "force_row_wise": True, "verbose": -1}
 ROUNDS = 200  # number of trees
 
 
-def features(history, people, categories, cutoff, days) -> pd.DataFrame:
-    """A few numbers per person × category from the purchases before the cutoff."""
+def features(history, people, categories, cutoff, days, reference) -> pd.DataFrame:
+    """A few numbers per person × category from the purchases before the cutoff. category_buyer_share is measured on the
+    `reference` people (the open people), so a person's features never depend on who else is in the sample."""
     h = history[(history["date"] < cutoff) & history["person"].isin(people) & history["category"].isin(categories)]
 
     def count(start, end):  # purchases per person × category in [start, end)
@@ -29,7 +32,9 @@ def features(history, people, categories, cutoff, days) -> pd.DataFrame:
     last_purchase = h.groupby(["person", "category"])["date"].max()
     f["days_since_last_purchase"] = (cutoff - last_purchase).dt.days.reindex(grid).fillna(9999)
     f["person_last_period_total"] = f.groupby(level="person")["last_period"].transform("sum")
-    f["category_buyer_share"] = (f["last_period"] > 0).groupby(level="category").transform("mean")
+    w = history[(history["date"] >= cutoff - days) & (history["date"] < cutoff) & history["person"].isin(reference)]
+    f["category_buyer_share"] = f.index.get_level_values("category").map(w.groupby("category")["person"].nunique() / len(reference))
+    f["category_buyer_share"] = f["category_buyer_share"].fillna(0)
     return f
 
 
@@ -49,12 +54,12 @@ def predict(data, write_persona=None) -> pd.DataFrame:
     # 1) Training: features from the history up to the fake cutoff, labels from the next period_days days.
     p = data["people"]
     train = list(p.loc[p["split"] == "open", "person"]) if "split" in p else people
-    X = features(history, train, categories, fake_cutoff, days)
+    X = features(history, train, categories, fake_cutoff, days, train)
     y = bought_in(history, train, categories, fake_cutoff, cutoff)
     model = lgb.train(PARAMS, lgb.Dataset(X.to_numpy(), y.to_numpy()), num_boost_round=ROUNDS)
 
     # 2) Prediction: the same features, this time with all history up to the real cutoff.
-    X_now = features(history, people, categories, cutoff, days)
+    X_now = features(history, people, categories, cutoff, days, train)
     result = X_now.index.to_frame(index=False)
     result["probability"] = model.predict(X_now.to_numpy())
     return result
