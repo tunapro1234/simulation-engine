@@ -68,19 +68,25 @@ def yes_probability(model, yesno, ids, persona_mark=None) -> np.ndarray:
     return np.concatenate(out)
 
 
-def predict(data, write_persona=None) -> pd.DataFrame:
-    people, categories = list(data["people"]["person"]), list(data["categories"])
-    name, start = data.get("model") or MODEL, time.time()
-    model, tok, yesno = load_model(name)
-    s = counts(data["history"], people, categories, data["cutoff"])
-    questions = [tok.encode("\n\n" + question(c, data["cutoff"], data["period_days"])) for c in categories]
+def prompt_ids(tok, data, people, cutoff) -> list:
+    """Token ids of the counts-as-text prompt for every person × category (person-major), asked at the given cutoff."""
+    categories = list(data["categories"])
+    s = counts(data["history"], people, categories, cutoff)
+    questions = [tok.encode("\n\n" + question(c, cutoff, data["period_days"])) for c in categories]
     ids = []
     for person, r in s.iterrows():
         text = (f"An Amazon customer's purchases in the last {WINDOW} days: {r['total']} in total; "
                 + ", ".join(f"{category_name(c)}: {r[c]}" for c in categories) + ".")
         prefix = tok.encode(text)
         ids += [prefix + q for q in questions]
-    probability = yes_probability(model, yesno, ids)
+    return ids
+
+
+def predict(data, write_persona=None) -> pd.DataFrame:
+    people, categories = list(data["people"]["person"]), list(data["categories"])
+    name, start = data.get("model") or MODEL, time.time()
+    model, tok, yesno = load_model(name)
+    probability = yes_probability(model, yesno, prompt_ids(tok, data, people, data["cutoff"]))
     del model
     torch.cuda.empty_cache()
     grid = pd.MultiIndex.from_product([people, categories], names=["person", "category"])
