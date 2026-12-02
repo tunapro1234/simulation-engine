@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-1533-llm-history-counts-all",
+ "question": "Does a line with what the person bought in the same 84 days one year earlier, added to the per-category lines, lower uncalibrated Haiku's Brier?",
+ "reasoning": "Season and yearly habits (a summer purchase, a yearly refill) are not in history_counts; LightGBM has them as same_period_last_year, which carried little gain in the trees (about 2% in 1534). One extra line per person, so the cost stays about 0.7 USD. Titles (1538) showed that extra lines can move the level more than the ordering. I expect about -0.001, so most likely the hypothesis fails at the 0.004 bar for two single LLM runs.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.004 against 1533 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.004
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_lastyear",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1
+ }
+}
