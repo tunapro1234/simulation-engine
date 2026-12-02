@@ -13,6 +13,13 @@ import pandas as pd
 import run
 
 
+def call_entries(calls):
+    """attrs["calls"] as (person, file, step): a list of {person, file, step} (from 2 Dec 11:20) or a person -> file dict."""
+    if isinstance(calls, dict):
+        return [(person, file, "predict") for person, file in calls.items()]
+    return [(c["person"], c["file"], c["step"]) for c in calls or []]
+
+
 def backfill(folder):
     plan, result = json.loads((folder / "plan.json").read_text()), json.loads((folder / "result.json").read_text())
     s = plan["setup"]
@@ -32,8 +39,8 @@ def backfill(folder):
         calls.append(raw.attrs.get("calls"))
         calibration.append(raw.attrs.get("calibration"))
         model = s.get("model") or llm.MODEL
-        for person, file in raw.attrs["calls"].items():
-            if file in requests or "tries" in json.loads((ROOT / file).read_text()):
+        for person, file, step in call_entries(raw.attrs["calls"]):
+            if step != "predict" or file in requests or "tries" in json.loads((ROOT / file).read_text()):
                 continue
             persona = write_persona(rows.loc[person], groups.get(person, data["history"].iloc[:0]))
             prompt = llm.write_prompt(persona, list(data["categories"]), data["cutoff"], data["period_days"])
@@ -51,7 +58,7 @@ def backfill(folder):
     if any(calibration) and "calibration" not in result:
         note = "rebuilt on 2 Dec from the answer cache (no API calls); the rebuilt predictions equal predictions.parquet"
         (folder / "calibration.json").write_text(json.dumps({"per_repeat": calibration, "note": note}, indent=1))
-    print(folder.name, "ok:", sum(len(c or {}) for c in calls), "person-calls")
+    print(folder.name, "ok:", sum(len(call_entries(c)) for c in calls), "person-calls")
 
 
 if __name__ == "__main__":

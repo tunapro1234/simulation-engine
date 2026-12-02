@@ -14,7 +14,7 @@ import pandas as pd
 
 from browser import carry, git, used_files
 
-VERSION = "1"  # change when the download's shape changes: every download is then written again
+VERSION = "2"  # change when the download's shape changes: every download is then written again
 SITE = "https://talp.tunapro.xyz/"
 INPUTS = ["plan.json", "result.json", "ABSTRACT.md", "error.txt", "calls.json.gz", "requests.json.gz", "calibration.json"]
 datasets = {}  # (data, cutoff) -> the loaded data (people, history, categories, target...), once per build
@@ -57,6 +57,14 @@ def predictions(folder, setup):
     return {"columns": ["person", "category", "probability", "bought"], "rows": rows}
 
 
+def call_entries(calls):
+    """One repeat's attrs["calls"] as (person, file, step) rows. Two shapes: a list of {person, file, step} (step
+    'predict' or 'calibration fit'; runs from 2 Dec 11:20), or a person -> file dict (earlier runs and the backfill)."""
+    if isinstance(calls, dict):
+        return [(person, file, "predict") for person, file in calls.items()]
+    return [(c["person"], c["file"], c["step"]) for c in calls or []]
+
+
 def calls_file(root, folder, target):
     """Writes the API calls as gzipped JSON lines, one per cache file; returns the number of calls, or 0."""
     index = folder / "calls.json.gz"
@@ -65,10 +73,10 @@ def calls_file(root, folder, target):
     rebuilt = {}
     if (folder / "requests.json.gz").exists():
         rebuilt = json.loads(gzip.decompress((folder / "requests.json.gz").read_bytes()))
-    users = {}  # cache file -> the (repeat, person) it answered
+    users = {}  # cache file -> the (repeat, person, step) it answered
     for repeat, calls in enumerate(json.loads(gzip.decompress(index.read_bytes()))):
-        for person, file in (calls or {}).items():
-            users.setdefault(file, []).append({"repeat": repeat, "person": person})
+        for person, file, step in call_entries(calls):
+            users.setdefault(file, []).append({"repeat": repeat, "person": person, "step": step})
     with gzip.open(target, "wt") as out:
         for file, used_for in users.items():
             record = json.loads((root / file).read_text())

@@ -10,7 +10,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from download import dataset, key
+from download import call_entries, dataset, key
 from parts import bars, chart, escape, histogram, kpi, number, run_cost
 from run import sample
 
@@ -35,7 +35,9 @@ def answers_before(root, folder, test):
         return None
     rows = []
     for repeat, calls in enumerate(json.loads(gzip.decompress(index.read_bytes()))):
-        for person, file in calls.items():
+        for person, file, step in call_entries(calls):
+            if step != "predict":  # the calibration fit's answers are for open people at the fake cutoff
+                continue
             answer = json.loads((root / file).read_text())["answer"] or {}
             rows += [(repeat, person, category, p) for category, p in answer.items()]
     table = pd.DataFrame(rows, columns=["repeat", "person", "category", "probability"])
@@ -47,7 +49,7 @@ def first_request(root, folder):
     index = folder / "calls.json.gz"
     if not index.exists():
         return None
-    file = next(iter(json.loads(gzip.decompress(index.read_bytes()))[0].values()))
+    file = call_entries(json.loads(gzip.decompress(index.read_bytes()))[0])[0][1]
     record = json.loads((root / file).read_text())
     if record.get("tries"):
         request = record["tries"][0]["request"]
