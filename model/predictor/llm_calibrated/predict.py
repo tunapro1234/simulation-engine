@@ -9,6 +9,9 @@ data["calibrator"] (setup "calibrator"; default "platt-500", the method of 1021/
   percategory-own-rate-500  the same, fitted on the platt-500 draw of N_FIT open people (C1: fewer paid fit answers)
 The answers come from the API (model/predictor/llm) or, when data["model"] is a local base model, from
 model/predictor/local_yesno (P(yes) on the GPU, 0 USD), so a node can change only the model.
+data["llm_repeats"] (setup "llm_repeats", default 1): ask each prompt that many times (cache repeats 0..n-1) and use the mean
+answer, for the fit and the test, so one calibrator is fitted on the means (unlike setup "repeats", which reruns the whole
+predictor, calibrator included, and averages the calibrated tables).
 Input: data (people, history, categories, cutoff, period_days; target is never read), write_persona.
 Output: test people only (everyone if there is no split), columns person, category, probability; attrs cost,
 fallback_people, calls and fit_calls (person -> cache file of the test and fit answers) and calibration (the fitted numbers)."""
@@ -35,6 +38,18 @@ def reader(name):
 
 def write_prompt(persona, categories, cutoff, days) -> str:
     return reader(USED["model"]).write_prompt(persona, categories, cutoff, days)
+
+
+def mean_answers(ask, data, write_persona) -> pd.DataFrame:
+    """ask() once per llm_repeats (repeat 0..n-1) and the mean probability; costs and fallbacks summed, calls of repeat 0."""
+    if not data.get("llm_repeats"):
+        return ask(data, write_persona)  # the plain path (setup "repeats" sets data["repeat"])
+    tables = [ask({**data, "repeat": r}, write_persona) for r in range(data["llm_repeats"])]
+    out = tables[0].assign(probability=np.mean([t["probability"].to_numpy() for t in tables], axis=0))
+    out.attrs = dict(tables[0].attrs)
+    out.attrs["cost"] = {k: v if isinstance(v, str) else sum(t.attrs["cost"][k] for t in tables) for k, v in tables[0].attrs["cost"].items()}
+    out.attrs["fallback_people"] = sum(t.attrs["fallback_people"] for t in tables)
+    return out
 
 
 def calibrator(kind, train, data, fit_people, fake) -> tuple:
@@ -77,13 +92,13 @@ def predict(data, write_persona) -> pd.DataFrame:
     fit_people = fit_people.drop(columns="split", errors="ignore")
     fake_data = {**data, "people": fit_people, "history": data["history"][data["history"]["date"] < fake], "cutoff": fake}
 
-    asked = ask(fake_data, write_persona)  # answers as of the fake cutoff
+    asked = mean_answers(ask, fake_data, write_persona)  # answers as of the fake cutoff
     train = asked.set_index(["person", "category"])["probability"]
     apply, info = calibrator(kind, train, data, list(fit_people["person"]), fake)
     print(f"llm_calibrated {kind}: {', '.join(f'{k} = {v}' for k, v in info.items() if k != 'by_category')} "
           f"(fitted on {len(fit_people)} open people)")
 
-    test = ask(data, write_persona)
+    test = mean_answers(ask, data, write_persona)
     out = test.assign(probability=np.clip(apply(test), 0, 1))
     out.attrs["cost"] = {k: v if isinstance(v, str) else v + asked.attrs["cost"][k] for k, v in test.attrs["cost"].items()}
     out.attrs["fallback_people"] = test.attrs["fallback_people"] + asked.attrs["fallback_people"]
