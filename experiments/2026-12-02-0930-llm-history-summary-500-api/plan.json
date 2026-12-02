@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-0033-llm-history-summary-500",
+ "question": "Does asking Haiku through the Anthropic API give the same predictions as asking it through claude -p?",
+ "reasoning": "Same model, effort low, system prompt, prompt text and people; only the access path changes (the setup key access marks it; the parent's code at its commit used claude -p). The CLI may add its own context or settings, so the answers can shift a little. Run-to-run sd of Brier was about 0.001 on the CLI, so 0.005 is a loose margin.",
+ "hypothesis": {
+  "text": "Brier is at most 0.005 worse than the claude -p run on the same 500 test people (no-worse-than test; the verdict rule cannot test a two-sided margin).",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": -0.005
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-500",
+  "persona": "history_summary",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1
+ }
+}
