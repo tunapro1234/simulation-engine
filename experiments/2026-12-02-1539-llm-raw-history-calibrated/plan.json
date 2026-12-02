@@ -1,0 +1,23 @@
+{
+ "parent": "2026-12-02-1536-llm-history-counts-calibrated",
+ "question": "With the same calibration (per-category Platt mixed with the own past rate), does the raw dated history persona beat the per-category summary lines?",
+ "reasoning": "Uncalibrated, raw_history beat history_counts by 0.0030 [-0.0038, -0.0021] (1537 vs 1533), but its mean answer also fell from 0.113 to 0.103, so part of that gain may be level, which calibration removes on both sides. This node changes only the persona against 1536, so it asks whether the dates also order people better. Both sides have their own single LLM runs (test and open answers), so the noise between them is the 0.004 of two single runs (PLAN); I keep that bar rather than argue a smaller one. New cost: the open people's answers with raw_history at the fake cutoff, about 0.65 USD. I expect -0.001 to -0.002, so most likely the hypothesis fails; if it does, raw_history stops (two failed nodes).",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.004 against 1536 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.004
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "raw_history",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate"
+ }
+}
