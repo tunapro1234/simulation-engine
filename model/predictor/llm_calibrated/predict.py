@@ -45,7 +45,9 @@ def mean_answers(ask, data, write_persona) -> pd.DataFrame:
     if not data.get("llm_repeats"):
         return ask(data, write_persona)  # the plain path (setup "repeats" sets data["repeat"])
     tables = [ask({**data, "repeat": r}, write_persona) for r in range(data["llm_repeats"])]
-    out = tables[0].assign(probability=np.mean([t["probability"].to_numpy() for t in tables], axis=0))
+    keys = tables[0][["person", "category"]].to_numpy()
+    assert all((t[["person", "category"]].to_numpy() == keys).all() for t in tables), "llm_repeats: tables differ in row order"
+    out =tables[0].assign(probability=np.mean([t["probability"].to_numpy() for t in tables], axis=0))
     out.attrs = dict(tables[0].attrs)
     out.attrs["cost"] = {k: v if isinstance(v, str) else sum(t.attrs["cost"][k] for t in tables) for k, v in tables[0].attrs["cost"].items()}
     out.attrs["fallback_people"] = sum(t.attrs["fallback_people"] for t in tables)
