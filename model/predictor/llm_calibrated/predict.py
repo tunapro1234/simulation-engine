@@ -1,36 +1,79 @@
-"""LLM predictor with a calibration step: the llm predictor's answers are passed through sigmoid(a * logit(p) + b).
-a and b are fitted (logistic regression) on OPEN people at a fake cutoff one period earlier: the LLM is asked about
-N_FIT open people as of cutoff - period_days, with only the purchases before that date, and the fit compares its answers
-with what they really bought in the following period. The fit is model/predictor/calibration.py.
+"""LLM predictor with a calibration step fitted on OPEN people: the LLM is asked about open people as of a fake cutoff one
+period earlier (only the purchases before that date), and the calibrator learns how its answers map to what they really
+bought in the following period. Then the test answers (real cutoff) go through the same map. Steps: model/predictor/calibration.py.
+data["calibrator"] (setup "calibrator"; default "platt-500", the method of 1021/1030):
+  platt-500          sigmoid(a * logit(p) + b), fitted on N_FIT open people (fixed draw, seed 0)
+  platt-allopen      the same fit on all open people
+  platt-percategory  one (a, b) per category, pulled toward the pooled fit (pull chosen by 5-fold CV over open people)
+  isotonic           a monotone step function of p (pool adjacent violators), all open people
+  own-rate           (1 - alpha) * platt-allopen + alpha * the person's own past rate in the category; alpha (grid 0..1)
+                     minimises the open people's Brier
 Input: data (people, history, categories, cutoff, period_days; target is never read), write_persona.
 Output: test people only (everyone if there is no split), columns person, category, probability; attrs cost,
-fallback_people, calls and fit_calls (person -> cache file of the test and fit answers) and calibration {a, b, n_fit, fake_cutoff}."""
+fallback_people, calls and fit_calls (person -> cache file of the test and fit answers) and calibration (the fitted numbers)."""
 import numpy as np
 import pandas as pd
-from model.predictor.calibration import fit, logit
+from model.predictor import calibration as cal
 from model.predictor.lightgbm.predict import bought_in
 from model.predictor.llm.predict import predict as ask
 
-N_FIT = 500  # open people the fit is made on (fixed draw, seed 0)
+N_FIT = 500  # open people the platt-500 fit is made on
+CALIBRATORS = ["platt-500", "platt-allopen", "platt-percategory", "isotonic", "own-rate"]
+ALPHAS = np.round(np.arange(0, 1.0001, 0.05), 2)
+
+
+def calibrator(kind, train, data, fit_people, fake) -> tuple:
+    """Fits on the open answers `train` (index person, category) and returns (function of test answers -> probability, info)."""
+    categories, days = list(data["categories"]), data["period_days"]
+    y = bought_in(data["history"], fit_people, categories, fake, data["cutoff"])
+    p, yv = train.reindex(y.index).to_numpy(), y.to_numpy(float)
+    z, cat = cal.logit(p), y.index.get_level_values("category").to_numpy()
+    a, b = cal.fit(z, yv)
+    info = {"a": float(a), "b": float(b)}
+    if kind in ("platt-500", "platt-allopen"):
+        return (lambda t: cal.sigmoid(a * cal.logit(t["probability"].to_numpy()) + b)), info
+    if kind == "platt-percategory":
+        strength = cal.choose_strength(z, yv, cat, y.index.get_level_values("person").to_numpy())
+        pooled, fits = cal.fit_by_group(z, yv, cat, strength)
+        info.update(strength=strength, by_category={c: [float(v) for v in w] for c, w in fits.items()})
+        return (lambda t: cal.apply_by_group(cal.logit(t["probability"].to_numpy()), t["category"].to_numpy(), pooled, fits)), info
+    if kind == "isotonic":
+        knots, values = cal.isotonic(p, yv)
+        info.update(knots=len(knots))
+        return (lambda t: np.interp(t["probability"].to_numpy(), knots, values)), info
+    if kind == "own-rate":
+        rate = cal.own_rate(data["history"], fit_people, categories, fake, days).reindex(y.index).to_numpy()
+        platt = cal.sigmoid(a * z + b)
+        alpha = float(ALPHAS[np.argmin([(((1 - w) * platt + w * rate - yv) ** 2).mean() for w in ALPHAS])])
+        info.update(alpha=alpha)
+
+        def mix(t):
+            r = cal.own_rate(data["history"], list(t["person"].unique()), categories, data["cutoff"], days)
+            r = r.reindex(pd.MultiIndex.from_frame(t[["person", "category"]])).to_numpy()
+            return (1 - alpha) * cal.sigmoid(a * cal.logit(t["probability"].to_numpy()) + b) + alpha * r
+        return mix, info
+    raise ValueError(f"llm_calibrated: unknown calibrator {kind!r}, choose one of {CALIBRATORS}")
 
 
 def predict(data, write_persona) -> pd.DataFrame:
-    people, categories, cutoff = data["people"], list(data["categories"]), data["cutoff"]
+    kind = data.get("calibrator") or "platt-500"
+    people, cutoff = data["people"], data["cutoff"]
     fake = cutoff - pd.Timedelta(days=data["period_days"])
     open_people = people[people["split"] == "open"] if "split" in people else people
-    fit_people = open_people.sample(min(N_FIT, len(open_people)), random_state=0).drop(columns="split", errors="ignore")
+    fit_people = open_people.sample(min(N_FIT, len(open_people)), random_state=0) if kind == "platt-500" else open_people
+    fit_people = fit_people.drop(columns="split", errors="ignore")
     fake_data = {**data, "people": fit_people, "history": data["history"][data["history"]["date"] < fake], "cutoff": fake}
 
     asked = ask(fake_data, write_persona)  # answers as of the fake cutoff
     train = asked.set_index(["person", "category"])["probability"]
-    y = bought_in(data["history"], list(fit_people["person"]), categories, fake, cutoff)
-    a, b = fit(logit(train.reindex(y.index).to_numpy()), y.to_numpy(float))
-    print(f"llm_calibrated: a = {a:.3f}, b = {b:.3f} (fitted on {len(fit_people)} open people)")
+    apply, info = calibrator(kind, train, data, list(fit_people["person"]), fake)
+    print(f"llm_calibrated {kind}: {', '.join(f'{k} = {v}' for k, v in info.items() if k != 'by_category')} "
+          f"(fitted on {len(fit_people)} open people)")
 
     test = ask(data, write_persona)
-    out = test.assign(probability=1 / (1 + np.exp(-(a * logit(test["probability"].to_numpy()) + b))))
+    out = test.assign(probability=np.clip(apply(test), 0, 1))
     out.attrs["cost"] = {k: v + asked.attrs["cost"][k] if k != "model" else v for k, v in test.attrs["cost"].items()}
     out.attrs["fallback_people"] = test.attrs["fallback_people"] + asked.attrs["fallback_people"]
     out.attrs["calls"], out.attrs["fit_calls"] = test.attrs["calls"], asked.attrs["calls"]
-    out.attrs["calibration"] = {"a": float(a), "b": float(b), "n_fit": len(fit_people), "fake_cutoff": f"{fake:%Y-%m-%d}"}
+    out.attrs["calibration"] = {**info, "calibrator": kind, "n_fit": len(fit_people), "fake_cutoff": f"{fake:%Y-%m-%d}"}
     return out
