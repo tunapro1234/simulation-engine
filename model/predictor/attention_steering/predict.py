@@ -2,7 +2,7 @@
 (Qwen3-1.7B-Base), and in layers LAYERS every attention score towards a persona token gets +log(alpha), so the model
 "looks at" the persona more; alpha = 1 is exactly the plain prompt. The raw P(yes) = sigmoid(logit(" Yes") - logit(" No")) is
 then calibrated as in numbers_as_text_calibrated (slope and intercept fitted on open people at a fake cutoff).
-Input: data (people, history, categories, cutoff, period_days; target is never read), write_persona(person row, that person's history).
+Input: data (people, history, categories, cutoff, period_days; target is never read), write_persona(person row, that person's history, data).
 Output: grid for test people only (everyone if there is no split), columns person, category, probability;
 attrs["cost"] and attrs["calibration"] {a, b, n_fit, fake_cutoff, alpha}.
 ALPHA = 2 had the best ranking in an open-people trial (AUC 0.669 / 0.678 / 0.671 at 1 / 2 / 4, within noise); LAYERS is a guess."""
@@ -41,7 +41,7 @@ def prompt_ids(tok, data, write_persona, people, cutoff, alpha):
     questions = [tok.encode("\n\n" + question(c, cutoff, data["period_days"])) for c in data["categories"]]
     ids, marks = [], []
     for person in people:
-        p = tok.encode(write_persona(rows.loc[person], groups.get(person, history.iloc[:0])).strip() or "Nothing is known.")
+        p = tok.encode(write_persona(rows.loc[person], groups.get(person, history.iloc[:0]), data).strip() or "Nothing is known.")
         ids += [head + p + q for q in questions]
         marks += [[0.0] * len(head) + [math.log(alpha)] * len(p) + [0.0] * len(q) for q in questions]
     return ids, marks

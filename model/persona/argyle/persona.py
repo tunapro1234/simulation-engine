@@ -42,6 +42,6 @@ def sentences(person) -> list:
     return out
 
 
-def write(person, history) -> str:
+def write(person, history, data=None) -> str:
     s = sentences(person)
     return FRAME.format(" ".join(s)) if s else ""

@@ -20,5 +20,5 @@ def shopping(history) -> list:
             f"Most recently I ordered {', '.join(dict.fromkeys(recent))}."]
 
 
-def write(person, history) -> str:
+def write(person, history, data=None) -> str:
     return f"Question: {QUESTION}\n\nAnswer: {' '.join(sentences(person) + shopping(history))}\n\n{CLOSING}"

@@ -1,6 +1,6 @@
 """LLM predictor: asks Claude one question per person: "what is your probability of buying at least one item
 from each of these categories in the period_days days after the cutoff?".
-Prompt = the write_persona(person row, that person's history) text (may be empty) + the question; the answer is a
+Prompt = the write_persona(person row, that person's history, data) text (may be empty) + the question; the answer is a
 category -> probability JSON. Calls go to the Anthropic API (SDK, effort low); the key is read from the file named by
 the env var OMEGA_ANTHROPIC_KEY_FILE (default KEY_FILE) and never printed. Until 2 Dec 2026 the prompts went through `claude -p`.
 Input: data (reads people, history, categories, cutoff, period_days; never target), write_persona.
@@ -118,7 +118,7 @@ def predict(data, write_persona) -> pd.DataFrame:
         people = people[people["split"] == "test"]
     model = data.get("model") or MODEL
     groups = dict(tuple(history.groupby("person")))
-    persona = lambda s: write_persona(s, groups.get(s["person"], history.iloc[:0]))
+    persona = lambda s: write_persona(s, groups.get(s["person"], history.iloc[:0]), data)
     prompts = {s["person"]: write_prompt(persona(s), categories, data["cutoff"], data["period_days"]) for _, s in people.iterrows()}
     unique = list(dict.fromkeys(prompts.values()))  # the same prompt (e.g. empty persona) is asked only once
     repeat = data.get("repeat", 0)

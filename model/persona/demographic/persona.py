@@ -21,7 +21,7 @@ LABELS = {  # Open E-Commerce 1.0 survey.csv columns (short form of the question
 }
 
 
-def write(person, history) -> str:
+def write(person, history, data=None) -> str:
     lines = []
     for column, label in LABELS.items():
         value = person.get(column)

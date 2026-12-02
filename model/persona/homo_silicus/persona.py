@@ -12,7 +12,7 @@ PARTS = {  # column -> sentence part; an empty or "prefer not" answer drops the 
 }
 
 
-def write(person, history) -> str:
+def write(person, history, data=None) -> str:
     gender = str(person.get("Q-demos-gender", "")).lower()
     opening = f"You are a {gender} American Amazon customer" if gender in ("female", "male") else \
         "You are an American Amazon customer"
