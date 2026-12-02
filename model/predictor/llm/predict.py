@@ -1,25 +1,33 @@
-"""LLM predictor: asks Claude one question per person: "what is your probability of buying at least one item from each of these categories in the period_days days after the cutoff?".
-Prompt = the write_persona(person row, that person's history) text (may be empty) + the question; the answer is a category -> probability JSON. Calls go to the Anthropic API
-(SDK, effort low); the key is read from the file named by the env var OMEGA_ANTHROPIC_KEY_FILE (default KEY_FILE) and never printed. Until 2 Dec 2026 the same prompts went through `claude -p`.
+"""LLM predictor: asks Claude one question per person: "what is your probability of buying at least one item
+from each of these categories in the period_days days after the cutoff?".
+Prompt = the write_persona(person row, that person's history) text (may be empty) + the question; the answer is a
+category -> probability JSON. Calls go to the Anthropic API (SDK, effort low); the key is read from the file named by
+the env var OMEGA_ANTHROPIC_KEY_FILE (default KEY_FILE) and never printed. Until 2 Dec 2026 the prompts went through `claude -p`.
 Input: data (reads people, history, categories, cutoff, period_days; never target), write_persona. Output: columns person, category, probability.
 If people has a `split` column, only `test` people are asked: the LLM is not tuned, so asking open people would waste calls.
-Broken/missing answer: asked once more; if it still fails, all of that person's categories get the constant prediction's value and the count is printed.
-Cost: real tokens x list price, kept with each cached answer; attrs["cost"] sums them (cached answers included, so a re-run reports the true original cost)
-and counts how many came from the cache; attrs["fallback_people"] counts constant fallbacks. data["model"] and data["repeat"] enter the cache key."""
-import hashlib, json, os, pathlib
+Broken/missing answer: asked once more; if it still fails, all of that person's categories get the constant
+prediction's value and the count is printed.
+Cost: real tokens x list price, kept with each cached answer; attrs["cost"] sums them (cached answers included, so a
+re-run reports the true original cost) and counts how many came from the cache; attrs["fallback_people"] counts constant
+fallbacks. Every paid call is also appended to the omega-wide LEDGER. data["model"] and data["repeat"] enter the cache key."""
+import datetime, hashlib, json, os, pathlib, threading
 from concurrent.futures import ThreadPoolExecutor
 import anthropic
 import pandas as pd
 from model.predictor.constant.predict import predict as constant_predict
 
 MODEL = "claude-haiku-5-5"  # default; data["model"] (set by run.py from the plan) overrides it
-PRICE = {"claude-haiku-5-5": (0.10, 0.50)}  # USD per million input / output tokens (prompts under 100K tokens); cache read 0.1x, cache write 1.25x input
-KEY_FILE = "/root/.config/omega/anthropic_api_key"  # omega's own key, mode 600
+# USD per million input / output tokens (prompts under 100K tokens); cache read 0.1x, cache write 1.25x input
+PRICE = {"claude-haiku-5-5": (0.10, 0.50)}
+KEY_FILE = "/etc/omega/anthropic_api_key"  # omega's own key, readable by omega-model only
+LEDGER = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")  # one line per paid call, for the monthly total
 PARALLEL = 8  # API calls do not load this server (CONTRACT, LLM access)
 MAX_TOKENS = 8000  # thinking counts towards it; the JSON answer itself is ~300 tokens
-CACHE = pathlib.Path(__file__).parent / "cache-api"  # the same prompt is never asked twice; `cache/` keeps the old `claude -p` answers apart; must not enter the repo
+# the same prompt is never asked twice; `cache/` keeps the old `claude -p` answers apart; must not enter the repo
+CACHE = pathlib.Path(__file__).parent / "cache-api"
 SYSTEM = "You simulate a real US Amazon.com customer. Answer only with the JSON object requested, no other text."
-TRANSIENT = (anthropic.RateLimitError, anthropic.APIConnectionError, anthropic.InternalServerError)  # still failing after the SDK's own retries
+TRANSIENT = (anthropic.RateLimitError, anthropic.APIConnectionError, anthropic.InternalServerError)  # after the SDK's retries
+LOCK = threading.Lock()  # ledger lines from parallel calls must not interleave
 
 
 def write_prompt(persona, categories, cutoff, days) -> str:
@@ -50,7 +58,12 @@ def call(api, prompt, model, cost) -> str:
     cost["calls"] += 1
     cost["input_tokens"] += u.input_tokens + read + write
     cost["output_tokens"] += u.output_tokens
-    cost["usd"] += (u.input_tokens * usd_in + read * 0.1 * usd_in + write * 1.25 * usd_in + u.output_tokens * usd_out) / 1e6
+    usd = (u.input_tokens * usd_in + read * 0.1 * usd_in + write * 1.25 * usd_in + u.output_tokens * usd_out) / 1e6
+    cost["usd"] += usd
+    line = {"date": datetime.datetime.now().isoformat(timespec="seconds"), "model": model, "input_tokens": u.input_tokens + read + write,
+            "output_tokens": u.output_tokens, "usd": round(usd, 6), "who": "omega-model", "what": "llm predictor"}
+    with LOCK, LEDGER.open("a") as f:
+        f.write(json.dumps(line) + "\n")
     if r.stop_reason != "end_turn":  # refusal or max_tokens: no usable answer
         raise ValueError(r.stop_reason)
     return "".join(b.text for b in r.content if b.type == "text")
@@ -108,7 +121,8 @@ def predict(data, write_persona) -> pd.DataFrame:
         a = answers[prompt]
         broken += a is None
         rows += [(person, c, a[c] if a else fallback) for c in categories]
-    if broken > len(prompts) / 10:  # a mass failure such as a used-up quota: do not silently fall back to the constant, stop (thanks to the cache a rerun resumes where it stopped)
+    # a mass failure such as a used-up quota: do not silently fall back to the constant, stop (the cache lets a rerun resume)
+    if broken > len(prompts) / 10:
         raise RuntimeError(f"llm predictor: answer unreadable for {broken}/{len(prompts)} people")
     if broken:
         print(f"llm predictor: answer unreadable for {broken}/{len(prompts)} people, used the constant prediction ({fallback:.3f})")
