@@ -1,0 +1,23 @@
+{
+ "parent": "2026-12-02-1536-llm-history-counts-calibrated",
+ "question": "With the same calibration as 1536, do the person's survey demographics added to the counts persona lower Haiku's Brier?",
+ "reasoning": "B10 (omega-talp): demographics are the one input type not yet tried on the counts persona. One change against 1536: persona history_counts -> history_counts_demographics (the counts lines plus age, gender, race, Hispanic origin, education, income, state, household size and people on the account; health, substance use, orientation, life events and the self-reported order frequency are left out). Park et al. 2024 (arXiv 2411.10109) found demographics weak for individual prediction (60.4% against 72.8% with interviews), and our demographic-only persona scored 0.1506 (0942), worse than the constant; the counts already carry what a person buys, and calibration removes level shifts. New cost: test answers and open answers at the fake cutoff, about 1.45 USD. I expect about 0 (between -0.0003 and +0.0003): the hypothesis fails, which closes the question. Bar 0.001 per omega-main's rule for personal-persona nodes on test-all (run noise about 0.0002, verification.md sec 4).",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1536 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts_demographics",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate"
+ }
+}
