@@ -63,6 +63,6 @@ Format: what was tried, why it did not work, what a company would need to do thi
   0.671 and top-10% hit rate 35.0% / 35.7% / 35.0% at alpha 1 / 2 / 4; raw mean P(yes) 0.50-0.62 (true 0.12).
 
 ## LLM call records (2 Dec)
-- From 2 Dec ~11:00 every API try is kept in full in its `cache-api/<sha>.json` ("tries": request body + `to_dict()` response, or the error); a still-broken answer's tries go to `<sha>.broken.json`.
-- The ~12k earlier API answers and the `cache/` (`claude -p`) answers keep only the parsed answer and cost; their raw text is gone and is not re-bought. Their request rebuilds for free: `write_prompt(persona, categories, cutoff, days)` + `SYSTEM` + model + effort low, and the cache file name is `sha256(model + SYSTEM + prompt + "#repeat<r>")`.
+- From 2 Dec ~11:00 every API try is kept in full in its `/mnt/depo1/omega/sim/llm-cache/api/<sha>.json` (on the SSD in `model/predictor/llm/cache-api/` until 2 Dec 11:00) ("tries": request body + `to_dict()` response, or the error); a still-broken answer's tries go to `<sha>.broken.json`.
+- The ~12k earlier API answers and the `claude -p` answers (`/mnt/depo1/omega/sim/llm-cache/cli/`) keep only the parsed answer and cost; their raw text is gone and is not re-bought. Their request rebuilds for free: `write_prompt(persona, categories, cutoff, days)` + `SYSTEM` + model + effort low, and the cache file name is `sha256(model + SYSTEM + prompt + "#repeat<r>")`.
 - Calibration a, b of past runs: 1021/1030/1031 recovered exactly by replaying llm_calibrated from the cache (no API); 0830 and 0905 from their run logs (3 decimals).

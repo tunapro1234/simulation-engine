@@ -10,7 +10,7 @@ Broken/missing answer: asked once more; if it still fails, all of that person's 
 prediction's value and the count is printed.
 Cost: real tokens x list price, kept with each cached answer; attrs["cost"] sums them (cached answers included, so a
 re-run reports the true original cost) and counts how many came from the cache; attrs["fallback_people"] counts constant
-fallbacks; attrs["calls"] maps each person to the cache file (full request and response) that answered.
+fallbacks; attrs["calls"] maps each person to the absolute path of the cache file (full request and response) that answered.
 Every paid call is also appended to the omega-wide LEDGER. data["model"] and data["repeat"] enter the cache key."""
 import datetime, hashlib, json, os, pathlib, threading
 from concurrent.futures import ThreadPoolExecutor
@@ -26,8 +26,8 @@ KEY_FILE = "/etc/omega/anthropic_api_key"  # omega's own key, readable by omega-
 LEDGER = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")  # one line per paid call, for the monthly total
 PARALLEL = 8  # API calls do not load this server (CONTRACT, LLM access)
 MAX_TOKENS = 8000  # thinking counts towards it; the JSON answer itself is ~300 tokens
-# the same prompt is never asked twice; `cache/` keeps the old `claude -p` answers apart; must not enter the repo
-CACHE = pathlib.Path(__file__).parent / "cache-api"
+# the same prompt is never asked twice; experiment details live on the HDD; ../cli holds the old `claude -p` answers
+CACHE = pathlib.Path("/mnt/depo1/omega/sim/llm-cache/api")
 SYSTEM = "You simulate a real US Amazon.com customer. Answer only with the JSON object requested, no other text."
 TRANSIENT = (anthropic.RateLimitError, anthropic.APIConnectionError, anthropic.InternalServerError)  # after the SDK's retries
 LOCK = threading.Lock()  # ledger lines from parallel calls must not interleave
@@ -144,6 +144,5 @@ def predict(data, write_persona) -> pd.DataFrame:
     predictions = pd.DataFrame(rows, columns=["person", "category", "probability"])
     predictions.attrs["cost"] = cost
     predictions.attrs["fallback_people"] = broken
-    root = pathlib.Path(__file__).resolve().parents[3]  # which cache file answered each person in this repeat
-    predictions.attrs["calls"] = {p: str(results[prompt][3].resolve().relative_to(root)) for p, prompt in prompts.items()}
+    predictions.attrs["calls"] = {p: str(results[prompt][3]) for p, prompt in prompts.items()}  # absolute paths
     return predictions
