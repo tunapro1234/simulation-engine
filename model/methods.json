@@ -108,6 +108,35 @@
   "code": "model/persona/history_lastyear"
  },
  {
+  "name": "history_summary_baserate",
+  "kind": "persona",
+  "idea": "history_summary plus each asked category's share of buyers in the 84 days before the cutoff (from the history), as an anchor for the level.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "fixes the level in the prompt, no calibration step"
+  ],
+  "disadvantages": [
+   "the same lines for everyone: cannot help the ordering"
+  ],
+  "code": "model/persona/history_summary_baserate"
+ },
+ {
+  "name": "neighbours",
+  "kind": "persona",
+  "idea": "history_summary plus 5 open people with a similar category mix and which asked categories they bought in the next 84 days (all from the history before the cutoff).",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "gives the model examples of what people like this do next"
+  ],
+  "disadvantages": [
+   "the model may just copy the neighbours",
+   "close to what a kNN model does without an LLM"
+  ],
+  "code": "model/persona/neighbours"
+ },
+ {
   "name": "argyle",
   "kind": "persona",
   "idea": "Turn survey answers into first-person sentences ('Racially, I am ...') inside a role frame.",
