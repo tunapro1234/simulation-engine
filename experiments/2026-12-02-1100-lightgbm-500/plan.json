@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-02-0030-lightgbm",
+ "question": "What does LightGBM score on the 500 test people used for the Haiku and Sonnet comparisons?",
+ "reasoning": "The 500-people LLM nodes need a recorded LightGBM number on the same people. LightGBM is trained on open people only and is deterministic, so on the shared people its predictions equal the parent's and the paired difference should be exactly 0; the node records the 500-people Brier.",
+ "hypothesis": {
+  "text": "Brier on the shared people is no worse than the parent's by more than 0.001 (it should be identical).",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": -0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-500",
+  "persona": "empty",
+  "predictor": "lightgbm",
+  "model": null,
+  "repeats": 1
+ }
+}
