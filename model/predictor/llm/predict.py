@@ -1,22 +1,24 @@
 """LLM predictor: asks Claude one question per person: "what is your probability of buying at least one item from each of these categories in the period_days days after the cutoff?".
-Prompt = the write_persona(person row, that person's history) text (may be empty) + the question; the answer is a category -> probability JSON. Calls go through the `claude -p` CLI (subscription, no API key).
+Prompt = the write_persona(person row, that person's history) text (may be empty) + the question; the answer is a category -> probability JSON. Calls go to the Anthropic API
+(SDK, effort low); the key is read from the file named by the env var ANTHROPIC_API_KEY_FILE and never printed. Until 2 Dec 2026 the same prompts went through `claude -p`.
 Input: data (reads people, history, categories, cutoff, period_days; never target), write_persona. Output: columns person, category, probability.
 If people has a `split` column, only `test` people are asked: the LLM is not tuned, so asking open people would waste calls.
 Broken/missing answer: asked once more; if it still fails, all of that person's categories get the constant prediction's value and the count is printed.
-Cost: each cached answer keeps the CLI's own usage and USD from when it was asked; predictions.attrs["cost"] sums them (cached answers included,
-so a re-run reports the true original cost) and counts how many came from the cache; attrs["fallback_people"] counts constant fallbacks.
-data["model"] (default MODEL) and data["repeat"] (default 0) choose the model and enter the cache key."""
-import hashlib, json, pathlib, subprocess, tempfile
+Cost: real tokens x list price, kept with each cached answer; attrs["cost"] sums them (cached answers included, so a re-run reports the true original cost)
+and counts how many came from the cache; attrs["fallback_people"] counts constant fallbacks. data["model"] and data["repeat"] enter the cache key."""
+import hashlib, json, os, pathlib
 from concurrent.futures import ThreadPoolExecutor
+import anthropic
 import pandas as pd
 from model.predictor.constant.predict import predict as constant_predict
 
 MODEL = "claude-haiku-5-5"  # default; data["model"] (set by run.py from the plan) overrides it
-PARALLEL = 1  # server-main, 2 Dec: one claude -p at a time on this 4-core server
-CACHE = pathlib.Path(__file__).parent / "cache"  # the same prompt is never asked twice; must not enter the repo
+PRICE = {"claude-haiku-5-5": (0.10, 0.50)}  # USD per million input / output tokens (prompts under 100K tokens); cache read 0.1x, cache write 1.25x input
+PARALLEL = 8  # API calls do not load this server (CONTRACT, LLM access)
+MAX_TOKENS = 8000  # thinking counts towards it; the JSON answer itself is ~300 tokens
+CACHE = pathlib.Path(__file__).parent / "cache-api"  # the same prompt is never asked twice; `cache/` keeps the old `claude -p` answers apart; must not enter the repo
 SYSTEM = "You simulate a real US Amazon.com customer. Answer only with the JSON object requested, no other text."
-FLAGS = ["--effort", "low", "--output-format", "json", "--tools", "", "--no-session-persistence", "--strict-mcp-config",
-         "--setting-sources", "", "--settings", '{"language":"English"}', "--system-prompt", SYSTEM]
+TRANSIENT = (anthropic.RateLimitError, anthropic.APIConnectionError, anthropic.InternalServerError)  # still failing after the SDK's own retries
 
 
 def write_prompt(persona, categories, cutoff, days) -> str:
@@ -29,19 +31,25 @@ def write_prompt(persona, categories, cutoff, days) -> str:
             'Reply with one JSON object mapping each category name exactly as written to a number, e.g. {"name": 0.3}.')
 
 
-def call(prompt, model, cost) -> str:
-    """One `claude -p` call in an empty folder (so the project's CLAUDE.md is not loaded); adds the CLI's usage to `cost`."""
-    with tempfile.TemporaryDirectory() as empty_dir:
-        r = subprocess.run(["claude", "-p", "--model", model] + FLAGS, input=prompt, capture_output=True, text=True, cwd=empty_dir, timeout=300)
-    envelope = json.loads(r.stdout)
-    u = envelope.get("usage", {})
+def client():
+    """The API client; the key comes from the file named by ANTHROPIC_API_KEY_FILE (outside the repo)."""
+    key = pathlib.Path(os.environ["ANTHROPIC_API_KEY_FILE"]).read_text().strip()
+    return anthropic.Anthropic(api_key=key, max_retries=5, timeout=120.0)
+
+
+def call(api, prompt, model, cost) -> str:
+    """One API call; adds its tokens and list-price USD to `cost`, returns the text of the answer."""
+    r = api.messages.create(model=model, max_tokens=MAX_TOKENS, system=SYSTEM, output_config={"effort": "low"},
+                            messages=[{"role": "user", "content": prompt}])
+    u, (usd_in, usd_out) = r.usage, PRICE[model]
+    read, write = u.cache_read_input_tokens or 0, u.cache_creation_input_tokens or 0
     cost["calls"] += 1
-    cost["input_tokens"] += u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0) + u.get("cache_read_input_tokens", 0)
-    cost["output_tokens"] += u.get("output_tokens", 0)
-    cost["usd"] += envelope.get("total_cost_usd") or 0
-    if envelope.get("is_error"):
-        raise ValueError(envelope.get("result"))
-    return envelope["result"]
+    cost["input_tokens"] += u.input_tokens + read + write
+    cost["output_tokens"] += u.output_tokens
+    cost["usd"] += (u.input_tokens * usd_in + read * 0.1 * usd_in + write * 1.25 * usd_in + u.output_tokens * usd_out) / 1e6
+    if r.stop_reason != "end_turn":  # refusal or max_tokens: no usable answer
+        raise ValueError(r.stop_reason)
+    return "".join(b.text for b in r.content if b.type == "text")
 
 
 def parse(text, categories) -> dict:
@@ -50,17 +58,21 @@ def parse(text, categories) -> dict:
     return {c: min(1.0, max(0.0, float(d[c]))) for c in categories}
 
 
-def probabilities(prompt, categories, model, repeat):
+def cache_file(prompt, model, repeat):
+    return CACHE / (hashlib.sha256(f"{model}{SYSTEM}{prompt}#repeat{repeat}".encode()).hexdigest() + ".json")
+
+
+def probabilities(api, prompt, categories, model, repeat):
     """Disk cache first; otherwise at most two tries. Returns (answer or None, cost of asking it, came from cache)."""
-    file = CACHE / (hashlib.sha256(f"{model}{SYSTEM}{prompt}#repeat{repeat}".encode()).hexdigest() + ".json")
+    file = cache_file(prompt, model, repeat)
     if file.exists():
         saved = json.loads(file.read_text())
         return saved["answer"], saved["cost"], True
     cost = {"calls": 0, "input_tokens": 0, "output_tokens": 0, "usd": 0.0}
     for _ in range(2):
         try:
-            answer = parse(call(prompt, model, cost), categories)
-        except (ValueError, KeyError, TypeError, subprocess.SubprocessError):
+            answer = parse(call(api, prompt, model, cost), categories)
+        except (ValueError, KeyError, TypeError) + TRANSIENT:
             continue
         CACHE.mkdir(exist_ok=True)
         file.write_text(json.dumps({"answer": answer, "cost": cost}))
@@ -77,8 +89,10 @@ def predict(data, write_persona) -> pd.DataFrame:
     prompts = {s["person"]: write_prompt(write_persona(s, groups.get(s["person"], history.iloc[:0])), categories, data["cutoff"], data["period_days"])
                for _, s in people.iterrows()}
     unique = list(dict.fromkeys(prompts.values()))  # the same prompt (e.g. empty persona) is asked only once
+    repeat = data.get("repeat", 0)
+    api = client() if any(not cache_file(i, model, repeat).exists() for i in unique) else None  # a fully cached re-run needs no key
     with ThreadPoolExecutor(PARALLEL) as pool:
-        results = dict(zip(unique, pool.map(lambda i: probabilities(i, categories, model, data.get("repeat", 0)), unique)))
+        results = dict(zip(unique, pool.map(lambda i: probabilities(api, i, categories, model, repeat), unique)))
     answers = {prompt: r[0] for prompt, r in results.items()}
     cost = {"model": model, "cached_calls": sum(r[2] for r in results.values())}
     for key in ["calls", "input_tokens", "output_tokens", "usd"]:
