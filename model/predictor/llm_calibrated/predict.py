@@ -6,6 +6,7 @@ data["calibrator"] (setup "calibrator"; default "platt-500", the method of 1021/
   platt-percategory  one (a, b) per category, pulled toward the pooled fit (pull chosen by 5-fold CV over all open people)
   percategory-own-rate  (1 - alpha) * platt-percategory + alpha * the person's own past rate in the category; alpha
                      (grid 0..1) minimises the open people's Brier
+  percategory-own-rate-500  the same, fitted on the platt-500 draw of N_FIT open people (C1: fewer paid fit answers)
 The answers come from the API (model/predictor/llm) or, when data["model"] is a local base model, from
 model/predictor/local_yesno (P(yes) on the GPU, 0 USD), so a node can change only the model.
 Input: data (people, history, categories, cutoff, period_days; target is never read), write_persona.
@@ -17,7 +18,7 @@ from model.predictor import calibration as cal
 from model.predictor.lightgbm.predict import bought_in
 
 N_FIT = 500  # open people the platt-500 fit is made on
-CALIBRATORS = ["platt-500", "platt-percategory", "percategory-own-rate"]  # platt-allopen (1530) and isotonic removed after group A; git keeps them
+CALIBRATORS = ["platt-500", "platt-percategory", "percategory-own-rate", "percategory-own-rate-500"]  # platt-allopen (1530) and isotonic removed after group A; git keeps them
 ALPHAS = np.round(np.arange(0, 1.0001, 0.05), 2)
 USED = {"model": None}  # the model of the last predict call, for write_prompt
 LOCAL = {"Qwen/Qwen3-1.7B-Base"}  # local base models, read by model/predictor/local_yesno on the GPU
@@ -46,7 +47,7 @@ def calibrator(kind, train, data, fit_people, fake) -> tuple:
     info = {"a": float(a), "b": float(b)}
     if kind == "platt-500":
         return (lambda t: cal.sigmoid(a * cal.logit(t["probability"].to_numpy()) + b)), info
-    if kind in ("platt-percategory", "percategory-own-rate"):
+    if kind in ("platt-percategory", "percategory-own-rate", "percategory-own-rate-500"):
         strength = cal.choose_strength(z, yv, cat, y.index.get_level_values("person").to_numpy())
         pooled, fits = cal.fit_by_group(z, yv, cat, strength)
         info.update(strength=strength, by_category={c: [float(v) for v in w] for c, w in fits.items()})
@@ -72,7 +73,7 @@ def predict(data, write_persona) -> pd.DataFrame:
     people, cutoff = data["people"], data["cutoff"]
     fake = cutoff - pd.Timedelta(days=data["period_days"])
     open_people = people[people["split"] == "open"] if "split" in people else people
-    fit_people = open_people.sample(min(N_FIT, len(open_people)), random_state=0) if kind == "platt-500" else open_people
+    fit_people = open_people.sample(min(N_FIT, len(open_people)), random_state=0) if kind.endswith("-500") else open_people
     fit_people = fit_people.drop(columns="split", errors="ignore")
     fake_data = {**data, "people": fit_people, "history": data["history"][data["history"]["date"] < fake], "cutoff": fake}
 

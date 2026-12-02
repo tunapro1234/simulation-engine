@@ -11,7 +11,9 @@ prediction's value and the count is printed.
 Cost: real tokens x list price, kept with each cached answer; attrs["cost"] sums them (cached answers included, so a
 re-run reports the true original cost) and counts how many came from the cache; attrs["fallback_people"] counts constant
 fallbacks; attrs["calls"] maps each person to the absolute path of the cache file (full request and response) that answered.
-Every paid call is also appended to the omega-wide LEDGER. data["model"] and data["repeat"] enter the cache key."""
+Every paid call is also appended to the omega-wide LEDGER. data["model"] and data["repeat"] enter the cache key.
+data["batch"] (setup "batch", default off): the uncached prompts go first through the Message Batches API at half the list
+price (model/predictor/llm/batch.py); data["usd_limit"] (setup "usd_limit") stops it before it would pass that many USD."""
 import datetime, hashlib, json, os, pathlib, threading
 from concurrent.futures import ThreadPoolExecutor
 import anthropic
@@ -52,31 +54,45 @@ def client():
     return anthropic.Anthropic(api_key=key, max_retries=5, timeout=120.0)
 
 
+def request_of(prompt, model) -> dict:
+    return {"model": model, "max_tokens": MAX_TOKENS, "system": SYSTEM, "output_config": {"effort": "low"},
+            "messages": [{"role": "user", "content": prompt}]}
+
+
+def charge(r, model, cost, rate=1.0, what="llm predictor") -> float:
+    """Adds a response's tokens and USD (list price x rate) to `cost` and appends a LEDGER line; returns the USD."""
+    u, (usd_in, usd_out, usd_read) = r.usage, PRICE[model]
+    read, write = u.cache_read_input_tokens or 0, u.cache_creation_input_tokens or 0
+    cost["calls"] += 1
+    cost["input_tokens"] += u.input_tokens + read + write
+    cost["output_tokens"] += u.output_tokens
+    usd = rate * (u.input_tokens * usd_in + read * usd_read + write * 1.25 * usd_in + u.output_tokens * usd_out) / 1e6
+    cost["usd"] += usd
+    line = {"date": datetime.datetime.now().isoformat(timespec="seconds"), "model": model, "input_tokens": u.input_tokens + read + write,
+            "output_tokens": u.output_tokens, "usd": round(usd, 6), "who": "omega-model", "what": what}
+    with LOCK, LEDGER.open("a") as f:
+        f.write(json.dumps(line) + "\n")
+    return usd
+
+
+def text_of(r) -> str:
+    if r.stop_reason != "end_turn":  # refusal or max_tokens: no usable answer
+        raise ValueError(r.stop_reason)
+    return "".join(b.text for b in r.content if b.type == "text")
+
+
 def call(api, prompt, model, cost, tries) -> str:
     """One API call; adds its tokens and list-price USD to `cost`, appends the full request and response (or the error)
     to `tries` (never headers or the key), returns the text of the answer."""
-    request = {"model": model, "max_tokens": MAX_TOKENS, "system": SYSTEM, "output_config": {"effort": "low"},
-               "messages": [{"role": "user", "content": prompt}]}
+    request = request_of(prompt, model)
     try:
         r = api.messages.create(**request)
     except TRANSIENT as e:
         tries.append({"request": request, "error": repr(e)})
         raise
     tries.append({"request": request, "response": r.to_dict(mode="json")})
-    u, (usd_in, usd_out, usd_read) = r.usage, PRICE[model]
-    read, write = u.cache_read_input_tokens or 0, u.cache_creation_input_tokens or 0
-    cost["calls"] += 1
-    cost["input_tokens"] += u.input_tokens + read + write
-    cost["output_tokens"] += u.output_tokens
-    usd = (u.input_tokens * usd_in + read * usd_read + write * 1.25 * usd_in + u.output_tokens * usd_out) / 1e6
-    cost["usd"] += usd
-    line = {"date": datetime.datetime.now().isoformat(timespec="seconds"), "model": model, "input_tokens": u.input_tokens + read + write,
-            "output_tokens": u.output_tokens, "usd": round(usd, 6), "who": "omega-model", "what": "llm predictor"}
-    with LOCK, LEDGER.open("a") as f:
-        f.write(json.dumps(line) + "\n")
-    if r.stop_reason != "end_turn":  # refusal or max_tokens: no usable answer
-        raise ValueError(r.stop_reason)
-    return "".join(b.text for b in r.content if b.type == "text")
+    charge(r, model, cost)
+    return text_of(r)
 
 
 def parse(text, categories) -> dict:
@@ -123,6 +139,9 @@ def predict(data, write_persona) -> pd.DataFrame:
     unique = list(dict.fromkeys(prompts.values()))  # the same prompt (e.g. empty persona) is asked only once
     repeat = data.get("repeat", 0)
     api = client() if any(not cache_file(i, model, repeat).exists() for i in unique) else None  # a fully cached re-run needs no key
+    if api and data.get("batch"):
+        from model.predictor.llm.batch import ask  # what fails there is asked below the normal way
+        ask(api, unique, categories, model, repeat, data.get("usd_limit"))
     with ThreadPoolExecutor(PARALLEL) as pool:
         results = dict(zip(unique, pool.map(lambda i: probabilities(api, i, categories, model, repeat), unique)))
     answers = {prompt: r[0] for prompt, r in results.items()}
