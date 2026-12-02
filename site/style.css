@@ -93,6 +93,24 @@ main { padding: 52px var(--gutter) 120px; }
 .graph text.label { font-size: 12px; fill: var(--accent); }
 .graph .edge { fill: none; stroke: var(--border-strong); stroke-width: 1.5; } .graph .edge.back { stroke-dasharray: 4 4; }
 .graph .tip { fill: var(--border-strong); }
+.trees { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 6px; }
+.trees a { text-decoration: none; color: var(--muted); padding-bottom: 4px; border-bottom: 2px solid transparent; }
+.trees a.on { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+.graph .node.other rect { fill: #f2f2ef; } .graph .node.other text { fill: var(--muted); }
+.empty { color: var(--muted); padding: 32px 0; }
+/* tree.js turns the tree into a canvas (pan, zoom); without it the static tree above stays. */
+.canvas.live { position: relative; height: 70vh; min-height: 360px; overflow: hidden; touch-action: none;
+  cursor: grab; user-select: none; -webkit-user-select: none; border: 1px solid var(--border); border-radius: 10px;
+  background: #fff radial-gradient(circle, #d8d8d2 1px, transparent 1.3px); }
+.canvas.live.dragging { cursor: grabbing; }
+.canvas.live .graph { overflow: visible; height: 100%; }
+.canvas.live svg { width: 100%; height: 100%; }
+.zoom { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+.zoom button { width: 38px; height: 38px; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff;
+  color: var(--text); font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.zoom button:last-child { font-size: 13px; }
+.zoom button:hover { border-color: var(--accent); color: var(--accent); }
+.hint { display: none; } .canvas-on .hint { display: block; } .canvas-on .swipe { display: none; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 .legend > span { display: inline-flex; align-items: center; gap: 7px; }
 .dash { display: inline-block; width: 22px; border-top: 2px dashed var(--muted); }

@@ -132,14 +132,15 @@ def tree(experiments, main_number):
             body += f'<text x="{x + 2}" y="{y - 8}" class="label">{escape(edge_label(d["changed"]))}</text>'
     for d in experiments:
         x, y = xy[d["name"]]
-        if not d["result"]:
+        if d.get("other_tree") or not d["result"]:  # other_tree: a parent from another tree, grey
             state = None
         elif d["plan"]["parent"] is None:
             state = "root"
         else:
             state = d["verdict"]
         lines = [d["name"][16:][:30], main_number(d)]
-        body += box(x, y, BOX_W, BOX_H, COLOUR[state], lines, href=f'{d["name"]}.html', dashed=not d["result"],
+        css = COLOUR[state] + (" other" if d.get("other_tree") else "")
+        body += box(x, y, BOX_W, BOX_H, css, lines, href=f'{d["name"]}.html', dashed=not d["result"],
                     tip=tooltip(d), tail=change_vs_parent(d))
     deepest = max((depth for depth, _ in position.values()), default=0)
     width = 32 + deepest * COLUMN + BOX_W

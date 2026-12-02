@@ -32,6 +32,13 @@ LIVE = ROOT / "site" / "cikti"  # default: the web server root (fixed path)
 if len(sys.argv) > 2:
     LIVE = pathlib.Path(sys.argv[2])
 OUT = LIVE.with_name(LIVE.name + "-new")  # the build goes here first
+TREES = {  # CONTRACT, Trees: tree -> (its Home page, name, its question and how it is scored)
+    "persona": ("index.html", "Persona injection", "How to put a person into a model. Scored per person on what they "
+                "really bought (Brier, top-10%); LightGBM is the bar to beat."),
+    "world": ("tree-world.html", "World model", "What happens around the people's decisions: budget, prices, stock, "
+              "couriers, returns, events. Scored on totals the data really has: weekly orders, category shares, real "
+              "price changes, events such as Prime Day."),
+}
 
 
 def read_json(path):
@@ -146,8 +153,28 @@ def latest_rows(experiments):
     return rows
 
 
-def home(experiments):
-    """Home page: the experiment tree, the latest experiments, and cards to Methods, Data and World."""
+def tree_of(d, by_name):
+    """The plan's "tree", else its parent's (CONTRACT, Trees); None for a root, which is in every tree."""
+    if not d["plan"]["parent"]:
+        return None
+    while d:
+        if d["plan"].get("tree"):
+            return d["plan"]["tree"]
+        d = by_name.get(d["plan"]["parent"])
+    return "persona"  # every experiment before the rule (2 Dec)
+
+
+def tree_members(experiments, tree):
+    """The experiments of one tree, plus parents from another tree marked other_tree (drawn grey)."""
+    by_name = {d["name"]: d for d in experiments}
+    inside = [d for d in experiments if tree_of(d, by_name) in (tree, None)]
+    names = {d["name"] for d in inside}
+    others = {d["plan"]["parent"] for d in inside} - names - {None}
+    return inside + [{**by_name[name], "other_tree": True} for name in sorted(others) if name in by_name]
+
+
+def home(experiments, tree):
+    """Home page of one tree: the tree switch and the tree, the latest experiments, cards to Methods, Data, World."""
     methods = json.loads((ROOT / "model/methods.json").read_text())
     datasets = json.loads((ROOT / "data/datasets.json").read_text())
     world_nodes = json.loads((ROOT / "model/world/graph.json").read_text())["nodes"]
@@ -155,8 +182,22 @@ def home(experiments):
     personas = sum(x["kind"] == "persona" for x in methods)
     predictors = sum(x["kind"] == "predictor" for x in methods)
     on_disk = sum(x.get("on_disk") is True for x in datasets)
-    tree_legend = legend([("accent", "root"), ("good", "held"), ("bad", "failed"), ("warn", "inconclusive"),
-                          ("", "not run yet")])
+    members = tree_members(experiments, tree)
+    entries = [("accent", "root"), ("good", "held"), ("bad", "failed"), ("warn", "inconclusive"), ("", "not run yet")]
+    if any(d.get("other_tree") for d in members):
+        entries.append(("", "from another tree (grey box)"))
+    tree_legend = legend(entries)
+    switch = "".join(f'<a href="{page}"{" class=on" * (key == tree)}>{name}</a>'
+                     for key, (page, name, _) in TREES.items())
+    if any(d["plan"]["parent"] for d in members):
+        picture = (f'<div class="canvas">{graphs.tree(members, main_number)}</div>'  # tree.js: pan and zoom
+                   f'<p class="note legend">{tree_legend}</p>'
+                   '<p class="note swipe">Swipe the tree sideways to see all of it.</p>'
+                   '<p class="note hint">Drag to move, wheel or pinch to zoom, fit to see it all.</p>'
+                   '<script src="tree.js"></script>')
+    else:
+        picture = ('<p class="empty">No experiments in this tree yet. The parts of the world model are on the '
+                   '<a href="world.html">World page</a>.</p>')
     head = (
         '<section class="head"><h1>Experiment tree</h1>'
         '<p class="sub">Each box is an experiment. The blue line above a box is what it changed against its parent; '
@@ -164,9 +205,8 @@ def home(experiments):
         "</p></section>"
     )
     hero = (
-        f'<section class="panel hero">{graphs.tree(experiments, main_number)}'
-        f'<p class="note legend">{tree_legend}</p>'
-        '<p class="note swipe">Swipe the tree sideways to see all of it.</p></section>'
+        f'<section class="panel hero"><nav class="trees">{switch}</nav><p class="note">{TREES[tree][2]}</p>'
+        f"{picture}</section>"
         + read_text(ROOT / "ask/box.html")  # the ask box (ask/, omega-talp), pasted as it is
         + compute_strip(experiments)
     )
@@ -282,7 +322,7 @@ def main():
         shutil.rmtree(OUT)  # left over from a build that failed
     OUT.mkdir()
     download.build(ROOT, OUT, LIVE, experiments)
-    for f in ["style.css", "search.js", "code.js"]:
+    for f in ["style.css", "search.js", "code.js", "tree.js"]:
         shutil.copy(ROOT / "site" / f, OUT)
     shutil.copytree(ROOT / "site/fonts", OUT / "fonts")
     (OUT / "code.css").write_text(browser.style())
@@ -302,7 +342,8 @@ def main():
             page = pages.header(d) + tabs(d, suffix) + body
             write(f'{d["name"]}{suffix}.html', d["name"][16:], "experiments.html", page, side)
 
-    write("index.html", "Experiment tree", "index.html", home(experiments))
+    for tree, (page, name, _) in TREES.items():
+        write(page, f"Experiment tree: {name}", "index.html", home(experiments, tree))
     if experiments:  # the Experiments menu opens the newest experiment
         shutil.copy(OUT / f'{experiments[0]["name"]}.html', OUT / "experiments.html")
     write("methods.html", "Methods", "methods.html", methods_page(experiments))
