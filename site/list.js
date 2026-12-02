@@ -29,7 +29,7 @@
 
   function value(row, i) {  // a number when the cell holds one, else its text; empty cells sort last
     var cell = row.cells[i], v = cell.dataset.v !== undefined ? cell.dataset.v : cell.textContent.trim();
-    var n = parseFloat(v);
+    var n = Number(v);  // not parseFloat: the date "2026-12-02-1530" would read as 2026
     return v === "" ? null : (isNaN(n) || cell.dataset.v === undefined ? v.toLowerCase() : n);
   }
   var sorted = { column: 0, up: false };  // the build writes newest first: date, descending
