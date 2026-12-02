@@ -60,10 +60,17 @@ def header(d):
     if plan.get("hypothesis"):
         state = d["verdict"] if d["result"] else "not run yet"
         hypothesis = f'<p class="hyp">{badge(state)} {escape(plan["hypothesis"]["text"])}</p>'
+    links = d.get("download") or {}
+    download = ""
+    if links:
+        download = f'<p class="download"><a class="button" href="{links["json"]}" download>Download (JSON)</a>'
+        if links["calls"]:
+            download += f'<a href="{links["calls"]}" download>API calls (JSON lines, gzip)</a>'
+        download += '<a href="experiments.json">All experiments</a></p>'
     return (
         f'<section class="head"><h1>{escape(d["name"][16:])}</h1>'
         f'<p class="sub">{escape(plan.get("question", ""))}</p>'
-        f'<p class="lede">Parent: {parent}</p>{changed_list}{hypothesis}{facts(d)}</section>'
+        f'<p class="lede">Parent: {parent}</p>{changed_list}{hypothesis}{facts(d)}{download}</section>'
     )
 
 

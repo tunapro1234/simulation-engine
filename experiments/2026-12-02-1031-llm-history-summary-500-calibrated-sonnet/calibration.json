@@ -1,0 +1,11 @@
+{
+ "per_repeat": [
+  {
+   "a": 1.0835861179183846,
+   "b": 0.05632537592234175,
+   "n_fit": 500,
+   "fake_cutoff": "2022-04-08"
+  }
+ ],
+ "note": "rebuilt on 2 Dec from the answer cache (no API calls); the rebuilt predictions equal predictions.parquet"
+}

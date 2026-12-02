@@ -3,9 +3,12 @@ repo.
 Input: experiments/*/plan.json (+ result.json, prompts.json, ABSTRACT.md, error.txt), model/methods.json,
 data/datasets.json, model/world/graph.json.
 Output: site/cikti/: index.html (home with the experiment tree), one page per experiment tab, methods, data, world,
-search.json.
+search.json, experiments.json and download/ (site/download.py), code/ (site/browser.py).
+The site is built in site/cikti-new and swapped in with one rename, so the web server never sees it half built;
+files that did not change (code pieces, downloads) are hard links to the live site's copies, not written again.
 Publish (as root): sh site/publish.sh
 Build only: .venv/bin/python site/build.py   (previews: site/build.py <experiments folder> <output folder>)."""
+import ctypes
 import datetime
 import json
 import pathlib
@@ -15,6 +18,7 @@ import sys
 ROOT = pathlib.Path(__file__).parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "site")]
 import browser
+import download
 import graphs
 import pages
 from parts import LOCAL_GPU, badge, escape, experiment_list, kpi, shell, show, tabs
@@ -22,9 +26,10 @@ from run import changed
 
 LEDGER = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")  # every paid API call of omega, one JSON per line
 MONTHLY_BUDGET = 500  # USD for omega's Anthropic API key (Tuna, 2 Dec)
-OUT = ROOT / "site" / "cikti"  # default: the web server root (fixed path)
+LIVE = ROOT / "site" / "cikti"  # default: the web server root (fixed path)
 if len(sys.argv) > 2:
-    OUT = pathlib.Path(sys.argv[2])
+    LIVE = pathlib.Path(sys.argv[2])
+OUT = LIVE.with_name(LIVE.name + "-new")  # the build goes here first
 
 
 def read_json(path):
@@ -250,14 +255,28 @@ def write(name, title, active, body, side=""):
     (OUT / name).write_text(shell(title, active, body, side))
 
 
+def swap(new, live):
+    """Puts the new build where the live site is in one step (Linux renameat2 with RENAME_EXCHANGE), then deletes the
+    old site. The web server sees either the old or the new site, never a half-built or missing one."""
+    if not live.exists():
+        new.rename(live)
+        return
+    libc = ctypes.CDLL(None, use_errno=True)
+    at_current_folder, exchange = -100, 2
+    if libc.renameat2(at_current_folder, bytes(new), at_current_folder, bytes(live), exchange) != 0:
+        raise OSError(ctypes.get_errno(), f"could not swap {new} and {live}")
+    shutil.rmtree(new)  # now holds the old site
+
+
 def main():
     folder = ROOT / "experiments"
     if len(sys.argv) > 1:
         folder = pathlib.Path(sys.argv[1])
     experiments, by_name = load(folder)
     if OUT.exists():
-        shutil.rmtree(OUT)  # no stale pages
+        shutil.rmtree(OUT)  # left over from a build that failed
     OUT.mkdir()
+    download.build(ROOT, OUT, LIVE, experiments)
     for f in ["style.css", "search.js", "code.js"]:
         shutil.copy(ROOT / "site" / f, OUT)
     shutil.copytree(ROOT / "site/fonts", OUT / "fonts")
@@ -270,8 +289,7 @@ def main():
         if d["result"]:
             bodies.append(("-results", pages.results(d, by_name)))
         commit = (d["result"] or {}).get("commit", head)
-        used = browser.used_files(d["setup"])
-        bodies.append(("-code", browser.page(ROOT, OUT, d, commit, head, used, first=used[2])))
+        bodies.append(("-code", browser.page(ROOT, OUT, LIVE, d, commit, head)))
         if d["prompts"]:
             bodies.append(("-prompts", pages.prompts(d)))
         for suffix, body in bodies:
@@ -285,7 +303,9 @@ def main():
     write("data.html", "Data", "data.html", data_page(experiments))
     write("world.html", "World model", "world.html", world_page())
     (OUT / "search.json").write_text(search_index(experiments))
-    print(len(experiments), "experiments,", len(list(OUT.glob("*.html"))), "pages written:", OUT)
+    pages_written = len(list(OUT.glob("*.html")))
+    swap(OUT, LIVE)
+    print(len(experiments), "experiments,", pages_written, "pages written:", LIVE)
 
 
 if __name__ == "__main__":

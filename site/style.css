@@ -61,6 +61,8 @@ main { padding: 52px var(--gutter) 120px; }
 .hyp { margin: 14px 0 0; max-width: 760px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .facts { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 22px 0 0; }
 .facts dt { font-size: 12.5px; color: var(--muted); } .facts dd { margin: 0; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.download { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 22px 0 0; font-size: 14px; }
+.download a.button { background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; padding: 8px 16px; border-radius: 8px; }
 .tabs { display: flex; gap: 26px; border-bottom: 1px solid var(--border); margin-top: -36px; overflow-x: auto; }
 .tabs a { padding: 10px 0; border-bottom: 2px solid transparent; }
 .tabs a.on { color: var(--accent); border-bottom-color: var(--accent); }

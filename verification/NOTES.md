@@ -20,3 +20,13 @@
 - Code tab: vim behind a password was replaced by a static file browser (`site/browser.py`, `site/code.js`). An experiment's own folder is read from the newest commit, because its result and abstract are committed after the run.
 - Screenshots live in /srv/omega/screens/ (outside the repo, so they are never committed).
 - prompts.json was written only when the predictor module had its own `write_prompt`, so the llm_calibrated runs 1021, 1030 and 1031 had none. run.py now also uses llm's `write_prompt` for any predictor named `llm*` (bb7d95e). The three runs got theirs afterwards with no API calls: the prompt text depends only on the persona and prompt code, unchanged between their commits (0c2a462, b403d4b) and the rebuild, and the bars come from their saved predictions.parquet. Check: 1030's three prompts are identical to 0930's (same persona, same 500 people). For calibrated runs the bars are the calibrated probabilities, and the Prompts tab says so.
+
+## 2 Dec: downloads and the half-built site
+- Tuna got a 404 while build.py deleted and rewrote site/cikti. The build now goes to site/cikti-new and is swapped in
+  with renameat2(RENAME_EXCHANGE), so the web server never sees a half or missing site. Unchanged code pieces and
+  downloads are hard links to the live copies (experiments.json keeps each download's input key).
+- API runs before 2 Dec 11:00 recorded neither which cache file answered whom nor the request. verification/backfill_calls.py
+  re-ran their predictors from the cache with no key (no paid call possible), kept the index only where the rebuilt
+  predictions equal predictions.parquet (all 12 did), and rebuilt each request, checked against the cache key's sha256.
+  Calibrated runs got calibration.json the same way. calls.json.gz and requests.json.gz are gitignored like the cache.
+  claude -p era runs have no call records in the download.

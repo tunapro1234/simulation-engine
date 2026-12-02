@@ -1,7 +1,11 @@
-"""Code tab: a small static file browser (Tuna, 2 Dec: not vim, no password).
-At publish time every text file of the repo at an experiment's commit is written as one highlighted HTML piece,
-site/cikti/code/<commit>/<path>.html, shared by experiments on the same commit; code.js fetches the clicked one.
-Skipped: dot-files, site/cikti, binaries, parquet, files over 200 KB."""
+"""Code tab: a small static file browser (Tuna, 2 Dec: not vim, no password) showing only the experiment's part: its own
+folder and the files it used at its commit (not the whole repo).
+Each file is written once as a highlighted HTML piece, site/cikti/code/<commit>/<path>.html, shared by experiments on
+the same commit; code.js fetches the clicked one. A piece already on the live site is linked, not written again.
+Skipped: dot-files, binaries, parquet, files over 200 KB."""
+import os
+import re
+import shutil
 import subprocess
 
 from pygments import highlight
@@ -14,33 +18,45 @@ from parts import escape
 MAX_BYTES = 200_000
 SKIP_ENDINGS = (".parquet", ".woff2", ".png", ".jpg", ".pdf", ".zip", ".gz")
 FORMATTER = HtmlFormatter(linenos="table", cssclass="hl")
-written = set()  # (commit, path) already on disk in this build
+IMPORT = re.compile(r"^from ((?:model|data|verification)\.[\w.]+) import", re.M)  # repo imports in a file
+written = set()  # (commit, path) already in this build
 
 
 def git(root, *args):
     return subprocess.run(["git", *args], cwd=root, capture_output=True, check=True).stdout
 
 
-def files(root, commit, folder=""):
-    """Paths of the text files at a commit that the browser shows, optionally only under one folder."""
-    paths = []
-    for line in git(root, "ls-tree", "-r", "-l", commit, "--", folder or ".").decode().splitlines():
+def carry(old, new):
+    """Puts the live site's copy of an unchanged file into the new build (a hard link: no rewrite). False if none."""
+    if not old.exists():
+        return False
+    new.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.link(old, new)
+    except OSError:
+        shutil.copy2(old, new)
+    return True
+
+
+def files(root, commit, paths):
+    """The given files or folders at a commit, as file paths, without the ones the browser does not show."""
+    shown = []
+    for line in git(root, "ls-tree", "-r", "-l", commit, "--", *paths).decode().splitlines():
         meta, path = line.split("\t", 1)
         size = meta.split()[3]  # "-" for a submodule
         hidden = any(part.startswith(".") for part in path.split("/"))
         too_big = not size.isdigit() or int(size) > MAX_BYTES
-        if hidden or too_big or path.startswith("site/cikti/") or path.endswith(SKIP_ENDINGS):
-            continue
-        paths.append(path)
-    return paths
+        if not (hidden or too_big or path.endswith(SKIP_ENDINGS)):
+            shown.append(path)
+    return shown
 
 
-def write(root, out, commit, paths):
-    """Writes the highlighted pieces; returns the paths that are text (binaries are dropped)."""
+def write(root, out, live, commit, paths):
+    """Writes (or carries over from the live site) the highlighted pieces; returns the paths that are text."""
     shown = []
     for path in paths:
-        target = out / "code" / commit / f"{path}.html"
-        if (commit, path) not in written:
+        piece = f"code/{commit}/{path}.html"
+        if (commit, path) not in written and not carry(live / piece, out / piece):
             raw = git(root, "show", f"{commit}:{path}")
             if b"\0" in raw:
                 continue
@@ -48,9 +64,9 @@ def write(root, out, commit, paths):
                 lexer = get_lexer_for_filename(path)
             except ClassNotFound:
                 lexer = TextLexer()
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(highlight(raw.decode("utf-8", "replace"), lexer, FORMATTER))
-            written.add((commit, path))
+            (out / piece).parent.mkdir(parents=True, exist_ok=True)
+            (out / piece).write_text(highlight(raw.decode("utf-8", "replace"), lexer, FORMATTER))
+        written.add((commit, path))
         shown.append(path)
     return shown
 
@@ -76,32 +92,45 @@ def folder_html(paths, used, prefix=""):
     return html
 
 
-def used_files(setup):
-    """The files an experiment ran: its loader, persona, predictor, the world model, scoring and run.py."""
-    return [
+def used_files(root, commit, setup):
+    """The files an experiment ran at its commit: run.py, its loader, persona, predictor, the world model, the constant
+    baseline, the weights if any, and every repo file these import (followed through 'from model/data/verification...')."""
+    start = [
+        "run.py",
         f"data/{setup['data']}/load.py",
         f"model/persona/{setup['persona']}/persona.py",
         f"model/predictor/{setup['predictor']}/predict.py",
         "model/world/world.py",
-        "verification/score.py",
-        "verification/compare.py",
-        "run.py",
+        "model/predictor/constant/predict.py",
     ]
+    if setup.get("weights"):
+        start.append("data/weights/weights.py")
+    present = set(files(root, commit, start))
+    used, todo = [], [p for p in start if p in present]
+    while todo:
+        path = todo.pop(0)
+        if path in used:
+            continue
+        used.append(path)
+        source = git(root, "show", f"{commit}:{path}").decode("utf-8", "replace")
+        todo += [m.replace(".", "/") + ".py" for m in IMPORT.findall(source)]
+    return used
 
 
-def page(root, out, d, commit, head, used, first):
-    """The Code tab body. The experiment's own folder comes from the newest commit (its result is committed after the
-    run); everything else from the experiment's commit. first: the file shown when the address has no #path."""
+def page(root, out, live, d, commit, head):
+    """The Code tab body: the experiment's own folder (from the newest commit: its result is committed after the run)
+    and the files it used (from its commit). The predictor opens first when the address has no #path."""
     own = f"experiments/{d['name']}/"
-    own_files = write(root, out, head, files(root, head, own))
-    repo_files = write(root, out, commit, [p for p in files(root, commit) if not p.startswith("experiments/")])
-    own_list = folder_html(own_files, used, own)
+    own_files = write(root, out, live, head, files(root, head, [own]))
+    used = write(root, out, live, commit, used_files(root, commit, d["setup"]))
+    first = next((p for p in used if p.startswith("model/predictor/")), used[0])
+    own_list = folder_html(own_files, set(), own)
     own_folder = f'<details open><summary>{escape(d["name"])}/</summary><div>{own_list}</div></details>'
-    tree = own_folder + folder_html(repo_files, used)
+    tree = own_folder + folder_html(used, set(used))
     return (
         '<link rel="stylesheet" href="code.css">'
-        f'<div class="browser"><details class="files" id="tree"><summary>Files at commit {commit}</summary>'
-        f'<nav>{tree}</nav></details>'
+        f'<div class="browser"><details class="files" id="tree"><summary>{len(used)} files used, at commit {commit}'
+        f'</summary><nav>{tree}</nav></details>'
         f'<div id="file" data-first="{escape(first)}" data-own="{escape(own)}" data-commit="{commit}" '
         f'data-own-commit="{head}"></div></div>'
         '<script src="code.js"></script>'
