@@ -1,0 +1,23 @@
+{
+ "parent": "2026-12-02-1536-llm-history-counts-calibrated",
+ "question": "With the same calibration as 1536 (per-category Platt mixed with the own past rate), does the last-year line beat the per-category lines alone?",
+ "reasoning": "1541 (history_lastyear, uncalibrated) was a real gain on 1533, -0.0012 [-0.0017, -0.0008], and the same 84 days one year earlier is information the counts persona lacks. But 1539 showed that raw_history's real uncalibrated gain on 1533 vanished after this calibration (-0.0002 against 1536), so this node tests whether the last-year line's gain survives. One change against 1536: persona history_counts -> history_lastyear. New cost: the open people's answers with history_lastyear at the fake cutoff, about 0.7 USD (the test answers are 1541's, cached). Bar 0.001 per omega-main's rule for personal-persona nodes on test-all (run noise about 0.0002, verification.md sec 4). Part of 1541's gain was level (mean answer 0.113 -> 0.107), which calibration removes on both sides, so I expect about -0.0004, short of the bar; if it fails, lastyear stops (two failed nodes).",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1536 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_lastyear",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate"
+ }
+}
