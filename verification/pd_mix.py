@@ -46,7 +46,9 @@ def forecast(data, people, constraints) -> np.ndarray:
     o = orders(data["history"][data["history"]["person"].isin(set(people))], categories)
     rate = table(o[(o["date"] >= cutoff - pd.Timedelta(days=n * BLOCK)) & (o["date"] < cutoff)], people, categories) / n
     expected = lambda who: season.weekly_by_category(data, who, constraints)[block(data)].reindex(categories).to_numpy(float)
-    factor = expected(people) / rate.sum(0)
+    total, e = rate.sum(0), expected(people)
+    assert (e[total == 0] == 0).all(), "a forecast for a category the scored people never bought before the cutoff"
+    factor = np.divide(e, total, out=np.zeros_like(e), where=total > 0)  # no past orders: forecast 0, as weekly_by_category
     check = expected(list(people[::2]))
     assert np.allclose(check, rate[::2].sum(0) * factor, rtol=1e-9), "weekly_by_category is not (past rate x factor per category)"
     return rate * factor
