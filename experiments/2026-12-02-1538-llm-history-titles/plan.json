@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-1533-llm-history-counts-all",
+ "question": "Do item titles (the 10 most recent items and the items bought on more than one day) added to the per-category lines lower uncalibrated Haiku's Brier?",
+ "reasoning": "The remaining gap to LightGBM is ranking, and 1534/1535 showed that Haiku adds nothing when it sees only what the counts show. Titles are information LightGBM never sees: brand, pack size and repeated items hint at refill cycles (a 100-count tea pack bought on 24 days). The prompt about doubles in length (about 3,500 characters), still cheap on Haiku (about 0.8 USD). I expect about -0.002, so probably inconclusive at the 0.004 bar; a gain in ordering would show more clearly in 1538's calibrated child and in top-10%.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.004 against 1533 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.004
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_titles",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1
+ }
+}
