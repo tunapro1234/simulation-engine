@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-02-0830-numbers-as-text-calibrated",
+ "question": "Does the base model rank people better when it reads the purchase-history summary instead of bare category counts?",
+ "reasoning": "Calibrated counts text scored Brier 0.093; calibration fixed its scale but its ranking stayed weak (top-10% hit rate 29%). The history summary adds dates, spend and recent items; in an open-people trial (150 people, uncalibrated) the model's top-10% hit rate with it was 35%. The text the model reads changes (persona empty -> history_summary, predictor reading the persona); calibration is the same two-parameter fit. Metric: Brier after calibration, so only ranking can move it.",
+ "hypothesis": {
+  "text": "Brier after calibration drops by at least 0.003 against calibrated counts text on all test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.003
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "sample": "test-all",
+  "persona": "history_summary",
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "constraints": {},
+  "repeats": 1,
+  "predictor": "persona_text_calibrated"
+ }
+}

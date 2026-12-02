@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-02-0905-persona-text-calibrated",
+ "question": "Does steering the base model's attention towards the persona (PASTA, alpha = 2) improve its predictions?",
+ "reasoning": "Same prompt and calibration as the parent; only the attention to persona tokens in layers 8-19 gets +log 2. In the open trial the ranking barely moved (AUC 0.669 at alpha 1, 0.678 at 2, 0.671 at 4; top-10% 35.0%, 35.7%, 35.0%), within noise for 150 people. Metric: Brier after calibration, which only ranking can move. We expect a small gain at best, so inconclusive is likely.",
+ "hypothesis": {
+  "text": "Brier after calibration drops by at least 0.002 against the unsteered persona text on all test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.002
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "sample": "test-all",
+  "persona": "history_summary",
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "constraints": {},
+  "repeats": 1,
+  "predictor": "attention_steering"
+ }
+}
