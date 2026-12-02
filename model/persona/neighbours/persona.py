@@ -31,19 +31,27 @@ def pool(data) -> tuple:
     return SEEN[key]
 
 
-def write(person, history, data=None) -> str:
-    text = summary(person, history, data)
-    cats = list(data["categories"])
-    v = counts(history, [person["person"]], cats, data["cutoff"])[0]
+def nearest(v, person_id, data) -> list:
+    """What each of the K open people most similar to vector v bought next (sorted category lists); [] if v is all zero."""
     if not v.any():
-        return text
+        return []
     ids, vectors, nxt = pool(data)
     norm = np.linalg.norm(vectors, axis=1) * np.linalg.norm(v)
     sim = np.where(norm > 0, vectors @ v / np.where(norm > 0, norm, 1), -1)
-    sim[[i for i, x in enumerate(ids) if x == person["person"]]] = -1
+    sim[[i for i, x in enumerate(ids) if x == person_id]] = -1
+    return [sorted(nxt.get(ids[i], [])) for i in np.argsort(-sim)[:K]]
+
+
+def lines(person, history, data) -> str:
+    """The neighbour block (with a leading newline), or "" for someone with no purchase in the year before the cutoff."""
+    found = nearest(counts(history, [person["person"]], list(data["categories"]), data["cutoff"])[0], person["person"], data)
+    if not found:
+        return ""
     rows = [f"Customers with a similar purchase mix in the year before a given day, and which of the asked categories they bought "
             f"in the next {data['period_days']} days:"]
-    for n, i in enumerate(np.argsort(-sim)[:K], 1):
-        bought = sorted(nxt.get(ids[i], []))
-        rows.append(f"- similar customer {n}: " + (", ".join(bought) if bought else "none of these categories"))
-    return text + "\n" + "\n".join(rows)
+    rows += [f"- similar customer {n}: " + (", ".join(b) if b else "none of these categories") for n, b in enumerate(found, 1)]
+    return "\n" + "\n".join(rows)
+
+
+def write(person, history, data=None) -> str:
+    return summary(person, history, data) + lines(person, history, data)

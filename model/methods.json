@@ -137,6 +137,35 @@
   "code": "model/persona/neighbours"
  },
  {
+  "name": "neighbours_counts",
+  "kind": "persona",
+  "idea": "history_counts plus the same 5 similar open people and which asked categories they bought next as the neighbours persona (history only).",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "tests the neighbours on the best raw persona"
+  ],
+  "disadvantages": [
+   "longer prompt"
+  ],
+  "code": "model/persona/neighbours_counts"
+ },
+ {
+  "name": "knn",
+  "kind": "predictor",
+  "idea": "No LLM: the same 5 similar open people as the neighbours persona; probability = (neighbours who bought + m x category share) / (5 + m), m fitted on open people at a fake cutoff. A control for the neighbours persona.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "free, deterministic",
+   "shows what the neighbours alone carry"
+  ],
+  "disadvantages": [
+   "only 5 neighbours: coarse probabilities"
+  ],
+  "code": "model/predictor/knn"
+ },
+ {
   "name": "argyle",
   "kind": "persona",
   "idea": "Turn survey answers into first-person sentences ('Racially, I am ...') inside a role frame.",
