@@ -62,10 +62,12 @@ def example_person(data, target, table, person):
                            for s in t.sort_values("probability", ascending=False).itertuples()]}
 
 
-def prompt_writer(predict, predictor):
+def prompt_writer(predict, predictor, model=None):
     """The function that writes the LLM prompt, or None if the predictor does not ask an LLM. A predictor module may
-    have its own write_prompt; every other predictor named llm* asks through model/predictor/llm, so it sends that one."""
-    own = getattr(sys.modules[predict.__module__], "write_prompt", None)
+    have its own write_prompt, or prompt_writer(model) when the prompt depends on the setup model (llm_calibrated:
+    API or local base model); every other predictor named llm* asks through model/predictor/llm, so it sends that one."""
+    module = sys.modules[predict.__module__]
+    own = module.prompt_writer(model) if hasattr(module, "prompt_writer") else getattr(module, "write_prompt", None)
     if own:
         return own
     if predictor.startswith("llm"):
@@ -195,7 +197,7 @@ def run(folder):
     details = DETAILS / folder.name
     details.mkdir(parents=True, exist_ok=True)
     mean.to_parquet(details / "predictions.parquet")
-    write_prompt = prompt_writer(predict, s["predictor"])
+    write_prompt = prompt_writer(predict, s["predictor"], s.get("model"))
     if write_prompt:
         examples = prompts(data, mean, test[:3], write_persona, write_prompt)
         (folder / "prompts.json").write_text(json.dumps(examples, ensure_ascii=False, indent=1))

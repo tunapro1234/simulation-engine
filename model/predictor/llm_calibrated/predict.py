@@ -23,7 +23,6 @@ from model.predictor.lightgbm.predict import bought_in
 N_FIT = 500  # open people the platt-500 fit is made on
 CALIBRATORS = ["platt-500", "platt-percategory", "percategory-own-rate", "percategory-own-rate-500"]  # platt-allopen (1530) and isotonic removed after group A; git keeps them
 ALPHAS = np.round(np.arange(0, 1.0001, 0.05), 2)
-USED = {"model": None}  # the model of the last predict call, for write_prompt
 LOCAL = {"Qwen/Qwen3-1.7B-Base"}  # local base models, read by model/predictor/local_yesno on the GPU
 
 
@@ -36,8 +35,9 @@ def reader(name):
     return api
 
 
-def write_prompt(persona, categories, cutoff, days) -> str:
-    return reader(USED["model"]).write_prompt(persona, categories, cutoff, days)
+def prompt_writer(model):
+    """The write_prompt of the answer source for this model (run.py uses it for the site's Prompts tab)."""
+    return reader(model).write_prompt
 
 
 def mean_answers(ask, data, write_persona) -> pd.DataFrame:
@@ -85,8 +85,7 @@ def calibrator(kind, train, data, fit_people, fake) -> tuple:
 
 def predict(data, write_persona) -> pd.DataFrame:
     kind = data.get("calibrator") or "platt-500"
-    USED["model"] = data.get("model")
-    ask = reader(USED["model"]).predict
+    ask = reader(data.get("model")).predict
     people, cutoff = data["people"], data["cutoff"]
     fake = cutoff - pd.Timedelta(days=data["period_days"])
     open_people = people[people["split"] == "open"] if "split" in people else people
