@@ -89,7 +89,8 @@ def predict_all(data, s, test, parent_setup):
     """Calls the predictor once per repeat (data['repeat'] = 0..n-1; data['model'] = setup model, None = predictor default).
     Stops at once if the predictor reports a model other than the plan's. Returns the tables cut to test people and sorted,
     the summed cost plus wall-clock seconds, the number of fallback people per repeat, the uncommitted files at import time,
-    and per repeat the predictor's attrs "calls" (person -> cache file with the full API request and response) and "calibration"."""
+    and per repeat the predictor's attrs "calls" and "fit_calls" (person -> cache file with the full API request and response;
+    fit_calls: the answers a calibration step was fitted on) and "calibration"."""
     write_persona = importlib.import_module(f"model.persona.{s['persona']}.persona").write
     predict = importlib.import_module(f"model.predictor.{s['predictor']}.predict").predict
     apply = importlib.import_module("model.world.world").apply
@@ -98,7 +99,7 @@ def predict_all(data, s, test, parent_setup):
         importlib.import_module("data.weights.weights")  # used later for scoring; imported now so the check below sees it
     loaded_uncommitted = uncommitted()
     tables, cost, fallback, start = [], {}, [], time.time()
-    extra = {"calls": [], "calibration": []}
+    extra = {"calls": [], "fit_calls": [], "calibration": []}
     for r in range(s.get("repeats", 1)):
         data["repeat"] = r
         data["model"] = s.get("model")
@@ -172,8 +173,9 @@ def run(folder):
     if write_prompt:
         examples = prompts(data, mean, test[:3], write_persona, write_prompt)
         (folder / "prompts.json").write_text(json.dumps(examples, ensure_ascii=False, indent=1))
-    if any(extra["calls"]):  # index for the site's download: per repeat, person -> cache file (gitignored, like the cache)
-        (folder / "calls.json.gz").write_bytes(gzip.compress(json.dumps(extra["calls"]).encode()))
+    for name in ["calls", "fit_calls"]:  # index for the site's download: per repeat, person -> cache file (gitignored, like the cache)
+        if any(extra[name]):
+            (folder / f"{name}.json.gz").write_bytes(gzip.compress(json.dumps(extra[name]).encode()))
     (folder / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=1))
     return result
 

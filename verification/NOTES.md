@@ -29,7 +29,8 @@
   re-ran their predictors from the cache with no key (no paid call possible), kept the index only where the rebuilt
   predictions equal predictions.parquet (all 12 did), and rebuilt each request, checked against the cache key's sha256.
   Calibrated runs got calibration.json the same way. calls.json.gz and requests.json.gz are gitignored like the cache.
-  claude -p era runs have no call records in the download.
+  claude -p era runs have no call records in the download. The 500 calibration-fit answers of 1021/1030/1031 came the same
+  way (fit_calls.json.gz, from 88ba4f4); their requests are not rebuilt (fake cutoff, open people).
 - Pipeline tab (replaces Prompts): numbers in site/cikti/pipeline/<name>.json, recomputed only when the experiment's
   inputs change. Calibration a/b for 0830 and 0905 come from the run logs (3 decimals, omega-model). The claude -p era
   cache (model/predictor/llm/cache/) does not match prompts rebuilt with today's code (0 of 50 hits for 0031/0033/0049),

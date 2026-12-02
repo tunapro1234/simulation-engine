@@ -32,11 +32,12 @@ def backfill(folder):
     apply = importlib.import_module("model.world.world").apply
     llm = importlib.import_module("model.predictor.llm.predict")
     rows, groups = data["people"].set_index("person", drop=False), dict(tuple(data["history"].groupby("person")))
-    tables, calls, calibration, requests = [], [], [], {}
+    tables, calls, fit_calls, calibration, requests = [], [], [], [], {}
     for r in range(s.get("repeats", 1)):
         data["repeat"], data["model"] = r, s.get("model")
         raw = predict(data, write_persona)
         calls.append(raw.attrs.get("calls"))
+        fit_calls.append(raw.attrs.get("fit_calls"))
         calibration.append(raw.attrs.get("calibration"))
         model = s.get("model") or llm.MODEL
         for person, file, step in call_entries(raw.attrs["calls"]):
@@ -55,6 +56,8 @@ def backfill(folder):
     assert mean[["person", "category"]].equals(saved[["person", "category"]]) and gap < 1e-9, f"differs by {gap}"
     (folder / "calls.json.gz").write_bytes(gzip.compress(json.dumps(calls).encode()))
     (folder / "requests.json.gz").write_bytes(gzip.compress(json.dumps(requests).encode()))
+    if any(fit_calls):  # the answers a calibration step was fitted on (requests not rebuilt: fake cutoff, open people)
+        (folder / "fit_calls.json.gz").write_bytes(gzip.compress(json.dumps(fit_calls).encode()))
     if any(calibration) and "calibration" not in result:
         note = "rebuilt on 2 Dec from the answer cache (no API calls); the rebuilt predictions equal predictions.parquet"
         (folder / "calibration.json").write_text(json.dumps({"per_repeat": calibration, "note": note}, indent=1))
@@ -64,7 +67,9 @@ def backfill(folder):
 if __name__ == "__main__":
     for folder in sorted((ROOT / "experiments").iterdir()):
         plan = json.loads((folder / "plan.json").read_text())
-        done = (folder / "result.json").exists() and not (folder / "requests.json.gz").exists()
+        missing = not (folder / "requests.json.gz").exists()
+        missing |= plan["setup"]["predictor"] == "llm_calibrated" and not (folder / "fit_calls.json.gz").exists()
+        done = (folder / "result.json").exists() and missing
         if done and plan["setup"]["predictor"].startswith("llm") and plan["setup"].get("access") == "api":
             try:
                 backfill(folder)
