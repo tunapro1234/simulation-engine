@@ -8,29 +8,29 @@ and AUC mean per category, raw node / calibrated node. Diagnostic only: nothing 
 
 | idea | raw change (vs its raw parent) | calibrated change (vs 1536) | ranking change: DSC, AUC per category (raw / calibrated) |
 |---|---|---|---|
-| **Counts persona** (one line per asked category, instead of a summary) | -0.0048 [-0.0059, -0.0038], [1533](2026-12-02-1533-llm-history-counts-all.html) vs 0941 | the base: 0.0832, ties LightGBM 0.0829 (+0.0003 n.s.) | DSC +0.0044, AUC +0.015 / calibration on top: DSC +0.0018, AUC +0.013 |
-| Last year's same 84 days | -0.0012 [-0.0017, -0.0008], [1541](2026-12-02-1541-llm-history-counts-lastyear.html) | -0.0002 [-0.0004, -0.0000], [1545](2026-12-02-1545-llm-history-lastyear-calibrated.html) | +0.0005, +0.0005 n.s. / +0.0002, +0.0008 n.s. |
-| 5 similar open people (neighbours) | -0.0016 [-0.0021, -0.0012], [1546](2026-12-02-1546-llm-neighbours-counts.html) | -0.0001 n.s., [1548](2026-12-02-1548-llm-neighbours-counts-calibrated.html) | -0.0000 n.s., +0.003 n.s. / +0.0001 n.s., +0.003 [+0.000, +0.006] |
-| Raw dated purchase list | -0.0030 [-0.0038, -0.0021], [1537](2026-12-02-1537-llm-raw-history.html) | -0.0002 n.s., [1539](2026-12-02-1539-llm-raw-history-calibrated.html) | +0.0001 n.s., -0.010 / +0.0002 n.s., -0.005 (worse ranking) |
-| Item titles | -0.0010 [-0.0014, -0.0005], [1538](2026-12-02-1538-llm-history-titles.html) | not run | -0.0001 n.s., +0.000 n.s. / - |
-| Mean of 5 samples | -0.0005 [-0.0007, -0.0003], [1540](2026-12-02-1540-llm-history-counts-mean5.html) | not run | +0.0004, +0.004 / - |
-| Base rates in the prompt (summary persona) | +0.0005 n.s., [1542](2026-12-02-1542-llm-history-summary-baserate.html) vs 0941 | not run | +0.0017, -0.003 n.s. / - (calibration worse: MCB +0.0022) |
-| Neighbours on the summary persona | -0.0031 [-0.0039, -0.0024], [1543](2026-12-02-1543-llm-neighbours.html) vs 0941 | via 1548 above | +0.0007, -0.004 n.s. / - |
+| **Counts persona** (one line per asked category, instead of a summary) | -0.0048 [-0.0059, -0.0038], [1533](2026-12-02-1533-llm-history-counts-all.html) vs 0941 | the base: 0.0832, ties LightGBM 0.0829 | DSC +0.0044 [+0.0038, +0.0052], AUC +0.0147 [+0.0062, +0.0224] / calibration on top ([1536](2026-12-02-1536-llm-history-counts-calibrated.html) vs 1533): DSC +0.0018 [+0.0016, +0.0022], AUC +0.0131 [+0.0099, +0.0162] |
+| Last year's same 84 days | -0.0012 [-0.0017, -0.0008], [1541](2026-12-02-1541-llm-history-counts-lastyear.html) | -0.0002 [-0.0004, -0.0000], [1545](2026-12-02-1545-llm-history-lastyear-calibrated.html) | DSC +0.0005 [+0.0001, +0.0007], AUC +0.0005 [-0.0033, +0.0043] n.s. / DSC +0.0002 [+0.0000, +0.0005], AUC +0.0008 [-0.0014, +0.0028] n.s. |
+| 5 similar open people (neighbours) | -0.0016 [-0.0021, -0.0012], [1546](2026-12-02-1546-llm-neighbours-counts.html) | -0.0001 [-0.0003, +0.0001] n.s., [1548](2026-12-02-1548-llm-neighbours-counts-calibrated.html) | DSC -0.0000 [-0.0003, +0.0003] n.s., AUC +0.0028 [-0.0016, +0.0071] n.s. / DSC +0.0001 [-0.0001, +0.0004] n.s., AUC +0.0030 [+0.0003, +0.0058] |
+| Raw dated purchase list | -0.0030 [-0.0038, -0.0021], [1537](2026-12-02-1537-llm-raw-history.html) | -0.0002 [-0.0005, +0.0001] n.s., [1539](2026-12-02-1539-llm-raw-history-calibrated.html) | DSC +0.0001 [-0.0004, +0.0006] n.s., AUC -0.0104 [-0.0159, -0.0050] / DSC +0.0002 [-0.0001, +0.0005] n.s., AUC -0.0053 [-0.0087, -0.0022] (worse ranking) |
+| Item titles | -0.0010 [-0.0014, -0.0005], [1538](2026-12-02-1538-llm-history-titles.html) | not run (stopped by rule) | DSC -0.0001 [-0.0005, +0.0001] n.s., AUC +0.0001 [-0.0037, +0.0040] n.s. / - |
+| Mean of 5 samples | -0.0005 [-0.0007, -0.0003], [1540](2026-12-02-1540-llm-history-counts-mean5.html) | pending tonight (1536 with repeats 5, bar 0.001) | DSC +0.0004 [+0.0003, +0.0006], AUC +0.0044 [+0.0023, +0.0063] / - |
+| Base rates in the prompt (summary persona) | +0.0005 [-0.0005, +0.0015] n.s., [1542](2026-12-02-1542-llm-history-summary-baserate.html) vs 0941 | not run | DSC +0.0017 [+0.0011, +0.0023], AUC -0.0034 [-0.0102, +0.0034] n.s. / - (calibration worse: MCB +0.0022 [+0.0017, +0.0028]) |
+| Neighbours on the summary persona | -0.0031 [-0.0039, -0.0024], [1543](2026-12-02-1543-llm-neighbours.html) vs 0941 | via 1548 above | DSC +0.0007 [+0.0002, +0.0013], AUC -0.0037 [-0.0105, +0.0037] n.s. / - |
 | C2: Qwen3-1.7B on the counts persona | pending tonight | | |
 | Demographics node | pending tonight | | |
 | C1: Sonnet on test-500 | pending tonight | | |
 
 **Reading.** Every idea on top of the counts persona lowered raw Brier (by 0.0005 to 0.0030), and almost all of that was
 calibration (MCB): after 1536's calibration none is above -0.0002, far under the 0.001 bar. Only two real ranking gains,
-both small: mean of 5 samples (AUC +0.004, raw) and neighbours (AUC +0.003, calibrated). The gains that lasted were the counts persona
+both small: mean of 5 samples (raw, AUC +0.0044 [+0.0023, +0.0063]) and neighbours (calibrated, AUC +0.0030 [+0.0003, +0.0058]). The gains that lasted were the counts persona
 itself and the calibration: 0941 to 1536 is -0.0095 in total, reaching LightGBM.
-Stacking with LightGBM (parent 1110, so not in the table): the LLM as a feature +0.0000 n.s. ([1534](2026-12-02-1534-lightgbm-plus-llm.html)), from
+Stacking with LightGBM (parent 1110, so not in the table): the LLM as a feature +0.0000 [-0.0001, +0.0002] n.s. ([1534](2026-12-02-1534-lightgbm-plus-llm.html)), from
 the counts persona -0.0002 [-0.0004, -0.0000] more ([1544](2026-12-02-1544-lightgbm-plus-llm-counts.html), 0.0828, the only node below LightGBM, by a hair);
-the logit blend -0.0001 n.s. ([1535](2026-12-02-1535-lightgbm-blend-llm.html)). The no-LLM kNN control on the same neighbours lost to Haiku by
-+0.0039, all ranking ([1547](2026-12-02-1547-knn-neighbours.html)).
+the logit blend -0.0001 [-0.0002, +0.0001] n.s. ([1535](2026-12-02-1535-lightgbm-blend-llm.html)). The no-LLM kNN control on the same neighbours lost to Haiku by
++0.0039 [+0.0029, +0.0049], all ranking ([1547](2026-12-02-1547-knn-neighbours.html)).
 
 **Not tried:** B7 retrieved log of the asked categories; B8 anthology persona, calibrated; A8 LightGBM started from the LLM logit;
-C3 Haiku + Sonnet + Qwen ensemble; A3 isotonic calibration (dropped); the calibrated children of titles (B5) and mean of 5 (A6)
+C3 Haiku + Sonnet + Qwen ensemble; A3 isotonic calibration (dropped); the calibrated child of titles (B5)
 (stopped by rule); Sonnet or a larger model on all test people.
 
 Goal (Tuna): find something meaningful in Persona injection. The bar: LightGBM on purchase history, Brier **0.0829** (1110, all test people).
@@ -86,7 +86,7 @@ Columns: **cost** = new API spend (cached answers are free), **min** = wall-cloc
 | B6 | llm-neighbours | 0941 | Few-shot: 5 similar open people and what they bought next (kNN on history, open only) | -0.003, risk of copying | 1.0 | 15 | 2 | held: [1543](2026-12-02-1543-llm-neighbours.html) (-0.0031 [-0.0039, -0.0024] vs 0941, bar 0.001; MCB -0.0024 [-0.0028, -0.0020], DSC +0.0007 [+0.0002, +0.0013], AUC per category -0.004 [-0.011, +0.004]: mostly calibration) |
 | B6b | llm-neighbours-counts | 1533 | The 5 similar open people added to the counts persona, uncalibrated: lower Brier? | -0.0015 | 0.7 | - | - | held: [1546](2026-12-02-1546-llm-neighbours-counts.html) (-0.0016 [-0.0021, -0.0012] vs 1533, bar 0.001; MCB -0.0017 [-0.0020, -0.0014], DSC -0.0000 [-0.0003, +0.0003], AUC per category +0.003 [-0.002, +0.007]: all calibration) |
 | B6c | knn-neighbours | 1543 | Control: does Haiku with the neighbours persona beat a kNN on the same neighbours, no LLM? | tie with 1543 | 0 | - | - | held: [1547](2026-12-02-1547-knn-neighbours.html), Haiku beats the no-LLM control (control +0.0039 [+0.0029, +0.0049]; control DSC -0.0044, AUC per category -0.104: the gap is ranking) |
-| B6d | llm-neighbours-counts-calibrated | 1536 | Same calibration as 1536: do the 5 neighbours on the counts persona beat the counts persona alone? | about -0.0007 | 0.7 | - | - | failed: [1548](2026-12-02-1548-llm-neighbours-counts-calibrated.html) (-0.0001 [-0.0003, +0.0001] vs 1536, bar 0.001; MCB +0.0000 [-0.0001, +0.0001], DSC +0.0001 [-0.0001, +0.0004], AUC per category +0.003 [+0.000, +0.006]: a small real ranking gain, too small for Brier) |
+| B6d | llm-neighbours-counts-calibrated | 1536 | Same calibration as 1536: do the 5 neighbours on the counts persona beat the counts persona alone? | about -0.0007 | 0.7 | - | - | failed: [1548](2026-12-02-1548-llm-neighbours-counts-calibrated.html) (-0.0001 [-0.0003, +0.0001] vs 1536, bar 0.001; MCB +0.0000 [-0.0001, +0.0001], DSC +0.0001 [-0.0001, +0.0004], AUC per category +0.0030 [+0.0003, +0.0058]: a small real ranking gain, too small for Brier) |
 | B7 | llm-retrieved-log | 0941 | Raw purchases of the asked categories only (old LogRetrieved) instead of a summary | ~0 vs B1 | 1.0 | 12 | 3 | not run |
 | B8 | llm-anthology-calibrated | 0944 | Anthology already reached 0.113 uncalibrated; calibrated, does demographics plus story beat history alone? | -0.015 vs 0944, still above 1021 | 0.7 | 12 | 3 | not run |
 | B9 | llm-raw-history | 0941 | The person's purchases of each asked category as a dated list (no prose); a 2026 study found raw history beat a narrative summary in every cell | -0.002 vs B1 | 1.2 | 15 | 2 | failed by rule: [1537](2026-12-02-1537-llm-raw-history.html) (real -0.0030); calibrated child [1539](2026-12-02-1539-llm-raw-history-calibrated.html) failed (-0.0002 [-0.0005, +0.0001] vs 1536; DSC +0.0002 [-0.0001, +0.0005], AUC per category -0.0053 [-0.0087, -0.0022]); raw_history stopped |
