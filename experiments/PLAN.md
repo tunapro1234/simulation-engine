@@ -1,5 +1,38 @@
 # Persona push: runnable experiments (2 Dec 2026)
 
+## Findings so far (draft, 2 Dec; closes after C2, the demographics node and C1)
+
+Brier change, this minus its parent, on all 2,223 test people, 95% interval from resampling people; n.s. = the interval crosses 0.
+Calibrated = per-category Platt + own rate (1536's calibration). Ranking change = gap.py DSC (Brier's discrimination part, + is better)
+and AUC mean per category, raw node / calibrated node. Diagnostic only: nothing here picks a next plan.
+
+| idea | raw change (vs its raw parent) | calibrated change (vs 1536) | ranking change: DSC, AUC per category (raw / calibrated) |
+|---|---|---|---|
+| **Counts persona** (one line per asked category, instead of a summary) | -0.0048 [-0.0059, -0.0038], [1533](2026-12-02-1533-llm-history-counts-all.html) vs 0941 | the base: 0.0832, ties LightGBM 0.0829 (+0.0003 n.s.) | DSC +0.0044, AUC +0.015 / calibration on top: DSC +0.0018, AUC +0.013 |
+| Last year's same 84 days | -0.0012 [-0.0017, -0.0008], [1541](2026-12-02-1541-llm-history-counts-lastyear.html) | -0.0002 [-0.0004, -0.0000], [1545](2026-12-02-1545-llm-history-lastyear-calibrated.html) | +0.0005, +0.0005 n.s. / +0.0002, +0.0008 n.s. |
+| 5 similar open people (neighbours) | -0.0016 [-0.0021, -0.0012], [1546](2026-12-02-1546-llm-neighbours-counts.html) | -0.0001 n.s., [1548](2026-12-02-1548-llm-neighbours-counts-calibrated.html) | -0.0000 n.s., +0.003 n.s. / +0.0001 n.s., +0.003 [+0.000, +0.006] |
+| Raw dated purchase list | -0.0030 [-0.0038, -0.0021], [1537](2026-12-02-1537-llm-raw-history.html) | -0.0002 n.s., [1539](2026-12-02-1539-llm-raw-history-calibrated.html) | +0.0001 n.s., -0.010 / +0.0002 n.s., -0.005 (worse ranking) |
+| Item titles | -0.0010 [-0.0014, -0.0005], [1538](2026-12-02-1538-llm-history-titles.html) | not run | -0.0001 n.s., +0.000 n.s. / - |
+| Mean of 5 samples | -0.0005 [-0.0007, -0.0003], [1540](2026-12-02-1540-llm-history-counts-mean5.html) | not run | +0.0004, +0.004 / - |
+| Base rates in the prompt (summary persona) | +0.0005 n.s., [1542](2026-12-02-1542-llm-history-summary-baserate.html) vs 0941 | not run | +0.0017, -0.003 n.s. / - (calibration worse: MCB +0.0022) |
+| Neighbours on the summary persona | -0.0031 [-0.0039, -0.0024], [1543](2026-12-02-1543-llm-neighbours.html) vs 0941 | via 1548 above | +0.0007, -0.004 n.s. / - |
+| C2: Qwen3-1.7B on the counts persona | pending tonight | | |
+| Demographics node | pending tonight | | |
+| C1: Sonnet on test-500 | pending tonight | | |
+
+**Reading.** Every idea on top of the counts persona lowered raw Brier (by 0.0005 to 0.0030), and almost all of that was
+calibration (MCB): after 1536's calibration none is above -0.0002, far under the 0.001 bar. Only two real ranking gains,
+both small: mean of 5 samples (AUC +0.004, raw) and neighbours (AUC +0.003, calibrated). The gains that lasted were the counts persona
+itself and the calibration: 0941 to 1536 is -0.0095 in total, reaching LightGBM.
+Stacking with LightGBM (parent 1110, so not in the table): the LLM as a feature +0.0000 n.s. ([1534](2026-12-02-1534-lightgbm-plus-llm.html)), from
+the counts persona -0.0002 [-0.0004, -0.0000] more ([1544](2026-12-02-1544-lightgbm-plus-llm-counts.html), 0.0828, the only node below LightGBM, by a hair);
+the logit blend -0.0001 n.s. ([1535](2026-12-02-1535-lightgbm-blend-llm.html)). The no-LLM kNN control on the same neighbours lost to Haiku by
++0.0039, all ranking ([1547](2026-12-02-1547-knn-neighbours.html)).
+
+**Not tried:** B7 retrieved log of the asked categories; B8 anthology persona, calibrated; A8 LightGBM started from the LLM logit;
+C3 Haiku + Sonnet + Qwen ensemble; A3 isotonic calibration (dropped); the calibrated children of titles (B5) and mean of 5 (A6)
+(stopped by rule); Sonnet or a larger model on all test people.
+
 Goal (Tuna): find something meaningful in Persona injection. The bar: LightGBM on purchase history, Brier **0.0829** (1110, all test people).
 Best LLM so far: Haiku + history summary + Platt calibration on 500 open people, **0.0893** (1021). The gap is 0.006.
 
