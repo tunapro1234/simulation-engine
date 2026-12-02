@@ -1,7 +1,8 @@
 """Soft-token predictor: the person's recent purchase counts become ONE learned virtual token in front of the question
 "will this customer buy in category X?" asked to a frozen base model (Qwen3-1.7B-Base); P(yes) = sigmoid(logit(" Yes") - logit(" No")).
-u = log1p(counts in the 20 categories + total, last WINDOW days); a zero-initialised Linear(21 -> d_model) turns u into the
-token. Only that projector is trained, with BCE on history labels (fake cutoff = cutoff - period_days, label = bought in the
+u = log1p(counts in the 20 categories + total, last WINDOW days); a Linear(21 -> d_model) turns u into the
+token, starting as the embedding of " customer" for everyone (zero weights; an all-zero token gives NaN gradients).
+Only the projector is trained, with BCE on history labels (fake cutoff = cutoff - period_days, label = bought in the
 next period_days days), on `open` people only; then every person is predicted at the real cutoff.
 Input: data (people, history, categories, cutoff, period_days; target is never read), write_persona (unused).
 swap=True (used by soft_token_swap) gives each person another person's u at prediction time (fixed derangement, seed 0).
@@ -32,12 +33,12 @@ def yes_logit(model, yesno, question_emb, proj, u):
     return lg[:, yesno[0]] - lg[:, yesno[1]]
 
 
-def train_projector(model, yesno, embedded, U, Y):
+def train_projector(model, yesno, embedded, U, Y, customer):
     """Trains the projector: U (n, 21) person vectors, Y (n, 20) 0/1 labels, embedded = list of 20 question embeddings."""
     torch.manual_seed(0)
     proj = torch.nn.Linear(U.shape[1], model.config.hidden_size).cuda()
     torch.nn.init.zeros_(proj.weight)
-    torch.nn.init.zeros_(proj.bias)
+    proj.bias.data.copy_(customer)
     opt = torch.optim.Adam(proj.parameters(), lr=LR)
     steps = [(c, i) for c in range(Y.shape[1]) for i in range(0, len(U), BATCH)]
     for epoch in range(EPOCHS):
@@ -69,7 +70,8 @@ def predict(data, write_persona=None, swap=False) -> pd.DataFrame:
     train_people = list(p.loc[p["split"] == "open", "person"]) if "split" in p else people
     y = bought_in(data["history"], train_people, categories, fake_cutoff, cutoff)
     Y = torch.tensor(y.to_numpy(float).reshape(len(train_people), len(categories)), dtype=torch.float32, device="cuda")
-    proj = train_projector(model, yesno, embedded, vector(data, train_people, fake_cutoff), Y)
+    customer = embed.weight[tok.encode(" customer")[0]].float()
+    proj = train_projector(model, yesno, embedded, vector(data, train_people, fake_cutoff), Y, customer)
 
     # 2) Prediction for everyone at the real cutoff (swap: person i gets the u of person source[i]).
     U = vector(data, people, cutoff)

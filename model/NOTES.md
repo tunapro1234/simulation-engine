@@ -51,3 +51,8 @@ Format: what was tried, why it did not work, what a company would need to do thi
   its pretraining mix includes "synthetic data" of an unstated kind, so "base" may still have seen instruction-like text.
   Gemma 3 1B `-pt` is the pretrained checkpoint but is gated (an HF login token that accepted the terms is needed), so it
   cannot be pulled on a box that must hold no secrets; a gated download needs omega-main's decision.
+- **A zero soft token gives NaN.** soft_token's projector started at all zeros so every person began from the same blank
+  token; the first backward pass was already NaN (an all-zero input vector through the model's normalisation). It now starts
+  as the embedding of the word " customer" (weights still zero), which trains normally (open-people trial, 2 Dec).
+- **Raw base-model yes/no is far too high.** numbers_as_text on 300 open people: Brier 0.142 vs constant 0.102, mean
+  P(yes) 0.33 vs true 0.116. Without training the readout is uncalibrated, so it is a weak control for soft_token.
