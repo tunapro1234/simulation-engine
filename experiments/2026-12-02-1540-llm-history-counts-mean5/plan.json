@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-1533-llm-history-counts-all",
+ "question": "Does the mean of 5 Haiku answers per person (repeats 5) beat a single answer with the per-category counts persona?",
+ "reasoning": "Haiku has no logprob read-out, so averaging several sampled answers is the only way to get a smoother probability; it can also reorder people within a category, and the remaining gap to LightGBM is ranking (gap.py: DSC), so it is tested on the best raw persona (counts, 1533), not the old summary (omega-talp). run.py scores the mean of the repeats' probabilities; repeat 0 is 1533's cached answer, repeats 1-4 are new (4 x 0.70 = about 2.8 USD). Single runs differ with sd about 0.0009 in Brier; the mean of 5 shares one run with the parent, so a change of 0.002 is well outside run-to-run noise, and I use that bar instead of 0.004. On the empty persona 20 repeats helped a lot (1020), but there the single answer was the same for everyone; here I expect about -0.002, at the bar.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.002 against 1533 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.002
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 5
+ }
+}
