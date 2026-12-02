@@ -189,6 +189,22 @@
   "code": "model/predictor/lightgbm_plus_llm"
  },
  {
+  "name": "lightgbm_blend_llm",
+  "kind": "predictor",
+  "idea": "Blend in logit space: w x LightGBM + (1 - w) x Platt-calibrated LLM, w fitted on open people at a fake cutoff with out-of-fold LightGBM.",
+  "paper": "Approaching Human-Level Forecasting with Language Models (Halawi et al., 2024)",
+  "link": "https://arxiv.org/abs/2402.18563",
+  "advantages": [
+   "one weight: hard to overfit",
+   "shows how much of the LLM survives next to the history model"
+  ],
+  "disadvantages": [
+   "asks the LLM about every open person too",
+   "cannot use the LLM only where it knows more"
+  ],
+  "code": "model/predictor/lightgbm_blend_llm"
+ },
+ {
   "name": "soft_token",
   "kind": "predictor",
   "idea": "Feed the person's 20 purchase counts into a frozen open model as one learned virtual token; read P(yes).",
