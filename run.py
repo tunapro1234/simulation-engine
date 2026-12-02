@@ -77,7 +77,7 @@ def prompts(data, table, people, write_persona, write_prompt):
     """A few examples for the site's Prompts tab (LLM predictors only): the prompt sent and the experiment's final
     probabilities for that person (for calibrated predictors: after calibration, not the LLM's raw answer)."""
     p, h = data["people"].set_index("person"), data["history"]
-    return [{"prompt": write_prompt(write_persona(p.loc[[x]].reset_index().iloc[0], h[h["person"] == x]),
+    return [{"prompt": write_prompt(write_persona(p.loc[[x]].reset_index().iloc[0], h[h["person"] == x], data),
                                     list(data["categories"]), data["cutoff"], data["period_days"]),
              "answer": table[table["person"] == x].set_index("category")["probability"].round(3).to_dict()} for x in people]
 
@@ -111,6 +111,7 @@ def predict_all(data, s, test, parent_setup):
     for r in range(s.get("repeats", 1)):
         data["repeat"] = r
         data["model"] = s.get("model")
+        data["calibrator"] = s.get("calibrator")  # llm_calibrated: which calibration (None = its default)
         raw = predict(data, write_persona)
         reported = raw.attrs.get("cost", {}).get("model")
         if reported is not None and reported != s.get("model"):

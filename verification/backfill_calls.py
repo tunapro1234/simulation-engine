@@ -34,7 +34,7 @@ def backfill(folder):
     rows, groups = data["people"].set_index("person", drop=False), dict(tuple(data["history"].groupby("person")))
     tables, calls, fit_calls, calibration, requests = [], [], [], [], {}
     for r in range(s.get("repeats", 1)):
-        data["repeat"], data["model"] = r, s.get("model")
+        data["repeat"], data["model"], data["calibrator"] = r, s.get("model"), s.get("calibrator")
         raw = predict(data, write_persona)
         calls.append(raw.attrs.get("calls"))
         fit_calls.append(raw.attrs.get("fit_calls"))
@@ -43,7 +43,7 @@ def backfill(folder):
         for person, file, step in call_entries(raw.attrs["calls"]):
             if step != "predict" or file in requests or "tries" in json.loads((ROOT / file).read_text()):
                 continue
-            persona = write_persona(rows.loc[person], groups.get(person, data["history"].iloc[:0]))
+            persona = write_persona(rows.loc[person], groups.get(person, data["history"].iloc[:0]), data)
             prompt = llm.write_prompt(persona, list(data["categories"]), data["cutoff"], data["period_days"])
             assert llm.cache_file(prompt, model, r).name == pathlib.Path(file).name, f"rebuilt prompt differs: {person}"
             requests[file] = {"model": model, "max_tokens": llm.MAX_TOKENS, "system": llm.SYSTEM,
