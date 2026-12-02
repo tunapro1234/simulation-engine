@@ -1,37 +1,42 @@
-<!-- Ask box for Home, under the experiment tree. Posts {question, history} to /ask/ and shows the answer as plain text. -->
-<section class="ask" id="ask">
+<!-- Ask box for Home, under the experiment tree. Posts {question, history} to /ask/ and shows the answer as plain text.
+     Uses the site's own classes and variables (panel, note, --accent...); no colours of its own. -->
+<section class="panel ask" id="ask">
   <h2>Ask about the experiments</h2>
-  <p class="ask-note">Sonnet answers from this repo only (plans, results, code). Answers can be wrong; check the experiment it names.</p>
+  <p class="note">Sonnet answers from this repo only (plans, results, code). Answers can be wrong; check the experiment it names.</p>
   <div class="ask-log" id="ask-log"></div>
   <form id="ask-form">
-    <textarea id="ask-q" maxlength="1000" rows="3" placeholder="How do we do X? Is this really better than LightGBM?"></textarea>
+    <textarea id="ask-q" maxlength="1000" rows="1" placeholder="How do we do X? Is this really better than LightGBM?"></textarea>
     <button type="submit" id="ask-go">Ask</button>
   </form>
 </section>
 <style>
-  .ask { margin: 48px 0 0; }
-  .ask-note { color: var(--muted, #73736c); font-size: 14px; }
-  .ask-log { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; }
-  .ask-log div { white-space: pre-wrap; line-height: 1.5; padding: 12px 14px; border-radius: var(--r, 8px); }
-  .ask-log .q { background: var(--surface-2, #f6f6f4); align-self: flex-end; max-width: 85%; }
-  .ask-log .a { border: 1px solid var(--border, #ececea); }
-  .ask-log .err { color: var(--bad, #d03b3b); }
-  #ask-form { display: flex; gap: 8px; align-items: flex-end; }
-  #ask-q { flex: 1; min-width: 0; font: inherit; padding: 10px 12px; border: 1px solid var(--border-strong, #d9d9d4); border-radius: var(--r, 8px); resize: vertical; }
-  #ask-q:focus { outline: none; border-color: var(--accent, #2a6fdb); }
-  #ask-go { font: inherit; padding: 10px 18px; border: 0; border-radius: var(--r, 8px); background: var(--accent, #2a6fdb); color: #fff; cursor: pointer; }
-  #ask-go:disabled { opacity: .5; cursor: wait; }
+  .ask-log:empty { display: none; }
+  .ask-log { display: flex; flex-direction: column; max-width: 760px; }
+  .ask-log .q { font-size: 13.5px; color: var(--muted); margin-top: 32px; white-space: pre-wrap; }
+  .ask-log .q:first-child { margin-top: 0; }
+  .ask-log .a { margin-top: 8px; padding-left: 14px; border-left: 2px solid var(--accent); white-space: pre-wrap; }
+  .ask-log .err { color: var(--bad); border-left-color: var(--bad); }
+  #ask-form { display: flex; gap: 18px; align-items: flex-end; max-width: 760px; border-bottom: 1px solid var(--border-strong); }
+  #ask-form:focus-within { border-bottom-color: var(--accent); }
+  #ask-q { flex: 1; min-width: 0; font: inherit; color: var(--text); background: none; border: 0; padding: 8px 0;
+           resize: none; overflow: hidden; field-sizing: content; }
+  #ask-q:focus { outline: none; }
+  #ask-q::placeholder { color: var(--muted); }
+  #ask-go { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 8px 0; cursor: pointer; }
+  #ask-go:disabled { color: var(--muted); cursor: wait; }
 </style>
 <script>
 (() => {
   const log = document.getElementById("ask-log"), q = document.getElementById("ask-q"), go = document.getElementById("ask-go");
+  const form = document.getElementById("ask-form");
   const history = [];
   const add = (cls, text) => { const d = document.createElement("div"); d.className = cls; d.textContent = text; log.appendChild(d); return d; };
-  document.getElementById("ask-form").addEventListener("submit", async (e) => {
+  const grow = () => { q.style.height = "auto"; q.style.height = q.scrollHeight + "px"; };
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const question = q.value.trim();
     if (!question) return;
-    add("q", question); q.value = ""; go.disabled = true;
+    add("q", question); q.value = ""; grow(); go.disabled = true;
     const wait = add("a", "Thinking…");
     try {
       const r = await fetch("/ask/", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -42,6 +47,7 @@
     } catch { wait.className = "a err"; wait.textContent = "The ask box is not reachable right now."; }
     go.disabled = false; q.focus();
   });
-  q.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) document.getElementById("ask-form").requestSubmit(); });
+  q.addEventListener("input", grow);
+  q.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
 })();
 </script>
