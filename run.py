@@ -52,11 +52,11 @@ def sample(people, name):
 
 
 def example_person(data, target, table, person):
-    """The site's 'one person as an example': last purchases, the question, the probability per category and what really happened."""
+    """The site's 'one person as an example': last purchases (no item titles: they stay off the site, omega-main 2 Dec),
+    the question, the probability per category and what really happened."""
     h = data["history"][data["history"]["person"] == person].tail(5)
     t = table[table["person"] == person].merge(target, on=["person", "category"])
-    return {"last_purchases": [{"date": f"{s.date:%Y-%m-%d}", "category": s.category, "price": float(s.price),
-                                "title": str(s.title)[:48]} for s in h.itertuples()],
+    return {"last_purchases": [{"date": f"{s.date:%Y-%m-%d}", "category": s.category, "price": float(s.price)} for s in h.itertuples()],
             "question": f"Will they buy at least one item from this category in the {data['period_days']} days after {data['cutoff']:%d %b %Y}?",
             "categories": [{"category": s.category, "probability": float(s.probability), "bought": int(s.bought)}
                            for s in t.sort_values("probability", ascending=False).itertuples()]}
