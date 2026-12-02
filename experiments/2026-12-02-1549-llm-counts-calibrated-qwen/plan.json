@@ -1,0 +1,23 @@
+{
+ "parent": "2026-12-02-1536-llm-history-counts-calibrated",
+ "question": "With the counts persona and the same calibration as 1536, does a small local base model (Qwen3-1.7B-Base, 0 USD) do as well as Haiku?",
+ "reasoning": "C2 (omega-talp): one change against 1536, model claude-haiku-5-5 -> Qwen/Qwen3-1.7B-Base. llm_calibrated now reads the answers from model/predictor/local_yesno for a local base model: P(yes) per category from the yes - no logit, the same prompt shape as persona_text_calibrated (0905), and the same calibrator (per-category Platt mixed with the own past rate, fitted on open people at the fake cutoff). Parent 1536 rather than 0830 or 0905 because only 1536 has the counts persona and this calibrator, so only the model changes (the setup field access, which no code reads, stays as in 1536). After the change llm_calibrated reproduced 1536 exactly from cache. Earlier Qwen nodes with Platt only scored 0.0929 (0830, counts as text) and 0.0936 (0905, history summary), top-10% 0.29 and 0.33, against Haiku's 0.0879 uncalibrated (1533). The own-rate mix will carry much of the weight, so I expect about 0.086, worse than 1536 by about 0.003: the hypothesis fails. GPU run, about 30 minutes, 0 USD. Bar 0.001 per omega-main's rule for test-all (the local model is deterministic, so run noise is about 0).",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1536 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts",
+  "predictor": "llm_calibrated",
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate"
+ }
+}
