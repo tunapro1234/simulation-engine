@@ -66,3 +66,7 @@ Format: what was tried, why it did not work, what a company would need to do thi
 - From 2 Dec ~11:00 every API try is kept in full in its `/mnt/depo1/omega/sim/llm-cache/api/<sha>.json` (on the SSD in `model/predictor/llm/cache-api/` until 2 Dec 11:00) ("tries": request body + `to_dict()` response, or the error); a still-broken answer's tries go to `<sha>.broken.json`.
 - The ~12k earlier API answers and the `claude -p` answers (`/mnt/depo1/omega/sim/llm-cache/cli/`) keep only the parsed answer and cost; their raw text is gone and is not re-bought. Their request rebuilds for free: `write_prompt(persona, categories, cutoff, days)` + `SYSTEM` + model + effort low, and the cache file name is `sha256(model + SYSTEM + prompt + "#repeat<r>")`.
 - Calibration a, b of past runs: 1021/1030/1031 recovered exactly by replaying llm_calibrated from the cache (no API); 0830 and 0905 from their run logs (3 decimals).
+
+## LightGBM was sample-dependent, not random (2 Dec)
+- 0030 (test-all) and 1100 (test-500) differed by up to 0.16 on the same people. Not threads: seed 0 + deterministic were set and repeated runs were identical.
+- Cause: `category_buyer_share` was averaged over everyone in `data["people"]`, so predictions depended on which test people were sampled (and training used open people only). Fixed in ffc7d1a: measured on open people in both steps, plus `force_row_wise`. Now test-all and test-500 agree exactly on shared rows and two processes give identical predictions; num_threads=1 was not needed. 0030, 0044 and 1100 were scored with the old feature.
