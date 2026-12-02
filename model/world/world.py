@@ -1,12 +1,25 @@
 """World model: applies business constraints to people's wishes (demand); no LLM, all arithmetic.
-Input: demand (person, category, probability), constraints (a dict; if empty the demand comes back unchanged). Output: the same table,
-probability = probability of a purchase that really happens. Each constraint shrinks the probability by a factor in [0,1], never grows it.
-Order (CONSTRAINTS order): price floor -> budget -> stock -> shipping -> returns (first the person wants, then the seller delivers, last it is sent back).
+Input: demand (person, category, probability), constraints (a dict; if empty the demand comes back unchanged), data (needed by
+constraints computed from the history: season). Output: the same table, probability = probability of a purchase that really happens.
+The season factor may raise a probability (capped at 1); every other constraint shrinks it by a factor in [0,1].
+Order (CONSTRAINTS order): season -> price floor -> budget -> stock -> shipping -> returns (first the person wants, then the seller
+delivers, last it is sent back). The time side (season factor, Prime Day, weekly order forecast) is season.py.
 constraints_from_data(data) gives only the parameters that really come from the history; everything else is openly an assumption."""
 import pandas as pd
+from model.world.season import season_factor
 
 # Table shown on the site: constraint | what it does | where the parameter comes from | simplification | testable with the data
 CONSTRAINTS = {
+    "season": {
+        "what": "All probabilities are multiplied by the change in buyers seen at the same calendar date in earlier years (capped at 1).",
+        "parameter": "season \"all_years\": FROM DATA (mean over earlier years of buyers in the period after / before that date).",
+        "simplification": "One factor for every category and person; years differ (2020 pandemic, Prime Day moving between June and October).",
+        "testable": "Yes: category buyer shares (share_error)."},
+    "events": {
+        "what": "Prime Day adds orders to its week in the weekly order forecast (season.weekly); the 84-day yes/no table is unchanged.",
+        "parameter": "events \"prime_day\": dates FROM THE CALENDAR (data events), lift FROM DATA (earlier Prime Day weeks).",
+        "simplification": "One lift for every Prime Day; only Prime Day so far.",
+        "testable": "Yes: weekly order totals (weekly_error)."},
     "price_floor": {
         "what": "If the category's floor price is above its mean unit price, the probability drops by price/floor.",
         "parameter": "price_floor {category: $}: ASSUMPTION (scenario). category_price: FROM DATA (mean unit price).",
@@ -46,9 +59,12 @@ def constraints_from_data(data) -> dict:
             "budget": (h.groupby("person")["amount"].sum() / max(n_windows, 1)).round(2).to_dict()}
 
 
-def apply(demand: pd.DataFrame, constraints: dict) -> pd.DataFrame:
+def apply(demand: pd.DataFrame, constraints: dict, data=None) -> pd.DataFrame:
     result = demand.copy()
     category, p = result["category"], "probability"
+
+    if constraints.get("season") == "all_years":  # 0. season: may raise a probability, capped at 1
+        result[p] = (result[p] * season_factor(data, "buyers")).clip(upper=1)
 
     for cat, floor in constraints.get("price_floor", {}).items():  # 1. price floor
         price = constraints["category_price"][cat]

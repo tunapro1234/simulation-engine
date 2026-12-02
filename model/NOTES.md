@@ -73,3 +73,9 @@ Format: what was tried, why it did not work, what a company would need to do thi
 
 ## Shared calibration.py (2 Dec)
 - 9653be8 moved logit and fit into model/predictor/calibration.py, unchanged. Check: old and new functions give identical outputs on random arrays (500, 20k and 300k rows), and the 1021/1030/1031 replays from cache give the same a, b and predictions (max diff 0.0). The 46-min GPU rerun of 0830 was skipped (omega-main): only the import moved, so its numbers cannot change.
+
+## World layer: first trials (2 Dec)
+- World variants are chosen on fake cutoffs in earlier years, never on the scored window (CONTRACT 6be7965). Scripts: /mnt/depo1/omega/sim/omega-model-scratch/world_fake_trials*.py, world_code_check.py.
+- Budget constraint from data (constraints_from_data, past mean spend per period): on held-out open people it cut probabilities by a quarter and made category shares much worse (share_error 0.0084 -> 0.031, Brier 0.0854 -> 0.0881). Not planned. That trial looked at the 2022 window, which is fine for discarding, not for choosing.
+- Season factor (one factor, mean over earlier years of buyers after / before the same calendar date): helped at the 2019-07-01 fake cutoff, hurt at 2021-07-01 (2021's Prime Day was in June, inside the "before" window, and the 2020 step inflates the mean). Same for weekly order totals.
+- Prime Day lift per 7-day block, order = (person, day): 1.34 / 1.37 / 1.30 / 1.28 in 2018-2021. Weekly totals must count the loader's rows (category present); raw rows include 10% (2018) to 1% (2022) uncategorised ones.

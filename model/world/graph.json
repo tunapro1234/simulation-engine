@@ -13,10 +13,11 @@
   {"id": "returns", "label": "Returns", "status": "implemented", "source": "assumption", "note": "net = bought x (1 - return rate); the data has no returns"},
   {"id": "revenue", "label": "Revenue", "status": "planned", "source": "model", "note": "net orders x price"},
   {"id": "company_cash", "label": "Company cash", "status": "planned", "source": "assumption", "note": "limits how much stock can be bought next period"},
-  {"id": "events", "label": "Calendar events", "status": "planned", "source": "from data", "note": "Prime Day, Black Friday: shift demand in time"}
+  {"id": "events", "label": "Calendar events", "status": "implemented", "source": "from data", "note": "Prime Day: adds orders to its week in the weekly forecast; lift from earlier Prime Days"},
+  {"id": "season", "label": "Season", "status": "implemented", "source": "from data", "note": "change in buyers at the same calendar date in earlier years"}
  ],
  "edges": [
-  ["persona_decision", "demand"], ["events", "demand"],
+  ["persona_decision", "demand"], ["season", "demand"], ["events", "demand"],
   ["category_price", "price_floor"], ["price_floor", "demand"],
   ["category_price", "budget"], ["budget", "demand"],
   ["demand", "fulfilled_orders"], ["stock", "fulfilled_orders"], ["warehouse_capacity", "fulfilled_orders"],

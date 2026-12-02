@@ -1,9 +1,9 @@
 {
- "parent": "2026-12-02-1200-world-season",
- "question": "Does moving orders into the Prime Day week (lift measured on 2018-2021 Prime Days) improve the forecast of weekly order totals?",
- "reasoning": "The 84-day yes/no target cannot see a 2-day event; weekly order totals can. An order is a (person, day) pair: the data has no order id, and this also absorbs the 0.6% exact duplicate rows (omega-data). In history the Prime Day 7-day block had 1.34 / 1.37 / 1.30 / 1.28 times the orders of the 4 blocks on either side (2018-2021, mean 1.32); 2022's Prime Day falls in block 2 of the window (7-day blocks from the cutoff). World output `weekly` (new): expected orders of the scored people per block = their mean orders per block in the 84 days before the cutoff x the season factor, flat; the `events` constraint ('prime_day') multiplies the Prime Day block by the mean past lift and rescales so the 12-block total is unchanged (the event moves orders in time; adding them instead was not better in the trial). It does not use the person predictions yet; a later node can tie the total to them. Trial on open people only (1398 people observed in both windows): weekly_error 0.049 flat -> 0.028. Needs a new metric in verification (weekly_error) and run.py passing data to the world step.",
+ "parent": "2026-12-02-1110-lightgbm-fixed",
+ "question": "Does adding the Prime Day lift (measured on earlier Prime Days) to its week improve the forecast of weekly order totals?",
+ "reasoning": "The 84-day yes/no target cannot see a 2-day event; weekly order totals can. An order is a (person, day) pair among the loader's rows (rows with a category): the data has no order id, and this also drops the 0.6% exact duplicate rows (omega-data). World output `weekly` (model/world/season.py): expected orders of the scored people per 7-day block from the cutoff = their mean orders per block in the 84 days before the cutoff (flat; this is the parent 1110's forecast, constraints {}); the `events` constraint ('prime_day') multiplies the block holding a Prime Day by the mean lift of earlier Prime Days (block / mean of the 4 blocks on either side; 1.32 for 2022, from 2018-2021). The 84-day predictions are unchanged. Variants were chosen on the 2019-07-01 fake cutoff (lift from 2018 only; open people; CONTRACT 6be7965; a first trial on the 2022 window was withdrawn): weekly_error 0.093 flat -> 0.073 with the lift; adding the Prime Day orders beat moving them in time (0.031 vs 0.039 with a season factor). The season factor is left out here: it helped weekly totals at 2019-07-01 (0.093 -> 0.058) but hurt at 2021-07-01 (0.048 -> 0.105), so it is tested on its own in 1200. Needs a new metric in verification (weekly_error) and run.py passing data to the world step.",
  "hypothesis": {
-  "text": "weekly_error (mean absolute % error of the 12 weekly totals of orders = (person, day) pairs of the test people, 7-day blocks from the cutoff) is at least 0.01 lower than 1200.",
+  "text": "weekly_error (mean absolute % error of the 12 weekly totals of orders = (person, day) pairs of the test people, 7-day blocks from the cutoff) is at least 0.01 lower than the parent 1110's flat forecast.",
   "metric": "weekly_error",
   "direction": "lower",
   "min_change": 0.01
@@ -12,7 +12,6 @@
   "data": "open-ecommerce",
   "cutoff": "2022-07-01",
   "constraints": {
-   "season": "all_years",
    "events": "prime_day"
   },
   "sample": "test-all",
