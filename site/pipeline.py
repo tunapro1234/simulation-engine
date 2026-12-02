@@ -49,12 +49,16 @@ def first_request(root, folder):
     index = detail(folder.name, "calls.json.gz")
     if not index.exists():
         return None
-    file = call_entries(json.loads(gzip.decompress(index.read_bytes()))[0])[0][1]
-    record = json.loads((root / file).read_text())
-    if record.get("tries"):
-        request = record["tries"][0]["request"]
-    else:
-        request = json.loads(gzip.decompress(detail(folder.name, "requests.json.gz").read_bytes())).get(file)
+    files = [file for _, file, _ in call_entries(json.loads(gzip.decompress(index.read_bytes()))[0])]
+    request = None
+    for file in files:  # every call of a run has the same settings; old cache records keep only the answer
+        record = json.loads((root / file).read_text())
+        if record.get("tries"):
+            request = record["tries"][0]["request"]
+            break
+    rebuilt = detail(folder.name, "requests.json.gz")  # verification/backfill_calls.py, for runs made of old records only
+    if request is None and rebuilt.exists():
+        request = json.loads(gzip.decompress(rebuilt.read_bytes())).get(files[0])
     return {k: v for k, v in (request or {}).items() if k != "messages"}
 
 
