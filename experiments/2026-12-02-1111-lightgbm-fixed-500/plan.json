@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-02-1110-lightgbm-fixed",
+ "question": "What does the fixed LightGBM score on the 500 test people of the Haiku and Sonnet nodes?",
+ "reasoning": "With the fix a person's prediction no longer depends on the sample, so on the shared people the predictions must equal the parent's exactly; this node records the 500-people number the LLM abstracts cite.",
+ "hypothesis": {
+  "text": "Brier on the shared people is no more than 0.001 worse than the parent (it should be identical).",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": -0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-500",
+  "persona": "empty",
+  "predictor": "lightgbm",
+  "model": null,
+  "repeats": 1
+ }
+}

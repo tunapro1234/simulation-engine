@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-02-0030-lightgbm",
+ "question": "Does LightGBM still score the same once its sample-dependent feature is fixed?",
+ "reasoning": "Code fix, so the setup is identical: in 0030 the feature category_buyer_share was averaged over everyone in the sample, so at prediction time it depended on which test people were present (and differed from training, which used open people only). Commit ffc7d1a measures it on open people in both steps; training features are unchanged, test-time predictions move by 0.003 on average. A small change either way is expected.",
+ "hypothesis": {
+  "text": "Brier is no more than 0.002 worse than 0030 on the same test people (closest one-sided form of 'within 0.002').",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": -0.002
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "lightgbm",
+  "model": null,
+  "repeats": 1
+ }
+}

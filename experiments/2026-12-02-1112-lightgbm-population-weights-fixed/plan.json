@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-1110-lightgbm-fixed",
+ "question": "Does the fixed LightGBM look worse when test people are weighted to match US adults?",
+ "reasoning": "Repeats 0044 on the fixed feature (ffc7d1a). 0044 found weighted Brier +0.002 [-0.003, +0.006], inconclusive against its 0.005 hypothesis; the same hypothesis is kept so the two can be compared, and I expect the same inconclusive result.",
+ "hypothesis": {
+  "text": "Weighted Brier is at least 0.005 higher than unweighted Brier for the same predictions on the same test people.",
+  "metric": "brier",
+  "direction": "higher",
+  "min_change": 0.005
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "lightgbm",
+  "model": null,
+  "repeats": 1,
+  "weights": "population"
+ }
+}
