@@ -1,0 +1,4 @@
+We expected the mean of 5 Haiku answers per prompt, with one calibrator (1536's per-category Platt mixed with the own past rate) fitted on the means, to lower Brier by about 0.0003 against 1536, below the 0.001 bar, because averaging removes sampling noise but 1540's raw gain from it was small.
+Brier went from 0.0832 to 0.0832, -0.0001 [-0.0002, -0.0000] against 1536, so the hypothesis failed and, as agreed with omega-main, repeats are closed: averaging keeps only a sliver of 1540's -0.0005 once the answers are calibrated.
+The fit barely moved (slope 0.68 against 0.67, pull 10, alpha 0.30 against 0.35), the top-10% hit rate is 0.430 (1536: 0.431) and no person fell back.
+New spend 2.86 USD (9,184 new open answers at the fake cutoff for repeats 1-4; the test repeats were 1540's cache; ledger). The result's cost.usd of 7.05 counts cached answers too.
