@@ -57,7 +57,7 @@ personal persona (counts based) = max(3 x run-to-run sd, 0.001), never below 0.0
 So personal-persona nodes on test-all: 3 x sd is about 0.0002, the floor decides: **min_change 0.001** (no lower tier). On test-500: x 2.1, 0.0021. Empty-persona nodes keep the repeats rule (their sd does not shrink with people).
 Budget for the batch: 40 USD; any single node above 5 USD needs omega-main's OK.
 
-Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 18:55).
+Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 19:12).
 
 ## A. Calibration of the answers we already have (cheap, fast)
 
@@ -95,7 +95,7 @@ Columns: **cost** = new API spend (cached answers are free), **min** = wall-cloc
 
 | # | name | parent | question | expected | cost | min | prio | status |
 |---|---|---|---|---|---|---|---|---|
-| C1 | best-B-sonnet-500 | best B node on test-500 | Does Sonnet read the per-category persona better (1031: +0.0018 on the summary)? | -0.002 | 2.5 | 10 | 3 | not run |
+| C1 | best-B-sonnet-500 | best B node on test-500 | Does Sonnet read the per-category persona better (1031: +0.0018 on the summary)? | -0.002 | 2.5 | 10 | 3 | running: Haiku reference [1552](2026-12-02-1552-llm-counts-calibrated500-test500.html) (1536's setup on test-500, 500-person fit, 0 USD) held: +0.0001 [-0.0000, +0.0003] vs 1536 on the same 500, MCB -0.0001 [-0.0003, +0.0001], DSC -0.0002 [-0.0004, +0.0000], AUC per category +0.0001 [-0.0003, +0.0004]; Sonnet 1553 next |
 | C3 | ensemble-haiku-sonnet-qwen | best calibrated B node | Trimmed mean in logit space of Haiku, Sonnet (500) and Qwen, then Platt (Wisdom of the Silicon Crowd 2024) | -0.001 | 0 if C1/C2 ran | 5 | 3 | not run |
 | C2 | numbers-as-text-history-counts | 0830 | Base model (Qwen3-1.7B, GPU, free) reading the B1 persona, calibrated | ~0.090 | 0 (GPU) | 45 | 3 | not run |
 
