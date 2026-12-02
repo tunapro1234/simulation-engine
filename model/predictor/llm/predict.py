@@ -14,7 +14,7 @@ from model.predictor.constant.predict import predict as constant_predict
 
 MODEL = "claude-haiku-5-5"  # default; data["model"] (set by run.py from the plan) overrides it
 PRICE = {"claude-haiku-5-5": (0.10, 0.50)}  # USD per million input / output tokens (prompts under 100K tokens); cache read 0.1x, cache write 1.25x input
-KEY_FILE = "/srv/server-main/.anthropic_api_key"  # kept by server-main, mode 600
+KEY_FILE = "/root/.config/omega/anthropic_api_key"  # omega's own key, mode 600
 PARALLEL = 8  # API calls do not load this server (CONTRACT, LLM access)
 MAX_TOKENS = 8000  # thinking counts towards it; the JSON answer itself is ~300 tokens
 CACHE = pathlib.Path(__file__).parent / "cache-api"  # the same prompt is never asked twice; `cache/` keeps the old `claude -p` answers apart; must not enter the repo
