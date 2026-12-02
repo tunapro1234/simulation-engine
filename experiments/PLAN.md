@@ -24,7 +24,7 @@ personal persona (counts based) = max(3 x run-to-run sd, 0.001), never below 0.0
 So personal-persona nodes on test-all: 3 x sd is about 0.0002, the floor decides: **min_change 0.001** (no lower tier). On test-500: x 2.1, 0.0021. Empty-persona nodes keep the repeats rule (their sd does not shrink with people).
 Budget for the batch: 40 USD; any single node above 5 USD needs omega-main's OK.
 
-Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 18:44).
+Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 18:55).
 
 ## A. Calibration of the answers we already have (cheap, fast)
 
@@ -53,7 +53,7 @@ Columns: **cost** = new API spend (cached answers are free), **min** = wall-cloc
 | B6 | llm-neighbours | 0941 | Few-shot: 5 similar open people and what they bought next (kNN on history, open only) | -0.003, risk of copying | 1.0 | 15 | 2 | held: [1543](2026-12-02-1543-llm-neighbours.html) (-0.0031 [-0.0039, -0.0024] vs 0941, bar 0.001; MCB -0.0024 [-0.0028, -0.0020], DSC +0.0007 [+0.0002, +0.0013], AUC per category -0.004 [-0.011, +0.004]: mostly calibration) |
 | B6b | llm-neighbours-counts | 1533 | The 5 similar open people added to the counts persona, uncalibrated: lower Brier? | -0.0015 | 0.7 | - | - | held: [1546](2026-12-02-1546-llm-neighbours-counts.html) (-0.0016 [-0.0021, -0.0012] vs 1533, bar 0.001; MCB -0.0017 [-0.0020, -0.0014], DSC -0.0000 [-0.0003, +0.0003], AUC per category +0.003 [-0.002, +0.007]: all calibration) |
 | B6c | knn-neighbours | 1543 | Control: does Haiku with the neighbours persona beat a kNN on the same neighbours, no LLM? | tie with 1543 | 0 | - | - | held: [1547](2026-12-02-1547-knn-neighbours.html), Haiku beats the no-LLM control (control +0.0039 [+0.0029, +0.0049]; control DSC -0.0044, AUC per category -0.104: the gap is ranking) |
-| B6d | llm-neighbours-counts-calibrated | 1536 | Same calibration as 1536: do the 5 neighbours on the counts persona beat the counts persona alone? | about -0.0007 | 0.7 | - | - | planned: [1548](2026-12-02-1548-llm-neighbours-counts-calibrated.html) |
+| B6d | llm-neighbours-counts-calibrated | 1536 | Same calibration as 1536: do the 5 neighbours on the counts persona beat the counts persona alone? | about -0.0007 | 0.7 | - | - | failed: [1548](2026-12-02-1548-llm-neighbours-counts-calibrated.html) (-0.0001 [-0.0003, +0.0001] vs 1536, bar 0.001; MCB +0.0000 [-0.0001, +0.0001], DSC +0.0001 [-0.0001, +0.0004], AUC per category +0.003 [+0.000, +0.006]: a small real ranking gain, too small for Brier) |
 | B7 | llm-retrieved-log | 0941 | Raw purchases of the asked categories only (old LogRetrieved) instead of a summary | ~0 vs B1 | 1.0 | 12 | 3 | not run |
 | B8 | llm-anthology-calibrated | 0944 | Anthology already reached 0.113 uncalibrated; calibrated, does demographics plus story beat history alone? | -0.015 vs 0944, still above 1021 | 0.7 | 12 | 3 | not run |
 | B9 | llm-raw-history | 0941 | The person's purchases of each asked category as a dated list (no prose); a 2026 study found raw history beat a narrative summary in every cell | -0.002 vs B1 | 1.2 | 15 | 2 | failed by rule: [1537](2026-12-02-1537-llm-raw-history.html) (real -0.0030); calibrated child [1539](2026-12-02-1539-llm-raw-history-calibrated.html) failed (-0.0002 [-0.0005, +0.0001] vs 1536; DSC +0.0002 [-0.0001, +0.0005], AUC per category -0.0053 [-0.0087, -0.0022]); raw_history stopped |
