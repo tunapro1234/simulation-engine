@@ -53,8 +53,20 @@ def example_person(data, target, table, person):
                            for s in t.sort_values("probability", ascending=False).itertuples()]}
 
 
+def prompt_writer(predict, predictor):
+    """The function that writes the LLM prompt, or None if the predictor does not ask an LLM. A predictor module may
+    have its own write_prompt; every other predictor named llm* asks through model/predictor/llm, so it sends that one."""
+    own = getattr(sys.modules[predict.__module__], "write_prompt", None)
+    if own:
+        return own
+    if predictor.startswith("llm"):
+        return importlib.import_module("model.predictor.llm.predict").write_prompt
+    return None
+
+
 def prompts(data, table, people, write_persona, write_prompt):
-    """A few examples for the site's Prompts tab (LLM predictors only): the prompt sent and the probabilities returned."""
+    """A few examples for the site's Prompts tab (LLM predictors only): the prompt sent and the experiment's final
+    probabilities for that person (for calibrated predictors: after calibration, not the LLM's raw answer)."""
     p, h = data["people"].set_index("person"), data["history"]
     return [{"prompt": write_prompt(write_persona(p.loc[[x]].reset_index().iloc[0], h[h["person"] == x]),
                                     list(data["categories"]), data["cutoff"], data["period_days"]),
@@ -149,9 +161,9 @@ def run(folder):
     result["date"] = datetime.datetime.now().isoformat(timespec="seconds")
     result["example_person"] = example_person(data, target, mean, test[0])
     mean.to_parquet(folder / "predictions.parquet")
-    module = sys.modules[predict.__module__]
-    if hasattr(module, "write_prompt"):
-        examples = prompts(data, mean, test[:3], write_persona, module.write_prompt)
+    write_prompt = prompt_writer(predict, s["predictor"])
+    if write_prompt:
+        examples = prompts(data, mean, test[:3], write_persona, write_prompt)
         (folder / "prompts.json").write_text(json.dumps(examples, ensure_ascii=False, indent=1))
     (folder / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=1))
     return result
