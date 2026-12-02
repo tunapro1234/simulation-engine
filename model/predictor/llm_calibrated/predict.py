@@ -6,8 +6,8 @@ data["calibrator"] (setup "calibrator"; default "platt-500", the method of 1021/
   platt-allopen      the same fit on all open people
   platt-percategory  one (a, b) per category, pulled toward the pooled fit (pull chosen by 5-fold CV over open people)
   isotonic           a monotone step function of p (pool adjacent violators), all open people
-  own-rate           (1 - alpha) * platt-allopen + alpha * the person's own past rate in the category; alpha (grid 0..1)
-                     minimises the open people's Brier
+  percategory-own-rate  (1 - alpha) * platt-percategory + alpha * the person's own past rate in the category; alpha
+                     (grid 0..1) minimises the open people's Brier
 Input: data (people, history, categories, cutoff, period_days; target is never read), write_persona.
 Output: test people only (everyone if there is no split), columns person, category, probability; attrs cost,
 fallback_people, calls and fit_calls (person -> cache file of the test and fit answers) and calibration (the fitted numbers)."""
@@ -18,7 +18,7 @@ from model.predictor.lightgbm.predict import bought_in
 from model.predictor.llm.predict import predict as ask
 
 N_FIT = 500  # open people the platt-500 fit is made on
-CALIBRATORS = ["platt-500", "platt-allopen", "platt-percategory", "isotonic", "own-rate"]
+CALIBRATORS = ["platt-500", "platt-allopen", "platt-percategory", "isotonic", "percategory-own-rate"]
 ALPHAS = np.round(np.arange(0, 1.0001, 0.05), 2)
 
 
@@ -32,26 +32,26 @@ def calibrator(kind, train, data, fit_people, fake) -> tuple:
     info = {"a": float(a), "b": float(b)}
     if kind in ("platt-500", "platt-allopen"):
         return (lambda t: cal.sigmoid(a * cal.logit(t["probability"].to_numpy()) + b)), info
-    if kind == "platt-percategory":
+    if kind in ("platt-percategory", "percategory-own-rate"):
         strength = cal.choose_strength(z, yv, cat, y.index.get_level_values("person").to_numpy())
         pooled, fits = cal.fit_by_group(z, yv, cat, strength)
         info.update(strength=strength, by_category={c: [float(v) for v in w] for c, w in fits.items()})
-        return (lambda t: cal.apply_by_group(cal.logit(t["probability"].to_numpy()), t["category"].to_numpy(), pooled, fits)), info
-    if kind == "isotonic":
-        knots, values = cal.isotonic(p, yv)
-        info.update(knots=len(knots))
-        return (lambda t: np.interp(t["probability"].to_numpy(), knots, values)), info
-    if kind == "own-rate":
+        by_category = lambda t: cal.apply_by_group(cal.logit(t["probability"].to_numpy()), t["category"].to_numpy(), pooled, fits)
+        if kind == "platt-percategory":
+            return by_category, info
         rate = cal.own_rate(data["history"], fit_people, categories, fake, days).reindex(y.index).to_numpy()
-        platt = cal.sigmoid(a * z + b)
-        alpha = float(ALPHAS[np.argmin([(((1 - w) * platt + w * rate - yv) ** 2).mean() for w in ALPHAS])])
+        base = cal.apply_by_group(z, cat, pooled, fits)
+        alpha = float(ALPHAS[np.argmin([(((1 - w) * base + w * rate - yv) ** 2).mean() for w in ALPHAS])])
         info.update(alpha=alpha)
 
         def mix(t):
             r = cal.own_rate(data["history"], list(t["person"].unique()), categories, data["cutoff"], days)
-            r = r.reindex(pd.MultiIndex.from_frame(t[["person", "category"]])).to_numpy()
-            return (1 - alpha) * cal.sigmoid(a * cal.logit(t["probability"].to_numpy()) + b) + alpha * r
+            return (1 - alpha) * by_category(t) + alpha * r.reindex(pd.MultiIndex.from_frame(t[["person", "category"]])).to_numpy()
         return mix, info
+    if kind == "isotonic":
+        knots, values = cal.isotonic(p, yv)
+        info.update(knots=len(knots))
+        return (lambda t: np.interp(t["probability"].to_numpy(), knots, values)), info
     raise ValueError(f"llm_calibrated: unknown calibrator {kind!r}, choose one of {CALIBRATORS}")
 
 
