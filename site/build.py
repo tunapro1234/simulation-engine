@@ -10,6 +10,7 @@ Publish (as root): sh site/publish.sh
 Build only: .venv/bin/python site/build.py   (previews: site/build.py <experiments folder> <output folder>)."""
 import ctypes
 import datetime
+import fcntl
 import json
 import pathlib
 import shutil
@@ -273,6 +274,8 @@ def main():
     folder = ROOT / "experiments"
     if len(sys.argv) > 1:
         folder = pathlib.Path(sys.argv[1])
+    lock = open(__file__)  # one build at a time: two builds would share site/cikti-new (agents publish independently)
+    fcntl.flock(lock, fcntl.LOCK_EX)
     experiments, by_name = load(folder)
     if OUT.exists():
         shutil.rmtree(OUT)  # left over from a build that failed
