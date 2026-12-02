@@ -74,8 +74,19 @@ def call_entries(calls):
     return [(c["person"], c["file"], c["step"]) for c in calls or []]
 
 
-def calls_file(root, name, target):
-    """Writes the API calls as gzipped JSON lines, one per cache file; returns the number of calls, or 0."""
+def masked(x, public):
+    """Every text inside a cache record through the persona's public() (history_titles masks item titles)."""
+    if isinstance(x, str):
+        return public(x)
+    if isinstance(x, list):
+        return [masked(v, public) for v in x]
+    return {k: masked(v, public) for k, v in x.items()} if isinstance(x, dict) else x
+
+
+def calls_file(root, name, target, setup):
+    """Writes the API calls as gzipped JSON lines, one per cache file; returns the number of calls, or 0.
+    If the persona module has public(text), every text goes through it, as in prompts.json (run.py prompts)."""
+    public = getattr(importlib.import_module(f"model.persona.{setup['persona']}.persona"), "public", None)
     if not detail(name, "calls.json.gz").exists():
         return 0
     rebuilt = {}
@@ -96,6 +107,8 @@ def calls_file(root, name, target):
                 record["request_rebuilt"] = rebuilt.get(file)
                 record["note"] = ("made before 2 Dec 11:00: the raw response was not kept, only the parsed answer and "
                                   "its cost; the request is rebuilt (its prompt matches the cache key)")
+            if public:
+                record = masked(record, public)
             out.write(json.dumps({"file": file, "answered": used_for, **record}) + "\n")
     return len(users)
 
@@ -150,7 +163,7 @@ def build(root, out, live, experiments):
             here.mkdir(parents=True, exist_ok=True)
             experiment(root, d, here / f"{name}.json.part")
             (here / f"{name}.json.part").rename(main)
-            if calls_file(root, name, here / f"{name}-calls.part"):
+            if calls_file(root, name, here / f"{name}-calls.part", d["setup"]):
                 (here / f"{name}-calls.part").rename(calls)
             written.write_text(stamp)
         links = {"json": f"download/{name}/{main.name}", "calls": None}
