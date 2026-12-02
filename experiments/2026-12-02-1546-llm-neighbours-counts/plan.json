@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-1533-llm-history-counts-all",
+ "question": "Do the 5 similar open people and what they bought next, added to the per-category counts persona, lower uncalibrated Haiku's Brier?",
+ "reasoning": "1543 held: the neighbours lowered Brier by 0.0031 [-0.0039, -0.0024] on the history summary persona (0941). omega-main set that before any claim it is repeated on the counts persona, the best raw persona (1533). One change against 1533: persona history_counts -> neighbours_counts (the same neighbour lines, model/persona/neighbours, refactored with identical text). Part of 1543's gain was level (mean answer 0.148 -> 0.137), and the counts persona's level is already near the true rate (0.113 against about 0.11), so less is left to gain; what the neighbours add beyond the counts is what people like this buy next. About 0.7 USD. I expect about -0.0015. Bar 0.001 per omega-main's rule for personal-persona nodes on test-all (run noise about 0.0002, verification.md sec 4).",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1533 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "neighbours_counts",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1
+ }
+}

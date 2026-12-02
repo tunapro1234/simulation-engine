@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-1543-llm-neighbours",
+ "question": "Does Haiku with the neighbours persona (1543) beat a kNN control without an LLM that uses the same neighbours?",
+ "reasoning": "omega-main set this control for 1543: the same 5 similar open people, and the share of them who bought each category in the next period as the prediction, shrunk toward the category's share among open people by m (fitted on open people at the fake cutoff 2022-04-08; m = 0 is the plain neighbour share). One change against 1543: predictor llm -> knn (the persona is not used). No API call, 0 USD. The hypothesis is the LLM's side: the control's Brier is higher than 1543's by at least 0.001, i.e. Haiku adds something beyond the neighbours. The control's m is a level fit, while 1543 is uncalibrated, so the control has an edge on level. In a code check the control's Brier on open people at the fake cutoff was 0.0897 (not comparable to test, but near 1543's 0.0896), so I expect a tie and the hypothesis to fail. Bar 0.001 per omega-main's rule for personal-persona nodes on test-all (run noise about 0.0002, verification.md sec 4).",
+ "hypothesis": {
+  "text": "The kNN control's Brier is at least 0.001 higher than 1543's on the same test people (Haiku adds something beyond the neighbours).",
+  "metric": "brier",
+  "direction": "higher",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "neighbours",
+  "predictor": "knn",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1
+ }
+}
