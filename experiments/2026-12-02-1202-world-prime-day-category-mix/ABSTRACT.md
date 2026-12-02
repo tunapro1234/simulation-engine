@@ -1,0 +1,4 @@
+We expected per-category Prime Day lifts (halfway between each category's own lift from 2018-2021 and the common one) to forecast the category mix of the Prime Day week at least 0.001 better than 1201, whose mix is just the mix before the cutoff; on the 2019 fake cutoff the gain was 0.0027, about half of it from gift cards.
+Mix error is 0.0082 against 0.0099 for the parent, a difference of -0.0017 [-0.0031, +0.0000]: the upper end of the interval sits at +0.0000005, so the gain is bigger than the goal but not quite surely above zero.
+The verdict is inconclusive, by a hair. Without GIFT_CARD the gain is the same size and clear, -0.0017 [-0.0028, -0.0004], so in 2022 the gain is not just the gift card trap; the 84-day scores are unchanged, as planned.
+Next: the lift per category looks real; a second Prime Day year (or a bigger sample of people) would settle it, and the per-category lift can join the World model as a likely but not proven part.
