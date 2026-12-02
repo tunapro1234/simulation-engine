@@ -35,3 +35,8 @@
   inputs change. Calibration a/b for 0830 and 0905 come from the run logs (3 decimals, omega-model). The claude -p era
   cache (model/predictor/llm/cache/) does not match prompts rebuilt with today's code (0 of 50 hits for 0031/0033/0049),
   so those runs have no call records.
+- Bulky experiment files moved to the HDD (CONTRACT, Disk): run.DETAILS = /mnt/depo1/omega/sim/experiments/<name>/
+  (predictions.parquet, calls/fit_calls/requests .json.gz, the download files + download-key.txt). run.detail() falls back
+  to the git folder for runs whose files are not moved yet. The planned site/cikti/download -> DETAILS link gives 404:
+  the talp vhost has disable_symlinks on and www-data cannot enter /mnt/depo1/omega (770). Until server-main changes
+  that, download.SERVE_FROM_HDD = False copies the files into the build (hard links from the live copy when unchanged).

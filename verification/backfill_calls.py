@@ -51,13 +51,15 @@ def backfill(folder):
         table = apply(raw, s.get("constraints") or {})
         tables.append(table[table["person"].isin(test)].sort_values(["person", "category"]).reset_index(drop=True))
     mean = tables[0].assign(probability=sum(t["probability"] for t in tables) / len(tables))
-    saved = pd.read_parquet(folder / "predictions.parquet")
+    saved = pd.read_parquet(run.detail(folder.name, "predictions.parquet"))
     gap = (mean["probability"] - saved["probability"]).abs().max()
     assert mean[["person", "category"]].equals(saved[["person", "category"]]) and gap < 1e-9, f"differs by {gap}"
-    (folder / "calls.json.gz").write_bytes(gzip.compress(json.dumps(calls).encode()))
-    (folder / "requests.json.gz").write_bytes(gzip.compress(json.dumps(requests).encode()))
+    details = run.DETAILS / folder.name
+    details.mkdir(parents=True, exist_ok=True)
+    (details / "calls.json.gz").write_bytes(gzip.compress(json.dumps(calls).encode()))
+    (details / "requests.json.gz").write_bytes(gzip.compress(json.dumps(requests).encode()))
     if any(fit_calls):  # the answers a calibration step was fitted on (requests not rebuilt: fake cutoff, open people)
-        (folder / "fit_calls.json.gz").write_bytes(gzip.compress(json.dumps(fit_calls).encode()))
+        (details / "fit_calls.json.gz").write_bytes(gzip.compress(json.dumps(fit_calls).encode()))
     if any(calibration) and "calibration" not in result:
         note = "rebuilt on 2 Dec from the answer cache (no API calls); the rebuilt predictions equal predictions.parquet"
         (folder / "calibration.json").write_text(json.dumps({"per_repeat": calibration, "note": note}, indent=1))
@@ -67,8 +69,8 @@ def backfill(folder):
 if __name__ == "__main__":
     for folder in sorted((ROOT / "experiments").iterdir()):
         plan = json.loads((folder / "plan.json").read_text())
-        missing = not (folder / "requests.json.gz").exists()
-        missing |= plan["setup"]["predictor"] == "llm_calibrated" and not (folder / "fit_calls.json.gz").exists()
+        missing = not run.detail(folder.name, "requests.json.gz").exists()
+        missing |= plan["setup"]["predictor"] == "llm_calibrated" and not run.detail(folder.name, "fit_calls.json.gz").exists()
         done = (folder / "result.json").exists() and missing
         if done and plan["setup"]["predictor"].startswith("llm") and plan["setup"].get("access") == "api":
             try:

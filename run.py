@@ -1,5 +1,5 @@
-"""Runs one experiment from its plan: experiments/<name>/plan.json in; result.json, predictions.parquet (and prompts.json and
-calls.json.gz for LLMs) out.
+"""Runs one experiment from its plan: experiments/<name>/plan.json in; result.json (and prompts.json for LLMs) out in git,
+predictions.parquet (and calls.json.gz, fit_calls.json.gz for LLMs) out in DETAILS/<name>/ on the HDD.
 The plan's setup names the data, sample, persona, predictor, model, world constraints and repeats. The prediction is the mean over
 repeats, scored on test people only, compared with the parent on the same people; the hypothesis gets its verdict by rule.
 Usage: .venv/bin/python run.py experiments/<name>  (commit plan.json first; a finished experiment is never re-run; no trial runs here).
@@ -11,6 +11,13 @@ from verification.score import METRICS, score, values
 
 ROOT = pathlib.Path(__file__).parent
 EXPERIMENTS = ROOT / "experiments"
+DETAILS = pathlib.Path("/mnt/depo1/omega/sim/experiments")  # bulky per-experiment files, not in git (CONTRACT, Disk)
+
+
+def detail(name, file):
+    """A bulky file of an experiment: DETAILS/<name>/<file>; files of runs before 2 Dec 11:30 may still be in the git folder."""
+    path, old = DETAILS / name / file, EXPERIMENTS / name / file
+    return old if old.exists() and not path.exists() else path
 
 
 def git(*args):
@@ -158,7 +165,7 @@ def run(folder):
     result["vs_parent"], result["changed"], result["verdict"] = None, {}, None
     if plan["parent"]:
         parent_w = person_weights(data, test, parent_setup.get("weights"))  # each side scored the way its own plan says
-        result["vs_parent"] = paired(mean, pd.read_parquet(parent / "predictions.parquet"), target, w, parent_w)
+        result["vs_parent"] = paired(mean, pd.read_parquet(detail(plan["parent"], "predictions.parquet")), target, w, parent_w)
         result["changed"] = changed(s, parent_setup)
         result["verdict"] = verdict(plan["hypothesis"], result["vs_parent"])
     result["cost"] = cost
@@ -168,14 +175,16 @@ def run(folder):
     result["example_person"] = example_person(data, target, mean, test[0])
     if any(extra["calibration"]):
         result["calibration"] = extra["calibration"]  # one {a, b, n_fit, fake_cutoff} per repeat
-    mean.to_parquet(folder / "predictions.parquet")
+    details = DETAILS / folder.name
+    details.mkdir(parents=True, exist_ok=True)
+    mean.to_parquet(details / "predictions.parquet")
     write_prompt = prompt_writer(predict, s["predictor"])
     if write_prompt:
         examples = prompts(data, mean, test[:3], write_persona, write_prompt)
         (folder / "prompts.json").write_text(json.dumps(examples, ensure_ascii=False, indent=1))
     for name in ["calls", "fit_calls"]:  # index for the site's download: per repeat, person -> cache file (gitignored, like the cache)
         if any(extra[name]):
-            (folder / f"{name}.json.gz").write_bytes(gzip.compress(json.dumps(extra[name]).encode()))
+            (details / f"{name}.json.gz").write_bytes(gzip.compress(json.dumps(extra[name]).encode()))
     (folder / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=1))
     return result
 

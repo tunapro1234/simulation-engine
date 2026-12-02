@@ -1,33 +1,42 @@
 """Download button (Tuna, 2 Dec): everything about one experiment as files other people can analyse.
-download/<name>.json: plan, result, abstract, commit, the code files it used (path + text at its commit), every
-prediction with the real outcome, the calibration numbers. download/<name>-calls.jsonl.gz (LLM runs over the API): one
+The files live on the HDD next to the experiment's other bulky files, DETAILS/<name>/ (run.py), and the site serves
+them through one link, site/cikti/download -> DETAILS; so the URL is download/<name>/<file>.
+<name>.json: plan, result, abstract, commit, the code files it used (path + text at its commit), every
+prediction with the real outcome, the calibration numbers. <name>-calls.jsonl.gz (LLM runs over the API): one
 line per API call with the people and repeats it answered and the cache record (full request and response for calls
 made after 2 Dec 11:00; before that the record kept only the parsed answer and cost, and the request is rebuilt by
 verification/backfill_calls.py and checked against the cache key). experiments.json lists all experiments with links.
-A download whose inputs did not change is carried over from the live site, not written again (key in experiments.json)."""
+A download is written once and again only when its inputs change (download-key.txt beside it)."""
 import gzip
 import hashlib
 import importlib
 import json
+import shutil
 
 import pandas as pd
 
 from browser import carry, git, used_files
+from run import DETAILS, detail
 
 VERSION = "2"  # change when the download's shape changes: every download is then written again
 SITE = "https://talp.tunapro.xyz/"
-INPUTS = ["plan.json", "result.json", "ABSTRACT.md", "error.txt", "calls.json.gz", "fit_calls.json.gz", "requests.json.gz",
-          "calibration.json"]
+INPUTS = ["plan.json", "result.json", "ABSTRACT.md", "error.txt", "calibration.json"]  # in git
+DETAIL_INPUTS = ["calls.json.gz", "fit_calls.json.gz", "requests.json.gz"]  # on the HDD (run.detail)
+# True once nginx may serve the HDD folder (talp vhost has disable_symlinks on, and www-data cannot enter
+# /mnt/depo1/omega; asked server-main via omega-main, 2 Dec). Until then the files are copied into the build
+# (hard links to the live site's copies when unchanged).
+SERVE_FROM_HDD = False
 datasets = {}  # (data, cutoff) -> the loaded data (people, history, categories, target...), once per build
 
 
 def key(folder):
-    """Changes whenever anything the download is made from changes."""
+    """Changes whenever anything the download is made from changes. folder: the experiment's git folder."""
     digest = hashlib.sha256(VERSION.encode())
-    for name in INPUTS:
-        if (folder / name).exists():
-            digest.update(name.encode() + (folder / name).read_bytes())
-    predictions = folder / "predictions.parquet"
+    paths = [folder / name for name in INPUTS] + [detail(folder.name, name) for name in DETAIL_INPUTS]
+    for path in paths:
+        if path.exists():
+            digest.update(path.name.encode() + path.read_bytes())
+    predictions = detail(folder.name, "predictions.parquet")
     if predictions.exists():
         digest.update(f"{predictions.stat().st_size} {predictions.stat().st_mtime_ns}".encode())
     return digest.hexdigest()[:16]
@@ -47,9 +56,9 @@ def outcomes(setup):
     return dataset(setup)["target"]
 
 
-def predictions(folder, setup):
+def predictions(name, setup):
     """Every scored prediction with what really happened, as columns and rows."""
-    table = pd.read_parquet(folder / "predictions.parquet")
+    table = pd.read_parquet(detail(name, "predictions.parquet"))
     table = table.merge(outcomes(setup), on=["person", "category"], how="left")
     rows = []
     for x in table.itertuples():
@@ -66,19 +75,18 @@ def call_entries(calls):
     return [(c["person"], c["file"], c["step"]) for c in calls or []]
 
 
-def calls_file(root, folder, target):
+def calls_file(root, name, target):
     """Writes the API calls as gzipped JSON lines, one per cache file; returns the number of calls, or 0."""
-    index = folder / "calls.json.gz"
-    if not index.exists():
+    if not detail(name, "calls.json.gz").exists():
         return 0
     rebuilt = {}
-    if (folder / "requests.json.gz").exists():
-        rebuilt = json.loads(gzip.decompress((folder / "requests.json.gz").read_bytes()))
+    if detail(name, "requests.json.gz").exists():
+        rebuilt = json.loads(gzip.decompress(detail(name, "requests.json.gz").read_bytes()))
     users = {}  # cache file -> the (repeat, person, step) it answered
-    for name, step_name in [("calls.json.gz", "predict"), ("fit_calls.json.gz", "calibration fit")]:
-        if not (folder / name).exists():
+    for index, step_name in [("calls.json.gz", "predict"), ("fit_calls.json.gz", "calibration fit")]:
+        if not detail(name, index).exists():
             continue
-        for repeat, calls in enumerate(json.loads(gzip.decompress((folder / name).read_bytes()))):
+        for repeat, calls in enumerate(json.loads(gzip.decompress(detail(name, index).read_bytes()))):
             for person, file, step in call_entries(calls):
                 step = step_name if isinstance(calls, dict) else step
                 users.setdefault(file, []).append({"repeat": repeat, "person": person, "step": step})
@@ -117,32 +125,48 @@ def experiment(root, d, path):
         "error": d["error"] or None,
         "calibration": calibration,
         "code": code,
-        "predictions": predictions(folder, d["setup"]) if result else None,
+        "predictions": predictions(d["name"], d["setup"]) if result else None,
     }
     path.write_text(json.dumps(content, ensure_ascii=False))
 
 
+def same(copy, original):
+    """True if copy exists and is an unchanged copy of original (copy2 keeps the modification time)."""
+    if not copy.exists():
+        return False
+    return copy.stat().st_size == original.stat().st_size and copy.stat().st_mtime_ns == original.stat().st_mtime_ns
+
+
 def build(root, out, live, experiments):
-    """Writes (or carries over) every download and experiments.json; sets d["download"] for the page header."""
-    (out / "download").mkdir()
-    old = {}
-    if (live / "experiments.json").exists():
-        old = {x["name"]: x for x in json.loads((live / "experiments.json").read_text())}
+    """Writes the downloads that are missing or out of date on the HDD, serves them (SERVE_FROM_HDD), writes
+    experiments.json and sets d["download"] for the page header. A file is written under a temporary name and renamed,
+    so the web server never serves half of one."""
+    if SERVE_FROM_HDD:
+        (out / "download").symlink_to(DETAILS, target_is_directory=True)
     listing = []
     for d in experiments:
-        folder = root / "experiments" / d["name"]
-        main, calls = f"download/{d['name']}.json", f"download/{d['name']}-calls.jsonl.gz"
-        entry = {"name": d["name"], "key": key(folder), "page": f"{SITE}{d['name']}.html",
-                 "verdict": d["verdict"], "parent": d["plan"]["parent"], "download": SITE + main, "calls": None}
-        previous = old.get(d["name"], {})
-        if previous.get("key") == entry["key"] and carry(live / main, out / main):
-            if previous.get("calls"):
-                carry(live / calls, out / calls)
-                entry["calls"] = SITE + calls
-        else:
-            experiment(root, d, out / main)
-            if calls_file(root, folder, out / calls):
-                entry["calls"] = SITE + calls
-        d["download"] = {"json": main, "calls": calls if entry["calls"] else None}
-        listing.append(entry)
+        name = d["name"]
+        here, stamp = DETAILS / name, key(root / "experiments" / name)
+        main, calls = here / f"{name}.json", here / f"{name}-calls.jsonl.gz"
+        written = here / "download-key.txt"
+        if not (written.exists() and written.read_text() == stamp and main.exists()):
+            here.mkdir(parents=True, exist_ok=True)
+            experiment(root, d, here / f"{name}.json.part")
+            (here / f"{name}.json.part").rename(main)
+            if calls_file(root, name, here / f"{name}-calls.part"):
+                (here / f"{name}-calls.part").rename(calls)
+            written.write_text(stamp)
+        links = {"json": f"download/{name}/{main.name}", "calls": None}
+        if calls.exists():
+            links["calls"] = f"download/{name}/{calls.name}"
+        if not SERVE_FROM_HDD:
+            for path in [main, calls] if calls.exists() else [main]:
+                served = f"download/{name}/{path.name}"
+                if not (same(live / served, path) and carry(live / served, out / served)):
+                    (out / served).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(path, out / served)
+        d["download"] = links
+        listing.append({"name": name, "key": stamp, "page": f"{SITE}{name}.html", "verdict": d["verdict"],
+                        "parent": d["plan"]["parent"], "download": SITE + links["json"],
+                        "calls": SITE + links["calls"] if links["calls"] else None})
     (out / "experiments.json").write_text(json.dumps(listing, indent=1))

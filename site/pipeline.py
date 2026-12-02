@@ -12,7 +12,7 @@ import pandas as pd
 
 from download import call_entries, dataset, key
 from parts import bars, chart, escape, histogram, kpi, number, run_cost
-from run import sample
+from run import detail, sample
 
 VERSION = "1"  # change when the numbers' shape changes: all are computed again
 PERSON_BINS = [0, 1, 10, 50, 100, 250, 500, 1000, float("inf")]
@@ -30,7 +30,7 @@ def shares(values, edges):
 
 def answers_before(root, folder, test):
     """Raw LLM answers (before a calibration step) per person and category, mean over repeats, from the call records."""
-    index = folder / "calls.json.gz"
+    index = detail(folder.name, "calls.json.gz")
     if not index.exists():
         return None
     rows = []
@@ -46,7 +46,7 @@ def answers_before(root, folder, test):
 
 def first_request(root, folder):
     """The settings of the first API call (model, system prompt, max tokens, effort), without the prompt."""
-    index = folder / "calls.json.gz"
+    index = detail(folder.name, "calls.json.gz")
     if not index.exists():
         return None
     file = call_entries(json.loads(gzip.decompress(index.read_bytes()))[0])[0][1]
@@ -54,7 +54,7 @@ def first_request(root, folder):
     if record.get("tries"):
         request = record["tries"][0]["request"]
     else:
-        request = json.loads(gzip.decompress((folder / "requests.json.gz").read_bytes())).get(file)
+        request = json.loads(gzip.decompress(detail(folder.name, "requests.json.gz").read_bytes())).get(file)
     return {k: v for k, v in (request or {}).items() if k != "messages"}
 
 
@@ -91,7 +91,7 @@ def numbers(root, d):
         groups = dict(tuple(data["history"][data["history"]["person"].isin(test[:PERSONAS_MEASURED])].groupby("person")))
         texts = [write(rows.loc[p], groups.get(p, data["history"].iloc[:0])) for p in test[:PERSONAS_MEASURED]]
         out["persona"] = {"example": texts[0], "lengths": shares([len(t) for t in texts], LENGTH_BINS)}
-    predictions = pd.read_parquet(folder / "predictions.parquet")
+    predictions = pd.read_parquet(detail(d["name"], "predictions.parquet"))
     out["answers"] = shares(predictions["probability"], np.linspace(0, 1, 21))
     out["mean_predicted"] = float(predictions["probability"].mean())
     out["brier"] = brier(predictions, target)
