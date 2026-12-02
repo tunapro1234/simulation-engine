@@ -6,7 +6,8 @@ Output: HTML text. Charts follow CONTRACT.md "Site": a picture first, one "how t
 from md import convert
 from parts import badge, bars, calibration, chart, dots, escape, intervals, kpi, lines, number, run_cost, show
 
-BETTER = {"brier": "lower", "accuracy": "higher", "share_error": "lower", "weekly_error": "lower"}  # metric -> which direction is better
+TOTALS = {"weekly_error": "weekly", "pd_mix_error": "pd_mix"}  # metrics on order totals: the parent's is scored in this run
+BETTER = {"brier": "lower", "accuracy": "higher", "share_error": "lower", "weekly_error": "lower", "pd_mix_error": "lower"}  # metric -> which direction is better
 
 
 def difference(pair, metric):
@@ -148,12 +149,12 @@ def reference_chart(d, by_name):
     metric = hypothesis["metric"] if hypothesis else "brier"
     metric_name = metric.replace("_", " ")
 
-    values = []  # weekly_error has no constant, and the parent's is scored in this run (result weekly.parent)
+    values = []  # order-total metrics have no constant, and the parent's is scored in this run (TOTALS)
     if metric in result["constant"]:
         values.append(("Constant", result["constant"][metric]["value"]))
     parent = by_name.get(d["plan"]["parent"])
-    if (result.get("weekly") or {}).get("parent") and metric == "weekly_error":
-        values.append(("Parent", result["weekly"]["parent"]["value"]))
+    if metric in TOTALS and (result.get(TOTALS[metric]) or {}).get("parent"):
+        values.append(("Parent", result[TOTALS[metric]]["parent"]["value"]))
     elif parent and parent["result"] and metric in parent["result"]:
         values.append(("Parent", parent["result"][metric]["value"]))
     values.append(("This", result[metric]["value"]))
@@ -217,6 +218,8 @@ def results(d, by_name):
         parts.append(repeats_chart(result))
     if result.get("weekly"):
         parts.insert(0, weekly_chart(result["weekly"]))
+    if result.get("pd_mix"):
+        parts.insert(0, mix_chart(result["pd_mix"]))
     return "".join(parts)
 
 
@@ -236,6 +239,25 @@ def weekly_chart(w):
                  f"labelled by the block's first day. {text}: mean absolute % gap to the real totals. "
                  "The intervals come from resampling people; an absolute % error grows under resampling, "
                  "so they lean high (a resampled error is rarely below the real one).")
+
+
+def mix_chart(m):
+    """Category shares of the Prime Day block's orders: this forecast (blue) next to the real ones (grey), largest real first."""
+    s = m["shares"]
+    rows = []
+    for i in sorted(range(len(s["category"])), key=lambda i: -s["real"][i]):
+        right = f'{number(s["forecast"][i], 3)} / {number(s["real"][i], 3)}'
+        if s.get("parent"):
+            right += f' (parent {number(s["parent"][i], 3)})'
+        rows.append((s["category"][i], s["forecast"][i], s["real"][i], right))
+    text = f'pd_mix_error {number(m["pd_mix_error"]["value"], 4)}'
+    if m.get("parent"):
+        text += (f', parent {number(m["parent"]["value"], 4)}, difference {number(m["vs_parent"]["value"], 4)} '
+                 f'[{number(m["vs_parent"]["low"], 4)}, {number(m["vs_parent"]["high"], 4)}]')
+    return chart("Prime Day week: category mix", bars(rows),
+                 f"Share of each category in the {m['orders']:,} orders (person, day, category) of the {m['n_people']:,} scored "
+                 f"people in the block from {m['block']}: blue this forecast, grey real. {text}: mean absolute gap over the "
+                 "categories. The intervals come from resampling people, so they lean high.")
 
 
 def disk(item):

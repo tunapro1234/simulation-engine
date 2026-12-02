@@ -8,7 +8,7 @@ import datetime, gzip, importlib, json, pathlib, subprocess, sys, time, tracebac
 import pandas as pd
 from verification.compare import paired, verdict
 from verification.score import METRICS, score, values
-from verification import weekly
+from verification import pd_mix, weekly
 
 ROOT = pathlib.Path(__file__).parent
 EXPERIMENTS = ROOT / "experiments"
@@ -169,13 +169,15 @@ def run(folder):
         parent_w = person_weights(data, test, parent_setup.get("weights"))  # each side scored the way its own plan says
         result["vs_parent"] = paired(mean, pd.read_parquet(detail(plan["parent"], "predictions.parquet")), target, w, parent_w)
         result["changed"] = changed(s, parent_setup)
-    if plan["hypothesis"]["metric"] == "weekly_error":  # weekly order totals (verification/weekly.py), parent on the same people
-        assert target_orders is not None, "weekly_error needs the loader's target_orders"
-        result["weekly"] = weekly.score(data, target_orders, test, s.get("constraints") or {},
-                                        (parent_setup.get("constraints") or {}) if plan["parent"] else None)
-        result["weekly_error"] = result["weekly"]["weekly_error"]
+    TOTALS = {"weekly_error": ("weekly", weekly), "pd_mix_error": ("pd_mix", pd_mix)}  # metrics on order totals, not per person
+    if plan["hypothesis"]["metric"] in TOTALS:  # verification/weekly.py, pd_mix.py: the parent on the same people
+        metric, (key, module) = plan["hypothesis"]["metric"], TOTALS[plan["hypothesis"]["metric"]]
+        assert target_orders is not None, f"{metric} needs the loader's target_orders"
+        result[key] = module.score(data, target_orders, test, s.get("constraints") or {},
+                                   (parent_setup.get("constraints") or {}) if plan["parent"] else None)
+        result[metric] = result[key][metric]
         if plan["parent"]:
-            result["vs_parent"]["weekly_error"] = result["weekly"]["vs_parent"]
+            result["vs_parent"][metric] = result[key]["vs_parent"]
     if plan["parent"]:
         result["verdict"] = verdict(plan["hypothesis"], result["vs_parent"])
     result["cost"] = cost

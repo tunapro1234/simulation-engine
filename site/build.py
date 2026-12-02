@@ -90,7 +90,7 @@ def main_number(d):
     if not d["result"]:
         return "not run yet"
     metric = graphs.main_metric(d)
-    name = {"brier": "Brier", "share_error": "share error", "weekly_error": "weekly error"}[metric]
+    name = {"brier": "Brier", "share_error": "share error", "weekly_error": "weekly error", "pd_mix_error": "Prime Day mix error"}[metric]
     return f'{name} {d["result"][metric]["value"]:.3f}'
 
 

@@ -54,18 +54,26 @@ def score(data, target_orders, people, constraints, parent_constraints=None) -> 
     R = real(target_orders, people, data["cutoff"], n)
     C = forecast(data, people, constraints)
     P = None if parent_constraints is None else forecast(data, people, parent_constraints)
+    result = {"n_people": len(people), **paired(error, C, R, P),
+              "blocks": {"start": [str((data["cutoff"] + pd.Timedelta(days=BLOCK * b)).date()) for b in range(n)],
+                         "real": R.sum(0).tolist(), "forecast": C.sum(0).tolist()}}
+    if P is not None:
+        result["blocks"]["parent"] = P.sum(0).tolist()
+    return result
+
+
+def paired(error, C, R, P=None, key="weekly_error") -> dict:
+    """error of the child (person x something matrices C and R), of the parent P and child - parent, each with a 95% interval
+    from resampling people (rows); the same draws for both sides, so the difference is paired."""
     r = np.random.default_rng(0)
-    draws = [r.integers(0, len(people), len(people)) for _ in range(RESAMPLES)]
+    draws = [r.integers(0, len(R), len(R)) for _ in range(RESAMPLES)]
     interval = lambda value, samples: {"value": value, "low": float(np.percentile(samples, 2.5)),
                                        "high": float(np.percentile(samples, 97.5))}
     child = [error(C[i], R[i]) for i in draws]
-    result = {"n_people": len(people), "weekly_error": interval(error(C, R), child),
-              "blocks": {"start": [str((data["cutoff"] + pd.Timedelta(days=BLOCK * b)).date()) for b in range(n)],
-                         "real": R.sum(0).tolist(), "forecast": C.sum(0).tolist()}}
+    result = {key: interval(error(C, R), child)}
     if P is not None:
         parent = [error(P[i], R[i]) for i in draws]
         difference = np.array(child) - np.array(parent)
         result["parent"] = interval(error(P, R), parent)
         result["vs_parent"] = {**interval(error(C, R) - error(P, R), difference), "se": float(difference.std(ddof=1))}
-        result["blocks"]["parent"] = P.sum(0).tolist()
     return result
