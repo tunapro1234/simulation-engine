@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-0941-llm-history-summary-all",
+ "question": "Do 5 similar open people and what they bought next, added to the history summary, lower uncalibrated Haiku's Brier?",
+ "reasoning": "Few-shot examples of people like this one: open people whose category mix over a year is closest (cosine), and which asked categories they bought in the following 84 days. For the open people that window ends at the cutoff, so it is history, never the target; the person is matched on the year before the cutoff and is never their own neighbour. The examples also show the level (most neighbours buy in few categories), and a kNN signal LightGBM does not use directly. Risk: Haiku copies the neighbours, which a kNN without an LLM would do as well. About 0.8 USD. I expect about -0.003, near the 0.004 bar.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.004 against 0941 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.004
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "neighbours",
+  "predictor": "llm",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1
+ }
+}
