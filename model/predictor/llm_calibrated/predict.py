@@ -3,9 +3,7 @@ period earlier (only the purchases before that date), and the calibrator learns 
 bought in the following period. Then the test answers (real cutoff) go through the same map. Steps: model/predictor/calibration.py.
 data["calibrator"] (setup "calibrator"; default "platt-500", the method of 1021/1030):
   platt-500          sigmoid(a * logit(p) + b), fitted on N_FIT open people (fixed draw, seed 0)
-  platt-allopen      the same fit on all open people
-  platt-percategory  one (a, b) per category, pulled toward the pooled fit (pull chosen by 5-fold CV over open people)
-  isotonic           a monotone step function of p (pool adjacent violators), all open people
+  platt-percategory  one (a, b) per category, pulled toward the pooled fit (pull chosen by 5-fold CV over all open people)
   percategory-own-rate  (1 - alpha) * platt-percategory + alpha * the person's own past rate in the category; alpha
                      (grid 0..1) minimises the open people's Brier
 Input: data (people, history, categories, cutoff, period_days; target is never read), write_persona.
@@ -18,7 +16,7 @@ from model.predictor.lightgbm.predict import bought_in
 from model.predictor.llm.predict import predict as ask
 
 N_FIT = 500  # open people the platt-500 fit is made on
-CALIBRATORS = ["platt-500", "platt-allopen", "platt-percategory", "isotonic", "percategory-own-rate"]
+CALIBRATORS = ["platt-500", "platt-percategory", "percategory-own-rate"]  # platt-allopen (1530) and isotonic removed after group A; git keeps them
 ALPHAS = np.round(np.arange(0, 1.0001, 0.05), 2)
 
 
@@ -30,7 +28,7 @@ def calibrator(kind, train, data, fit_people, fake) -> tuple:
     z, cat = cal.logit(p), y.index.get_level_values("category").to_numpy()
     a, b = cal.fit(z, yv)
     info = {"a": float(a), "b": float(b)}
-    if kind in ("platt-500", "platt-allopen"):
+    if kind == "platt-500":
         return (lambda t: cal.sigmoid(a * cal.logit(t["probability"].to_numpy()) + b)), info
     if kind in ("platt-percategory", "percategory-own-rate"):
         strength = cal.choose_strength(z, yv, cat, y.index.get_level_values("person").to_numpy())
@@ -48,10 +46,6 @@ def calibrator(kind, train, data, fit_people, fake) -> tuple:
             r = cal.own_rate(data["history"], list(t["person"].unique()), categories, data["cutoff"], days)
             return (1 - alpha) * by_category(t) + alpha * r.reindex(pd.MultiIndex.from_frame(t[["person", "category"]])).to_numpy()
         return mix, info
-    if kind == "isotonic":
-        knots, values = cal.isotonic(p, yv)
-        info.update(knots=len(knots))
-        return (lambda t: np.interp(t["probability"].to_numpy(), knots, values)), info
     raise ValueError(f"llm_calibrated: unknown calibrator {kind!r}, choose one of {CALIBRATORS}")
 
 
