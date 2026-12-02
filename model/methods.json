@@ -275,6 +275,23 @@
   "code": "model/predictor/llm_calibrated"
  },
  {
+  "name": "local_yesno",
+  "kind": "predictor",
+  "idea": "A frozen base model on the GPU (Qwen3-1.7B-Base) reads the persona and each category's question; P(yes) from the yes - no logit (float32), the persona's key/value cache shared by the 20 questions. llm_calibrated uses it when the setup model is a local base model, so a node changes only the model.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "0 USD",
+   "deterministic",
+   "same calibrators as the API runs"
+  ],
+  "disadvantages": [
+   "a 1.7B base model, far weaker than Haiku",
+   "about 30 minutes on the RTX 3060 for 4,521 people"
+  ],
+  "code": "model/predictor/local_yesno"
+ },
+ {
   "name": "lightgbm_plus_llm",
   "kind": "predictor",
   "idea": "LightGBM on purchase counts with the LLM's answer as one more feature; trained on open people at a fake cutoff 84 days earlier.",

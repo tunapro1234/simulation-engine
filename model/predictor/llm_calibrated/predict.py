@@ -6,6 +6,8 @@ data["calibrator"] (setup "calibrator"; default "platt-500", the method of 1021/
   platt-percategory  one (a, b) per category, pulled toward the pooled fit (pull chosen by 5-fold CV over all open people)
   percategory-own-rate  (1 - alpha) * platt-percategory + alpha * the person's own past rate in the category; alpha
                      (grid 0..1) minimises the open people's Brier
+The answers come from the API (model/predictor/llm) or, when data["model"] is a local base model, from
+model/predictor/local_yesno (P(yes) on the GPU, 0 USD), so a node can change only the model.
 Input: data (people, history, categories, cutoff, period_days; target is never read), write_persona.
 Output: test people only (everyone if there is no split), columns person, category, probability; attrs cost,
 fallback_people, calls and fit_calls (person -> cache file of the test and fit answers) and calibration (the fitted numbers)."""
@@ -13,11 +15,25 @@ import numpy as np
 import pandas as pd
 from model.predictor import calibration as cal
 from model.predictor.lightgbm.predict import bought_in
-from model.predictor.llm.predict import predict as ask
 
 N_FIT = 500  # open people the platt-500 fit is made on
 CALIBRATORS = ["platt-500", "platt-percategory", "percategory-own-rate"]  # platt-allopen (1530) and isotonic removed after group A; git keeps them
 ALPHAS = np.round(np.arange(0, 1.0001, 0.05), 2)
+USED = {"model": None}  # the model of the last predict call, for write_prompt
+LOCAL = {"Qwen/Qwen3-1.7B-Base"}  # local base models, read by model/predictor/local_yesno on the GPU
+
+
+def reader(name):
+    """The answer source: local_yesno for a local base model, else the API predictor (imported only then)."""
+    if name in LOCAL:
+        import model.predictor.local_yesno.predict as local  # torch: only in .venv-gpu
+        return local
+    import model.predictor.llm.predict as api  # anthropic: only in .venv
+    return api
+
+
+def write_prompt(persona, categories, cutoff, days) -> str:
+    return reader(USED["model"]).write_prompt(persona, categories, cutoff, days)
 
 
 def calibrator(kind, train, data, fit_people, fake) -> tuple:
@@ -51,6 +67,8 @@ def calibrator(kind, train, data, fit_people, fake) -> tuple:
 
 def predict(data, write_persona) -> pd.DataFrame:
     kind = data.get("calibrator") or "platt-500"
+    USED["model"] = data.get("model")
+    ask = reader(USED["model"]).predict
     people, cutoff = data["people"], data["cutoff"]
     fake = cutoff - pd.Timedelta(days=data["period_days"])
     open_people = people[people["split"] == "open"] if "split" in people else people
@@ -66,7 +84,7 @@ def predict(data, write_persona) -> pd.DataFrame:
 
     test = ask(data, write_persona)
     out = test.assign(probability=np.clip(apply(test), 0, 1))
-    out.attrs["cost"] = {k: v + asked.attrs["cost"][k] if k != "model" else v for k, v in test.attrs["cost"].items()}
+    out.attrs["cost"] = {k: v if isinstance(v, str) else v + asked.attrs["cost"][k] for k, v in test.attrs["cost"].items()}
     out.attrs["fallback_people"] = test.attrs["fallback_people"] + asked.attrs["fallback_people"]
     out.attrs["calls"], out.attrs["fit_calls"] = test.attrs["calls"], asked.attrs["calls"]
     out.attrs["calibration"] = {**info, "calibrator": kind, "n_fit": len(fit_people), "fake_cutoff": f"{fake:%Y-%m-%d}"}
