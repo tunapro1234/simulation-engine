@@ -167,6 +167,7 @@ def home(experiments):
         f'<section class="panel hero">{graphs.tree(experiments, main_number)}'
         f'<p class="note legend">{tree_legend}</p>'
         '<p class="note swipe">Swipe the tree sideways to see all of it.</p></section>'
+        + read_text(ROOT / "ask/box.html")  # the ask box (ask/, omega-talp), pasted as it is
         + compute_strip(experiments)
     )
     latest = (
