@@ -41,3 +41,7 @@
   (talp vhost has disable_symlinks on; www-data could not enter /mnt/depo1/omega). server-main added an nginx alias
   /download/ -> DETAILS instead (no listing), so the build has no link and copies nothing. Everything in DETAILS is
   public that way (predictions.parquet and call indexes too). download.SERVE_FROM_HDD = False would copy again.
+
+- 2 Dec 11:40: the old runs' predictions.parquet, calls/fit_calls/requests.json.gz (57 files, 5 MB) moved from experiments/<name>/ to
+  /mnt/depo1/omega/sim/experiments/<name>/ (copied, checked by sha256 and mtime, then the originals deleted). run.detail's
+  fallback to the git folder now only matters for a run that was started before 6b99e45.
