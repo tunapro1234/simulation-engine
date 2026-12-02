@@ -1,12 +1,12 @@
 {
  "parent": "2026-12-02-0941-llm-history-summary-all",
  "question": "Does telling Haiku each category's share of buyers in the period before the cutoff (an anchor) lower the Brier of the history summary persona?",
- "reasoning": "Haiku with the history summary answers too high (mean 0.15 against about 0.11); calibration fixed that afterwards (1021: -0.0034). Here the level is given in the prompt instead: the share of customers who bought in each category in the 84 days before the cutoff, measured on the history only (mean about 11%). The lines are the same for everyone, so they can move the level but hardly the ordering. About 0.7 USD. I expect about -0.003, close to what Platt gave, so near but probably short of the 0.004 bar.",
+ "reasoning": "Haiku with the history summary answers too high (mean 0.15 against about 0.11); calibration fixed that afterwards (1021: -0.0034). Here the level is given in the prompt instead: the share of customers who bought in each category in the 84 days before the cutoff, measured on the history only (mean about 11%). The lines are the same for everyone, so they can move the level but hardly the ordering. About 0.7 USD. I expect about -0.003, close to what Platt gave, so near but probably short of the 0.004 bar. Bar was 0.004, changed to 0.001 on 2 Dec before the run (omega-main): run noise on test-all is about 0.0002 for a personal persona, not 0.0009 (verification.md sec 4, /mnt/depo1/omega/sim/persona-plan/verification.md). The expectation above is unchanged.",
  "hypothesis": {
-  "text": "Brier drops by at least 0.004 against 0941 on the same test people.",
+  "text": "Brier drops by at least 0.001 against 0941 on the same test people.",
   "metric": "brier",
   "direction": "lower",
-  "min_change": 0.004
+  "min_change": 0.001
  },
  "setup": {
   "data": "open-ecommerce",
