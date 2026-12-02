@@ -201,3 +201,9 @@ td { padding: 10px 16px 10px 0; border-top: 1px solid var(--border); }
 .hl pre { padding: 14px 14px 14px 10px; } .hl .linenos pre { color: var(--muted); text-align: right; user-select: none; padding-right: 8px; }
 @media (max-width: 860px) { .browser { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 .side a small.cost { font-variant-numeric: tabular-nums; }
+.chart .bar { fill: var(--accent); opacity: .85; } .chart .before { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.chart .marker { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 4 3; } .chart .mark { fill: var(--text); }
+.steps { counter-reset: step; display: flex; flex-direction: column; gap: 64px; } .chart.histogram { max-width: 640px; } .steps > .panel > h2::before { counter-increment: step; content: counter(step) "  "; color: var(--accent); }
+.pairs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; font-size: 14px; margin: 0; }
+.pairs dt { color: var(--muted); } .pairs dd { margin: 0; overflow-wrap: anywhere; }
+.chart.histogram .axis { font-size: 17px; }

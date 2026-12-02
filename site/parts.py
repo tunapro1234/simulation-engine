@@ -145,9 +145,9 @@ def experiment_list(experiments, selected):
 
 def tabs(experiment, active):
     """The tab row of an experiment page. active: the file suffix of the open tab ('' is the Abstract)."""
-    tab_list = [("", "Abstract"), ("-results", "Results"), ("-code", "Code")]
-    if experiment.get("prompts"):
-        tab_list.append(("-prompts", "Prompts"))
+    tab_list = [("", "Abstract"), ("-results", "Results"), ("-pipeline", "Pipeline"), ("-code", "Code")]
+    if not experiment.get("result"):
+        tab_list = [("", "Abstract"), ("-code", "Code")]
     links = ""
     for suffix, label in tab_list:
         selected = "on" if suffix == active else ""
@@ -263,3 +263,32 @@ def calibration(bins):
 def chart(title, inner, how_to_read):
     """One chart section: title, chart, and one 'how to read' sentence below."""
     return f'<section class="panel"><h2>{title}</h2>{inner}<p class="note">{how_to_read}</p></section>'
+
+
+def histogram(shares, ticks, marker=None, marker_text="", before=None):
+    """Vertical bars over an axis from 0 to 1: shares[i] is the share of values in bin i (equal-width bins).
+    ticks: (position 0..1, text) under the axis. marker: a dashed line at that position, e.g. the real rate.
+    before: an earlier set of shares drawn as grey outlines behind (e.g. answers before calibration)."""
+    left, right, top, bottom = 40, 590, 24, 190
+    tallest = max(shares + (before or []) + [1e-9])
+    step = (right - left) / len(shares)
+
+    def columns(values, css_class):
+        drawn = ""
+        for i, share in enumerate(values):
+            height = (bottom - top) * share / tallest
+            drawn += (f'<rect class="{css_class}" x="{left + i * step + 1:.1f}" y="{bottom - height:.1f}" '
+                      f'width="{step - 2:.1f}" height="{height:.1f}"/>')
+        return drawn
+
+    body = f'<line class="grid" x1="{left}" y1="{bottom}" x2="{right}" y2="{bottom}"/>'
+    if before:
+        body += columns(before, "before")
+    body += columns(shares, "bar")
+    for position, text in ticks:
+        body += f'<text class="axis" x="{left + position * (right - left):.1f}" y="{bottom + 18}" text-anchor="middle">{text}</text>'
+    if marker is not None:
+        x = left + marker * (right - left)
+        body += (f'<line class="marker" x1="{x:.1f}" y1="{top - 8}" x2="{x:.1f}" y2="{bottom}"/>'
+                 f'<text class="axis mark" x="{x + 6:.1f}" y="{top}">{escape(marker_text)}</text>')
+    return f'<div class="chart histogram"><svg viewBox="0 0 600 220" role="img" aria-label="Histogram">{body}</svg></div>'

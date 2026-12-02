@@ -17,7 +17,7 @@ from browser import carry, git, used_files
 VERSION = "1"  # change when the download's shape changes: every download is then written again
 SITE = "https://talp.tunapro.xyz/"
 INPUTS = ["plan.json", "result.json", "ABSTRACT.md", "error.txt", "calls.json.gz", "requests.json.gz", "calibration.json"]
-targets = {}  # (data, cutoff) -> the real outcomes, loaded once per build
+datasets = {}  # (data, cutoff) -> the loaded data (people, history, categories, target...), once per build
 
 
 def key(folder):
@@ -32,13 +32,18 @@ def key(folder):
     return digest.hexdigest()[:16]
 
 
-def outcomes(setup):
-    """The real outcome per test person and category (the data's target), loaded once per data and cutoff."""
+def dataset(setup):
+    """The experiment's data as its loader gives it (target included), loaded once per data and cutoff."""
     data_key = (setup["data"], setup.get("cutoff"))
-    if data_key not in targets:
+    if data_key not in datasets:
         load = importlib.import_module(f"data.{setup['data']}.load").load
-        targets[data_key] = load(setup.get("cutoff"))["target"]
-    return targets[data_key]
+        datasets[data_key] = load(setup.get("cutoff"))
+    return datasets[data_key]
+
+
+def outcomes(setup):
+    """The real outcome per person and category (the data's target)."""
+    return dataset(setup)["target"]
 
 
 def predictions(folder, setup):

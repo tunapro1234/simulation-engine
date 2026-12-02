@@ -1,6 +1,6 @@
 """Site generator: writes the static pages of talp.tunapro.xyz from the experiment folders and the JSON lists in the
 repo.
-Input: experiments/*/plan.json (+ result.json, prompts.json, ABSTRACT.md, error.txt), model/methods.json,
+Input: experiments/*/plan.json (+ result.json, prompts.json, ABSTRACT.md, error.txt, calls.json.gz), model/methods.json,
 data/datasets.json, model/world/graph.json.
 Output: site/cikti/: index.html (home with the experiment tree), one page per experiment tab, methods, data, world,
 search.json, experiments.json and download/ (site/download.py), code/ (site/browser.py).
@@ -21,6 +21,7 @@ import browser
 import download
 import graphs
 import pages
+import pipeline
 from parts import LOCAL_GPU, badge, escape, experiment_list, kpi, shell, show, tabs
 from run import changed
 
@@ -282,16 +283,17 @@ def main():
     shutil.copytree(ROOT / "site/fonts", OUT / "fonts")
     (OUT / "code.css").write_text(browser.style())
     head = browser.git(ROOT, "rev-parse", "--short", "HEAD").decode().strip()  # not-run experiments: the newest code
+    methods = json.loads((ROOT / "model/methods.json").read_text())
+    ideas = {x["name"]: x["idea"] for x in methods if x["kind"] == "predictor"}
 
     for d in experiments:
         side = experiment_list(experiments, d)
         bodies = [("", pages.abstract(d))]
         if d["result"]:
             bodies.append(("-results", pages.results(d, by_name)))
+            bodies.append(("-pipeline", pipeline.page(d, pipeline.cached(ROOT, OUT, LIVE, d), ideas)))
         commit = (d["result"] or {}).get("commit", head)
         bodies.append(("-code", browser.page(ROOT, OUT, LIVE, d, commit, head)))
-        if d["prompts"]:
-            bodies.append(("-prompts", pages.prompts(d)))
         for suffix, body in bodies:
             page = pages.header(d) + tabs(d, suffix) + body
             write(f'{d["name"]}{suffix}.html', d["name"][16:], "experiments.html", page, side)

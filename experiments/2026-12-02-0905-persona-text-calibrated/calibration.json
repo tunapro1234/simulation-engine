@@ -1,0 +1,11 @@
+{
+ "per_repeat": [
+  {
+   "a": 0.969,
+   "b": -2.284,
+   "n_fit": 2298,
+   "fake_cutoff": "2022-04-08"
+  }
+ ],
+ "note": "from the run log (3 decimals), sent by omega-model on 2 Dec; fake cutoff = cutoff minus period_days as in the predictor code"
+}
