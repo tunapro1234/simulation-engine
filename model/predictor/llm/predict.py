@@ -1,6 +1,6 @@
 """LLM predictor: asks Claude one question per person: "what is your probability of buying at least one item from each of these categories in the period_days days after the cutoff?".
 Prompt = the write_persona(person row, that person's history) text (may be empty) + the question; the answer is a category -> probability JSON. Calls go to the Anthropic API
-(SDK, effort low); the key is read from the file named by the env var ANTHROPIC_API_KEY_FILE and never printed. Until 2 Dec 2026 the same prompts went through `claude -p`.
+(SDK, effort low); the key is read from the file named by the env var OMEGA_ANTHROPIC_KEY_FILE (default KEY_FILE) and never printed. Until 2 Dec 2026 the same prompts went through `claude -p`.
 Input: data (reads people, history, categories, cutoff, period_days; never target), write_persona. Output: columns person, category, probability.
 If people has a `split` column, only `test` people are asked: the LLM is not tuned, so asking open people would waste calls.
 Broken/missing answer: asked once more; if it still fails, all of that person's categories get the constant prediction's value and the count is printed.
@@ -14,6 +14,7 @@ from model.predictor.constant.predict import predict as constant_predict
 
 MODEL = "claude-haiku-5-5"  # default; data["model"] (set by run.py from the plan) overrides it
 PRICE = {"claude-haiku-5-5": (0.10, 0.50)}  # USD per million input / output tokens (prompts under 100K tokens); cache read 0.1x, cache write 1.25x input
+KEY_FILE = "/srv/server-main/.anthropic_api_key"  # kept by server-main, mode 600
 PARALLEL = 8  # API calls do not load this server (CONTRACT, LLM access)
 MAX_TOKENS = 8000  # thinking counts towards it; the JSON answer itself is ~300 tokens
 CACHE = pathlib.Path(__file__).parent / "cache-api"  # the same prompt is never asked twice; `cache/` keeps the old `claude -p` answers apart; must not enter the repo
@@ -32,8 +33,11 @@ def write_prompt(persona, categories, cutoff, days) -> str:
 
 
 def client():
-    """The API client; the key comes from the file named by ANTHROPIC_API_KEY_FILE (outside the repo)."""
-    key = pathlib.Path(os.environ["ANTHROPIC_API_KEY_FILE"]).read_text().strip()
+    """The API client; the key comes from the file named by OMEGA_ANTHROPIC_KEY_FILE (outside the repo), default KEY_FILE."""
+    path = pathlib.Path(os.environ.get("OMEGA_ANTHROPIC_KEY_FILE", KEY_FILE))
+    key = path.read_text().strip() if path.is_file() else ""
+    if not key:
+        raise RuntimeError(f"llm predictor: no Anthropic API key in {path} (set OMEGA_ANTHROPIC_KEY_FILE to the key file)")
     return anthropic.Anthropic(api_key=key, max_retries=5, timeout=120.0)
 
 
