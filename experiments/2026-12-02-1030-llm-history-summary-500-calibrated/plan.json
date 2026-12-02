@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-0930-llm-history-summary-500-api",
+ "question": "Does the calibration step help Haiku with the history summary on the 500 test people used for the model comparison?",
+ "reasoning": "On all test people calibration cut Brier by 0.0034 (1021). This node gives the calibrated Haiku number on the same 500 people as Sonnet, so the next node changes only the model. Costs nothing: the fit answers (500 open people at the fake cutoff) and the test answers are cached.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.002 against uncalibrated Haiku on the same 500 test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.002
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-500",
+  "persona": "history_summary",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1
+ }
+}

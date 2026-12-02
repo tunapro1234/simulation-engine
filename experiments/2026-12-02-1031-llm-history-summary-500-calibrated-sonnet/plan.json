@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-1030-llm-history-summary-500-calibrated",
+ "question": "Once the level is fixed by calibration, does Sonnet order people better than Haiku?",
+ "reasoning": "Raw Sonnet beat raw Haiku by 0.005 (1022), but its answers were also better levelled (mean 0.119 vs 0.15), and calibration removes that advantage. If Sonnet reads the history better, a gain should remain after both are calibrated; I expect a smaller one. About 2.3 USD for Sonnet's 500 open fit calls; test answers are cached from 1022.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.002 against calibrated Haiku on the same 500 test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.002
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-500",
+  "persona": "history_summary",
+  "predictor": "llm_calibrated",
+  "model": "claude-sonnet-5-5",
+  "access": "api",
+  "repeats": 1
+ }
+}
