@@ -1,0 +1,24 @@
+{
+ "parent": "2026-12-02-1200-world-season",
+ "question": "Does moving orders into the Prime Day week (lift measured on 2018-2021 Prime Days) improve the forecast of weekly order totals?",
+ "reasoning": "The 84-day yes/no target cannot see a 2-day event; weekly order totals can. In history the Prime Day week had 1.48 / 1.58 / 1.45 / 1.51 times the orders of the 4 weeks on either side (2018-2021, mean 1.50); 2022's Prime Day falls in week 2 of the window (7-day blocks from the cutoff). World output `weekly` (new): expected orders of the scored people per 7-day block = their mean weekly orders in the 84 days before the cutoff x the season factor, flat; the `events` constraint ('prime_day') multiplies the Prime Day block by the mean past lift and rescales so the 12-week total is unchanged (the event moves orders in time; adding them instead was worse in the trial). It does not use the person predictions yet; a later node can tie the total to them. Trial on open people only (1398 people observed in both windows): weekly_error 0.0755 flat -> 0.0482. Needs a new metric in verification (weekly_error: mean absolute percentage error of the 12 weekly order totals of the scored people) and run.py passing data to the world step.",
+ "hypothesis": {
+  "text": "weekly_error (mean absolute % error of the 12 weekly order totals of the test people after the cutoff) is at least 0.01 lower than 1200.",
+  "metric": "weekly_error",
+  "direction": "lower",
+  "min_change": 0.01
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {
+   "season": "all_years",
+   "events": "prime_day"
+  },
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "lightgbm",
+  "model": null,
+  "repeats": 1
+ }
+}
