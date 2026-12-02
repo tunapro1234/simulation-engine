@@ -2,26 +2,34 @@
 counts in the 20 categories over the last WINDOW days as plain text and answers "will this customer buy in category X?";
 the probability is P(yes) = sigmoid(logit(" Yes") - logit(" No")) at the answer position. It is the text control for soft_token.
 Input: data (people, history, categories, cutoff, period_days; target is never read), write_persona (unused).
-Output: person × category grid, columns person, category, probability. Also holds the model loading, counts and yes/no readout
+Output: person × category grid, columns person, category, probability; attrs["cost"] = model, GPU, seconds, usd. Also holds the model loading, counts and yes/no readout
 that soft_token and attention_steering import."""
+import time
 import numpy as np
 import pandas as pd
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-MODEL = "Qwen/Qwen3-1.7B-Base"  # pretrained only: no instruction tuning, no RLHF
+MODEL = "Qwen/Qwen3-1.7B-Base"  # default (pretrained only); data["model"] (set by run.py from the plan) overrides it
+USD_PER_HOUR = {"NVIDIA L4": 0.86}  # AWS omega-gpu spot rate; the local RTX 3060 costs 0
 HF = "/mnt/depo1/omega/sim/hf"   # weights live on the big disk, not the SSD
 WINDOW = 365                     # days of history counted before the cutoff
 BATCH = 64                       # sequences per GPU batch
 
 
-def load_model(attention="sdpa"):
+def load_model(name=MODEL, attention="sdpa"):
     """Loads the frozen model on the GPU; returns model, tokenizer and the token ids of " Yes" and " No"."""
-    tok = AutoTokenizer.from_pretrained(MODEL, cache_dir=HF)
-    model = AutoModelForCausalLM.from_pretrained(MODEL, cache_dir=HF, dtype=torch.bfloat16, attn_implementation=attention)
+    tok = AutoTokenizer.from_pretrained(name, cache_dir=HF)
+    model = AutoModelForCausalLM.from_pretrained(name, cache_dir=HF, dtype=torch.bfloat16, attn_implementation=attention)
     yes, no = tok.encode(" Yes"), tok.encode(" No")
     assert len(yes) == len(no) == 1, "Yes/No must be single tokens"
     return model.cuda().eval().requires_grad_(False), tok, (yes[0], no[0])
+
+
+def machine_cost(name, start) -> dict:
+    """predictions.attrs["cost"] of a GPU run: model id, GPU, seconds, usd = hours x machine rate."""
+    seconds, gpu = time.time() - start, torch.cuda.get_device_name()
+    return {"model": name, "gpu": gpu, "gpu_seconds": round(seconds, 1), "usd": round(seconds / 3600 * USD_PER_HOUR.get(gpu, 0.0), 4)}
 
 
 def category_name(category) -> str:
@@ -62,7 +70,8 @@ def yes_probability(model, yesno, ids, persona_mark=None) -> np.ndarray:
 
 def predict(data, write_persona=None) -> pd.DataFrame:
     people, categories = list(data["people"]["person"]), list(data["categories"])
-    model, tok, yesno = load_model()
+    name, start = data.get("model") or MODEL, time.time()
+    model, tok, yesno = load_model(name)
     s = counts(data["history"], people, categories, data["cutoff"])
     questions = [tok.encode("\n\n" + question(c, data["cutoff"], data["period_days"])) for c in categories]
     ids = []
@@ -75,4 +84,6 @@ def predict(data, write_persona=None) -> pd.DataFrame:
     del model
     torch.cuda.empty_cache()
     grid = pd.MultiIndex.from_product([people, categories], names=["person", "category"])
-    return grid.to_frame(index=False).assign(probability=probability)
+    predictions = grid.to_frame(index=False).assign(probability=probability)
+    predictions.attrs["cost"] = machine_cost(name, start)
+    return predictions

@@ -2,14 +2,15 @@
 (Qwen3-1.7B-Base), and in layers LAYERS every attention score towards a persona token gets +log(ALPHA), so the model
 "looks at" the persona more. ALPHA = 1 is exactly the plain prompt. Readout as in numbers_as_text: P(yes) = sigmoid(logit(" Yes") - logit(" No")).
 Input: data (people, history, categories, cutoff, period_days; target is never read), write_persona(person row, that person's history).
-Output: person × category grid, columns person, category, probability. ALPHA and LAYERS were chosen on open people only."""
+Output: person × category grid, columns person, category, probability. ALPHA and LAYERS are first guesses, not yet tuned."""
 import math
+import time
 import pandas as pd
 import torch
 from transformers import AttentionInterface, AttentionMaskInterface
 from transformers.masking_utils import eager_mask
 from transformers.models.qwen3.modeling_qwen3 import eager_attention_forward
-from model.predictor.numbers_as_text.predict import load_model, question, yes_probability
+from model.predictor.numbers_as_text.predict import MODEL, load_model, machine_cost, question, yes_probability
 
 ALPHA = 2.0           # attention boost towards persona tokens
 LAYERS = range(8, 20)  # which of the 28 layers are steered
@@ -28,7 +29,8 @@ AttentionMaskInterface.register("attention_steering", eager_mask)
 
 def predict(data, write_persona) -> pd.DataFrame:
     people, history, categories = data["people"], data["history"], list(data["categories"])
-    model, tok, yesno = load_model(attention="attention_steering")
+    name, start = data.get("model") or MODEL, time.time()
+    model, tok, yesno = load_model(name, attention="attention_steering")
     head = tok.encode("About this customer:\n")
     questions = [tok.encode("\n\n" + question(c, data["cutoff"], data["period_days"])) for c in categories]
     groups = dict(tuple(history.groupby("person")))
@@ -41,4 +43,6 @@ def predict(data, write_persona) -> pd.DataFrame:
     del model
     torch.cuda.empty_cache()
     grid = pd.MultiIndex.from_product([list(people["person"]), categories], names=["person", "category"])
-    return grid.to_frame(index=False).assign(probability=probability)
+    predictions = grid.to_frame(index=False).assign(probability=probability)
+    predictions.attrs["cost"] = machine_cost(name, start)
+    return predictions

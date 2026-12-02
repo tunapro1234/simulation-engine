@@ -6,11 +6,12 @@ next period_days days), on `open` people only; then every person is predicted at
 Input: data (people, history, categories, cutoff, period_days; target is never read), write_persona (unused).
 swap=True (used by soft_token_swap) gives each person another person's u at prediction time (fixed derangement, seed 0).
 Output: person × category grid, columns person, category, probability."""
+import time
 import numpy as np
 import pandas as pd
 import torch
 from model.predictor.lightgbm.predict import bought_in
-from model.predictor.numbers_as_text.predict import counts, load_model, question
+from model.predictor.numbers_as_text.predict import MODEL, counts, load_model, machine_cost, question
 
 EPOCHS = 2     # epochs over (open person, category) pairs
 LR = 1e-3      # Adam learning rate
@@ -59,7 +60,8 @@ def predict(data, write_persona=None, swap=False) -> pd.DataFrame:
     people, categories = list(p["person"]), list(data["categories"])
     cutoff, days = data["cutoff"], data["period_days"]
     fake_cutoff = cutoff - pd.Timedelta(days=days)
-    model, tok, yesno = load_model()
+    name, start = data.get("model") or MODEL, time.time()
+    model, tok, yesno = load_model(name)
     embed = model.get_input_embeddings()
     embedded = [embed(torch.tensor(tok.encode(BRIDGE + question(c, cutoff, days)), device="cuda")) for c in categories]
 
@@ -84,4 +86,6 @@ def predict(data, write_persona=None, swap=False) -> pd.DataFrame:
     del model
     torch.cuda.empty_cache()
     grid = pd.MultiIndex.from_product([people, categories], names=["person", "category"])
-    return grid.to_frame(index=False).assign(probability=P.ravel())
+    predictions = grid.to_frame(index=False).assign(probability=P.ravel())
+    predictions.attrs["cost"] = machine_cost(name, start)
+    return predictions
