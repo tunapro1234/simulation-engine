@@ -18,7 +18,7 @@ from parts import escape
 MAX_BYTES = 200_000
 SKIP_ENDINGS = (".parquet", ".woff2", ".png", ".jpg", ".pdf", ".zip", ".gz")
 FORMATTER = HtmlFormatter(linenos="table", cssclass="hl")
-IMPORT = re.compile(r"^from ((?:model|data|verification)\.[\w.]+) import", re.M)  # repo imports in a file
+IMPORT = re.compile(r"^from ((?:model|data|verification)\.[\w.]+) import ([\w, ]+)", re.M)  # repo imports in a file
 written = set()  # (commit, path) already in this build
 
 
@@ -113,7 +113,9 @@ def used_files(root, commit, setup):
             continue
         used.append(path)
         source = git(root, "show", f"{commit}:{path}").decode("utf-8", "replace")
-        todo += [m.replace(".", "/") + ".py" for m in IMPORT.findall(source)]
+        for module, names in IMPORT.findall(source):  # a module, or modules of a package ("from model.predictor import calibration")
+            base = module.replace(".", "/")
+            todo += files(root, commit, [base + ".py"] + [f"{base}/{n.split()[0]}.py" for n in names.split(",") if n.strip()])
     return used
 
 
