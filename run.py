@@ -1,9 +1,10 @@
-"""Runs one experiment from its plan: experiments/<name>/plan.json in; result.json, predictions.parquet (and prompts.json for LLMs) out.
+"""Runs one experiment from its plan: experiments/<name>/plan.json in; result.json, predictions.parquet (and prompts.json and
+calls.json.gz for LLMs) out.
 The plan's setup names the data, sample, persona, predictor, model, world constraints and repeats. The prediction is the mean over
 repeats, scored on test people only, compared with the parent on the same people; the hypothesis gets its verdict by rule.
 Usage: .venv/bin/python run.py experiments/<name>  (commit plan.json first; a finished experiment is never re-run; no trial runs here).
 Afterwards write ABSTRACT.md by hand. On failure the traceback goes to error.txt and nothing else is written."""
-import datetime, importlib, json, pathlib, subprocess, sys, time, traceback
+import datetime, gzip, importlib, json, pathlib, subprocess, sys, time, traceback
 import pandas as pd
 from verification.compare import paired, verdict
 from verification.score import METRICS, score, values
@@ -87,7 +88,8 @@ def person_weights(data, test, name):
 def predict_all(data, s, test, parent_setup):
     """Calls the predictor once per repeat (data['repeat'] = 0..n-1; data['model'] = setup model, None = predictor default).
     Stops at once if the predictor reports a model other than the plan's. Returns the tables cut to test people and sorted,
-    the summed cost plus wall-clock seconds, the number of fallback people per repeat, and the uncommitted files at import time."""
+    the summed cost plus wall-clock seconds, the number of fallback people per repeat, the uncommitted files at import time,
+    and per repeat the predictor's attrs "calls" (person -> cache file with the full API request and response) and "calibration"."""
     write_persona = importlib.import_module(f"model.persona.{s['persona']}.persona").write
     predict = importlib.import_module(f"model.predictor.{s['predictor']}.predict").predict
     apply = importlib.import_module("model.world.world").apply
@@ -96,6 +98,7 @@ def predict_all(data, s, test, parent_setup):
         importlib.import_module("data.weights.weights")  # used later for scoring; imported now so the check below sees it
     loaded_uncommitted = uncommitted()
     tables, cost, fallback, start = [], {}, [], time.time()
+    extra = {"calls": [], "calibration": []}
     for r in range(s.get("repeats", 1)):
         data["repeat"] = r
         data["model"] = s.get("model")
@@ -109,13 +112,15 @@ def predict_all(data, s, test, parent_setup):
             else:
                 cost[key] = cost.get(key, 0) + value
         fallback.append(raw.attrs.get("fallback_people", 0))
+        for key in extra:
+            extra[key].append(raw.attrs.get(key))
         table = apply(raw, s.get("constraints") or {})
         table = table[table["person"].isin(test)].sort_values(["person", "category"]).reset_index(drop=True)
         if tables:
             assert table[["person", "category"]].equals(tables[0][["person", "category"]]), "repeats predicted different grids"
         tables.append(table)
     cost["seconds"] = round(time.time() - start, 1)
-    return tables, cost, fallback, write_persona, predict, loaded_uncommitted
+    return tables, cost, fallback, write_persona, predict, loaded_uncommitted, extra
 
 
 def run(folder):
@@ -134,7 +139,7 @@ def run(folder):
     if plan["parent"]:
         parent = EXPERIMENTS / plan["parent"]
         parent_setup = json.loads((parent / "plan.json").read_text())["setup"]
-    tables, cost, fallback, write_persona, predict, loaded_uncommitted = predict_all(data, s, test, parent_setup)
+    tables, cost, fallback, write_persona, predict, loaded_uncommitted, extra = predict_all(data, s, test, parent_setup)
     # The experiment's prediction is the MEAN of the repeats' probabilities (an average of runs scores better than one run;
     # repeat_mean below is the plain mean of the single-run scores, for comparison).
     mean = tables[0].assign(probability=sum(t["probability"] for t in tables) / len(tables))
@@ -160,11 +165,15 @@ def run(folder):
     result["uncommitted"] = loaded_uncommitted
     result["date"] = datetime.datetime.now().isoformat(timespec="seconds")
     result["example_person"] = example_person(data, target, mean, test[0])
+    if any(extra["calibration"]):
+        result["calibration"] = extra["calibration"]  # one {a, b, n_fit, fake_cutoff} per repeat
     mean.to_parquet(folder / "predictions.parquet")
     write_prompt = prompt_writer(predict, s["predictor"])
     if write_prompt:
         examples = prompts(data, mean, test[:3], write_persona, write_prompt)
         (folder / "prompts.json").write_text(json.dumps(examples, ensure_ascii=False, indent=1))
+    if any(extra["calls"]):  # index for the site's download: per repeat, person -> cache file (gitignored, like the cache)
+        (folder / "calls.json.gz").write_bytes(gzip.compress(json.dumps(extra["calls"]).encode()))
     (folder / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=1))
     return result
 
