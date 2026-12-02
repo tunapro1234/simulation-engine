@@ -24,7 +24,7 @@ personal persona (counts based) = max(3 x run-to-run sd, 0.001), never below 0.0
 So personal-persona nodes on test-all: 3 x sd is about 0.0002, the floor decides: **min_change 0.001** (no lower tier). On test-500: x 2.1, 0.0021. Empty-persona nodes keep the repeats rule (their sd does not shrink with people).
 Budget for the batch: 40 USD; any single node above 5 USD needs omega-main's OK.
 
-Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 18:15).
+Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 18:24).
 
 ## A. Calibration of the answers we already have (cheap, fast)
 
@@ -49,7 +49,7 @@ Columns: **cost** = new API spend (cached answers are free), **min** = wall-cloc
 | B3 | llm-history-counts-lastyear | B1 | Adding what they bought in the same 84 days one year earlier (season + refill habit) | -0.001 (3 repeats to see it: 2.4 USD) | 0.8 | 12 | 2 | failed by rule: [1541](2026-12-02-1541-llm-history-counts-lastyear.html) (-0.0012 [-0.0017, -0.0008] vs 1533, bar 0.004; MCB -0.0008, DSC +0.0005 [+0.0001, +0.0007], AUC per category +0.0005 [-0.0033, +0.0043]: mostly calibration) |
 | B4 | llm-history-summary-baserate | 0941 | Telling the model each category's average rate in the prompt (anchor) instead of calibrating afterwards | -0.004 raw, ~= Platt | 0.7 | 10 | 2 | failed: [1542](2026-12-02-1542-llm-history-summary-baserate.html) (+0.0005 [-0.0005, +0.0015] vs 0941; MCB +0.0022 [+0.0017, +0.0028] worse, DSC +0.0017 [+0.0011, +0.0023], AUC pooled +0.017, per category -0.003 [-0.010, +0.003]) |
 | B5 | llm-history-titles | B1 | Adding item titles of repeated and recent buys (brand, pack size: refill cycles) | -0.001, top-10% up (needs 3 repeats to see) | 1.2 | 15 | 3 | failed by rule: [1538](2026-12-02-1538-llm-history-titles.html) (real -0.0010, calibration only, gap.py vs 1533); titles stopped, calibrated child not run |
-| B6 | llm-neighbours | 0941 | Few-shot: 5 similar open people and what they bought next (kNN on history, open only) | -0.003, risk of copying | 1.0 | 15 | 2 | planned: [1543](2026-12-02-1543-llm-neighbours.html) |
+| B6 | llm-neighbours | 0941 | Few-shot: 5 similar open people and what they bought next (kNN on history, open only) | -0.003, risk of copying | 1.0 | 15 | 2 | held: [1543](2026-12-02-1543-llm-neighbours.html) (-0.0031 [-0.0039, -0.0024] vs 0941, bar 0.001; MCB -0.0024 [-0.0028, -0.0020], DSC +0.0007 [+0.0002, +0.0013], AUC per category -0.004 [-0.011, +0.004]: mostly calibration) |
 | B7 | llm-retrieved-log | 0941 | Raw purchases of the asked categories only (old LogRetrieved) instead of a summary | ~0 vs B1 | 1.0 | 12 | 3 | not run |
 | B8 | llm-anthology-calibrated | 0944 | Anthology already reached 0.113 uncalibrated; calibrated, does demographics plus story beat history alone? | -0.015 vs 0944, still above 1021 | 0.7 | 12 | 3 | not run |
 | B9 | llm-raw-history | 0941 | The person's purchases of each asked category as a dated list (no prose); a 2026 study found raw history beat a narrative summary in every cell | -0.002 vs B1 | 1.2 | 15 | 2 | failed by rule: [1537](2026-12-02-1537-llm-raw-history.html) (real -0.0030); calibrated child [1539](2026-12-02-1539-llm-raw-history-calibrated.html) failed (-0.0002 [-0.0005, +0.0001] vs 1536; DSC +0.0002 [-0.0001, +0.0005], AUC per category -0.0053 [-0.0087, -0.0022]); raw_history stopped |
