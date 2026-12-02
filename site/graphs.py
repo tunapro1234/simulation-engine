@@ -6,6 +6,8 @@ world(graph): model/world/graph.json in layers (causes left, effects right); sol
 colour = source."""
 from html import escape
 
+from parts import run_cost
+
 # verdict -> css class
 COLOUR = {"root": "accent", "held": "good", "failed": "bad", "inconclusive": "warn", None: "idle"}
 # when an experiment changed several variables, the first of these names the edge
@@ -82,6 +84,15 @@ def change_vs_parent(d):
     return ' <tspan>= parent</tspan>'
 
 
+def tooltip(d):
+    """Shown on hover over a tree box: the question, then duration, compute and cost."""
+    spent = run_cost(d["result"])
+    question = d["plan"].get("question", "")
+    if not d["result"]:
+        return question
+    return f'{question}\n{spent["time"]} · {spent["compute"]} · {spent["money"]}'
+
+
 def tree(experiments, main_number):
     """experiments: dicts with name, plan, result, verdict, changed. main_number(d) -> short text shown in the box."""
     names = {d["name"] for d in experiments}
@@ -129,7 +140,7 @@ def tree(experiments, main_number):
             state = d["verdict"]
         lines = [d["name"][16:][:30], main_number(d)]
         body += box(x, y, BOX_W, BOX_H, COLOUR[state], lines, href=f'{d["name"]}.html', dashed=not d["result"],
-                    tip=d["plan"].get("question", ""), tail=change_vs_parent(d))
+                    tip=tooltip(d), tail=change_vs_parent(d))
     deepest = max((depth for depth, _ in position.values()), default=0)
     width = 32 + deepest * COLUMN + BOX_W
     height = 50 + next_free_row * ROW - (ROW - BOX_H)

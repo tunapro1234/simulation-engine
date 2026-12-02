@@ -17,7 +17,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "site")]
 import browser
 import graphs
 import pages
-from parts import badge, escape, experiment_list, shell, show, tabs
+from parts import LOCAL_GPU, badge, escape, experiment_list, kpi, shell, show, tabs
 from run import changed
 
 LEDGER = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")  # every paid API call of omega, one JSON per line
@@ -87,18 +87,38 @@ def state(d):
     return d["verdict"]
 
 
-def api_spend():
-    """USD spent on omega's API key this month, summed from the ledger (one JSON line per paid call, with date and usd).
-    result.json costs are not summed: they count cached answers again."""
+def api_this_month():
+    """(USD, calls) on omega's API key this month, from the ledger (one JSON line per paid call; backfilled lines
+    carry a calls count). result.json costs are not summed: they count cached answers again."""
     month = datetime.date.today().isoformat()[:7]
-    total = 0.0
+    spent, calls = 0.0, 0
     if LEDGER.exists():
         for line in LEDGER.read_text().splitlines():
             if line.strip():
                 entry = json.loads(line)
                 if str(entry.get("date", ""))[:7] == month:
-                    total += entry.get("usd") or 0
-    return total
+                    spent += entry.get("usd") or 0
+                    calls += entry.get("calls", 1)
+    return spent, calls
+
+
+def compute_strip(experiments):
+    """Home: four numbers on money and compute. API from the ledger; AWS and local GPU from the experiments."""
+    api_usd, api_calls = api_this_month()
+    aws_usd, gpu_seconds = 0.0, 0.0
+    for d in experiments:
+        cost = (d["result"] or {}).get("cost", {})
+        if cost.get("gpu") == LOCAL_GPU:
+            gpu_seconds += cost.get("gpu_seconds", 0)
+        elif cost.get("gpu"):
+            aws_usd += cost.get("usd") or 0
+    numbers = (
+        kpi("API spend this month", f"{api_usd:.2f} USD", f"of {MONTHLY_BUDGET} USD budget")
+        + kpi("API calls this month", f"{api_calls:,}", "paid calls, from the cost log")
+        + kpi("Local GPU time", f"{gpu_seconds / 3600:.1f} h", "RTX 3060 on this server, 0 USD")
+        + kpi("AWS spend", f"{aws_usd:.2f} USD", "GPU experiments on AWS")
+    )
+    return f'<section class="kpis">{numbers}</section>'
 
 
 def legend(entries):
@@ -139,10 +159,8 @@ def home(experiments):
     hero = (
         f'<section class="panel hero">{graphs.tree(experiments, main_number)}'
         f'<p class="note legend">{tree_legend}</p>'
-        '<p class="note swipe">Swipe the tree sideways to see all of it.</p>'
-        f'<p class="note">API spend this month (counted since 2 Dec): {api_spend():.2f} USD '
-        f"of {MONTHLY_BUDGET}</p>"
-        "</section>"
+        '<p class="note swipe">Swipe the tree sideways to see all of it.</p></section>'
+        + compute_strip(experiments)
     )
     latest = (
         '<section class="panel"><h2>Latest experiments</h2>'

@@ -4,7 +4,7 @@ Input: one experiment dict (name, plan, setup, result, verdict, changed, prompts
 the repo.
 Output: HTML text. Charts follow CONTRACT.md "Site": a picture first, one "how to read" sentence under it."""
 from md import convert
-from parts import badge, bars, calibration, chart, dots, escape, intervals, kpi, number, show
+from parts import badge, bars, calibration, chart, dots, escape, intervals, kpi, number, run_cost, show
 
 BETTER = {"brier": "lower", "accuracy": "higher", "share_error": "lower"}  # metric -> which direction is better
 
@@ -13,21 +13,6 @@ def difference(pair, metric):
     """A paired block as (this - reference, low, high)."""
     block = pair[metric]
     return block["value"], block["low"], block["high"]
-
-
-def cost_text(result):
-    """'$0.35 · 816.7 s', 'no API cost · 3.4 s', or '-' when the experiment has not run."""
-    if not result:
-        return "-"
-    cost = result.get("cost", {})
-    usd = cost.get("usd")
-    if not usd:
-        money = "no API cost"
-    elif usd < 0.01:
-        money = "under $0.01"
-    else:
-        money = f"${usd:.2f}"
-    return f'{money} · {cost["seconds"]} s'
 
 
 def people_text(result, setup):
@@ -41,16 +26,19 @@ def people_text(result, setup):
 
 
 def facts(d):
-    """The small fact row under the header: model, cost, people, repeats, time, commit."""
+    """The small fact row under the header: model, compute, duration, cost, people, repeats, date, commit."""
     result = d["result"] or {}
     setup = d["setup"]
     cost = result.get("cost", {})
+    spent = run_cost(d["result"])
     items = [
         ("Model", setup.get("model") or cost.get("model") or setup["predictor"]),
-        ("Cost", cost_text(d["result"])),
+        ("Compute", spent["compute"]),
+        ("Duration", spent["time"]),
+        ("Cost", spent["money"]),
         ("People", people_text(d["result"], setup)),
         ("Repeats", setup.get("repeats", 1)),
-        ("Time", result.get("date", "not run yet")[:16].replace("T", " ")),
+        ("Run on", result.get("date", "not run yet")[:16].replace("T", " ")),
         ("Commit", result.get("commit", "-")),
     ]
     rows = "".join(f"<div><dt>{title}</dt><dd>{escape(str(value))}</dd></div>" for title, value in items)

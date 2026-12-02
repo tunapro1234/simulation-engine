@@ -198,3 +198,4 @@ td { padding: 10px 16px 10px 0; border-top: 1px solid var(--border); }
 .hl table { width: auto; } .hl td { padding: 0; border: 0; vertical-align: top; }
 .hl pre { padding: 14px 14px 14px 10px; } .hl .linenos pre { color: var(--muted); text-align: right; user-select: none; padding-right: 8px; }
 @media (max-width: 860px) { .browser { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+.side a small.cost { font-variant-numeric: tabular-nums; }

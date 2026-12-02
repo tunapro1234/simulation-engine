@@ -57,6 +57,50 @@ def shell(title, active, body, side=""):
     return f'<!doctype html><html lang="en"><head>{head}</head>{body_html}</html>'
 
 
+LOCAL_GPU = "NVIDIA GeForce RTX 3060"  # the server's own card: no money per run
+
+
+def duration(seconds):
+    """Seconds in human units: 6 s, 3 min, 81 min, 2.5 h."""
+    if seconds < 1:
+        return "under 1 s"
+    if seconds < 90:
+        return f"{seconds:.0f} s"
+    if seconds < 120 * 60:
+        return f"{seconds / 60:.0f} min"
+    return f"{seconds / 3600:.1f} h"
+
+
+def usd(amount):
+    if amount and amount < 0.01:
+        return "under 0.01 USD"
+    return f"{amount:.2f} USD"
+
+
+def run_cost(result):
+    """result.json cost as plain text: {"time", "compute", "money"}; '-' for each if the experiment has not run.
+    compute: the GPU (local or AWS), the API (calls, tokens) or CPU. money by source: API, AWS, local GPU = 0.
+    For API runs with cached answers, cost.usd is the list price to run it from scratch, not new spend."""
+    if not result:
+        return {"time": "-", "compute": "-", "money": "-"}
+    cost = result.get("cost", {})
+    amount = cost.get("usd") or 0
+    gpu = cost.get("gpu")
+    if gpu == LOCAL_GPU:
+        compute, money = "RTX 3060, local", "0 USD (local GPU)"
+    elif gpu:
+        compute, money = f"{gpu}, AWS", f"{usd(amount)} AWS"
+    elif cost.get("calls"):
+        tokens = (cost.get("input_tokens", 0) + cost.get("output_tokens", 0)) / 1e6
+        compute = f'API, {cost["calls"]:,} calls, {tokens:.1f}M tokens'
+        money = f"{usd(amount)} API"
+        if cost.get("cached_calls"):
+            money = f'{usd(amount)} from scratch ({cost["cached_calls"]:,} of {cost["calls"]:,} calls were cached)'
+    else:
+        compute, money = "CPU", "no cost"
+    return {"time": duration(cost.get("seconds", 0)), "compute": compute, "money": money}
+
+
 def show(value):
     """A setup value as text: None reads as 'default'."""
     if value is None:
@@ -87,10 +131,13 @@ def experiment_list(experiments, selected):
         selected_class = "on" if experiment is selected else ""
         time = f"{name[11:13]}:{name[13:15]}"
         setup = experiment["setup"]
+        cost = run_cost(experiment["result"])
+        cost_line = f'{cost["time"]} · {cost["money"].split(" (")[0]}' if experiment["result"] else "not run yet"
         parts.append(
             f'<a href="{name}.html" class="{selected_class}">'
             f'<b><span class="dot {dot}"></span> {escape(name[16:])}</b>'
             f'<small>{time} · {escape(setup["predictor"])} · {escape(setup["persona"])}</small>'
+            f'<small class="cost">{escape(cost_line)}</small>'
             "</a>"
         )
     return "".join(parts)
