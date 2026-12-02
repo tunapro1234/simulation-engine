@@ -1,0 +1,24 @@
+{
+ "parent": "2026-12-02-1201-world-prime-day-week",
+ "question": "Does Prime Day lift some categories more than others, so that per-category lifts from earlier Prime Days predict the category mix of the Prime Day week better than one common lift?",
+ "reasoning": "1201 lifts the Prime Day block by one factor, which leaves the category mix of that block equal to the mix before the cutoff. In history the Prime Day block lift differs by category and repeats from year to year (2018-2021, orders = (person, day, category) pairs among loader rows, block vs the 8 blocks around it): GIFT_CARD 2.4, HEADPHONES 2.1, PANTS 2.0, TOYS_AND_GAMES 1.9 against ABIS_BOOK 1.2 and BATTERY 1.2; the correlation of the 20 category lifts between years is 0.54-0.74. New `events` value 'prime_day_by_category': the forecast of each category's orders in the Prime Day block = the scored people's mean orders per block in that category before the cutoff x halfway between that category's mean earlier lift and the common lift (all categories pooled). Chosen on the 2019-07-01 fake cutoff only (lifts from the 2018 Prime Day, open people, 2270): mix error 0.0108 with the common lift, 0.0086 per category, 0.0080 halfway, so halfway is used; the gain 0.0027 had a people-bootstrap interval of [-0.0002, +0.0036], so at test size (2223 people) held or inconclusive are both likely. For 2022 the lifts come from four Prime Days (2018-2021), less noisy than 2019's single year. Counts are thin (omega-data, open people Apr-Jun 2022): only ABIS_BOOK (96), SHIRT (55) and NUTRITIONAL_SUPPLEMENT (54) have about 50 orders per week, the other 17 have 12-37, and week-to-week spread is about Poisson; so the metric is the mix (shares), where small categories weigh little, not per-category percentage errors. GIFT_CARD is a trap: titles move between GIFT_CARD and ABIS_GIFT_CARD in 2021-22, amounts are buyer-chosen and Amazon runs gift-card promotions around Prime Day; it stays (it is one of the loader's 20 categories and the lift is a ratio inside a 9-week window), but without it the 2019 gain halves to 0.0015 [-0.0013, +0.0024] (halfway still best: 0.0103 common, 0.0094 per category, 0.0088 halfway), so much of the expected gain is gift cards. Needs a new metric in verification (pd_mix_error) and a per-category weekly forecast in model/world/season.py.",
+ "hypothesis": {
+  "text": "pd_mix_error (mean over the 20 categories of the absolute gap between forecast and real share of the Prime Day block's orders, orders = (person, day, category) pairs of the test people) is at least 0.001 lower than 1201's (whose mix is the mix before the cutoff).",
+  "metric": "pd_mix_error",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {
+   "events": "prime_day_by_category"
+  },
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "lightgbm",
+  "model": null,
+  "repeats": 1
+ },
+ "tree": "world"
+}
