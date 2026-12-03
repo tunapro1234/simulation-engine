@@ -1,0 +1,5 @@
+We expected Opus 5.5 in place of Haiku 5.5, on 1552's setup (counts persona, per-category Platt mixed with the own past rate, fitted on the same 500 open people), to lower Brier by 0.001 to 0.002, at or under the 0.0021 bar for 500 test people, because Sonnet (1553) had gained 0.0009, all of it in ranking.
+On the same 500 test people Brier went from 0.0827 to 0.0810, -0.0018 [-0.0026, -0.0010] against 1552: a real gain, twice Sonnet's, but short of the bar, so the verdict is inconclusive.
+Accuracy rose by +0.0032 [+0.0006, +0.0059]; the fit needed an even steeper slope (a 0.96, Sonnet 0.90, Haiku 0.67) and less of the own rate (alpha 0.20, Sonnet 0.25, Haiku 0.35), so the stronger the model, the more of the signal its raw answers carry; no person fell back.
+Opus 5.5 at effort low used about as many output tokens as Sonnet (328 per call against 326).
+All 1,000 calls ran in five Message Batches (half price, ids recorded before polling): new spend 5.95 USD (ledger), under the 10 USD limit.
