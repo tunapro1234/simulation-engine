@@ -113,7 +113,7 @@ def abstract(d):
 def example_chart(person):
     """One test person: their last purchases, and the probability per category next to what happened."""
     purchases = ""
-    for p in person["last_purchases"]:
+    for p in person.get("last_purchases", []):  # absent when the dataset's rows may not be republished (rees46)
         purchases += (
             f'<li><span class="t">{escape(p["category"])}</span>'  # no item titles on the site (omega-main, 2 Dec)
             f'<span class="s">{p["date"]} · ${p["price"]:.2f}</span></li>'
@@ -123,8 +123,8 @@ def example_chart(person):
         outcome = ' <span class="up">bought</span>' if c["bought"] else " did not"
         rows.append((c["category"], c["probability"], None, number(c["probability"], 2) + outcome))
     inner = (
-        f'<h3>Their last purchases</h3><ul class="rows">{purchases}</ul>'
-        f'<h3>{escape(person["question"])}</h3>{bars(rows, scale=1)}'
+        (f'<h3>Their last purchases</h3><ul class="rows">{purchases}</ul>' if purchases else "")
+        + f'<h3>{escape(person["question"])}</h3>{bars(rows, scale=1)}'
     )
     return chart("One person as an example", inner,
                  "The bar is the probability this test person got; on the right, what really happened. "

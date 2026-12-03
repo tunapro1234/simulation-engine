@@ -89,7 +89,8 @@ def numbers(root, d):
         "cutoff": f"{data['cutoff']:%d %b %Y}",
         "persona": None,
     }
-    if setup["persona"] != "empty":
+    rows_ok = data.get("publish_rows", True)  # False: only derived numbers on the site (CONTRACT, raw rows off the repo and site)
+    if setup["persona"] != "empty" and rows_ok:
         module = importlib.import_module(f"model.persona.{setup['persona']}.persona")
         write, public = module.write, getattr(module, "public", lambda text: text)  # public: what the site may show (run.py prompts)
         rows = people.set_index("person", drop=False)
@@ -101,7 +102,7 @@ def numbers(root, d):
     out["answers"] = shares(predictions["probability"], np.linspace(0, 1, 21))
     out["mean_predicted"] = float(predictions["probability"].mean())
     out["brier"] = brier(predictions, target)
-    out["request"] = first_request(root, folder)
+    out["request"] = first_request(root, folder) if rows_ok else None
     result = d["result"]
     calibration = result.get("calibration")
     if not calibration and (folder / "calibration.json").exists():

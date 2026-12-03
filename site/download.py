@@ -76,7 +76,7 @@ def call_entries(calls):
 
 def untitled(person):
     """The example person without item titles: the site shows none (omega-main, 2 Dec); old result.json keep them."""
-    if not person:
+    if not person or "last_purchases" not in person:  # none at all when the dataset's rows may not be republished
         return person
     return {**person, "last_purchases": [{k: v for k, v in p.items() if k != "title"} for p in person["last_purchases"]]}
 
@@ -94,8 +94,8 @@ def calls_file(root, name, target, setup):
     """Writes the API calls as gzipped JSON lines, one per cache file; returns the number of calls, or 0.
     If the persona module has public(text), every text goes through it, as in prompts.json (run.py prompts)."""
     public = getattr(importlib.import_module(f"model.persona.{setup['persona']}.persona"), "public", None)
-    if not detail(name, "calls.json.gz").exists():
-        return 0
+    if not detail(name, "calls.json.gz").exists() or not dataset(setup).get("publish_rows", True):
+        return 0  # no calls, or the prompts carry rows the licence does not let us republish (CONTRACT, rees46)
     rebuilt = {}
     if detail(name, "requests.json.gz").exists():
         rebuilt = json.loads(gzip.decompress(detail(name, "requests.json.gz").read_bytes()))
