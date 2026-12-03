@@ -27,7 +27,7 @@ import pipeline
 import planned
 import progress
 import search_page
-from parts import badge, escape, experiment_list, kpi, shell, show, sig3, tabs
+from parts import GUARDS, badge, escape, experiment_list, kpi, shell, show, sig3, tabs
 from run import DETAILS, changed
 
 LIVE = ROOT / "site" / "cikti"  # default: the web server root (fixed path)
@@ -35,13 +35,13 @@ if len(sys.argv) > 2:
     LIVE = pathlib.Path(sys.argv[2])
 OUT = LIVE.with_name(LIVE.name + "-new")  # the build goes here first
 PLAN = ROOT / "experiments" / "PLAN.md"  # the current plan (omega-talp), one page linked from Home when it exists
-TREES_FILE = ROOT / "site" / "trees.json"  # the trees: name, goal, data, ground_truth, metric, bar, budget_share
+TREES_FILE = ROOT / "site" / "trees.json"  # the trees: name, status, goal, data, ground_truth, metric, bar, budget_share
 
 
 def load_trees():
     """{key: tree} in file order, each with its Home page: the first tree is index.html, the others tree-<key>.html.
-    A new tree needs only a new entry in trees.json (plans name it in their "tree" field). budget_share is private:
-    never shown."""
+    A new tree needs only a new entry in trees.json (plans name it in their "tree" field). status: "active" (default)
+    or "later" (greyed in the selector, no progress row). budget_share is private: never shown."""
     trees = json.loads(TREES_FILE.read_text())
     return {t["key"]: {**t, "page": "index.html" if i == 0 else f"tree-{t['key']}.html"} for i, t in enumerate(trees)}
 
@@ -98,11 +98,13 @@ def load(folder):
     for d in experiments:
         parent = by_name.get(d["plan"]["parent"])
         if d["result"]:
-            d["changed"] = d["result"]["changed"]
+            every = d["result"]["changed"]
         elif parent:
-            d["changed"] = changed(d["setup"], parent["setup"])
+            every = changed(d["setup"], parent["setup"])
         else:
-            d["changed"] = {}
+            every = {}
+        d["changed"] = {k: v for k, v in every.items() if k not in GUARDS}  # money guards stay out of the open
+        d["guard_only"] = bool(every) and not d["changed"]  # only a guard changed: no change label at all
     return experiments, by_name
 
 
@@ -178,7 +180,9 @@ def home(experiments, tree):
         entries.append(("", "from another tree (grey box)"))
     tree_legend = legend(entries)
     this = TREES[tree]
-    switch = "".join(f'<a href="{t["page"]}"{' class="on" aria-current="page"' if key == tree else ""}>{escape(t["name"])}</a>'
+    switch = "".join(f'<a href="{t["page"]}" class="{"on" if key == tree else ""} {t.get("status", "active")}"'
+                     f'{" aria-current=page" if key == tree else ""}>{escape(t["name"])}'
+                     f'{" <small>later</small>" if t.get("status") == "later" else ""}</a>'
                      for key, t in TREES.items())  # the tree selector: plain links, this tree marked (no tabs or pills)
     switch = f'<nav class="trees" aria-label="Trees">{switch}</nav>' if len(TREES) > 1 else ""
     bar = next((d for d in experiments if d["name"] == this.get("bar")), None)
@@ -203,7 +207,7 @@ def home(experiments, tree):
         f'<p class="note goal">{escape(this["goal"])}</p>'
         f"{picture}</section>"
         + read_text(ROOT / "ask/box.html")  # the ask box (ask/, omega-talp), pasted as it is
-        + progress.row(members, this.get("bar"), bar_label)
+        + (progress.row(members, this.get("bar"), bar_label) if this.get("status", "active") == "active" else "")
     )
     latest = (
         '<section class="panel"><h2>Latest experiments</h2>'

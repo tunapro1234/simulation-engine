@@ -42,7 +42,11 @@ def _num(d, key):
 
 def _setup_line(setup):
     """'persona=history_counts, predictor=llm, ...' from the plan's setup."""
-    return ", ".join(f"{k}={json.dumps(v) if isinstance(v, (dict, list)) else v}" for k, v in setup.items())
+    return ", ".join(f"{k}={json.dumps(v) if isinstance(v, (dict, list)) else v}" for k, v in setup.items()
+                     if k not in GUARDS)
+
+
+GUARDS = {"usd_limit", "batch"}  # spending guards, not method changes: left out of the prompt (as on the site)
 
 
 def _changed(setup, parent_folder):
@@ -50,7 +54,7 @@ def _changed(setup, parent_folder):
     if not os.path.exists(f"{parent_folder}/plan.json"):
         return "setup: " + _setup_line(setup)
     before = json.load(open(f"{parent_folder}/plan.json")).get("setup") or {}
-    keys = [k for k in dict.fromkeys([*before, *setup]) if before.get(k) != setup.get(k)]
+    keys = [k for k in dict.fromkeys([*before, *setup]) if before.get(k) != setup.get(k) and k not in GUARDS]
     return "changed: " + ("; ".join(f"{k} {before.get(k)} -> {setup.get(k)}" for k in keys) or "nothing")
 
 
@@ -110,7 +114,7 @@ DESIGN = {"persona", "predictor", "data", "model"}  # as site/graphs.py: changin
 
 
 def _changed_keys(setup, parent_setup):
-    return tuple(sorted(k for k in dict.fromkeys([*parent_setup, *setup]) if parent_setup.get(k) != setup.get(k)))
+    return tuple(sorted(k for k in dict.fromkeys([*parent_setup, *setup]) if parent_setup.get(k) != setup.get(k) and k not in GUARDS))
 
 
 def _sweeps(plans):

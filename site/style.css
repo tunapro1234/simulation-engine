@@ -98,6 +98,7 @@ main { padding: 52px var(--gutter) 120px; }
 .trees { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-bottom: 14px; font-size: 14px; }
 .trees a { color: var(--muted); text-decoration: none; padding-bottom: 3px; border-bottom: 1.5px solid transparent; }
 .trees a:hover { color: var(--accent); } .trees a.on { color: var(--text); border-bottom-color: var(--text); }
+.trees a.later { color: var(--idle); } .trees a.later small { font-size: 12px; } .trees a.later.on { border-bottom-color: var(--idle); }
 .tree-title { margin: 0; } .note.goal { max-width: 72ch; }
 .graph .node.other rect { fill: #f2f2ef; } .graph .node.other text { fill: var(--muted); }
 .empty { color: var(--muted); padding: 32px 0; }

@@ -217,8 +217,12 @@ def tree(experiments, main_number):
             x, y = xy[item if isinstance(item, str) else item["name"]]
             body += curve(parent_x + BOX_W, parent_y + BOX_H / 2, x, y + BOX_H / 2)
             # the change sits on top of the box it led to
-            label = f"{', '.join(folds[item][1])}: sweep" if isinstance(item, str) else edge_label(item["changed"])
-            body += f'<text x="{x + 2}" y="{y - 8}" class="label">{escape(label[:30])}</text>'
+            if isinstance(item, str):
+                label = f"{', '.join(folds[item][1])}: sweep"
+            else:
+                label = "" if item.get("guard_only") else edge_label(item["changed"])
+            if label:
+                body += f'<text x="{x + 2}" y="{y - 8}" class="label">{escape(label[:30])}</text>'
     for d in experiments:
         if d["name"] not in xy:
             continue  # inside a fold

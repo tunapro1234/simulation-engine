@@ -77,6 +77,7 @@ def shell(title, active, body, side=""):
     return f'<!doctype html><html lang="en"><head>{head}</head>{body_html}</html>'
 
 
+GUARDS = {"usd_limit", "batch"}  # spending guards, not method changes: never shown as a change (omega-main, 3 Dec)
 LOCAL_GPU = "NVIDIA GeForce RTX 3060"  # the server's own card: no money per run
 
 
