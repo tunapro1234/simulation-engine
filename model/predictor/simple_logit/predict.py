@@ -20,14 +20,24 @@ def inputs(f) -> np.ndarray:
     return np.column_stack([np.ones(len(f)), np.log1p(f["last_365_days"]), recency])
 
 
+def objective(X, y, w, prior):
+    z = X @ w
+    return (y * z - np.logaddexp(0, z)).sum() - L2 / 2 * ((w - prior) ** 2).sum()
+
+
 def fit(X, y, prior):
-    """Penalised logistic regression by Newton steps: maximises the log-likelihood minus L2/2 * |w - prior|^2."""
+    """Penalised logistic regression by Newton steps: maximises the log-likelihood minus L2/2 * |w - prior|^2.
+    Each step is halved until the objective does not drop: a full Newton step can overshoot and diverge (3 Dec:
+    NUTRITIONAL_SUPPLEMENT at n = 50 and 100, draw 3, ended at probability 1 for everyone)."""
     w = prior.copy()
     for _ in range(ITERATIONS):
         p = 1 / (1 + np.exp(-X @ w))
         gradient = X.T @ (y - p) - L2 * (w - prior)
         hessian = X.T @ (X * (p * (1 - p))[:, None]) + L2 * np.eye(len(w))
-        w += np.linalg.solve(hessian, gradient)
+        step, before = np.linalg.solve(hessian, gradient), objective(X, y, w, prior)
+        while objective(X, y, w + step, prior) < before and np.abs(step).max() > 1e-10:
+            step /= 2
+        w += step
     return w
 
 
