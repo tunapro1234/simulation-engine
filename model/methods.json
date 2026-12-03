@@ -462,10 +462,14 @@
   "code": null,
   "tried": {},
   "not_possible": {
-   "insight": "insight scores claims, not a number per row: there is no tree to feed",
-   "sharing": "402 shares in 1.19 M random rows are too few positives to train trees on (until the count pilot opens the plane)"
+   "insight": "no_per_row_number",
+   "sharing": "too_few_events"
   },
-  "note": "Not tried yet anywhere. Stacking the LLM's own answer as one LightGBM column (1534, 1544, 0723 on Sales) is a different method: the LLM gives a score, not features."
+  "note": "Not tried yet anywhere. Stacking the LLM's own answer as one LightGBM column (1534, 1544, 0723 on Sales) is a different method: the LLM gives a score, not features.",
+  "after_base": {
+   "retention": "an LLM can write per-person and per-video features for trees on watch ratio once length-only is the base",
+   "world": "LLM-written features of a category or week can feed a demand model"
+  }
  },
  {
   "name": "llm_init_score",
@@ -485,15 +489,18 @@
   "code": null,
   "tried": {},
   "not_possible": {
-   "insight": "insight scores claims, not a number per row: there is no tree to start",
-   "sharing": "too few shares to train trees (until the count pilot opens the plane)"
+   "insight": "no_per_row_number",
+   "sharing": "too_few_events"
+  },
+  "after_base": {
+   "retention": "trees on watch ratio can start from an LLM's predicted watch ratio"
   }
  },
  {
   "name": "rank_level_calibration",
-  "title": "Rank x level calibration",
+  "title": "Per-category calibration (Platt + own rate)",
   "kind": "method",
-  "idea": "Take only the ranking from the model and the level from something simpler (each category's own rate, or persistence), then map rank to probability on labelled people.",
+  "idea": "Fit the LLM's raw answers to real rates on labelled open people at a fake cutoff: one Platt fit per category, pulled toward the pooled fit, then mixed with the person's own past rate in the category. The LLM's ranking is kept; the level comes from the labels.",
   "paper": null,
   "link": null,
   "advantages": [
@@ -506,13 +513,19 @@
   ],
   "code": "model/predictor/calibration.py",
   "tried": {
-   "persona": "2026-12-03-0722-llm-counts-calibrated-opus"
+   "persona": {
+    "experiment": "2026-12-02-1536-llm-history-counts-calibrated",
+    "vs": "-0.0047 [-0.0053, -0.0041] Brier vs the same Haiku answers uncalibrated (1533); the only change is the calibrator"
+   }
   },
   "not_possible": {
-   "insight": "a claim is true or false of a person; there is no probability to calibrate until claims carry one",
-   "sharing": "too few shares to fit a calibrator (until the count pilot opens the plane)"
+   "insight": "no_per_row_number",
+   "sharing": "too_few_events"
   },
-  "note": "Sales headline 0722 (Opus, each category's own rate); the persistence-level variant ran on REES46 (0747, 0751), which is not one of the planes."
+  "note": "Sales tried per-category Platt + own rate (1536; every later calibrated LLM node uses it). The level-from-recent-purchases variant (isotonic-persistence-level) ran on REES46 only (0747) and failed its blind repeat (0751).",
+  "after_base": {
+   "retention": "watched-to-end is a probability per row: a model's ranking can be calibrated per length bucket on open people at the fake cutoff"
+  }
  },
  {
   "name": "tabular_foundation_model",
@@ -532,8 +545,11 @@
   "code": null,
   "tried": {},
   "not_possible": {
-   "insight": "insight scores claims, not a number per row",
-   "sharing": "too few shares to give it positives (until the count pilot opens the plane)"
+   "insight": "no_per_row_number",
+   "sharing": "too_few_events"
+  },
+  "after_base": {
+   "retention": "length, the person's past watch ratios and counts form a small table per row, the same as for Sales"
   }
  },
  {
@@ -553,12 +569,18 @@
   ],
   "code": "model/predictor/labelled.py",
   "tried": {
-   "persona": "2026-12-03-1401-llm-counts-calibrated-opus-labelled100-draw0"
+   "persona": {
+    "experiment": "2026-12-03-1401-llm-counts-calibrated-opus-labelled100-draw0",
+    "vs": "non-inferiority: within 0.001 of the same Opus with all labels (0722); 4 of 5 draws (1401-1405) level with LightGBM on all 2,298 (1110)"
+   }
   },
   "not_possible": {
-   "sharing": "too few shares for small labelled samples to hold any (until the count pilot opens the plane)"
+   "sharing": "too_few_events"
   },
-  "note": "Sales: M2 (0601-0654, Haiku against LightGBM and logistic on the same few people) and M3 (1400-1408, Opus). Headline: Opus at n = 100, five draws 1401-1405 (draw 0 linked); 1406 at n = 250 is one draw until 2150-2153 run."
+  "note": "Sales: M2 (0601-0654, Haiku against LightGBM and logistic on the same few people) and M3 (1400-1408, Opus). Headline: Opus at n = 100, five draws 1401-1405 (draw 0 linked); 1406 at n = 250 is one draw until 2150-2153 run.",
+  "after_base": {
+   "retention": "fit the last step on n open people only, as on Sales, to ask how many labelled viewers are needed"
+  }
  },
  {
   "name": "behaviour_encoder",
@@ -577,12 +599,18 @@
   ],
   "code": "model/predictor/event_encoder",
   "tried": {
-   "persona": "2026-12-03-0703-event-encoder-head-calibrated"
+   "persona": {
+    "experiment": "2026-12-03-0703-event-encoder-head-calibrated",
+    "vs": "non-inferiority: level with LightGBM 1110 (within 0.001): +0.0001 [-0.0004, +0.0006]; not a gain"
+   }
   },
   "not_possible": {
-   "sharing": "too few shares to train on (until the count pilot opens the plane)"
+   "sharing": "too_few_events"
   },
-  "note": "Sales: 0703 (encoder + small head, no LLM) ran; 0702 (encoder read by frozen Qwen3-8B, User-LLM) is planned and never ran."
+  "note": "Sales: 0703 (encoder + small head, no LLM) ran; 0702 (encoder read by frozen Qwen3-8B, User-LLM) is planned and never ran.",
+  "after_base": {
+   "retention": "the person's sequence of views (length, watch ratio, time) can be encoded the same way as purchases"
+  }
  },
  {
   "name": "lora_open_model",
@@ -601,10 +629,16 @@
   ],
   "code": "model/predictor/lora_yesno",
   "tried": {
-   "persona": "2026-12-03-0701-lora-counts-calibrated-qwen8b"
+   "persona": {
+    "experiment": "2026-12-03-0701-lora-counts-calibrated-qwen8b",
+    "vs": "-0.0023 [-0.0028, -0.0019] Brier vs the frozen Qwen3-8B (0700); -0.0006 [-0.0010, -0.0002] vs LightGBM 1110"
+   }
   },
   "not_possible": {
-   "sharing": "too few shares to train on (until the count pilot opens the plane)"
+   "sharing": "too_few_events"
+  },
+  "after_base": {
+   "retention": "an open model can be fine-tuned on open people's watch ratios at the fake cutoff (GPU)"
   }
  },
  {
@@ -625,9 +659,13 @@
   "code": null,
   "tried": {},
   "not_possible": {
-   "sharing": "too few shares to compare two history lengths (until the count pilot opens the plane)"
+   "sharing": "too_few_events"
   },
-  "note": "Not tried yet. 1545 (history_lastyear) is not this split: it adds the same window one year earlier to the counts persona; it does not shorten the history."
+  "note": "Not tried yet. 1545 (history_lastyear) is not this split: it adds the same window one year earlier to the counts persona; it does not shorten the history.",
+  "after_base": {
+   "retention": "last days vs the whole log before the cutoff, for the same method",
+   "insight": "claims written from the last week vs the whole history, scored the same way"
+  }
  },
  {
   "name": "memorization_probe",
@@ -686,9 +724,9 @@
   "code": null,
   "tried": {},
   "not_possible": {
-   "retention": "watch ratio is a share of one video, not a count of repeat events",
-   "insight": "insight scores claims, not counts",
-   "sharing": "too few shares to fit a rate per person (the count pilot keeps the plane closed)"
+   "retention": "not_a_count",
+   "insight": "no_per_row_number",
+   "sharing": "too_few_events"
   },
   "note": "Planned on Sales only: as a baseline and as LightGBM's starting point (init_score)."
  },
@@ -710,10 +748,13 @@
   "code": null,
   "tried": {},
   "not_possible": {
-   "insight": "insight scores claims, not a number per row",
-   "sharing": "too few shares to train trees on (the count pilot keeps the plane closed)"
+   "insight": "no_per_row_number",
+   "sharing": "too_few_events"
   },
-  "note": "Different from llm_features (per person). Planned on Sales only."
+  "note": "Different from llm_features (per person). Planned on Sales only.",
+  "after_base": {
+   "retention": "one call per video category (typical length, how often watched to the end) as columns beside length"
+  }
  },
  {
   "name": "prediction_powered_inference",
@@ -733,8 +774,8 @@
   "code": null,
   "tried": {},
   "not_possible": {
-   "insight": "insight scores claims per person, not a population number",
-   "sharing": "too few shares for a share estimate to be worth correcting (the count pilot keeps the plane closed)"
+   "insight": "no_population_number",
+   "sharing": "too_few_events"
   },
   "note": "Not planned yet. Link checked: Science 2023, DOI 10.1126/science.adi6000; preprint arXiv 2301.09633."
  },
@@ -756,6 +797,22 @@
   "code": null,
   "tried": {},
   "not_possible": {},
-  "note": "Not planned yet; applies to every plane once it has a constant and a ceiling."
+  "note": "Not planned yet; applies to every plane once it has a constant and a ceiling.",
+  "after_base": {
+   "retention": "once length-only and a flexible ceiling exist, every node can be read as a share of the gap",
+   "insight": "once the swapped-person base and a ceiling exist",
+   "world": "once the world tree has a constant and a ceiling"
+  }
+ },
+ {
+  "name": "reasons",
+  "kind": "reasons",
+  "idea": "Why a method cannot run on a plane: the keys used in every method's not_possible.",
+  "reasons": {
+   "no_per_row_number": "the plane scores claims (true or false), not a number per row, so there is nothing to fit or calibrate per row",
+   "too_few_events": "too few positive events to fit or score (sharing: 132 shares among test people; the plane opens at 300)",
+   "not_a_count": "the target is not a count of repeat events",
+   "no_population_number": "the plane asks about each person, not a population number"
+  }
  }
 ]
