@@ -11,7 +11,7 @@
   "title": "CoLLM: Integrating Collaborative Embeddings into Large Language Models for Recommendation",
   "year": 2023,
   "org": "academic",
-  "finding": "Recommender embeddings as LLM tokens beat a tuned DIN by 0.008-0.019 AUC (ML-1M 0.7353 vs 0.7166); the MF variant loses on Amazon.",
+  "finding": "Recommender embeddings as LLM tokens beat a tuned DIN by 0.008-0.019 AUC (ML-1M 0.7353 vs 0.7166); it also scores each encoder alone vs inside the LLM (MF 0.6482 vs 0.7295 on ML-1M); the MF variant loses to DIN on Amazon.",
   "url": "https://arxiv.org/abs/2310.19488",
   "topic": "vectors-into-LLMs"
  },
@@ -155,7 +155,7 @@
   "title": "Unlocking Scaling Law in Industrial Recommendation Systems with a Three-step Paradigm based Large User Model",
   "year": 2025,
   "org": "Alibaba",
-  "finding": "No language model: a behaviour transformer's outputs become features for the existing ranker, +0.0017 AUC over the production model offline.",
+  "finding": "No language model: a behaviour transformer. Offline it beats the live model by +0.0176 AUC (Table 3); its outputs as features for the existing ranker add +0.0017 (0.7794 vs 0.7777, Table 5).",
   "url": "https://arxiv.org/abs/2502.08309",
   "topic": "industry behaviour models"
  },
@@ -211,7 +211,7 @@
   "title": "Do LLMs Understand User Preferences? Evaluating LLMs On User Rating Prediction",
   "year": 2023,
   "org": "Google",
-  "finding": "Fine-tuned Flan-T5-XXL beats a Vizier-tuned model on AUC (ML-1M 0.8042 vs 0.7979) but loses on RMSE (0.8979 vs 0.8848); zero-shot needs over 100B parameters to beat a global average.",
+  "finding": "Fine-tuned Flan-T5-XXL beats a Vizier-tuned model on AUC (ML-1M 0.8042 vs 0.7979; Amazon-Books 0.8312 vs 0.8042) but loses on RMSE (0.8979 vs 0.8848); zero-shot needs over 100B parameters to beat a global average.",
   "url": "https://arxiv.org/abs/2305.06474",
   "topic": "text-only"
  },
@@ -350,10 +350,9 @@
   "title": "How good is my story? Towards quantitative metrics for evaluating LLM-generated XAI narratives",
   "year": 2024,
   "org": null,
-  "finding": "GPT-4o extracts rank, sign and value from LLM narratives of SHAP at 0.89-0.98 accuracy; with signs flipped in the input, the narratives 'correct' them back (sign accuracy 0.15-0.31).",
+  "finding": "LLM narratives of SHAP values stay faithful to them (rank 0.82-0.93, sign 0.96-0.99, value 0.96-0.99); with signs flipped in the input, the narratives 'correct' them back (sign accuracy 0.15-0.31).",
   "url": "https://arxiv.org/abs/2412.10220",
-  "topic": "language for embeddings",
-  "unverified": true
+  "topic": "language for embeddings"
  },
  {
   "title": "On the Factual Consistency of Text-based Explainable Recommendation Models",
@@ -366,7 +365,7 @@
  {
   "title": "Can Explanations Improve Recommendations? Evidence from Prediction-Informed Explanations",
   "year": 2025,
-  "org": "Google",
+  "org": "Stanford, Georgia Tech, Google",
   "finding": "Rewards explanations that improve prediction: +1.7-3.6% accuracy on Google Maps data.",
   "url": "https://arxiv.org/abs/2502.16759",
   "topic": "language for embeddings",
@@ -378,8 +377,7 @@
   "org": null,
   "finding": "Hypotheses refined on data: Claude 75.3 vs 51.0 few-shot on deceptive reviews, while RoBERTa trained on 1,000 examples reaches 91.0.",
   "url": "https://arxiv.org/abs/2404.04326",
-  "topic": "language for embeddings",
-  "unverified": true
+  "topic": "language for embeddings"
  },
  {
   "title": "HypoBench: Towards Systematic and Principled Benchmarking for Hypothesis Generation",
@@ -387,8 +385,7 @@
   "org": null,
   "finding": "Planted-truth recovery: 93.8% on easy tasks, 38.8% on hard ones, under 15% when the truth is counterintuitive.",
   "url": "https://arxiv.org/abs/2504.11524",
-  "topic": "language for embeddings",
-  "unverified": true
+  "topic": "language for embeddings"
  },
  {
   "title": "AlignUSER: Human-Aligned LLM Agents via World Models for Recommender System Evaluation",
@@ -396,8 +393,7 @@
   "org": "Toyota",
   "finding": "Checks simulated users against held-out behaviour and against 55 real A/B tests.",
   "url": "https://arxiv.org/abs/2601.00930",
-  "topic": "language for embeddings",
-  "unverified": true
+  "topic": "language for embeddings"
  },
  {
   "title": "LLM-Powered User Simulator for Recommender System",
@@ -482,8 +478,7 @@
   "org": "Knight First Amendment Institute",
   "finding": "Reward approval across divides, Community Notes style; the authors call the evidence limited.",
   "url": "https://knightcolumbia.org/research/bridging-systems",
-  "topic": "steering",
-  "unverified": true
+  "topic": "steering"
  },
  {
   "title": "Recommender AI Agent: Integrating Large Language Models for Interactive Recommendations",
@@ -499,8 +494,7 @@
   "org": null,
   "finding": "An RL-trained Qwen3 agent calling SASRec beats SASRec on Amazon (CDs H@10 0.81 vs 0.47) at 16-21 s per request.",
   "url": "https://arxiv.org/abs/2603.21613",
-  "topic": "steering",
-  "unverified": true
+  "topic": "steering"
  },
  {
   "title": "The Future is Agentic: Definitions, Perspectives, and Open Challenges of Multi-Agent Recommender Systems",
@@ -508,8 +502,7 @@
   "org": null,
   "finding": "On typical users no multi-agent pipeline beats one LLM call (NDCG@10 0.720 vs 0.721); ensembles gain 2.5% on diverse histories at 5x cost.",
   "url": "https://arxiv.org/abs/2507.02097",
-  "topic": "steering",
-  "unverified": true
+  "topic": "steering"
  },
  {
   "title": "Lost in the Middle: How Language Models Use Long Contexts",
@@ -523,7 +516,7 @@
   "title": "ReLLa: Retrieval-enhanced Large Language Models for Lifelong Sequential Behavior Comprehension in Recommendation",
   "year": 2023,
   "org": null,
-  "finding": "Vicuna-13B zero-shot CTR AUC peaks at 15 history items (0.6993 at 30 with retrieval 0.7013); 'lifelong' means at most 60 events; tuned on 10% of data it beats full-data SIM (0.8033 vs 0.7992).",
+  "finding": "Vicuna-13B zero-shot CTR AUC peaks at 15 history items (the tuned model has no turning point up to 60) (0.6993 at 30 with retrieval 0.7013); 'lifelong' means at most 60 events; tuned on 10% of data it beats full-data SIM (0.8033 vs 0.7992).",
   "url": "https://arxiv.org/abs/2308.11131",
   "topic": "memory"
  },
@@ -571,10 +564,9 @@
   "title": "ALPBench: A Benchmark for Attribution-level Long-term Personal Behavior Understanding",
   "year": 2026,
   "org": null,
-  "finding": "Real Kuaishou purchases: rare categories drop past 100k tokens of history while frequent ones rise; length bins mix users, so length is confounded with activity.",
+  "finding": "Real Kuaishou e-commerce histories (purchases, clicks and carts): rare categories drop sharply as history grows while frequent ones keep improving up to a year; no token threshold is given.",
   "url": "https://arxiv.org/abs/2602.03056",
-  "topic": "memory",
-  "unverified": true
+  "topic": "memory"
  },
  {
   "title": "LUCid: Redefining Relevance For Lifelong Personalization",
@@ -612,10 +604,9 @@
   "title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory",
   "year": 2025,
   "org": "Mem0",
-  "finding": "The vendor's test on LoCoMo (adversarial questions excluded): full context 72.90, Mem0-graph 68.44, Mem0 66.88, Zep 65.99, RAG 60.53; its case is latency (p95 1.44 s vs 17.1 s).",
+  "finding": "The vendor's test on LoCoMo (adversarial questions excluded): full context 72.90, Mem0-graph 68.44, Mem0 66.88, Zep 65.99, best RAG 60.97; its case is latency (p95 1.44 s vs 17.1 s).",
   "url": "https://arxiv.org/abs/2504.19413",
-  "topic": "memory",
-  "unverified": true
+  "topic": "memory"
  },
  {
   "title": "Democratizing Large Language Models via Personalized Parameter-Efficient Fine-tuning",
@@ -692,8 +683,8 @@
  {
   "title": "The Judge Knows When It Knows: Calibrated Abstention for LLM-Based A/B-Test Prediction",
   "year": 2026,
-  "org": null,
-  "finding": "330 web-page A/B tests: an LLM judge reaches kappa 0.141 overall and 0.311 on the 49% where it is confident; a confirmation run gave -0.100 on 33 calls.",
+  "org": "Squoosh",
+  "finding": "Its own 330 web-page A/B tests (not Upworthy): an LLM judge reaches kappa 0.141 overall and 0.311 on the 49% where it is confident; a confirmation run gave -0.100 on 33 calls.",
   "url": "https://arxiv.org/abs/2608.07517",
   "topic": "virality-retention"
  },
@@ -902,19 +893,17 @@
   "title": "User Embeddings are Superpositions of Interpretable Behavioral Modes",
   "year": 2026,
   "org": "Amazon",
-  "finding": "Sparse-autoencoder latents of user embeddings, named by Claude, retrieve users for a plain-language query: life-event lift 5.30x vs 2.13x for a text baseline.",
+  "finding": "Sparse-autoencoder latents of user embeddings, named by Claude, retrieve users for a plain-language query: life-event lift 5.30x vs 2.13x for a text baseline; on Open E-Commerce 1.0, the Amazon data our experiments use.",
   "url": "https://arxiv.org/abs/2611.08487",
-  "topic": "language for embeddings",
-  "unverified": true
+  "topic": "language for embeddings"
  },
  {
   "title": "RecExplainer: Aligning Large Language Models for Explaining Recommendation Models",
   "year": 2023,
   "org": null,
-  "finding": "A LoRA Vicuna-7B aligned to SASRec mimics it (H@5 0.844 from embeddings alone) but reconstructs only 7-15% of the user's history and hallucinates items.",
+  "finding": "A LoRA Vicuna-7B aligned to SASRec mimics it from embeddings alone (H@5 0.844 on Video Games, 0.904 Movies, 0.962 Steam) but reconstructs only 6.6-12.0% of the user's history and hallucinates items.",
   "url": "https://arxiv.org/abs/2311.10947",
-  "topic": "language for embeddings",
-  "unverified": true
+  "topic": "language for embeddings"
  },
  {
   "title": "Transparent and Scrutable Recommendations Using Natural Language User Profiles",
@@ -922,8 +911,7 @@
   "org": null,
   "finding": "LLM-written user profiles feed a rating predictor: RMSE 0.941-0.944 vs 0.925 for matrix factorisation; 'dislike' edits barely work.",
   "url": "https://arxiv.org/abs/2402.05810",
-  "topic": "language for embeddings",
-  "unverified": true
+  "topic": "language for embeddings"
  },
  {
   "title": "End-to-end Training for Recommendation with Language-based User Profiles",
@@ -931,8 +919,7 @@
   "org": null,
   "finding": "A profile writer trained by RL with an NDCG reward: 0.0494 vs LightGCN 0.0525 on Movie-TV.",
   "url": "https://arxiv.org/abs/2410.18870",
-  "topic": "language for embeddings",
-  "unverified": true
+  "topic": "language for embeddings"
  },
  {
   "title": "Textual User Taste: Natural-Language User Context for Foundation-Model Recommender System at Scale",
@@ -964,8 +951,7 @@
   "org": null,
   "finding": "Embeddings to a sparse autoencoder to Lasso-picked neurons, named by GPT-4o and tested on held-out texts with Bonferroni: 45 of 60 hypotheses significant vs 20 for HypoGeniC.",
   "url": "https://arxiv.org/abs/2502.04382",
-  "topic": "language for embeddings",
-  "unverified": true
+  "topic": "language for embeddings"
  },
  {
   "title": "An Agentic Approach to Generating XAI-Narratives",
@@ -973,14 +959,13 @@
   "org": null,
   "finding": "A critic loop cuts unfaithful LLM narratives of model explanations from 31 of 100 to 3.",
   "url": "https://arxiv.org/abs/2603.20003",
-  "topic": "language for embeddings",
-  "unverified": true
+  "topic": "language for embeddings"
  },
  {
   "title": "GISTBench: Evaluating LLM User Understanding via Evidence-Based Interest Verification",
   "year": 2026,
   "org": "Meta",
-  "finding": "Each LLM-stated interest must cite enough evidence in the same history: median F1 from 3.2% (Qwen2-7B) to 75.0% (Claude 4.6); Spearman 0.67 against 593 users' stated interests.",
+  "finding": "Each LLM-stated interest must cite enough evidence in the same history: median F1 from 3.2% (Qwen2-7B) to 75.0% (Claude 4.6), a range that mixes datasets; Spearman 0.67 against 593 users' stated interests.",
   "url": "https://arxiv.org/abs/2603.29112",
   "topic": "language for embeddings"
  },
@@ -990,8 +975,7 @@
   "org": null,
   "finding": "Inverting the logits of LLM recommenders recovers 0.647 of history titles for TallRec.",
   "url": "https://arxiv.org/abs/2508.03703",
-  "topic": "language for embeddings",
-  "unverified": true
+  "topic": "language for embeddings"
  },
  {
   "title": "KuaiRec: A Fully-observed Dataset and Insights for Evaluating Recommender Systems",
@@ -1375,8 +1359,7 @@
   "org": null,
   "finding": "Regresses 100-point audience-retention curves for a single Minecraft channel: MAE 0.089 to 0.062, with no duration or mean-curve baseline and no stated size.",
   "url": "https://jai.in.ua/archive/2026/2026-1-10.pdf",
-  "topic": "retention",
-  "unverified": true
+  "topic": "retention"
  },
  {
   "title": "A Scalable Discrete-Time Survival Model for Neural Networks",
@@ -1397,17 +1380,16 @@
  {
   "title": "Decoding the Hook: A Multimodal LLM Framework for Analyzing the Hooking Period of Video Ads",
   "year": 2026,
-  "org": null,
-  "finding": "Reports R² 0.21-0.66 by vertical for predicting short-video hook performance.",
+  "org": "Meta",
+  "finding": "About ads, not retention: a GBDT on LLM-written descriptions of a video ad's first seconds predicts conversion per investment, R² 0.21-0.66 by vertical.",
   "url": "https://arxiv.org/abs/2602.22299",
-  "topic": "retention",
-  "unverified": true
+  "topic": "language for embeddings"
  },
  {
   "title": "Grounding Language Models in Revealed Audience Behavior",
   "year": 2026,
-  "org": null,
-  "finding": "On 2,892 significant Upworthy pairs: fine-tuned 8B 87.4%, embedding + logistic 74.7%, Opus 5.5 asked directly 72.1%, persona mixture 71.0%; on MicroLens video length alone 68.6%.",
+  "org": "Sigmine",
+  "finding": "On 2,892 significant Upworthy pairs a count-level fine-tuned Qwen3-8B gets 87.4%, but the strongest baseline, another fine-tuned 8B, gets 86.5%: +0.9 [-0.2, +2.0] fails the paper's own pre-registered test. Any 8B fine-tuned on the clicks reaches 83-87%, prompting 70-72%; the persona mixture's 71.0% is on 600 pairs where plain Opus gets 70.2%. One preprint version, no peer review.",
   "url": "https://arxiv.org/abs/2611.31999",
   "topic": "virality-retention",
   "unverified": true
@@ -1424,7 +1406,7 @@
   "title": "Can AI Agents Simulate A/B Test Outcomes? A Validation Framework for Agentic Experimentation",
   "year": 2026,
   "org": null,
-  "finding": "67 marketing A/B tests: raw agents overshoot effect sizes; calibration cuts squared error about 77x, but sign accuracy 0.70 is not clearly above simple rules.",
+  "finding": "67 marketing A/B tests: raw agents overshoot effect sizes; calibration cuts squared error about 77x on 16 of them, but sign accuracy 0.70 is not clearly above simple rules.",
   "url": "https://arxiv.org/abs/2608.02345",
   "topic": "virality-retention"
  },
@@ -1515,5 +1497,192 @@
   "finding": "NYT most-emailed: one SD more awe +30%, anger +34%, anxiety +21%, sadness -16%; emotions alone McFadden R² 0.07 vs 0.28 with placement and author controls.",
   "url": "https://faculty.wharton.upenn.edu/wp-content/uploads/2011/11/Virality.pdf",
   "topic": "sharing"
+ },
+ {
+  "title": "RLPF: Reinforcement Learning from Prediction Feedback for User Summarization with LLMs",
+  "year": 2024,
+  "org": "Google",
+  "finding": "User summaries trained by RL, rewarded when a frozen LLM predicts the user's held-out next activity from them: +13.4% on average over baselines, 74% shorter than the history.",
+  "url": "https://arxiv.org/abs/2409.04421",
+  "topic": "text-only"
+ },
+ {
+  "title": "The Personalization Mirage: How LLMs Fabricate User Profiles, and Why Self-Monitoring Misleads",
+  "year": 2026,
+  "org": null,
+  "finding": "143,616 judged claims: all 12 models over-infer 35-49% of their claims about a user; models that report less over-inference are flagged for more (rho -0.60).",
+  "url": "https://arxiv.org/abs/2608.04570",
+  "topic": "text-only",
+  "unverified": true
+ },
+ {
+  "title": "Does the Simulator Know the Person? Identity-Specific Validation of Large Language Models for Clinical User Simulation",
+  "year": 2026,
+  "org": null,
+  "finding": "27 held-out health outcomes: the right persona beats a shuffled one by 19.5 points in physical function, 1.0 (not significant) in care use; the LLM beats a kNN given the same neighbours in 1 of 3 domains.",
+  "url": "https://neurips.cc/virtual/2026/169218",
+  "topic": "clean evaluation",
+  "unverified": true
+ },
+ {
+  "title": "When Can We Trust LLM Personas? Stress-Testing Behavioral Validity Beyond a Single Scenario",
+  "year": 2026,
+  "org": null,
+  "finding": "Real Google Ads clicks: a frozen persona simulator holds over four months (MAE 53% below the best non-LLM baseline) but fails on new products (about 16x and 1.8x their errors).",
+  "url": "https://neurips.cc/virtual/2026/176563",
+  "topic": "clean evaluation",
+  "unverified": true
+ },
+ {
+  "title": "Re-Centering Humans in LLM Personalization",
+  "year": 2026,
+  "org": null,
+  "finding": "550 human conversations: humans rate personalised replies no better than generic ones, while LLM judges widely rate them better.",
+  "url": "https://arxiv.org/abs/2606.06614",
+  "topic": "clean evaluation",
+  "unverified": true
+ },
+ {
+  "title": "Organizing LLM Inference for Aggregate Predictions from Behavioral Data",
+  "year": 2026,
+  "org": null,
+  "finding": "Predicting product conversion rates from browsing sessions without training: comparative summaries reach 66-89% of the correlation of the best supervised model trained on thousands of products.",
+  "url": "https://arxiv.org/abs/2610.23934",
+  "topic": "text-only",
+  "unverified": true
+ },
+ {
+  "title": "LLM-Powered Virtual Population for Demand Simulation and Pricing",
+  "year": 2026,
+  "org": null,
+  "finding": "Persona-level purchase probabilities from an LLM, combined with calibrated mixture weights into a demand distribution: best predictions among the tested models on H&M data.",
+  "url": "https://arxiv.org/abs/2606.16183",
+  "topic": "text-only",
+  "unverified": true
+ },
+ {
+  "title": "Beyond the Hype: Embeddings vs. Prompting for Multiclass Classification Tasks",
+  "year": 2025,
+  "org": "Thumbtack",
+  "finding": "Embeddings plus a softmax head beat the best LLM prompts by 49.5% accuracy, with calibrated probabilities and lower cost and latency; confirmed in deployment.",
+  "url": "https://arxiv.org/abs/2504.04277",
+  "topic": "vectors-into-LLMs",
+  "unverified": true
+ },
+ {
+  "title": "Beyond the Context Window: A Cost-Performance Analysis of Fact-Based Memory vs. Long-Context LLMs for Persistent Agents",
+  "year": 2026,
+  "org": null,
+  "finding": "Independent test: long-context GPT-5-mini beats a Mem0 memory on LongMemEval and LoCoMo, not on PersonaMem v2; at 100k tokens the memory is cheaper after about ten turns.",
+  "url": "https://arxiv.org/abs/2603.04814",
+  "topic": "memory",
+  "unverified": true
+ },
+ {
+  "title": "Less is More: Benchmarking LLM Based Recommendation Agents",
+  "year": 2026,
+  "org": null,
+  "finding": "Four prompted LLMs, 50 users: 5-10 history items are as good as 50 (quality flat at 0.17-0.23), about 88% cheaper.",
+  "url": "https://arxiv.org/abs/2601.20316",
+  "topic": "memory",
+  "unverified": true
+ },
+ {
+  "title": "Biases in LLM-Generated Musical Taste Profiles for Recommendation",
+  "year": 2025,
+  "org": "Deezer",
+  "finding": "Users rate LLM taste profiles of their own listening; how much they identify with a profile is only weakly tied to its recommendation quality on held-out listening.",
+  "url": "https://arxiv.org/abs/2507.16708",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "Measuring risks inherent to our digital economies using Amazon purchase histories from US consumers",
+  "year": 2025,
+  "org": null,
+  "finding": "Crowdsourced Amazon purchase histories of 4,248 US customers: simple models predict gender at AUC over 0.9 and diabetes over 0.8.",
+  "url": "https://arxiv.org/abs/2502.18774",
+  "topic": "language for embeddings",
+  "unverified": true
+ },
+ {
+  "title": "The LLM Wears Prada: Analysing Gender Bias and Stereotypes through Online Shopping Data",
+  "year": 2025,
+  "org": null,
+  "finding": "Six LLMs guess gender from US online purchase histories with moderate accuracy, often from stereotyped product-gender links.",
+  "url": "https://arxiv.org/abs/2504.01951",
+  "topic": "language for embeddings",
+  "unverified": true
+ },
+ {
+  "title": "Mixture-of-Personas Language Models for Population Simulation",
+  "year": 2025,
+  "org": null,
+  "finding": "A prompting mixture of personas and exemplars with learned weights, fitted to a target population; no fine-tuning.",
+  "url": "https://arxiv.org/abs/2504.05019",
+  "topic": "text-only",
+  "unverified": true
+ },
+ {
+  "title": "Be.FM: Open Foundation Models for Human Behavior",
+  "year": 2025,
+  "org": null,
+  "finding": "An open LLM fine-tuned on behavioural data to predict decisions and infer traits of people and populations.",
+  "url": "https://arxiv.org/abs/2505.23058",
+  "topic": "text-only",
+  "unverified": true
+ },
+ {
+  "title": "Vela: User Behavior as Supervision Sparks LLM Intelligence",
+  "year": 2026,
+  "org": null,
+  "finding": "Tasks built from 100,000 users' real behaviour logs: fine-tuning gains up to 11.5 points on user tasks and 4 on general benchmarks.",
+  "url": "https://arxiv.org/abs/2610.14709",
+  "topic": "text-only",
+  "unverified": true
+ },
+ {
+  "title": "Instruction-aware User Embedding via Synergistic Language and Representation Modeling",
+  "year": 2025,
+  "org": null,
+  "finding": "An LLM-based user embedding model over six data sources, steered by instructions; trained contrastively and autoregressively.",
+  "url": "https://arxiv.org/abs/2510.11016",
+  "topic": "vectors-into-LLMs",
+  "unverified": true
+ },
+ {
+  "title": "From Tokens to Behaviors: Rethinking Generative Recommendation for User Trajectory Prediction",
+  "year": 2026,
+  "org": null,
+  "finding": "Generative recommendation with semantic IDs predicts a user's next several interactions, ahead of baselines at every horizon on four datasets.",
+  "url": "https://arxiv.org/abs/2611.16159",
+  "topic": "semantic IDs",
+  "unverified": true
+ },
+ {
+  "title": "Bounded Personas Match Retrieval on Classification but Not Regression for a Frozen Agent",
+  "year": 2026,
+  "org": null,
+  "finding": "One frozen 7B: a refined three-field persona equals BM25 retrieval on LaMP-2 news categories (0.745-0.755 vs 0.760-0.765), not on regression tasks.",
+  "url": "https://arxiv.org/abs/2609.02890",
+  "topic": "text-only",
+  "unverified": true
+ },
+ {
+  "title": "Inferring Hidden User Models from the Behavior of Personalized LLM Agents",
+  "year": 2026,
+  "org": null,
+  "finding": "A black-box attack recovers what an agent's stored user model holds from its visible choices, even with the records hidden.",
+  "url": "https://arxiv.org/abs/2609.03815",
+  "topic": "language for embeddings",
+  "unverified": true
+ },
+ {
+  "title": "A Survey on LLM-based Conversational User Simulation",
+  "year": 2026,
+  "org": null,
+  "finding": "A taxonomy of LLM user simulators by user granularity and simulation goal, with their evaluation methods.",
+  "url": "https://arxiv.org/abs/2604.24977",
+  "topic": "text-only",
+  "unverified": true
  }
 ]
