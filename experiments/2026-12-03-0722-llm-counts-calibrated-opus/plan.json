@@ -21,5 +21,14 @@
   "calibrator": "percategory-own-rate",
   "batch": true,
   "usd_limit": 32
+ },
+ "second_hypothesis": {
+  "text": "Against LightGBM 1110 (0.0829 on the same 2,223 test people): Brier below 0.0829, i.e. the paired gap 0722 minus 1110 is below 0 with its 95% interval below 0; checked by omega-verification with gap.py, not by run.py's verdict.",
+  "against": "2026-12-02-1110-lightgbm-fixed",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0,
+  "expectation": "about -0.0015 vs 1536 (0.0832), so about 0.0817: -0.0012 vs 1110",
+  "written": "3 Dec 06:57, after submit (06:45), before any result (omega-main via omega-talp)"
  }
 }
