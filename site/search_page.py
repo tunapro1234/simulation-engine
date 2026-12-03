@@ -23,6 +23,8 @@ COLUMNS = [  # (header, set, block, measure, lower is better)
     ("AUC gain, VALID", "valid", None, AUC, False),
     ("DSC gain, VALID", "valid", None, DSC, False),
     ("AUC gain on cells bought once, SEARCH", "search", "once", AUC, False),
+    ("AUC gain on first purchases, SEARCH", "search", "first", AUC, False),
+    ("AUC gain on stops, SEARCH", "search", "stop", AUC, False),
     ("Brier change, SEARCH", "search", None, BRIER, True),
 ]
 
@@ -129,7 +131,8 @@ def top_cards(all_variants):
     for v in sorted(all_variants, key=rank, reverse=True)[:5]:
         facts = [f"gen {v['gen']}"]
         for label, set_name, block in [("SEARCH AUC", "search", None), ("VALID AUC", "valid", None),
-                                       ("bought once AUC", "search", "once")]:
+                                       ("bought once AUC", "search", "once"), ("first purchase AUC", "search", "first"),
+                                       ("stop AUC", "search", "stop")]:
             x = measure(v, set_name, block, AUC)
             if x:
                 facts.append(f"{label} {x['diff']:+.4f}")

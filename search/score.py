@@ -9,6 +9,7 @@ top-10% hit rate, each with a 95% people-bootstrap interval.
 Second block "once" (omega-main, from M1): the same paired measures on the cells bought on exactly one distinct day in that
 category before the fake cutoff (verification/subsets.py's (c), here at the fake cutoff). The calibration is the same
 cross-fit on all cells; only the scored cells differ.
+Blocks "first" and "stop" (T2, omega-main): verification/targets.py's first-purchase and stop targets, at the fake cutoff.
 
     from search.score import score
     s = score(variant, counts, data)   # data = load(real cutoff) minus target (reads history, categories, cutoff, period_days)
@@ -20,11 +21,12 @@ import pandas as pd
 from model.predictor import calibration as cal
 from model.predictor.lightgbm.predict import bought_in
 from verification.gap import gap
+from verification.targets import status
 
 FOLDS = 5
 ALPHAS = np.round(np.arange(0, 1.0001, 0.05), 2)  # as model/predictor/llm_calibrated
 RESAMPLES = 1000
-MAIN = ["AUC mean per category", "DSC (discrimination)", "brier", "top-10% hit rate"]
+MAIN = ["AUC mean per category", "DSC (discrimination)", "brier", "top-10% hit rate", "log loss"]
 
 
 def calibrate(z, y, cat, person, rate, train):
@@ -55,7 +57,9 @@ def score(variant, counts, data, folds=FOLDS, resamples=RESAMPLES, seed=0):
     """variant, counts: raw answers (person, category, probability) for the same open people, asked at the fake cutoff
     (data["cutoff"] - data["period_days"]). Returns {"n_people", "n_cells", "base_rate", "fake_cutoff", "folds",
     "calibration": {"variant", "counts"}, "diff": gap.py's dict (variant minus counts), "main": the four main diffs,
-    "once": {"n_cells", "base_rate", "diff", "main"} on the cells bought on exactly one day before the fake cutoff}."""
+    "once": {"n_cells", "base_rate", "diff", "main"} on the cells bought on exactly one day before the fake cutoff,
+    "first": the same on cells never bought before the fake cutoff (T1, first purchase),
+    "stop": the same on cells bought in the period before the fake cutoff, label "not bought again" (T2)}."""
     assert "target" not in data and "target_orders" not in data, "search trials never get the scored window"
     cutoff, days = pd.Timestamp(data["cutoff"]), int(data["period_days"])
     fake, categories = cutoff - pd.Timedelta(days=days), list(data["categories"])
@@ -74,10 +78,17 @@ def score(variant, counts, data, folds=FOLDS, resamples=RESAMPLES, seed=0):
     g = gap(table(cv), table(cc), target, resamples=resamples)
     before = history[(history["date"] < fake) & history["person"].isin(people)]
     days_bought = before.groupby(["person", "category"])["date"].nunique().reindex(v.index, fill_value=0)
-    once = (days_bought == 1).rename("keep")
-    o = gap(table(cv), table(cc), target, cells=once.reset_index(), resamples=resamples)
+    st = status(history, people, categories, fake, days).reindex(v.index)  # last / old / never, before the fake cutoff
+    flip = lambda x, col: x.assign(**{col: 1 - x[col]})
+
+    def block(keep, stop=False):
+        a, b, tg = table(cv), table(cc), target
+        if stop:  # stop: the label is "not bought again", the prediction 1 - P(bought)
+            a, b, tg = flip(a, "probability"), flip(b, "probability"), flip(tg, "bought")
+        o = gap(a, b, tg, cells=keep.rename("keep").reset_index(), resamples=resamples)
+        return {"n_cells": o["n_cells"], "base_rate": float(tg.set_index(["person", "category"])["bought"][keep.to_numpy()].mean()),
+                "diff": {k: v for k, v in o.items() if isinstance(v, dict)}, "main": {k: o[k] for k in MAIN}}
     return {"n_people": g["n_people"], "n_cells": g["n_cells"], "base_rate": float(y.mean()), "fake_cutoff": f"{fake:%Y-%m-%d}",
             "folds": folds, "resamples": resamples, "calibration": {"variant": iv, "counts": ic},
             "diff": {k: v for k, v in g.items() if isinstance(v, dict)}, "main": {k: g[k] for k in MAIN},
-            "once": {"n_cells": o["n_cells"], "base_rate": float(y[once].mean()),
-                     "diff": {k: v for k, v in o.items() if isinstance(v, dict)}, "main": {k: o[k] for k in MAIN}}}
+            "once": block(days_bought == 1), "first": block(st == "never"), "stop": block(st == "last", stop=True)}
