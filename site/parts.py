@@ -224,7 +224,7 @@ def experiment_list(experiments, selected):
         parts.append(
             f'<a href="{name}.html" class="{selected_class}">'
             f'<b><span class="dot {dot}"></span> {escape(name[16:])}</b>'
-            f'<small>{time} · {escape(setup["predictor"])} · {escape(setup["persona"])}</small>'
+            f'<small>{time} · {" · ".join(escape(str(v)) for v in (setup.get("predictor"), setup.get("persona")) if v)}</small>'
             f'<small class="cost">{escape(cost_line)}</small>'
             "</a>"
         )

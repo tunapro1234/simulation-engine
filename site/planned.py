@@ -29,14 +29,15 @@ def cost(d):
 
 
 def needs_llm(setup):
-    return "llm" in setup["predictor"] or setup["predictor"].startswith("lora") or setup.get("access") == "api"
+    predictor = setup.get("predictor") or ""  # a guard or pilot plan may have none (omega-verification, 3 Dec)
+    return "llm" in predictor or predictor.startswith("lora") or setup.get("access") == "api"
 
 
 def needs(d, by_name):
     """What someone needs to run it: "gpu" (open weights), "api key" (an LLM through an API) or "free"; plus "needs
     parent runs" when the parent has no result yet."""
     setup = d["setup"]
-    if "/" in str(setup.get("model") or "") or setup["predictor"].startswith("lora"):
+    if "/" in str(setup.get("model") or "") or (setup.get("predictor") or "").startswith("lora"):
         out = ["gpu"]
     elif needs_llm(setup):
         out = ["api key"]

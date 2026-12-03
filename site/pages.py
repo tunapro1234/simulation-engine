@@ -30,7 +30,7 @@ def facts(d):
     """The small fact row under the header. Only facts that exist: a plan that has not run shows model, people, repeats."""
     result = d["result"] or {}
     setup = d["setup"]
-    items = [("Model", setup.get("model") or result.get("cost", {}).get("model") or setup["predictor"]),
+    items = [("Model", setup.get("model") or result.get("cost", {}).get("model") or setup.get("predictor") or setup.get("persona")),
              ("People", people_text(d["result"], setup)), ("Repeats", setup.get("repeats", 1))]
     if result:
         spent = run_cost(result)

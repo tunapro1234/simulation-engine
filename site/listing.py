@@ -76,7 +76,7 @@ def page(experiments, tree_of, words):
                    "model": s.get("model") or "default", "verdict": verdict, "sample": s.get("sample", "test-all")}
         for k in FILTERS:
             choices[k].add(feature[k])
-        calibrator = s.get("calibrator") or ("default" if "calibrated" in s["predictor"] else "")
+        calibrator = s.get("calibrator") or ("default" if "calibrated" in (s.get("predictor") or "") else "")
         cells = [
             f'<td data-v="{d["name"][:15]}">{d["name"][5:10]} {d["name"][11:13]}:{d["name"][13:15]}</td>',
             f'<td class="name"><a href="{d["name"]}.html">{escape(d["name"][16:])}</a></td>',

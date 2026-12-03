@@ -119,8 +119,8 @@ def used_files(root, commit, setup):
     start = [
         "run.py",
         f"data/{setup['data']}/load.py",
-        f"model/persona/{setup['persona']}/persona.py",
-        f"model/predictor/{setup['predictor']}/predict.py",
+        f"model/persona/{setup.get('persona')}/persona.py",  # a missing key names no file: not present, skipped
+        f"model/predictor/{setup.get('predictor')}/predict.py",
         "model/world/world.py",
         "model/predictor/constant/predict.py",
     ]

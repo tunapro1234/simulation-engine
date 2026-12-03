@@ -181,8 +181,8 @@ def persona_step(n, setup):
 
 def model_step(d, n, methods):
     setup, cost = d["setup"], run_cost(d["result"])
-    idea = methods.get(setup["predictor"])
-    pairs = [("Predictor", f'{setup["predictor"]}: {idea}' if idea else setup["predictor"]),
+    idea = methods.get(setup.get("predictor"))
+    pairs = [("Predictor", f'{setup.get("predictor")}: {idea}' if idea else setup.get("predictor") or "none"),
              ("Model", setup.get("model") or "none"), ("Compute", cost["compute"]), ("Time", cost["time"]),
              ("Cost", cost["money"])]
     request = n.get("request") or {}
