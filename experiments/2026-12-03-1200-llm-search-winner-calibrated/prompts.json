@@ -1,0 +1,77 @@
+[
+ {
+  "prompt": "About this customer:\nAmazon purchase history:\n- 1053 purchases on 269 different days from 2018-01-18 to 2022-06-26 (about 19.8 purchases a month)\n- total spend $14,952, median item price $9.99\n- most recent purchases: 2022-06-26 NUTRITIONAL_SUPPLEMENT $24.98; 2022-06-26 HOME_MIRROR $5.00; 2022-06-25 TOILET_PAPER $21.99; 2022-06-25 VITAMIN $21.99; 2022-06-25 TEA $13.78\nDays since the last purchase per category:\n- ABIS_BOOK: last bought 9 days ago\n- BATTERY: last bought 96 days ago\n- BEAUTY: last bought 36 days ago\n- CELLULAR_PHONE_CASE: last bought 1081 days ago\n- CHARGING_ADAPTER: last bought 96 days ago\n- DRINKING_CUP: never bought\n- ELECTRONIC_CABLE: last bought 191 days ago\n- GIFT_CARD: last bought 374 days ago\n- HEADPHONES: last bought 530 days ago\n- HEALTH_PERSONAL_CARE: last bought 162 days ago\n- HOME: last bought 391 days ago\n- NUTRITIONAL_SUPPLEMENT: last bought 5 days ago\n- PANTS: last bought 227 days ago\n- PORTABLE_ELECTRONIC_DEVICE_COVER: never bought\n- SCREEN_PROTECTOR: last bought 378 days ago\n- SHIRT: last bought 199 days ago\n- SHOES: last bought 761 days ago\n- SKIN_MOISTURIZER: last bought 118 days ago\n- SOCKS: last bought 231 days ago\n- TOYS_AND_GAMES: last bought 1294 days ago\nHousehold, device and life-stage hints from item titles in the last year:\n- baby: 2 items, last 2022-01-12; often goes with TOYS_AND_GAMES, HEALTH_PERSONAL_CARE, HOME\n- kids: 10 items, last 2022-06-16; often goes with TOYS_AND_GAMES, SHIRT, PANTS, SHOES, SOCKS\n- pets: 21 items, last 2022-06-04; often goes with HOME\n- new home: 8 items, last 2022-02-28; often goes with HOME, BATTERY, ELECTRONIC_CABLE, DRINKING_CUP\n- fitness: 17 items, last 2022-06-26; often goes with NUTRITIONAL_SUPPLEMENT, SHOES, SOCKS, HEADPHONES, DRINKING_CUP\n- school or office: 7 items, last 2022-06-26; often goes with ELECTRONIC_CABLE, CHARGING_ADAPTER, ABIS_BOOK, HEADPHONES\n- health: 20 items, last 2022-06-26; often goes with HEALTH_PERSONAL_CARE, NUTRITIONAL_SUPPLEMENT\n- beauty: 14 items, last 2022-06-26; often goes with BEAUTY, SKIN_MOISTURIZER, HEALTH_PERSONAL_CARE\n- kitchen: 9 items, last 2022-06-05; often goes with DRINKING_CUP, HOME\n- travel and outdoor: 10 items, last 2022-06-26; often goes with DRINKING_CUP, BATTERY, CHARGING_ADAPTER, SOCKS, SHOES\n- women's clothing: 32 items, last 2022-06-18; often goes with SHIRT, PANTS, SHOES, SOCKS, BEAUTY\n- men's clothing: 9 items, last 2022-06-12; often goes with SHIRT, PANTS, SHOES, SOCKS\n- gifts and holidays: 6 items, last 2022-05-01; often goes with GIFT_CARD, TOYS_AND_GAMES\nOther product categories bought in the last year (items, last date): PET_FOOD (14, last 2022-06-04); MEDICATION (10, last 2022-06-12); TEA (8, last 2022-06-25); FOOD (8, last 2021-12-09); PROTEIN_DRINK (6, last 2022-02-10); TOOTH_WHITENER (5, last 2022-06-22); PACKAGED_SOUP_AND_STEW (5, last 2022-06-18); VITAMIN (4, last 2022-06-25); PLANT_SEED (4, last 2022-05-26); PRETZEL (4, last 2022-05-26); DAIRY_BASED_YOGURT (4, last 2021-09-17); GROCERY (4, last 2021-09-17)\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a probability between 0 and 1, e.g. {\"NAME\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.624,
+   "BATTERY": 0.157,
+   "BEAUTY": 0.261,
+   "CELLULAR_PHONE_CASE": 0.063,
+   "CHARGING_ADAPTER": 0.117,
+   "DRINKING_CUP": 0.032,
+   "ELECTRONIC_CABLE": 0.242,
+   "GIFT_CARD": 0.148,
+   "HEADPHONES": 0.125,
+   "HEALTH_PERSONAL_CARE": 0.42,
+   "HOME": 0.182,
+   "NUTRITIONAL_SUPPLEMENT": 0.703,
+   "PANTS": 0.239,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.02,
+   "SCREEN_PROTECTOR": 0.057,
+   "SHIRT": 0.27,
+   "SHOES": 0.11,
+   "SKIN_MOISTURIZER": 0.32,
+   "SOCKS": 0.212,
+   "TOYS_AND_GAMES": 0.061
+  }
+ },
+ {
+  "prompt": "About this customer:\nAmazon purchase history:\n- 153 purchases on 90 different days from 2018-01-13 to 2022-04-08 (about 3.0 purchases a month)\n- total spend $3,427, median item price $14.99\n- most recent purchases: 2022-04-08 SCREEN_PROTECTOR $7.89; 2022-04-08 PANTS $13.20; 2022-04-08 GUN_HOLSTER $21.99; 2022-03-15 DISHWARE_PLATE $18.89; 2022-03-10 ABIS_BOOK $13.69\nDays since the last purchase per category:\n- ABIS_BOOK: last bought 113 days ago\n- BATTERY: last bought 1299 days ago\n- BEAUTY: last bought 1630 days ago\n- CELLULAR_PHONE_CASE: last bought 1294 days ago\n- CHARGING_ADAPTER: never bought\n- DRINKING_CUP: last bought 1293 days ago\n- ELECTRONIC_CABLE: last bought 266 days ago\n- GIFT_CARD: last bought 132 days ago\n- HEADPHONES: never bought\n- HEALTH_PERSONAL_CARE: never bought\n- HOME: never bought\n- NUTRITIONAL_SUPPLEMENT: never bought\n- PANTS: last bought 84 days ago\n- PORTABLE_ELECTRONIC_DEVICE_COVER: last bought 1293 days ago\n- SCREEN_PROTECTOR: last bought 84 days ago\n- SHIRT: last bought 153 days ago\n- SHOES: never bought\n- SKIN_MOISTURIZER: never bought\n- SOCKS: never bought\n- TOYS_AND_GAMES: never bought\nHousehold, device and life-stage hints from item titles in the last year:\n- fitness: 2 items, last 2022-04-08; often goes with NUTRITIONAL_SUPPLEMENT, SHOES, SOCKS, HEADPHONES, DRINKING_CUP\n- health: 2 items, last 2021-12-28; often goes with HEALTH_PERSONAL_CARE, NUTRITIONAL_SUPPLEMENT\n- phone and tablet: 2 items, last 2022-04-08; often goes with CELLULAR_PHONE_CASE, SCREEN_PROTECTOR, CHARGING_ADAPTER, ELECTRONIC_CABLE, PORTABLE_ELECTRONIC_DEVICE_COVER\n- kitchen: 2 items, last 2022-01-17; often goes with DRINKING_CUP, HOME\n- men's clothing: 3 items, last 2022-01-29; often goes with SHIRT, PANTS, SHOES, SOCKS\n- gifts and holidays: 6 items, last 2022-02-19; often goes with GIFT_CARD, TOYS_AND_GAMES\nOther product categories bought in the last year (items, last date): MEDICATION (15, last 2021-12-28); PHYSICAL_TV_SERIES (2, last 2022-02-15); CHOCOLATE_CANDY (2, last 2021-12-20); TEA (2, last 2021-12-20); SNACK_MIX (2, last 2021-10-24); GUN_HOLSTER (1, last 2022-04-08); DISHWARE_PLATE (1, last 2022-03-15); DISHWARE_BOWL (1, last 2022-01-17); ELECTRONIC_GIFT_CARD (1, last 2021-12-22); ART_CRAFT_KIT (1, last 2021-12-16); PUZZLES (1, last 2021-12-16); MARKING_PEN (1, last 2021-12-13)\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a probability between 0 and 1, e.g. {\"NAME\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.354,
+   "BATTERY": 0.04,
+   "BEAUTY": 0.034,
+   "CELLULAR_PHONE_CASE": 0.075,
+   "CHARGING_ADAPTER": 0.043,
+   "DRINKING_CUP": 0.039,
+   "ELECTRONIC_CABLE": 0.13,
+   "GIFT_CARD": 0.172,
+   "HEADPHONES": 0.047,
+   "HEALTH_PERSONAL_CARE": 0.045,
+   "HOME": 0.016,
+   "NUTRITIONAL_SUPPLEMENT": 0.046,
+   "PANTS": 0.111,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.047,
+   "SCREEN_PROTECTOR": 0.122,
+   "SHIRT": 0.185,
+   "SHOES": 0.046,
+   "SKIN_MOISTURIZER": 0.026,
+   "SOCKS": 0.032,
+   "TOYS_AND_GAMES": 0.016
+  }
+ },
+ {
+  "prompt": "About this customer:\nAmazon purchase history:\n- 355 purchases on 118 different days from 2018-01-23 to 2022-06-30 (about 6.7 purchases a month)\n- total spend $8,739, median item price $15.19\n- most recent purchases: 2022-06-30 VITAMIN $15.83; 2022-06-30 HEALTH_PERSONAL_CARE $19.40; 2022-06-30 VEHICLE_WIND_DEFLECTOR $8.76; 2022-06-23 ABIS_BOOK $19.99; 2022-06-23 DRINKING_CUP $7.99\nDays since the last purchase per category:\n- ABIS_BOOK: last bought 8 days ago\n- BATTERY: last bought 385 days ago\n- BEAUTY: last bought 607 days ago\n- CELLULAR_PHONE_CASE: last bought 188 days ago\n- CHARGING_ADAPTER: last bought 603 days ago\n- DRINKING_CUP: last bought 8 days ago\n- ELECTRONIC_CABLE: last bought 216 days ago\n- GIFT_CARD: never bought\n- HEADPHONES: last bought 934 days ago\n- HEALTH_PERSONAL_CARE: last bought 1 days ago\n- HOME: last bought 216 days ago\n- NUTRITIONAL_SUPPLEMENT: last bought 1586 days ago\n- PANTS: last bought 485 days ago\n- PORTABLE_ELECTRONIC_DEVICE_COVER: last bought 270 days ago\n- SCREEN_PROTECTOR: last bought 185 days ago\n- SHIRT: last bought 203 days ago\n- SHOES: last bought 107 days ago\n- SKIN_MOISTURIZER: last bought 603 days ago\n- SOCKS: last bought 50 days ago\n- TOYS_AND_GAMES: last bought 205 days ago\nHousehold, device and life-stage hints from item titles in the last year:\n- kids: 5 items, last 2022-02-11; often goes with TOYS_AND_GAMES, SHIRT, PANTS, SHOES, SOCKS\n- pets: 2 items, last 2021-12-08; often goes with HOME\n- new home: 6 items, last 2022-03-16; often goes with HOME, BATTERY, ELECTRONIC_CABLE, DRINKING_CUP\n- fitness: 2 items, last 2022-05-21; often goes with NUTRITIONAL_SUPPLEMENT, SHOES, SOCKS, HEADPHONES, DRINKING_CUP\n- school or office: 12 items, last 2022-03-16; often goes with ELECTRONIC_CABLE, CHARGING_ADAPTER, ABIS_BOOK, HEADPHONES\n- health: 8 items, last 2022-06-30; often goes with HEALTH_PERSONAL_CARE, NUTRITIONAL_SUPPLEMENT\n- beauty: 5 items, last 2022-06-23; often goes with BEAUTY, SKIN_MOISTURIZER, HEALTH_PERSONAL_CARE\n- phone and tablet: 2 items, last 2021-10-04; often goes with CELLULAR_PHONE_CASE, SCREEN_PROTECTOR, CHARGING_ADAPTER, ELECTRONIC_CABLE, PORTABLE_ELECTRONIC_DEVICE_COVER\n- gaming: 2 items, last 2021-12-28; often goes with HEADPHONES, TOYS_AND_GAMES, ELECTRONIC_CABLE, BATTERY\n- kitchen: 10 items, last 2022-06-23; often goes with DRINKING_CUP, HOME\n- travel and outdoor: 10 items, last 2022-06-23; often goes with DRINKING_CUP, BATTERY, CHARGING_ADAPTER, SOCKS, SHOES\n- women's clothing: 15 items, last 2022-06-23; often goes with SHIRT, PANTS, SHOES, SOCKS, BEAUTY\n- men's clothing: 4 items, last 2022-04-24; often goes with SHIRT, PANTS, SHOES, SOCKS\n- gifts and holidays: 8 items, last 2022-04-24; often goes with GIFT_CARD, TOYS_AND_GAMES\nOther product categories bought in the last year (items, last date): SHAMPOO (4, last 2022-06-23); INKJET_PRINTER_INK (4, last 2021-12-16); SKIN_CLEANING_AGENT (3, last 2022-04-11); HVAC_AIR_FILTER (2, last 2022-05-16); BODY_POSITIONER (2, last 2022-05-12); AMAZON_TABLET (2, last 2022-02-11); SAFETY_MASK (2, last 2022-02-10); BREAKFAST_CEREAL (2, last 2022-01-06); OFFICE_PRODUCTS (2, last 2021-12-16); PET_FOOD (2, last 2021-12-08); WRITING_INSTRUMENT (2, last 2021-12-08); PICTURE_FRAME (2, last 2021-11-21)\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a probability between 0 and 1, e.g. {\"NAME\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.455,
+   "BATTERY": 0.124,
+   "BEAUTY": 0.087,
+   "CELLULAR_PHONE_CASE": 0.125,
+   "CHARGING_ADAPTER": 0.074,
+   "DRINKING_CUP": 0.199,
+   "ELECTRONIC_CABLE": 0.171,
+   "GIFT_CARD": 0.036,
+   "HEADPHONES": 0.073,
+   "HEALTH_PERSONAL_CARE": 0.415,
+   "HOME": 0.115,
+   "NUTRITIONAL_SUPPLEMENT": 0.092,
+   "PANTS": 0.134,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.14,
+   "SCREEN_PROTECTOR": 0.112,
+   "SHIRT": 0.225,
+   "SHOES": 0.322,
+   "SKIN_MOISTURIZER": 0.096,
+   "SOCKS": 0.282,
+   "TOYS_AND_GAMES": 0.124
+  }
+ }
+]
