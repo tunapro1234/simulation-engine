@@ -28,9 +28,9 @@ model/persona/history_counts/persona.py (what v00 uses):
 ```python
 {counts}
 ```
-Trial log (best first by SEARCH AUC + DSC, {shown} of {total} variants; diff = variant minus v00, [95% interval]).
-SEARCH and VALID are the two halves of the open people (about 1,150 each): the search selects on SEARCH, and
-VALID checks that a gain is real and not luck on SEARCH. A gain on SEARCH that VALID does not repeat is noise.
+Trial log (best first by VALID AUC + DSC, then variants with no VALID score by SEARCH; {shown} of {total} variants; diff = variant minus v00, [95% interval]).
+SEARCH and VALID are the two halves of the open people (about 1,150 each): SEARCH picks which variants are run on
+VALID, and the parents (the top variants below) are the best on VALID, which checks that a gain is real and not luck on SEARCH. A gain on SEARCH that VALID does not repeat is noise.
 The once columns are wide (few cells): read them as a hint, not a verdict.
 "first" = cells the person never bought before the cutoff (a first purchase in a new category); "stop" = cells bought in
 the period before the cutoff, scored on "not bought again" (higher AUC = better at saying who stops). Lower log loss is better.

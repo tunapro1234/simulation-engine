@@ -41,9 +41,13 @@ def diff(t, block, name, part=None):
     return (s.get("main") or {}).get(name) or {}
 
 
-def key(t):  # selection (omega-talp, 3 Dec): pooled AUC per category plus DSC, both on SEARCH
-    a, d = diff(t, "search", MAIN[0]), diff(t, "search", MAIN[1])
+def key(t, block="search"):  # AUC per category plus DSC; SEARCH picks who goes to VALID (loop.py uses this key)
+    a, d = diff(t, block, MAIN[0]), diff(t, block, MAIN[1])
     return a["diff"] + d["diff"] if "diff" in a and "diff" in d else float("-inf")
+
+
+def rank(t):  # the proposer's order (CONTRACT, loop.py: parents = top by VALID); variants with no VALID score follow, by SEARCH
+    return key(t, "valid"), key(t)
 
 
 def cell(d):
@@ -80,7 +84,7 @@ def categories() -> list:  # the 20 names only; nothing else of the data is read
 
 
 def request(g) -> dict:
-    ts = sorted(trials(), key=key, reverse=True)
+    ts = sorted(trials(), key=rank, reverse=True)
     text = TASK.format(schema="person, date (Timestamp, day), category, title (str), price (USD, may be NaN), quantity (int)",
                        days=84, categories=", ".join(categories()),
                        seedlib=(ROOT / "search" / "seedlib.py").read_text(),
