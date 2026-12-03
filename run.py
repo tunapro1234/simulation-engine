@@ -60,8 +60,8 @@ def example_person(data, target, table, person):
             "question": f"Will they buy at least one item from this category in the {data['period_days']} days after {data['cutoff']:%d %b %Y}?",
             "categories": [{"category": s.category, "probability": float(s.probability), "bought": int(s.bought)}
                            for s in t.sort_values("probability", ascending=False).itertuples()]}
-    if not data.get("publish_rows", True):  # the licence does not allow republishing rows (CONTRACT, raw rows off the repo and site)
-        del out["last_purchases"]
+    if not data.get("publish_rows", True):  # rows may not be republished (rees46): no per-person data in the public repo (CONTRACT)
+        return "not published: per-person rows of this dataset stay off the site (CONTRACT)"
     return out
 
 
