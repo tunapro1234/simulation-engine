@@ -1,0 +1,30 @@
+{
+ "parent": "2026-12-02-1536-llm-history-counts-calibrated",
+ "question": "On all test people, does the mean (in logit space) of Haiku's, Sonnet's and Opus's raw answers, calibrated as 1536, lower Brier against Haiku alone?",
+ "reasoning": "Rerun of 0725 on committed code (omega-main): 0725's run imported model/predictor/llm_ensemble_calibrated/predict.py about ten seconds before omega-data's commit 2cab2b1, so its result.json says uncommitted. Same plan, setup and parent; 0725 stays as the record and this node is the one that counts. All answers are cached, no key: 0 USD. 0725's numbers are already known (0.0824, -0.0009 [-0.0011, -0.0007] vs 1536), so the expectation is the same result to rounding. 0725's reasoning: C3 (omega-talp, 3 Dec). The three models answer the same counts-persona prompts: Haiku in 1536, Sonnet in 0711, Opus in 0722 (all test people, and all open people at the fake cutoff for the fit). New predictor llm_ensemble_calibrated (this commit): each model's raw answers from the cache, mean of their logits per person x category, then 1536's percategory-own-rate calibration fitted on all open people. Two setup keys change against 1536 together (predictor llm_calibrated -> llm_ensemble_calibrated, model haiku -> the three joined by '+') because together they are the ensemble. 0 USD: the predictor refuses to make an API client, so an answer that is not cached stops the run; run it after 0711 and 0722 have finished. The result's cost line repeats the members' original spend from the cache (cached_calls = calls), not new spend. Checked before this plan, no score read: with Haiku as the only member it reproduces 1536's predictions to 1e-15. Bar 0.001 (personal-persona nodes on test-all). Expectation, written before 0711 or 0722 has a result, from the 500-people nodes only (same persona and calibrator family, platt-500 draw): against Haiku 1552 (0.0827), Sonnet 1553 -0.0009 [-0.0015, -0.0003] and Opus 0710 -0.0018 [-0.0026, -0.0010]. Equal logit weights average the members' gains (about -0.0009) plus a little for errors that partly cancel, so I expect about -0.0014 against 1536 (range -0.0010 to -0.0018): the hypothesis likely holds, but the ensemble probably does not beat Opus alone, since Haiku has a third of the weight. Against LightGBM on the same 500, Haiku was +0.0011 and Sonnet +0.0003 (PLAN.md), Opus about -0.0007, so the ensemble about -0.0003 against 1110, with an interval that may cross 0.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1536 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts",
+  "predictor": "llm_ensemble_calibrated",
+  "model": "claude-haiku-5-5+claude-sonnet-5-5+claude-opus-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate"
+ },
+ "hypothesis_vs_lightgbm": {
+  "text": "Brier below 1110 on the same test people: gap.py 0725 - 1110 < 0 with the 95% interval below 0",
+  "against": "2026-12-02-1110-lightgbm-fixed",
+  "metric": "brier",
+  "direction": "lower",
+  "expected": -0.0003
+ }
+}
