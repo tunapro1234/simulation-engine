@@ -1,0 +1,25 @@
+{
+ "parent": "2026-12-02-1552-llm-counts-calibrated500-test500",
+ "question": "On 1552's setup (counts persona, 500-person fit, first 500 test people), does Opus 5.5 lower Brier against Haiku?",
+ "reasoning": "M3 (omega-talp, Tuna's push of 3 Dec): one change against 1552, model claude-haiku-5-5 -> claude-opus-5-5, the same comparison 1553 made for Sonnet (setup keys batch and usd_limit only route and cap the paid calls; they do not change an answer). 1553: Sonnet -0.0009 [-0.0015, -0.0003] against 1552, all ranking (DSC +0.0010). Cost: 1,000 calls (500 open people at the fake cutoff, 500 test people) through Message Batches at half the list price; Opus 5.5 at 4 / 20 USD per million input / output tokens (claude-api skill); 1553's profile 1,332 in and 326 out per call at effort low, Opus always thinks, so 6-9 USD; usd_limit 10 stops it before more (the 50-call probe shows the real rate). I expect -0.0010 to -0.0020 against 1552, a bit more than Sonnet: likely short of the 0.0021 bar for 500 test people (verification.md sec 4), so the hypothesis likely fails; gap.py against 1553 (Sonnet) is read beside it.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.0021 against 1552 on the same 500 test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0021
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-500",
+  "persona": "history_counts",
+  "predictor": "llm_calibrated",
+  "model": "claude-opus-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate-500",
+  "batch": true,
+  "usd_limit": 10
+ }
+}

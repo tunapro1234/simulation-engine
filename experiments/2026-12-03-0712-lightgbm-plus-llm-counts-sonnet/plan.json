@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-1544-lightgbm-plus-llm-counts",
+ "question": "Stacking with the LLM feature from Sonnet instead of Haiku: does LightGBM plus the LLM answer lower Brier against 1544?",
+ "reasoning": "M5 stacking child (omega-talp): one change against 1544 (LightGBM features plus the LLM's answer as a feature, counts persona, 0.0828), model claude-haiku-5-5 -> claude-sonnet-5-5. Training uses the open people's answers at the fake cutoff and prediction the test answers; both are exactly the prompts 0711 asks, so this runs after 0711 with no key file (0 USD). 1544 gained -0.0002 [-0.0004, -0.0000] over LightGBM alone (1534) with Haiku; Sonnet ranks better within categories (1553: AUC per category +0.0055), so the feature may carry a little more. I expect -0.0002 to -0.0006 against 1544: short of the 0.001 bar, the hypothesis likely fails.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1544 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts",
+  "model": "claude-sonnet-5-5",
+  "access": "api",
+  "repeats": 1,
+  "predictor": "lightgbm_plus_llm"
+ }
+}

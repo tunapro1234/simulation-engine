@@ -1,0 +1,25 @@
+{
+ "parent": "2026-12-02-1536-llm-history-counts-calibrated",
+ "question": "On all test people with 1536's calibration fitted on all open people, does Sonnet 5.5 lower Brier against Haiku?",
+ "reasoning": "M5 (omega-talp): the full-size version of 1553. One change against 1536, model claude-haiku-5-5 -> claude-sonnet-5-5 (batch and usd_limit only route and cap the paid calls). 1553 found -0.0009 [-0.0015, -0.0003] on 500 test people, all ranking; on all 2,223 test people the interval narrows (bar 0.001 for personal-persona nodes on test-all). Cost: 2,298 open people at the fake cutoff and 2,223 test people = 4,521 calls, minus the 500 + 500 Sonnet answers 1553 cached for the platt-500 draw and the first 500 test people; at 1553's 2.96 USD per 1,000 batch calls about 10.4 USD (13.4 without the cache); usd_limit 16. I expect -0.0007 to -0.0012 against 1536: near the bar, so held, failed or inconclusive are all possible. Its answers are the LLM feature of the stacking child (0712).",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1536 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts",
+  "predictor": "llm_calibrated",
+  "model": "claude-sonnet-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate",
+  "batch": true,
+  "usd_limit": 16
+ }
+}
