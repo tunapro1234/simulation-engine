@@ -258,6 +258,22 @@
   "code": "model/predictor/lightgbm"
  },
  {
+  "name": "simple_logit",
+  "kind": "predictor",
+  "idea": "One small logistic regression per category on two numbers: purchases in the last year and days since the last one.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "hard to overfit: 3 numbers per category",
+   "the fair bar when only a few people have labels"
+  ],
+  "disadvantages": [
+   "misses patterns LightGBM can learn from many people",
+   "no season, no person total"
+  ],
+  "code": "model/predictor/simple_logit"
+ },
+ {
   "name": "llm",
   "kind": "predictor",
   "idea": "Ask Claude, given a persona, for the probability of buying in each category in the next 84 days.",
