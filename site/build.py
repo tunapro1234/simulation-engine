@@ -264,6 +264,9 @@ def home(experiments, tree):
     return head + hero + latest + cards
 
 
+USED_SHOWN = 8  # "Used in" links per method or dataset
+
+
 def used(experiments, keys):
     """For the Methods and Data lists: a function item -> links to the experiments whose setup uses that item."""
     def where_used(item):
@@ -272,6 +275,8 @@ def used(experiments, keys):
         for d in experiments:
             if any(str(d["setup"].get(key)) == code_name for key in keys):
                 links.append(f'<a href="{d["name"]}.html">{escape(d["name"][16:])}</a>')
+        if len(links) > USED_SHOWN:  # the newest few; the rest on the Experiments page (a wall of links on a phone)
+            return ", ".join(links[:USED_SHOWN]) + f', <a href="experiments.html">and {len(links) - USED_SHOWN} more</a>'
         return ", ".join(links) or "no experiment yet"
     return where_used
 
