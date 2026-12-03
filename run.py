@@ -3,7 +3,9 @@ predictions.parquet (and calls.json.gz, fit_calls.json.gz for LLMs) out in DETAI
 The plan's setup names the data, sample, persona, predictor, model, world constraints and repeats. The prediction is the mean over
 repeats, scored on test people only, compared with the parent on the same people; the hypothesis gets its verdict by rule.
 Usage: .venv/bin/python run.py experiments/<name>  (commit plan.json first; a finished experiment is never re-run; no trial runs here).
-Afterwards write ABSTRACT.md by hand. On failure the traceback goes to error.txt and nothing else is written."""
+Afterwards write ABSTRACT.md by hand. On failure the traceback goes to error.txt and nothing else is written.
+result.json cost: "usd" is API-EQUIVALENT (every answer at the price it first cost, cached ones included); "usd_new" (API models,
+since 3 Dec) is what this run newly spent, from the ledger's "experiment" lines. An experiment id's HHMM is never reused."""
 import datetime, gzip, importlib, json, pathlib, subprocess, sys, time, traceback
 import pandas as pd
 from verification.compare import paired, verdict
@@ -13,6 +15,7 @@ from verification import pd_mix, weekly
 ROOT = pathlib.Path(__file__).parent
 EXPERIMENTS = ROOT / "experiments"
 DETAILS = pathlib.Path("/mnt/depo1/omega/sim/experiments")  # bulky per-experiment files, not in git (CONTRACT, Disk)
+LEDGER = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")  # every paid API call, one JSON per line (with "experiment" since 9dea936)
 
 
 def detail(name, file):
@@ -146,6 +149,12 @@ def predict_all(data, s, test, parent_setup):
     return tables, cost, fallback, write_persona, predict, loaded_uncommitted, extra
 
 
+def new_spend(name, since) -> float:
+    """USD of this run's new API calls: the ledger lines with "experiment" = name written since `since` (cached answers cost 0)."""
+    rows = [json.loads(line) for line in LEDGER.read_text().splitlines() if line.strip()] if LEDGER.exists() else []
+    return round(sum(r["usd"] for r in rows if r.get("experiment") == name and r["date"] >= since), 6)
+
+
 def plain(x):
     """x with numpy scalars as Python ones and dict keys as JSON allows (REES46 person IDs are numpy int64); str keys unchanged."""
     if isinstance(x, dict):
@@ -163,6 +172,9 @@ def run(folder):
     assert s.get("batch") is not False or s.get("live_reason"), "setup batch: false (full-price live API calls) needs a live_reason"
     (folder / "error.txt").unlink(missing_ok=True)
     assert git("log", "-1", "--format=%h", "--", str(folder.resolve() / "plan.json")), "commit plan.json before running"
+    same_time = [p.name for p in EXPERIMENTS.iterdir() if p.is_dir() and p.name[11:15] == folder.name[11:15] and p.name != folder.name]
+    assert not same_time, f"experiment id HHMM {folder.name[11:15]} is already used by {same_time}: pick another"
+    started = datetime.datetime.now().isoformat(timespec="seconds")  # cost.usd_new: ledger lines of this run from here on
     data = importlib.import_module(f"data.{s['data']}.load").load(s.get("cutoff"))
     target = data.pop("target")  # honesty rule: prediction code never gets the target
     target_orders = data.pop("target_orders", None)  # the real orders after the cutoff (weekly_error), same rule
@@ -205,6 +217,8 @@ def run(folder):
     if plan["parent"]:
         result["verdict"] = verdict(plan["hypothesis"], result["vs_parent"])
     result["cost"] = cost
+    if str(cost.get("model", "")).startswith("claude-"):  # usd is API-equivalent (cached answers at their first price); usd_new = new spend
+        result["cost"]["usd_new"] = new_spend(folder.name, started)
     result["commit"] = git("rev-parse", "--short", "HEAD")
     result["uncommitted"] = loaded_uncommitted
     result["date"] = datetime.datetime.now().isoformat(timespec="seconds")

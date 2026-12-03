@@ -159,7 +159,8 @@ def predict(data, write_persona) -> pd.DataFrame:
                                        **({"store": data["store"]} if "store" in data else {})) for _, s in people.iterrows()}
     unique = list(dict.fromkeys(prompts.values()))  # the same prompt (e.g. empty persona) is asked only once
     repeat, effort = data.get("repeat", 0), data.get("effort") or "low"
-    api = client() if any(not cache_file(i, model, repeat, effort).exists() for i in unique) else None  # a fully cached re-run needs no key
+    cached = {i: cache_file(i, model, repeat, effort).exists() for i in unique}  # before any batch writes new answers to the cache
+    api = client() if not all(cached.values()) else None  # a fully cached re-run needs no key
     live = data.get("batch") is False  # Message Batches by default (omega-main, 3 Dec); live only with batch false and a reason
     if api and live and not data.get("live_reason"):
         raise ValueError("llm predictor: batch false (full-price live calls) needs setup live_reason")
@@ -169,7 +170,7 @@ def predict(data, write_persona) -> pd.DataFrame:
     with ThreadPoolExecutor(PARALLEL) as pool:
         results = dict(zip(unique, pool.map(lambda i: probabilities(api, i, categories, model, repeat, effort), unique)))
     answers = {prompt: r[0] for prompt, r in results.items()}
-    cost = {"model": model, "cached_calls": sum(r[2] for r in results.values())}
+    cost = {"model": model, "cached_calls": sum(cached.values())}  # cached before this run (a batch's new answers are not)
     for key in ["calls", "input_tokens", "output_tokens", "usd"]:
         cost[key] = sum(r[1][key] for r in results.values())
 
