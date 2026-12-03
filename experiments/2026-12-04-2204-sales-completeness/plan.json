@@ -23,7 +23,8 @@
   "model": null,
   "naive": "2026-12-02-0027-constant",
   "ceiling": "2026-12-04-2202-sales-ceiling",
-  "nodes": "every Sales node on the old split with predictions.parquet in DETAILS"
+  "nodes": "every Sales node on the old split with predictions.parquet in DETAILS",
+  "persona": "stored (each node's own)"
  },
  "cost_usd": 0,
  "pilot": {

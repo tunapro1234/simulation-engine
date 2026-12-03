@@ -28,7 +28,8 @@
    250
   ],
   "redraws": 200,
-  "level": 0.95
+  "level": 0.95,
+  "persona": "history_counts (stored answers)"
  },
  "cost_usd": 0,
  "pilot": {
