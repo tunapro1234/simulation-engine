@@ -2,10 +2,10 @@
 
 ## Rules for every run (Tuna, 3 Dec 15:30)
 
-1. **Daily cap:** a daily API cap held by omega-main decides what runs each day.
+1. **Daily limit:** a daily API limit held by omega-main decides what runs each day.
 2. **Pilot first:** every experiment starts with a pilot (small sample, Haiku batch or cached answers). The plan states beforehand which pilot outcome allows the full run.
 3. **Batches and caching:** always the Batches API, with prompt caching for repeated prompt prefixes.
-4. **Hypotheses ahead of runs:** hypotheses are written ahead of execution into a queue of planned experiments; the cap decides what runs.
+4. **Hypotheses ahead of runs:** hypotheses are written ahead of execution into a queue of planned experiments; the daily limit decides what runs.
 5. **One tree per objective:** each objective is a plane with its own tree. The root is a base system; each method attaches to the base, and methods are evolved and merged per objective.
 6. **Clean data first:** before an objective opens, a data cleanliness check: a memorization probe for the LLM, splits by person and by time, and statistics from training days only.
 

@@ -82,6 +82,12 @@ def findings(plan_text):
                      if not BUDGET.search(line))
 
 
+def rules(plan_text):
+    """The "Rules for every run" section of PLAN.md (Tuna, 3 Dec 15:30), lines on budgets left out, or ''."""
+    found = re.search(r"^## Rules for every run.*?\n(.*?)(?=^## |\Z)", plan_text, re.S | re.M)
+    return "\n".join(line for line in found.group(1).splitlines() if not BUDGET.search(line)) if found else ""
+
+
 def price(usd, needs):
     if usd is None:
         return "cost not estimated"
@@ -111,4 +117,6 @@ def page(rows, plan_text):
            'Ran one, or have a better idea? Send it with "Add a note / suggest" at the top.</p></section>')
     found = findings(plan_text)
     found = f'<section class="panel md plan"><h2>Findings</h2>{convert(found)}</section>' if found.strip() else ""
-    return head + f'<section class="panel">{listing}</section>' + run + found
+    rule = rules(plan_text)
+    rule = f'<section class="panel md plan"><h2>Rules for every run</h2>{convert(rule)}</section>' if rule.strip() else ""
+    return head + rule + f'<section class="panel">{listing}</section>' + run + found
