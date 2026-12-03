@@ -16,7 +16,10 @@ DATE = re.compile(r"\s*\([^()]*\b\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|
 
 
 def cost(d):
-    """Estimated USD: 0 without an LLM, else the first 'about X USD' (or 'X USD') in the plan's reasoning, or None."""
+    """Estimated USD: the plan's own cost_usd when it has one (new plans, 3 Dec); else 0 without an LLM, else the first
+    'about X USD' (or 'X USD') in the plan's reasoning, or None."""
+    if isinstance(d["plan"].get("cost_usd"), (int, float)):
+        return float(d["plan"]["cost_usd"])
     if not needs_llm(d["setup"]):
         return 0.0
     text = d["plan"].get("reasoning", "")
