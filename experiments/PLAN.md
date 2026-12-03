@@ -120,6 +120,17 @@ Each row: verdict by the plan's own bar, Brier vs parent with gap.py's split (pa
 | D8 | [0724](2026-12-03-0724-llm-anthology-calibrated.html) | 1536 | Anthology backstory persona with 1536's calibration | 0.001 | failed: +0.0014 [+0.0010, +0.0018] worse; DSC -0.0012, though AUC per category +0.0047 [+0.0015, +0.0081] |
 | M2 | 0601-0654 | 1110 / 1536 | With n labelled open people, does the calibrated LLM beat a model fitted on the same n (the better of LightGBM and simple_logit at each n)? | - | the calibrated Haiku LLM wins at every n from 25 to 500 on every draw; LLM - better bar: n=25 -0.0060 (sd 0.0024, vs simple), n=100 -0.0030 (sd 0.0006, vs simple), n=500 -0.0018 [-0.0025, -0.0012] (vs LightGBM); at all 2,298 labelled people level (1536 - 1110 +0.0003 [-0.0002, +0.0007]). **Below n = 2,298 labelled people the calibrated LLM beats both.** Full table below when all pairs are scored |
 
+## E. REES46: a second store (open e-commerce events, cutoff 1 Nov 2019, 2,486 test people, base rate 0.0064)
+
+Bar 0.0002 (base rate 0.0064). Item rows are not republished (CONTRACT): no persona examples or API calls on the site.
+
+| # | Node | Parent | Change | Bar | Result |
+|---|---|---|---|---|---|
+| E1 | [0741](2026-12-03-0741-rees46-lightgbm.html) | 0740 constant | LightGBM on purchase counts | 0.0002 | held: 0.0058, -0.0004 [-0.0007, -0.0001] vs the constant |
+| E2 | [0742](2026-12-03-0742-rees46-persistence.html) | 0740 constant | Persistence: each person's own past rate per category | 0.0002 | held: 0.0056, -0.0006 [-0.0008, -0.0004]; the best purchases-only bar so far |
+| E3 | [0743](2026-12-03-0743-rees46-llm-store-counts-calibrated.html) | 0742 | Haiku, purchases-only counts persona (store wording), 1536's calibration | 0.0002 | inconclusive: +0.0000 [-0.0002, +0.0003], as expected before the run. Ranks much better: DSC +0.0003 [+0.0002, +0.0005], AUC per category 0.761 vs 0.582, +0.179 [+0.128, +0.229], top-10% hit rate +0.0048 [+0.0030, +0.0066]; calibration worse, MCB +0.0003 [+0.0002, +0.0005] (few positives per category for the Platt fit); 0.63 USD |
+| E4 | 0744 | 0743 | Adds browsing (views, carts) to the persona | 0.0002 | waiting for the rerun |
+
 ## From the literature (links opened and checked)
 
 - Rich self-reports beat demographics for individual prediction (Park et al. 2024, [arXiv 2411.10109](https://arxiv.org/abs/2411.10109): 60.4% demographics vs 72.8% combined). Our demographic and backstory personas agree: worse than the constant.
