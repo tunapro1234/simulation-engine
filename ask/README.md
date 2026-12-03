@@ -26,3 +26,18 @@ With 113 experiments the Home prompt had grown to 186k tokens (0.46 USD per ques
 ## Home prompt under 60k tokens (3 Dec, after the restart)
 
 The slimmed Home prompt was really 150k tokens (0.38 USD per cold question, measured by omega-main). Now: no code (each experiment page's box gets its own persona and predictor code instead), each experiment in about 6 lines with the first ~250 characters of its abstract and Brier vs parent only, methods and datasets one item per line. About 55k tokens with 127 experiments, estimated with the Qwen tokenizer scaled by the Claude/Qwen ratio of the 07:29 prompt (1.26). Each new experiment adds about 430 tokens, so 60k is passed at about 140 experiments; then the next step is one line per experiment for old, superseded branches.
+
+## Notes from visitors: POST /ask/note (3 Dec, Tuna 08:30 task 4)
+
+"Add a note / suggest" sits top right on Data, Methods and the Experiments views (ask/note.html, put in the page head by
+site/parts.py shell()). No login. The browser posts {text, contact, page}; server.py checks plain text (no HTML tags,
+control characters dropped), 1-2,000 characters, contact (name or how to reach them, optional, the only personal field)
+up to 200, 5 notes/hour per hashed IP, 200/day in all, then appends one line to /mnt/depo1/omega/sim/ask/notes.jsonl
+(date, id, ip_hash, page, text, contact, status "new"). Nothing shows notes on the site; approving one is a later step.
+
+The service's sandbox hides /srv/server-main, so it cannot run bp. ask/notify.py does that outside it: each new line of
+notes.jsonl becomes one `bp msg omega-main` (first 600 characters, marked as untrusted visitor text), once; notes.sent
+keeps the byte offset. It is started by talp-ask-notes.path when notes.jsonl changes. Install (root):
+`cp ask/talp-ask-notes.* /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now talp-ask-notes.path`,
+then restart talp-ask. `python ask/notify.py --dry-run` prints what it would send.
+Tested on port 3131 with ASK_HOME in the scratchpad: limits, HTML refusal, bad JSON, the notifier's offset with a fake bp.

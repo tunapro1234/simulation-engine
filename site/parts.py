@@ -3,6 +3,7 @@
 Input: ready HTML pieces and numbers. Output: HTML text. Used by site/build.py and pages.py.
 The only JavaScript is search.js (the search box) and code.js (the Code tab file browser)."""
 import html
+import pathlib
 
 MENU = [
     ("index.html", "Home"),
@@ -11,6 +12,7 @@ MENU = [
     ("data.html", "Data"),
     ("world.html", "World"),
 ]
+NOTE_PAGES = {"experiments.html", "methods.html", "data.html"}  # menu sections with "Add a note / suggest" (ask/note.html)
 VIEWS = [("experiments.html", "All"), ("plan.html", "Planned"), ("search.html", "Search")]  # the Experiments views
 VERDICT = {"held": "good", "failed": "bad", "inconclusive": "warn", "root": "accent"}  # verdict -> css colour class
 
@@ -43,6 +45,9 @@ def shell(title, active, body, side=""):
         '<div id="hits" class="hits" hidden></div>'
         "</form>"
     )
+    if active in NOTE_PAGES and not side:   # not on experiment pages: they have their own ask box
+        note = (pathlib.Path(__file__).resolve().parent.parent / "ask/note.html").read_text()
+        body = body.replace('<section class="head">', '<section class="head">' + note, 1)
     if side:
         desktop_list = f'<nav class="side desktop">{side}</nav>'
         mobile_list = (f'<details class="side-mobile"><summary>All experiments</summary>'

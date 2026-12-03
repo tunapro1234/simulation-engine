@@ -1,0 +1,11 @@
+# Sends new lines of notes.jsonl to omega-main by bp msg (ask/notify.py). Started by talp-ask-notes.path.
+# Runs as a user that can use bp; ExecStart's bp path is the host's /usr/local/bin/bp.
+[Unit]
+Description=talp.tunapro.xyz visitor notes -> bp msg omega-main
+[Service]
+Type=oneshot
+User=omega
+Group=omega
+Environment=HOME=/home/omega BP=/usr/local/bin/bp NOTES_TO=omega-main
+ExecStart=/srv/omega/sim/.venv/bin/python /srv/omega/sim/ask/notify.py
+TimeoutStartSec=300

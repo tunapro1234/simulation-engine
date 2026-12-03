@@ -1,0 +1,51 @@
+<!-- "Add a note / suggest", top right of the Data, Methods and Experiments pages (site/parts.py shell() puts it in the
+     page head). Posts {text, contact, page} to /ask/note; the note is stored for the team, never shown on the site.
+     Plain text only, no login; the only personal field is the optional name/contact. -->
+<details class="note-box">
+  <summary>Add a note / suggest</summary>
+  <form class="note-form">
+    <p class="note">A correction, a question or an experiment idea. The team reads it; it is not shown on the site.</p>
+    <textarea name="text" maxlength="2000" rows="4" required placeholder="Your note"></textarea>
+    <input name="contact" maxlength="200" autocomplete="off" placeholder="Name or contact (optional)">
+    <div class="note-row"><span class="note note-msg"></span><button type="submit">Send</button></div>
+  </form>
+</details>
+<style>
+  .head { position: relative; }
+  .note-box { position: absolute; top: 0; right: 0; z-index: 4; font-size: 13.5px; }
+  .note-box summary { list-style: none; cursor: pointer; color: var(--muted); text-decoration: underline;
+                      text-decoration-color: var(--border-strong); text-underline-offset: 4px; }
+  .note-box summary::-webkit-details-marker { display: none; }
+  .note-box summary:hover, .note-box[open] summary { color: var(--accent); }
+  .note-form { position: absolute; right: 0; top: 30px; width: min(360px, calc(100vw - 2 * var(--gutter)));
+               display: flex; flex-direction: column; gap: 10px; padding: 16px; background: var(--bg);
+               border: 1px solid var(--border-strong); border-radius: var(--r); }
+  .note-form textarea, .note-form input { font: inherit; font-size: 14px; color: var(--text); background: var(--bg);
+               border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; resize: vertical; }
+  .note-form textarea:focus, .note-form input:focus { outline: none; border-color: var(--accent); }
+  .note-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .note-form button { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 4px 0;
+                      cursor: pointer; }
+  .note-form button:disabled { color: var(--muted); cursor: wait; }
+  .note-msg.err { color: var(--bad); }
+</style>
+<script>
+(() => {
+  const box = document.querySelector(".note-box"), form = box.querySelector("form");
+  const msg = form.querySelector(".note-msg"), send = form.querySelector("button");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = form.text.value.trim();
+    if (!text) return;
+    send.disabled = true; msg.className = "note note-msg"; msg.textContent = "Sending…";
+    try {
+      const r = await fetch("/ask/note", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, contact: form.contact.value.trim(), page: location.pathname }) });
+      const data = await r.json();
+      if (data.ok) { form.reset(); msg.textContent = "Thanks, sent to the team."; }
+      else { msg.className = "note note-msg err"; msg.textContent = data.error || "Something went wrong."; }
+    } catch { msg.className = "note note-msg err"; msg.textContent = "The note box is not reachable right now."; }
+    send.disabled = false;
+  });
+})();
+</script>

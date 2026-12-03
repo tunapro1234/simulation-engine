@@ -1,12 +1,14 @@
 """The ask box service: one POST /ask/ taking {"question": str, "history": [{"role", "content"}...], "experiment": name}
-("experiment" only on experiment pages) and returning {"answer": str} or {"error": str}. Sonnet answers from one cached
+("experiment" only on experiment pages) and returning {"answer": str} or {"error": str}; and POST /ask/note taking
+{"text", "contact" (optional), "page"} and returning {"ok": true} or {"error": str}: a visitor note, stored only. Sonnet answers from one cached
 system prompt: context.py for Home (rebuilt when a new result.json appears), experiment.py for an experiment page (that
 experiment, its parent chain, the rules).
 Limits: 5 USD/day from its own ledger lines, 20 questions/hour per visitor (X-Real-IP), 1,000 characters, last 6 messages.
+Notes: 5/hour per visitor, 200/day in all, 2,000 characters, plain text, in notes.jsonl on depo1 (never on the site).
 Every call: a ledger line in api-cost.jsonl and the full request + response + hashed IP in ask/log.jsonl on depo1.
 Run: ASK_PORT=3130 .venv/bin/python ask/server.py  (binds 127.0.0.1)
 """
-import datetime, hashlib, json, os, secrets, sys, threading, time
+import datetime, hashlib, json, os, re, secrets, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import anthropic
@@ -18,12 +20,16 @@ import experiment
 MODEL = "claude-sonnet-5-5"
 PRICE = {"input": 2.0, "output": 10.0, "cache_read": 0.10, "cache_write": 2.50}  # USD per million tokens
 LEDGER = "/mnt/depo1/omega/sim/api-cost.jsonl"
-HOME = "/mnt/depo1/omega/sim/ask"          # log.jsonl, salt, system/<sha>.txt (each system prompt version, once)
+HOME = os.environ.get("ASK_HOME", "/mnt/depo1/omega/sim/ask")   # log.jsonl, salt, system/<sha>.txt (each system prompt version, once)
 DAY_USD, PER_HOUR, MAX_CHARS, MAX_HISTORY = 5.0, 20, 1000, 6
 MAX_TOKENS = 800   # about 100 words plus the page links (a 100-word answer with links was 378 tokens)
+NOTES_PER_HOUR, NOTES_PER_DAY, NOTE_CHARS, CONTACT_CHARS = 5, 200, 2000, 200   # POST /ask/note
+TAG = re.compile(r"<[a-zA-Z!/][^>]*>")                      # an HTML tag: notes are plain text only
+CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
 lock = threading.Lock()
-recent = {}                                # hashed ip -> question times in the last hour
+recent = {}                                # (kind, hashed ip) -> request times in the last hour
+notes_today = {"date": "", "n": 0}
 prompt = {"stamp": None, "text": "", "sha": ""}
 client = anthropic.Anthropic(api_key=open(os.environ.get("OMEGA_ANTHROPIC_KEY_FILE", "/etc/omega/anthropic_api_key")).read().strip())
 os.makedirs(f"{HOME}/system", exist_ok=True)
@@ -77,17 +83,49 @@ def append(path, row):
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
+def limit(kind, who, per_hour, message):
+    """Counts one request of this kind for this hashed IP; raises ValueError(message) past per_hour in the last hour."""
+    now = time.time()
+    with lock:
+        times = [t for t in recent.get((kind, who), []) if now - t < 3600]
+        if len(times) >= per_hour:
+            raise ValueError(message)
+        recent[(kind, who)] = times + [now]
+
+
+def note(text, contact, page, who):
+    """Stores a visitor note in notes.jsonl on depo1 (status "new": never shown on the site until approved).
+    ask/notify.py, outside this sandbox, sends each new line to omega-main by bp. Raises ValueError for the visitor."""
+    text = CONTROL.sub("", str(text or "").replace("\r\n", "\n")).strip()
+    contact = CONTROL.sub(" ", str(contact or "")).strip()
+    page = str(page or "")
+    if not text or len(text) > NOTE_CHARS:
+        raise ValueError(f"Please write a note of 1 to {NOTE_CHARS} characters.")
+    if len(contact) > CONTACT_CHARS:
+        raise ValueError(f"The name or contact can be at most {CONTACT_CHARS} characters.")
+    if TAG.search(text) or TAG.search(contact):
+        raise ValueError("Plain text only, please (no HTML).")
+    if not re.fullmatch(r"/[\w./-]{0,200}", page):
+        page = ""
+    limit("note", who, NOTES_PER_HOUR, f"You sent {NOTES_PER_HOUR} notes in the last hour; please try again later.")
+    today = datetime.date.today().isoformat()
+    with lock:
+        if notes_today["date"] != today:
+            notes_today.update(date=today, n=0)
+        if notes_today["n"] >= NOTES_PER_DAY:
+            raise ValueError("The note box is full for today; please try again tomorrow.")
+        notes_today["n"] += 1
+    append(f"{HOME}/notes.jsonl", {"date": datetime.datetime.now().isoformat(timespec="seconds"),
+                                   "id": secrets.token_hex(4), "ip_hash": who, "page": page, "text": text,
+                                   "contact": contact, "status": "new"})
+
+
 def ask(question, history, who, name=None):
     """Returns the answer text, or raises ValueError with a message for the visitor."""
     question = (question or "").strip()
     if not question or len(question) > MAX_CHARS:
         raise ValueError(f"Please ask a question of 1 to {MAX_CHARS} characters.")
-    now = time.time()
-    with lock:
-        times = [t for t in recent.get(who, []) if now - t < 3600]
-        if len(times) >= PER_HOUR:
-            raise ValueError("You asked 20 questions in the last hour; please try again later.")
-        recent[who] = times + [now]
+    limit("ask", who, PER_HOUR, "You asked 20 questions in the last hour; please try again later.")
     if spent_today() >= DAY_USD:
         raise ValueError("The ask box has used today's budget; please try again tomorrow.")
     turns = [{"role": h["role"], "content": str(h["content"])[:8000]} for h in history or []
@@ -122,7 +160,8 @@ def ask(question, history, who, name=None):
 
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
-        if self.path.rstrip("/") != "/ask":
+        route = self.path.rstrip("/")
+        if route not in ("/ask", "/ask/note"):
             return self.reply(404, {"error": "not found"})
         ip = self.headers.get("X-Real-IP") or self.client_address[0]
         who = hashlib.sha256((SALT + ip).encode()).hexdigest()[:16]
@@ -130,6 +169,9 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 200_000)) or b"{}")
             if not isinstance(body, dict):
                 raise ValueError("Bad request.")
+            if route == "/ask/note":
+                note(body.get("text"), body.get("contact"), body.get("page"), who)
+                return self.reply(200, {"ok": True})
             answer = ask(body.get("question"), body.get("history"), who, body.get("experiment") or None)
             self.reply(200, {"answer": answer})
         except ValueError as e:   # also bad JSON

@@ -1,0 +1,8 @@
+# Starts talp-ask-notes.service when the ask service appends a visitor note (POST /ask/note). omega-site, 3 Dec 2026.
+# Install (root): cp ask/talp-ask-notes.* /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now talp-ask-notes.path
+[Unit]
+Description=talp.tunapro.xyz visitor notes -> bp msg omega-main
+[Path]
+PathModified=/mnt/depo1/omega/sim/ask/notes.jsonl
+[Install]
+WantedBy=multi-user.target
