@@ -82,7 +82,8 @@ def prompts(data, table, people, write_persona, write_prompt):
     p, h = data["people"].set_index("person"), data["history"]
     public = getattr(sys.modules[write_persona.__module__], "public", lambda text: text)  # a persona may mask what the site must not show
     return [{"prompt": public(write_prompt(write_persona(p.loc[[x]].reset_index().iloc[0], h[h["person"] == x], data),
-                                    list(data["categories"]), data["cutoff"], data["period_days"])),
+                                    list(data["categories"]), data["cutoff"], data["period_days"],
+                                    **({"store": data["store"]} if "store" in data else {}))),
              "answer": table[table["person"] == x].set_index("category")["probability"].round(3).to_dict()} for x in people]
 
 

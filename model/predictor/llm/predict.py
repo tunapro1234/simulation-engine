@@ -33,16 +33,21 @@ MAX_TOKENS = 8000  # thinking counts towards it; the JSON answer itself is ~300 
 # the same prompt is never asked twice; experiment details live on the HDD; ../cli holds the old `claude -p` answers
 CACHE = pathlib.Path("/mnt/depo1/omega/sim/llm-cache/api")
 SYSTEM = "You simulate a real US Amazon.com customer. Answer only with the JSON object requested, no other text."
+STORE_SYSTEM = "You simulate a real customer of an online store. Answer only with the JSON object requested, no other text."
+
+
+def system_of(prompt) -> str:  # a question about another store (data["store"], e.g. REES46) gets a system prompt without Amazon;
+    return SYSTEM if "Amazon.com" in prompt else STORE_SYSTEM  # every Amazon prompt keeps SYSTEM, so its cache key is unchanged
 TRANSIENT = (anthropic.RateLimitError, anthropic.APIConnectionError, anthropic.InternalServerError)  # after the SDK's retries
 LOCK = threading.Lock()  # ledger lines from parallel calls must not interleave
 
 
-def write_prompt(persona, categories, cutoff, days) -> str:
+def write_prompt(persona, categories, cutoff, days, store="Amazon.com") -> str:
     who = persona.strip() or "Nothing else is known about this customer."
     listing = "\n".join(f"- {c}" for c in categories)
     return (f"About this customer:\n{who}\n\n"
             f"For each product category below, give the probability (0 to 1) that this customer buys at least one "
-            f"item in it on Amazon.com during the {days} days starting {cutoff:%B %d, %Y}.\n"
+            f"item in it on {store} during the {days} days starting {cutoff:%B %d, %Y}.\n"
             f"Categories:\n{listing}\n\n"
             'Reply with one JSON object mapping each category name exactly as written to a number, e.g. {"name": 0.3}.')
 
@@ -57,7 +62,7 @@ def client():
 
 
 def request_of(prompt, model, effort="low") -> dict:
-    return {"model": model, "max_tokens": MAX_TOKENS, "system": SYSTEM, "output_config": {"effort": effort},
+    return {"model": model, "max_tokens": MAX_TOKENS, "system": system_of(prompt), "output_config": {"effort": effort},
             "messages": [{"role": "user", "content": prompt}]}
 
 
@@ -106,7 +111,7 @@ def parse(text, categories) -> dict:
 def cache_file(prompt, model, repeat, effort="low"):
     """Effort enters the key only when it is not "low", so every answer cached before setup "effort" keeps its file."""
     tag = "" if effort == "low" else f"#effort{effort}"
-    return CACHE / (hashlib.sha256(f"{model}{SYSTEM}{prompt}#repeat{repeat}{tag}".encode()).hexdigest() + ".json")
+    return CACHE / (hashlib.sha256(f"{model}{system_of(prompt)}{prompt}#repeat{repeat}{tag}".encode()).hexdigest() + ".json")
 
 
 def probabilities(api, prompt, categories, model, repeat, effort="low"):
@@ -139,7 +144,8 @@ def predict(data, write_persona) -> pd.DataFrame:
     model = data.get("model") or MODEL
     groups = dict(tuple(history.groupby("person")))
     persona = lambda s: write_persona(s, groups.get(s["person"], history.iloc[:0]), data)
-    prompts = {s["person"]: write_prompt(persona(s), categories, data["cutoff"], data["period_days"]) for _, s in people.iterrows()}
+    prompts = {s["person"]: write_prompt(persona(s), categories, data["cutoff"], data["period_days"],
+                                       **({"store": data["store"]} if "store" in data else {})) for _, s in people.iterrows()}
     unique = list(dict.fromkeys(prompts.values()))  # the same prompt (e.g. empty persona) is asked only once
     repeat, effort = data.get("repeat", 0), data.get("effort") or "low"
     api = client() if any(not cache_file(i, model, repeat, effort).exists() for i in unique) else None  # a fully cached re-run needs no key
