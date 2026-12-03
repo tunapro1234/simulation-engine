@@ -3,7 +3,7 @@ research.html: one row per paper from site/papers.json (title, year, org, one-li
 when the reading notes could not confirm it; "withdrawn" for a paper arXiv removed, linked
 to its ar5iv copy with no numbers), newest first, filtered by topic and text (research.js). Links go to arXiv
 or the paper's official page only; no PDF is hosted here. A new paper is one new entry in papers.json.
-candidates(): site/candidates.json, datasets not on disk yet (status "candidate"): what a row is, its ground truth,
+candidates(): site/candidates.json, datasets beside the ones in use (status downloaded / candidate / not obtained): what a row is, its ground truth,
 size, licence, link.
 """
 import json
@@ -15,6 +15,7 @@ HERE = pathlib.Path(__file__).parent
 TOPICS = ["vectors-into-LLMs", "semantic IDs", "industry behaviour models", "text-only", "language for embeddings",
           "steering", "memory", "virality-retention", "retention", "sharing", "contamination",
           "clean evaluation"]  # the filter's order; others sort after
+DOT = {"downloaded": "good", "not obtained": "warn"}  # candidate status -> dot colour; "candidate" stays grey
 TAGS = {"unverified": "unverified", "withdrawn": "withdrawn from arXiv"}  # optional true fields -> a pill after the meta
 
 
@@ -50,17 +51,18 @@ def page():
 
 
 def candidates():
-    """The Data tab's second section: datasets we may use next, not on disk."""
+    """The Data tab's second section: datasets we may use next. Status: downloaded (on disk, no runs yet), candidate, not obtained."""
     rows = ""
     for c in json.loads((HERE / "candidates.json").read_text()):
         check = f'<p class="note">Not verified: {escape(c["unverified"])}.</p>' if c.get("unverified") else ""
         rows += (
             f'<li><div class="name"><b>{escape(c["name"])}</b><small>{escape(c["size"])}</small>'
-            f'<small class="disk"><span class="dot"></span> {escape(c["status"])}</small></div>'
+            f'<small class="disk"><span class="dot {DOT.get(c["status"], "")}"></span> {escape(c["status"])}</small></div>'
             f'<div class="what"><p>A row is {escape(c["row"])}. Ground truth: {escape(c["ground_truth"])}. '
             f'Content: {escape(c["content"])}.</p>'
             f'<p class="note">Licence: {escape(c["licence"])} · <a href="{escape(c["url"])}" rel="noopener">link</a></p>'
             f"{check}</div></li>"
         )
-    return ('<section class="panel"><h2>Candidates</h2><p class="note">Not on disk: datasets for share, A/B and '
-            f'watch-time questions, from their public pages.</p><ul class="items">{rows}</ul></section>')
+    return ('<section class="panel"><h2>Candidates</h2><p class="note">Datasets for share, A/B and watch-time questions, from their '
+            f'public pages. Downloaded: on disk, no runs on them yet. Not obtained: not available to us so far.</p>'
+            f'<ul class="items">{rows}</ul></section>')
