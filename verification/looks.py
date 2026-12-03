@@ -2,7 +2,8 @@
 
 A look = one experiment folder with a result.json whose setup.sample is a test sample (test-all, test-500, test-100: all draw
 from the same fixed test people of that dataset). Search trials on open people (VALID) and gap.py comparisons of saved
-predictions are not looks. Output: verification/LOOKS.json, also printed.
+predictions are not looks. A planned fresh test set (PLANNED) is listed with 0 looks until a run uses it.
+Output: verification/LOOKS.json, also printed.
 Usage: .venv/bin/python -m verification.looks
 """
 import collections
@@ -11,6 +12,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "verification" / "LOOKS.json"
+
+# Fresh test sets planned before a plane's first paid run (CONTRACT, Planes): each has its own line from the start, 0 looks
+# until a scored run uses it. People counts: md5 of the ID, byte 0 odd = test (as data/open-ecommerce/load.py).
+PLANNED = {
+    "open-ecommerce x 2022-09-23": "Sales, the next paid node: a later cutoff on the same hashed split; window 23 Sep - 16 Dec 2022 "
+                                   "(Prime Early Access Sale, Black Friday); 2,725 fully observed people, 1,321 test",
+    "kuairand-pure x 2022-04-22": "retention: history = standard log 9-21 Apr 2022, target = random-exposure log 22 Apr - 8 May; "
+                                  "26,210 people on both sides, 13,118 test",
+    "kuairec x 2020-08-01": "insight: small matrix, history 5-31 Jul 2020, target 1 Aug - 5 Sep; 1,411 people, 712 test",
+}
 
 
 def looks(experiments=ROOT / "experiments"):
@@ -28,6 +39,8 @@ def looks(experiments=ROOT / "experiments"):
         s["with_llm"] += bool(setup.get("model"))
         s["first"] = s["first"] or folder.name[:15]
         s["last"] = folder.name[:15]
+    for name, note in PLANNED.items():
+        sets[name]["planned"] = note
     return {k: {**v, "by_sample": dict(v["by_sample"]), "by_day": dict(v["by_day"])} for k, v in sorted(sets.items())}
 
 

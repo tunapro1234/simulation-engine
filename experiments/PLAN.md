@@ -13,6 +13,8 @@ Short ids are the run's time (HHMM). Each is unique across 2-3 Dec except 1200, 
 
 **Planned first in every plane: the memorization probe (never run; not started until Tuna opens the planes).** No plane has run it yet, so no result so far rules memorization out: every LLM we scored was trained after both datasets were public (`verification/MODEL-CUTOFFS.md`). It is the first planned item of each plane, ahead of any method node, with its own pilot and go rule like any other run.
 
+**Sales: the old test split is used up; the next paid node moves to a fresh one.** The 2,223 Amazon test people at cutoff 1 Jul 2022 have 134 scored looks (`verification/LOOKS.json`), so the best result there is optimistic. Fresh people are not available: the split is a hash of each person's ID, so every cutoff keeps the same test people. Proposal: a **later cutoff, 23 Sep 2022** (the day the old window ends). The window runs 23 Sep - 16 Dec 2022 and includes the Prime Early Access Sale and Black Friday. 2,725 people are fully observed there (1,321 test, 1,404 open). Its outcomes have never been scored; the old window becomes history. The cost is a wider interval: about 1.3 times, from 1,321 instead of 2,223 test people. An earlier cutoff (1 Jul 2021: 2,376 test) would be larger, but it is two years further from the LLM's knowledge and a different season. The only runs still allowed on the old split are robustness checks of results already reported, such as the four n = 250 draws behind the 1406 headline (3 Dec 2150-2153, 0 USD).
+
 ## 3 Dec: calibration, not the persona, is now the bottleneck
 
 All three wins of 3 Dec gain ranking and lose a little calibration against their comparison (saved gap.json files, 95% people-bootstrap intervals):

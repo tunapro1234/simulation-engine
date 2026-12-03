@@ -1,4 +1,22 @@
 {
+ "kuairand-pure x 2022-04-22": {
+  "looks": 0,
+  "by_sample": {},
+  "by_day": {},
+  "with_llm": 0,
+  "first": null,
+  "last": null,
+  "planned": "retention: history = standard log 9-21 Apr 2022, target = random-exposure log 22 Apr - 8 May; 26,210 people on both sides, 13,118 test"
+ },
+ "kuairec x 2020-08-01": {
+  "looks": 0,
+  "by_sample": {},
+  "by_day": {},
+  "with_llm": 0,
+  "first": null,
+  "last": null,
+  "planned": "insight: small matrix, history 5-31 Jul 2020, target 1 Aug - 5 Sep; 1,411 people, 712 test"
+ },
  "open-ecommerce x 2022-07-01": {
   "looks": 134,
   "by_sample": {
@@ -13,6 +31,15 @@
   "with_llm": 86,
   "first": "2026-12-02-0027",
   "last": "2026-12-03-1408"
+ },
+ "open-ecommerce x 2022-09-23": {
+  "looks": 0,
+  "by_sample": {},
+  "by_day": {},
+  "with_llm": 0,
+  "first": null,
+  "last": null,
+  "planned": "Sales, the next paid node: a later cutoff on the same hashed split; window 23 Sep - 16 Dec 2022 (Prime Early Access Sale, Black Friday); 2,725 fully observed people, 1,321 test"
  },
  "rees46 x 2019-11-01": {
   "looks": 12,
