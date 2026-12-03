@@ -13,7 +13,8 @@ so every label window ends by fake, the calibrator's cutoff; test people and tar
 as-of date are the events strictly before it. Time caps: PRE_HOURS and MAX_HOURS.
 Input: data (people, history, categories, cutoff, period_days), write_persona.
 Output: test people x categories, columns person, category, probability; attrs cost (training included), fallback_people 0,
-calls {}, calibration (the fitted numbers plus a training summary). Trained weights saved to ADAPTERS, reused if present."""
+calls {}, calibration (the fitted numbers plus a training summary). Trained weights saved to ADAPTERS, reused if present; the raw
+P(yes) (open people at fake, test people at cutoff) beside them as <weights>-raw.parquet."""
 import hashlib, random, time
 import numpy as np
 import pandas as pd
@@ -233,6 +234,8 @@ def predict(data, write_persona) -> pd.DataFrame:
     apply, info = calibrator(data.get("calibrator") or "percategory-own-rate", fit, data, list(open_people["person"]), fake)
     test = answers(user, model, tok, yesno, events, data, write_persona, test_people, data["cutoff"]).reset_index()
     out = test.assign(probability=np.clip(apply(test), 0, 1))
+    pd.concat([fit.reset_index().assign(set="open", asof=fake), test.assign(set="test", asof=data["cutoff"])]).to_parquet(
+        path.with_name(path.stem + "-raw.parquet"))  # raw P(yes) before calibration, for 0 USD calibration follow-ups
     del model, user
     torch.cuda.empty_cache()
     out.attrs.update(cost=machine_cost(name, start), fallback_people=0, calls={},
