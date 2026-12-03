@@ -1,0 +1,31 @@
+{
+ "parent": null,
+ "tree": "insight",
+ "method": "memorization_probe",
+ "question": "Has the LLM memorized kuairec? Can it recall per-row and per-video numbers from IDs alone, better than a constant guess?",
+ "reasoning": "Guard before the first paid run of the insight plane (CONTRACT, Planes; PLAN rule 6). Every LLM we use was trained after this dataset was public (verification/MODEL-CUTOFFS.md). The probe asks only for numbers that nothing but the data itself could tell from the IDs. (a) Row recall: 'user {user_id} watched video {video_id} on {date}: what was watch_ratio?'. No duration, caption or title is in the prompt. (b) Fact recall: 'video {video_id} on {date}: its play_cnt (item_daily_features)'. Rows come from the test window, 1 Aug - 5 Sep 2020 of the small matrix, drawn by an ID hash. The comparison is the best constant from open rows (the median), scored per row as absolute log error, with a paired bootstrap over rows. A model with no memory cannot beat the constant except by luck, because the IDs carry nothing else. Prompts carry IDs and numbers only: no captions or titles, so prompts.json can be shown. The pass rule is written before the run. Cost: 3 Dec 0743 paid about 0.00013 USD per Haiku batch call (cached, ~800 input and ~360 output tokens); about 800 calls plus a 50-call pilot, estimated 0.2 USD. Repeat the probe with every model the plane will use (Sonnet, Opus) before that model's first paid run, under the same rule.",
+ "hypothesis": {
+  "text": "Clean: on both (a) and (b) the paired 95% interval of (model error - constant error) is not wholly below 0. Any part wholly below 0 flags memorization, and the plane does not open on that model until it is understood.",
+  "metric": "abs_log_error",
+  "direction": "not lower",
+  "min_change": 0
+ },
+ "setup": {
+  "data": "kuairec",
+  "cutoff": "2020-08-01",
+  "sample": "probe-500-rows-300-items",
+  "persona": "ids_only",
+  "predictor": "memorization_probe",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "batch": true,
+  "usd_limit": 1
+ },
+ "cost_usd": 0.2,
+ "pilot": {
+  "sample": "50 rows of (a), Haiku batch",
+  "go": "run the full probe only if all 50 answers parse as numbers and the pilot cost is under 0.05 USD; if the pilot already beats the constant with a 50-row interval wholly below 0, stop and report (memorization found)"
+ },
+ "truth": "watch_ratio of 500 test-window rows; play_cnt of 300 video-days"
+}

@@ -1,0 +1,30 @@
+{
+ "parent": "2026-12-03-2155-retention-memorization-probe",
+ "tree": "retention",
+ "method": "id_renaming_check",
+ "question": "Does the retention plane's first LLM prompt score the same when every ID is renamed?",
+ "reasoning": "Guard before the first paid run of the retention plane (CONTRACT, Planes). The probe (parent) asks for recall directly; this check asks whether IDs help the real task. Take the prompt of the plane's first LLM pilot node on 500 test people. Run it twice: once with the real IDs, once with every user, video, author and music ID mapped through one fixed random bijection to new numbers of the same length. History and target stay as they are. Score both on the plane's own metric, paired over people. Data: history 9-21 Apr 2022 (standard log), target 22 Apr - 8 May 2022 (the random-exposure log); 26,210 people have history and a random-log row; the md5 split puts 13,118 of them in test. Prompts carry IDs and numbers only (no captions). Cost: about 1,000 calls of the pilot prompt, Haiku batch, estimated 0.3 USD. This node is filled in (prompt, metric) when that LLM pilot plan exists.",
+ "hypothesis": {
+  "text": "Clean: real-ID prompts score no better than renamed-ID prompts; the paired 95% interval (real - renamed, on the plane's metric) is not wholly on the better side. Otherwise IDs leak, and the plane uses renamed IDs everywhere.",
+  "metric": "plane_metric",
+  "direction": "not better",
+  "min_change": 0
+ },
+ "setup": {
+  "data": "kuairand-pure",
+  "cutoff": "2022-04-22",
+  "sample": "test-500",
+  "persona": "plane_pilot_prompt",
+  "predictor": "id_renaming_check",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "batch": true,
+  "usd_limit": 1
+ },
+ "cost_usd": 0.3,
+ "pilot": {
+  "sample": "50 people, both versions",
+  "go": "run all 500 only if every renamed prompt differs from the real one only in IDs (checked by a diff over the 50) and the answers parse"
+ }
+}
