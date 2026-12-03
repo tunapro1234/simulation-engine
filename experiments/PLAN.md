@@ -163,6 +163,14 @@ Blind repeat of 0747 at a new cutoff (15 Nov 2019, window 15-28 Nov, fake cutoff
 | E10 | [0750](2026-12-03-0750-rees46-1115-llm-store-counts-calibrated.html) | 0749 | Haiku counts persona, calibrated as 0743 | 0.0002 | inconclusive: -0.0001 [-0.0003, +0.0001]; ranks better again (AUC per category 0.652 vs 0.535, +0.117 [+0.052, +0.165], top-10% +0.0032 [+0.0014, +0.0057]), DSC +0.0000 n.s.; 0.61 USD |
 | E11 | [0751](2026-12-03-0751-rees46-1115-llm-store-counts-persistence-level.html) | 0750 | 0747's isotonic-persistence-level on 0750's answers (the blind test) | 0.0002 | **failed**: +0.0000 [-0.0000, +0.0001]; MCB -0.0001 n.s., but AUC pooled -0.033 [-0.043, -0.023] and log loss +0.0023 (the isotonic steps again). vs persistence 0749: -0.0001 [-0.0002, +0.0000] n.s. **0747 does not repeat blind**: on REES46 the calibrated LLM ranks far better than persistence but is level on Brier. 0 USD |
 
+## F. Search loop: the single test confirmation
+
+157 prompt variants tried on open people at a fake cutoff (gens 1-4, [search.html](search.html)); the winner on VALID was scored once on test people. Two checks pre-registered in its plan.json.
+
+| # | Node | Parent | Change | Bar | Result |
+|---|---|---|---|---|---|
+| F1 | [1200](2026-12-03-1200-llm-search-winner-calibrated.html) | 1536 | The search loop's best prompt on VALID (title-word variant excluded: titles stay off the site), same Haiku and calibration | 0.001 | Brier failed: +0.0002 [-0.0001, +0.0006]. **Pre-registered AUC per category vs 1536: held**, +0.0100 [+0.0071, +0.0134] (expected +0.010): the search found a prompt that ranks better within categories, but calibration got worse (MCB +0.0003 [+0.0001, +0.0004]) and ate the gain. **Pre-registered vs LightGBM 1110:** AUC per category +0.0019 [-0.0018, +0.0055], level as expected (1536 was -0.0080 below); Brier +0.0005 [+0.0000, +0.0010], level to slightly worse. 0.82 USD (cached) |
+
 ## From the literature (links opened and checked)
 
 - Rich self-reports beat demographics for individual prediction (Park et al. 2024, [arXiv 2411.10109](https://arxiv.org/abs/2411.10109): 60.4% demographics vs 72.8% combined). Our demographic and backstory personas agree: worse than the constant.
