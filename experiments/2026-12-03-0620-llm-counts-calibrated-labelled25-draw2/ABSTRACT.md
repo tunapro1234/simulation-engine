@@ -1,0 +1,4 @@
+We expected 1536's calibrated LLM (Haiku, counts persona) with its calibrator fitted on only 25 open people (draw 2, the same people the LightGBM node of this n and draw trains on) instead of all 2,298 to be no more than 0.001 worse than 1536, because the calibrator has few parameters and the answers themselves need no labels.
+On all 2,223 test people Brier was 0.0837, +0.0005 [+0.0003, +0.0007] against 1536: the hypothesis held.
+With the same 25 labelled people the LightGBM scored 0.1012 (node 0603), so the LLM is 0.0175 better at this draw.
+Over the 5 draws at n = 25, LightGBM averages 0.1049 and the calibrated LLM 0.0849 (all labels: 1110 0.0829, 1536 0.0832): LightGBM needs its labels, the LLM's calibrator hardly does. Cost 0 USD (all answers cached, no key).
