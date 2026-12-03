@@ -25,7 +25,7 @@ from model.predictor.labelled import labelled
 N_FIT = 500  # open people the platt-500 fit is made on
 CALIBRATORS = ["platt-500", "platt-percategory", "percategory-own-rate", "percategory-own-rate-500"]  # platt-allopen (1530) and isotonic removed after group A; git keeps them
 ALPHAS = np.round(np.arange(0, 1.0001, 0.05), 2)
-LOCAL = {"Qwen/Qwen3-1.7B-Base"}  # local base models, read by model/predictor/local_yesno on the GPU
+LOCAL = {"Qwen/Qwen3-1.7B-Base", "Qwen/Qwen3-8B-Base"}  # local base models, read by model/predictor/local_yesno on the GPU (8B: AWS L4)
 
 
 def reader(name):
