@@ -1,0 +1,33 @@
+{
+ "parent": "2026-12-03-0743-rees46-llm-store-counts-calibrated",
+ "question": "On REES46, does a calibration whose level follows the people's recent purchases (not the fake window's buy rate) let 0743's Haiku answers beat persistence (0742)?",
+ "reasoning": "SECOND TRY AFTER A TEST DIAGNOSTIC, NOT BLIND. The idea for 0746 (isotonic) came from a test-people diagnostic; 0746 failed and its gap.py on test showed why (Haiku ranks better than persistence, AUC per category 0.76 vs 0.58, but its mean prediction was 0.0101 against a test rate of 0.0062). So this node exists because of test numbers, and a held verdict is weaker than a blind one. What was chosen on OPEN people only (check: /mnt/depo1/omega/sim/omega-data-scratch/shift/check.py and check.log; open people's purchases before 1 Nov, no test people, no target): the open buy rate falls week by week after the selection window (7-day rates 11-18 Oct 0.0197, 18-25 Oct 0.0069, 25 Oct-1 Nov 0.0050), so a map fitted on the window right after selection predicts too high later. Mini shift with 7-day windows, fit 18 Oct -> apply 25 Oct (the setting closest to the real fake -> real cutoffs), with a stand-in for Haiku's answers at both cutoffs (a linear emulator of logit(Haiku raw) from history features, R2 0.76 on the cached 18 Oct answers): Brier constant 0.00501, Platt 0.00434, isotonic 0.00409 (mean 0.0066 against 0.0050), Platt + activity features 0.00414, isotonic moved to persistence's level 0.00405 (mean 0.0048), per-category level 0.00417. Persistence's mean carried over (0.0048 against 0.0050) because its input, bought in the category in the last period, falls with activity. In the other check (fit inside the selection window, 11 -> 18 Oct, further from the real setting) every method stays far too high, and the pooled level shift is about level with isotonic (0.00609 vs 0.00600); the per-category shift was worse (0.00759), so it is pooled. One change against 0743: calibrator percategory-own-rate -> isotonic-persistence-level = 0746's isotonic map (pooled, all 2,514 open people at the fake cutoff 18 Oct), then one logit shift for all cells so that their mean equals the mean of model/predictor/persistence's predictions on the same cells at the same cutoff (persistence itself is fitted on open people at the fake cutoff, as in 0742). Cached answers, 0 USD; 'isotonic' still reproduces 0746 exactly. Seen before writing this, no labels: the shift gives a mean prediction of 0.0061 on the test cells (from 0.0101); the test rate 0.0062 is known from data/rees46/README.md. Bar 0.0002. run.py judges against 0743; the claim that matters is against persistence, with gap.py (hypothesis_vs_persistence). Expectation, written before any test score: most of 0746's calibration loss (MCB +0.0003 over persistence) goes, while ranking is kept, so about -0.0002 against 0742 with an interval that may cross 0; held is possible, and REES46 closes for this push after this node either way.",
+ "hypothesis": {
+  "text": "Brier is at least 0.0002 lower than 0743 (same answers, percategory-own-rate) on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0002
+ },
+ "hypothesis_vs_persistence": {
+  "text": "Brier at least 0.0002 below the persistence table 0742 on the same test people: gap.py 0747 - 0742 <= -0.0002 with the 95% interval below 0",
+  "against": "2026-12-03-0742-rees46-persistence",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0002,
+  "expected": -0.0002
+ },
+ "setup": {
+  "data": "rees46",
+  "cutoff": "2019-11-01",
+  "constraints": {},
+  "sample": "test-all",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "isotonic-persistence-level",
+  "batch": true,
+  "usd_limit": 5,
+  "persona": "store_counts"
+ }
+}
