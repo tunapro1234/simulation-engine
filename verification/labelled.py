@@ -22,7 +22,7 @@ KEYS = ["brier", "DSC (discrimination)", "AUC mean per category"]
 def pairs():
     """{(n, draw): {predictor: folder}} for the labelled nodes, plus ("all", 0): 1536, 1110, 0635."""
     found = {}
-    for f in sorted(EXPERIMENTS.glob("2026-12-03-*")):
+    for f in sorted(EXPERIMENTS.glob("2026-12-03-06*")):  # M2's nodes only (0601-0654); M3 (14xx: Opus, n=1000, REES46) is verification/m3.py
         if not (f / "plan.json").exists():
             continue
         s = json.loads((f / "plan.json").read_text())["setup"]
