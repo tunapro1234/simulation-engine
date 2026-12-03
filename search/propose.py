@@ -51,7 +51,7 @@ def cell(d):
 
 
 def fmt(t) -> str:  # the trial's FORMAT, else the one written in its code
-    found = re.search(r'^FORMAT\s*=\s*["']([a-z-]+)["']', code_of(t), re.M)
+    found = re.search(r"""^FORMAT\s*=\s*["']([a-z-]+)["']""", code_of(t), re.M)
     return t.get("format") or (found.group(1) if found else "-")
 
 
