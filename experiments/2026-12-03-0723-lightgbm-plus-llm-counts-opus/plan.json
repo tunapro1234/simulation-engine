@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-02-1544-lightgbm-plus-llm-counts",
+ "question": "Stacking with the LLM feature from Opus instead of Haiku: does LightGBM plus the LLM answer lower Brier against 1544?",
+ "reasoning": "M3b stacking child (omega-talp): one change against 1544 (LightGBM features plus the LLM's answer as a feature, counts persona, 0.0828), model claude-haiku-5-5 -> claude-opus-5-5. Training uses the open people's answers at the fake cutoff and prediction the test answers; both are exactly the prompts 0722 asks, so this runs after 0722 with no key file (0 USD). 1544 gained -0.0002 [-0.0004, -0.0000] over LightGBM alone (1534) with Haiku; Opus's raw answers carry more signal (0710: calibration slope 0.96 against Haiku's 0.67), so the feature may carry more. I expect -0.0003 to -0.0008 against 1544: short of the 0.001 bar, the hypothesis likely fails.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1544 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts",
+  "model": "claude-opus-5-5",
+  "access": "api",
+  "repeats": 1,
+  "predictor": "lightgbm_plus_llm"
+ }
+}
