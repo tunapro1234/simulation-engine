@@ -93,9 +93,9 @@ def masked(x, public):
 def calls_file(root, name, target, setup):
     """Writes the API calls as gzipped JSON lines, one per cache file; returns the number of calls, or 0.
     If the persona module has public(text), every text goes through it, as in prompts.json (run.py prompts)."""
-    public = getattr(importlib.import_module(f"model.persona.{setup['persona']}.persona"), "public", None)
     if not detail(name, "calls.json.gz").exists() or not dataset(setup).get("publish_rows", True):
         return 0  # no calls, or the prompts carry rows the licence does not let us republish (CONTRACT, rees46)
+    public = getattr(importlib.import_module(f"model.persona.{setup['persona']}.persona"), "public", None)
     rebuilt = {}
     if detail(name, "requests.json.gz").exists():
         rebuilt = json.loads(gzip.decompress(detail(name, "requests.json.gz").read_bytes()))

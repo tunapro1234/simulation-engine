@@ -1,24 +1,108 @@
 [
  {
   "key": "persona",
-  "name": "Persona injection",
+  "name": "Sales",
   "status": "active",
-  "goal": "How to put a person into a model. Data: Open E-Commerce 1.0, the Amazon purchase histories (2018-2022) of 5,027 US adults. Predicted: for each test person and each of the 20 most-bought categories, whether they buy in that category in the 84 days after the cutoff (1 July 2022). Ground truth: their real orders in that window. Scored per person with Brier (lower is better) and the top-10% hit rate; the bar to beat is LightGBM on the same purchase history.",
+  "goal": "How to put a person into a model. Data: Open E-Commerce 1.0, the Amazon purchase histories (2018-2022) of 5,027 US adults. Predicted: for each test person and each of the 20 most-bought categories, whether they buy in that category in the 84 days after the cutoff (1 July 2022). Ground truth: their real orders in that window. Scored per person with Brier (lower is better) and the top-10% hit rate; the bar to beat is LightGBM on the same purchase history. The old test split has been looked at 134 times, so the next paid node uses a fresh split.",
   "data": "open-ecommerce",
   "ground_truth": "real orders per person and category in the 84 days after the cutoff",
   "metric": "brier",
   "bar": "2026-12-02-1110-lightgbm-fixed",
+  "budget_share": null,
+  "question": "Who buys what in the next 84 days?",
+  "data_text": "Open E-Commerce 1.0: Amazon purchase histories (2018-2022) of 5,027 US adults",
+  "truth": "Real orders per person and category in the 84 days after 1 July 2022",
+  "metric_text": "Brier per person (lower is better), top-10% hit rate",
+  "base": "LightGBM on the same purchase history",
+  "note": "The old test split has been looked at 134 times, so the next paid node uses a fresh split."
+ },
+ {
+  "key": "retention",
+  "name": "Retention",
+  "status": "proposed",
+  "question": "How much of a video does this person watch?",
+  "goal": "How much of a video does this person watch? Data: KuaiRand-Pure (random-exposure rows) and KuaiRec. Truth: real watch ratio and watched-to-the-end after the cutoff. Scored by error on watch ratio, plus AUC inside video-length buckets. Base: video length only; anything that does not beat length-only is nothing.",
+  "data": [
+   "kuairand-pure",
+   "kuairec"
+  ],
+  "data_text": "KuaiRand-Pure (random-exposure rows) and KuaiRec",
+  "ground_truth": "real watch ratio and watched-to-the-end after the cutoff",
+  "truth": "Real watch ratio and watched-to-the-end after the cutoff",
+  "metric": "watch_ratio_error",
+  "metric_text": "Error on watch ratio, plus AUC inside video-length buckets",
+  "base": "Video length only: anything that does not beat it is nothing",
+  "bar": null,
+  "budget_share": null
+ },
+ {
+  "key": "insight",
+  "name": "Insight",
+  "status": "proposed",
+  "question": "Is what the LLM says about a person true of what they do next?",
+  "goal": "Is what the LLM says about a person true of what they do next? Data: KuaiRec. The LLM writes checkable claims from the history before the cutoff; each claim is scored on behaviour after it. Metric: claim hit rate minus the hit rate of the same claim on a swapped person and on the whole population. Base: the swapped-person control.",
+  "data": [
+   "kuairec"
+  ],
+  "data_text": "KuaiRec: the LLM writes checkable claims from the history before the cutoff",
+  "ground_truth": "behaviour after the cutoff",
+  "truth": "Each claim scored on the person's behaviour after the cutoff",
+  "metric": "claim_hit_lift",
+  "metric_text": "Claim hit rate minus the same claim's hit rate on a swapped person and on everyone",
+  "base": "The same claim scored on a swapped person",
+  "bar": null,
+  "budget_share": null
+ },
+ {
+  "key": "sharing",
+  "name": "Sharing",
+  "status": "proposed",
+  "question": "Who shares?",
+  "goal": "Who shares? Pilot only: KuaiRand-Pure has 402 shares in 1,186,059 random rows. The pilot counts the usable events, then we decide.",
+  "data": [
+   "kuairand-pure"
+  ],
+  "data_text": "KuaiRand-Pure: 402 shares in 1,186,059 random rows",
+  "ground_truth": "real shares after the cutoff",
+  "truth": "Real shares after the cutoff",
+  "metric": null,
+  "metric_text": "Pilot first: count the usable events, then decide",
+  "base": "Decided after the pilot",
+  "bar": null,
   "budget_share": null
  },
  {
   "key": "world",
-  "name": "World model",
+  "name": "Store demand",
   "status": "active",
   "goal": "What happens around the people's decisions: budget, prices, stock, couriers, returns, events. Scored on totals the data really has: weekly orders, category shares, real price changes, and events such as Prime Day.",
   "data": "open-ecommerce",
   "ground_truth": "the real totals in the window: weekly orders, category shares, price changes, events",
   "metric": "weekly_error",
   "bar": null,
-  "budget_share": null
+  "budget_share": null,
+  "question": "What happens around the people's decisions: prices, stock, couriers, returns, events?",
+  "data_text": "Open E-Commerce 1.0, store totals",
+  "truth": "Real totals in the window: weekly orders, category shares, price changes, events",
+  "metric_text": "Error on weekly order totals and category shares",
+  "base": "LightGBM's per-person forecasts, summed into store totals"
+ },
+ {
+  "key": "offers",
+  "name": "Offers",
+  "status": "closed",
+  "goal": "Who responds to an offer. Randomized data exists (Hillstrom, X5); listed and closed."
+ },
+ {
+  "key": "ab",
+  "name": "Version A or B",
+  "status": "closed",
+  "goal": "Which version of a headline wins (Upworthy, split by story); listed and closed."
+ },
+ {
+  "key": "brand",
+  "name": "Brand choice",
+  "status": "closed",
+  "goal": "Which brand a person picks; listed and closed."
  }
 ]

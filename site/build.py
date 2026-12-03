@@ -24,6 +24,7 @@ import graphs
 import listing
 import pages
 import pipeline
+import planes
 import planned
 import progress
 import research
@@ -42,9 +43,17 @@ TREES_FILE = ROOT / "site" / "trees.json"  # the trees: name, status, goal, data
 def load_trees():
     """{key: tree} in file order, each with its Home page: the first tree is index.html, the others tree-<key>.html.
     A new tree needs only a new entry in trees.json (plans name it in their "tree" field). status: "active" (default)
-    or "later" (greyed in the selector, no progress row). budget_share is private: never shown."""
+    or "later" (greyed in the selector, no progress row). budget_share is private: never shown.
+    Planes (CONTRACT, 3 Dec): "proposed" planes get a page like the others; "closed" ones get none (planes.html lists them)."""
     trees = json.loads(TREES_FILE.read_text())
-    return {t["key"]: {**t, "page": "index.html" if i == 0 else f"tree-{t['key']}.html"} for i, t in enumerate(trees)}
+    out, pages_made = {}, 0
+    for t in trees:
+        page = None
+        if t.get("status") != "closed":
+            page = "index.html" if pages_made == 0 else f"tree-{t['key']}.html"
+            pages_made += 1
+        out[t["key"]] = {**t, "page": page}
+    return out
 
 
 TREES = load_trees()
@@ -157,9 +166,10 @@ def own_latest(members):
 
 
 def tree_of(d, by_name):
-    """The plan's "tree", else its parent's (CONTRACT, Trees); None for a root, which is in every tree."""
+    """The plan's "tree", else its parent's (CONTRACT, Trees). A root: its own "tree" if it names one (a plane's own
+    root), else None: in every tree whose data it fits (fits())."""
     if not d["plan"]["parent"]:
-        return None
+        return d["plan"].get("tree")
     while d:
         if d["plan"].get("tree"):
             return d["plan"]["tree"]
@@ -167,10 +177,17 @@ def tree_of(d, by_name):
     return "persona"  # every experiment before the rule (2 Dec)
 
 
+def fits(root, tree):
+    """A root without a tree is in every tree on Open E-Commerce (as before planes) and in a plane on its own data."""
+    data = TREES[tree].get("data") or "open-ecommerce"
+    data = data if isinstance(data, list) else [data]
+    return "open-ecommerce" in data or root["setup"].get("data", "open-ecommerce") in data
+
+
 def tree_members(experiments, tree):
     """The experiments of one tree, plus parents from another tree marked other_tree (drawn grey)."""
     by_name = {d["name"]: d for d in experiments}
-    inside = [d for d in experiments if tree_of(d, by_name) in (tree, None)]
+    inside = [d for d in experiments if tree_of(d, by_name) == tree or (tree_of(d, by_name) is None and fits(d, tree))]
     names = {d["name"] for d in inside}
     others = {d["plan"]["parent"] for d in inside} - names - {None}
     return inside + [{**by_name[name], "other_tree": True} for name in sorted(others) if name in by_name]
@@ -191,31 +208,35 @@ def home(experiments, tree):
         entries.append(("", "from another tree (grey box)"))
     tree_legend = legend(entries)
     this = TREES[tree]
+    quiet = {"later", "proposed"}
     switch = "".join(f'<a href="{t["page"]}" class="{"on" if key == tree else ""} {t.get("status", "active")}"'
                      f'{" aria-current=page" if key == tree else ""}>{escape(t["name"])}'
-                     f'{" <small>later</small>" if t.get("status") == "later" else ""}</a>'
-                     for key, t in TREES.items())  # the tree selector: plain links, this tree marked (no tabs or pills)
-    switch = f'<nav class="trees" aria-label="Trees">{switch}</nav>' if len(TREES) > 1 else ""
+                     f'{" <small>" + t["status"] + "</small>" if t.get("status") in quiet else ""}</a>'
+                     for key, t in TREES.items() if t["page"])  # the plane selector: plain links, this one marked
+    switch = f'<nav class="trees" aria-label="Planes">{switch}<a href="planes.html" class="all">All planes</a></nav>'
     bar = next((d for d in experiments if d["name"] == this.get("bar")), None)
     bar_label = BAR_NAMES.get(bar["setup"]["predictor"], bar["setup"]["predictor"]) if bar else "the bar"
-    if any(d["plan"]["parent"] for d in members):
+    if any(d["plan"]["parent"] or d["plan"].get("tree") == tree for d in members):
         picture = (f'<div class="canvas">{graphs.tree(members, main_number)}</div>'  # tree.js: pan and zoom
                    f'<p class="note legend">{tree_legend}</p>'
                    '<p class="note swipe">Swipe the tree sideways to see all of it.</p>'
                    '<p class="note hint">Drag to move, wheel or pinch to zoom, fit to see it all. A stacked box is a sweep: click it for the list.</p>'
                    '<script src="tree.js"></script>')
     else:
-        picture = ('<p class="empty">No experiments in this tree yet. The parts of the world model are on the '
+        picture = ('<p class="empty">No plans in this plane yet.</p>' if tree != "world" else
+                   '<p class="empty">No experiments in this tree yet. The parts of the world model are on the '
                    '<a href="world.html">World page</a>.</p>')
     head = (
         '<section class="head"><h1>Experiment tree</h1>'
         '<p class="sub">Each box is an experiment. The blue line above a box is what it changed against its parent; '
-        "the colour is its verdict; the arrow is how Brier moved against the parent (red: worse, green: better)."
+        "the colour is its verdict; the arrow is how the plane's metric moved against the parent (red: worse, green: better). "
+        "A dashed box is planned, not run yet."
         "</p></section>"
     )
+    about = planes.strip(this) or f'<p class="note goal">{escape(this["goal"])}</p>'
     hero = (
         f'<section class="panel hero">{switch}<h2 class="tree-title">{escape(this["name"])}</h2>'
-        f'<p class="note goal">{escape(this["goal"])}</p>'
+        f'{about}'
         f"{picture}</section>"
         + read_text(ROOT / "ask/box.html")  # the ask box (ask/, omega-talp), pasted as it is
         + (progress.row(members, this.get("bar"), bar_label) if this.get("status", "active") == "active" else "")
@@ -359,9 +380,13 @@ def main():
             write(f'{d["name"]}{suffix}.html', d["name"][16:], "experiments.html", page, side)
 
     for tree, this in TREES.items():
+        if not this["page"]:  # a closed plane: one line on planes.html, no tree
+            continue
         write(this["page"], f"Experiment tree: {this['name']}", "index.html", home(experiments, tree))
     write("experiments.html", "Experiments", "experiments.html", listing.page(experiments, tree_of, words))  # the menu's list
     write("methods.html", "Methods", "methods.html", methods_page(experiments))
+    write("planes.html", "Planes", "index.html", planes.page(TREES, lambda key: tree_members(experiments, key), methods,
+                                                              experiments, by_name, tree_of))
     write("data.html", "Data", "data.html", data_page(experiments))
     write("research.html", "Research", "research.html", research.page())
     write("world.html", "World model", "world.html", world_page())

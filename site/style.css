@@ -300,3 +300,38 @@ details.trial { margin: 12px 0; } details.trial summary { color: var(--text); } 
 .papers small { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; }
 .papers p { margin: 6px 0 0; max-width: 78ch; }
 .tag { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 9px; font-size: 12px; color: #8a6400; background: #fdf3dc; }
+
+/* Planes (3 Dec): the plane strip on each tree page, planes.html cards, the methods x planes table. */
+.trees a.proposed { color: var(--muted); } .trees a small { font-size: 12px; color: var(--idle); }
+.trees a.all { margin-left: auto; color: var(--accent); }
+.plane-q { font-size: 17px; margin: 2px 0 0; max-width: 60ch; }
+ol.plane { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; counter-reset: s; }
+ol.plane li { position: relative; padding: 12px 22px 12px 14px; border: 1px solid var(--border); border-left: 0; font-size: 14px; line-height: 1.4; }
+ol.plane li:first-child { border-left: 1px solid var(--border); border-radius: var(--r) 0 0 var(--r); }
+ol.plane li:last-child { border-radius: 0 var(--r) var(--r) 0; background: #f2f6fd; border-color: #d5e2f8; }
+ol.plane li:not(:last-child)::after { content: "→"; position: absolute; right: -8px; top: 50%; transform: translateY(-50%);
+  background: var(--bg); color: var(--muted); font-size: 13px; z-index: 1; line-height: 1; padding: 2px 0; }
+ol.plane small { display: block; color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; margin-bottom: 4px; }
+.dot.plan { background: transparent; border: 1.5px dashed var(--muted); width: 10px; height: 10px; }
+.planes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 22px; }
+.planes a { text-decoration: none; border-top: 2px solid var(--text); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.planes a.proposed { border-top: 2px dashed var(--border-strong); }
+.planes b { font-size: 19px; font-weight: 600; } .planes small { color: var(--text-2); font-size: 14px; line-height: 1.4; }
+.planes small.count { color: var(--muted); font-size: 13px; } .planes a:hover b { color: var(--accent); }
+.chip { align-self: flex-start; font-size: 11.5px; padding: 1px 8px; border-radius: 99px; background: #e9f6e9; color: #06730a; }
+.chip.proposed { background: var(--surface-2); color: var(--muted); }
+.mxp { overflow-x: auto; } .mxp table { border-collapse: collapse; font-size: 14px; min-width: 620px; width: 100%; }
+.mxp th, .mxp td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--border); white-space: nowrap; font-weight: 400; }
+.mxp thead th { color: var(--muted); font-size: 13px; } .mxp tbody th { font-weight: 600; position: sticky; left: 0; background: var(--bg); padding-right: 16px; }
+.mxp td a { text-decoration: none; } .mxp td.none { color: var(--idle); } .mxp td.no { color: var(--muted); }
+.mxp .ref { font-size: 11px; vertical-align: super; color: var(--accent); }
+.why { margin: 0; padding-left: 20px; font-size: 13.5px; color: var(--text-2); } .why li { margin: 2px 0; }
+.closed { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .closed b { font-weight: 600; margin-right: 6px; }
+@media (max-width: 640px) {
+  ol.plane { grid-template-columns: 1fr 1fr; gap: 8px; }
+  ol.plane li, ol.plane li:first-child, ol.plane li:last-child { border: 1px solid var(--border); border-radius: var(--r); padding: 10px 12px; }
+  ol.plane li:last-child { border-color: #d5e2f8; }
+  ol.plane li::after { display: none; }
+  .trees a.all { margin-left: 0; }
+}
+@media (max-width: 640px) { .mxp tbody th { white-space: normal; min-width: 130px; max-width: 150px; line-height: 1.3; } .mxp table { min-width: 560px; } }
