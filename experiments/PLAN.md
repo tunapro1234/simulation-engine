@@ -1,4 +1,4 @@
-# Persona push: runnable experiments (2 Dec 2026)
+# Persona push: runnable experiments (2-3 Dec 2026)
 
 ## Findings (2 Dec; every node of the push has its result)
 
