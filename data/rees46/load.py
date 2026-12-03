@@ -68,8 +68,9 @@ def load(cutoff=None):
     eligible = sorted(set(buys_before["person"]) & set(counts.index[counts >= MIN_EVENTS]))
     rank = lambda p: hashlib.md5(str(p).encode()).digest()[1:9]
     persons = pd.Series(sorted(sorted(eligible, key=rank)[:SAMPLE]))
-    # The split comes from a hash of the person ID, as in open-ecommerce.
-    people = pd.DataFrame({"person": persons})
+    # The split comes from a hash of the person ID, as in open-ecommerce. IDs leave the loader as str, like open-ecommerce's,
+    # so no other layer has to care (omega-main, 3 Dec); the hash is of str(ID) either way, so the people do not change.
+    people = pd.DataFrame({"person": persons.astype(str)})
     people["split"] = ["test" if hashlib.md5(str(p).encode()).digest()[0] % 2 else "open" for p in persons]
     # Only categories with a code (e.g. electronics.smartphone) are scored: a bare "id:..." means nothing in a prompt.
     named = buys_before[~buys_before["category"].astype(str).str.startswith("id:")]
@@ -77,6 +78,7 @@ def load(cutoff=None):
     del light, before, buys_before
 
     e = events_table(persons=persons)  # every column, session included, for the chosen people only
+    e["person"] = e["person"].astype(str)
     e = e[e["time"] < end]
     before = e["time"] < cutoff
     behaviour = e[before].sort_values(["person", "time"]).reset_index(drop=True)
@@ -84,7 +86,7 @@ def load(cutoff=None):
     behaviour["category"] = behaviour["category"].astype(str)
     history = behaviour[behaviour["event"] == "purchase"].drop(columns=["event"]).reset_index(drop=True)
     window = e[~before & (e["event"] == "purchase")]
-    target = pd.MultiIndex.from_product([persons, categories], names=["person", "category"]).to_frame(index=False)
+    target = pd.MultiIndex.from_product([people["person"], categories], names=["person", "category"]).to_frame(index=False)
     bought = window[window["category"].isin(categories)][["person", "category"]].drop_duplicates().astype({"category": str})
     target = target.merge(bought.assign(bought=1), on=["person", "category"], how="left").fillna({"bought": 0})
     target["bought"] = target["bought"].astype(int)

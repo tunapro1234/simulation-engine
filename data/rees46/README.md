@@ -48,7 +48,7 @@ Buy rate per category, 1-14 Nov: smartphone 0.076, headphone 0.010, clocks 0.006
 ## Technical
 
 `load(cutoff=None)` returns the keys of open-ecommerce plus two:
-- `people` (person, split);
+- `people` (person, split); person IDs are str everywhere, like open-ecommerce's (nodes 0740-0742 were run with int IDs; pairing compares str(person));
 - `history` = the **purchases** before the cutoff (person, time to the second, date = the day of `time`, item, category, brand, price, session = `user_session`): every existing predictor and persona reads history rows as purchases;
 - `behaviour` = **every event** before the cutoff (the same columns plus event = view / cart / purchase), for personas that use browsing (`model/persona/store_behaviour`). Code that asks at a fake cutoff must cut it itself: llm_calibrated's fake-cutoff copy cuts history, not behaviour;
 - `target` (person, category, bought), `target_orders` (person, date, category: purchases in the window), `events` (Black Friday as a calendar date), `categories`, `cutoff`, `period_days` = 14;
