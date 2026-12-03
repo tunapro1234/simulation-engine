@@ -1,0 +1,26 @@
+{
+ "parent": "2026-12-02-1553-llm-counts-calibrated500-test500-sonnet",
+ "question": "With the counts persona and the same calibration, does Sonnet 5.5 at effort high beat Sonnet 5.5 at effort low on 500 test people?",
+ "reasoning": "M4 (omega-talp): one change against 1553, setup effort low -> high (output_config.effort; the cache key adds #efforthigh, so every answer is new). 1,000 calls through the Message Batches API at half price: 1553 used 1,332 input and 326 output tokens per call at effort low; more effort means more thinking, about 1,500-2,500 output tokens per call, so about 9-14 USD; the run stops itself before 18 USD (usd_limit). More thinking may read the counts more carefully (gaps, recency), but 1553 itself moved Brier little against Haiku, and the calibrator removes level and spread, so I expect a change of 0 to -0.001, under the bar. Bar on test-500: 0.0021 (as 1553).",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.0021 against 1553 on the same 500 test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0021
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-500",
+  "persona": "history_counts",
+  "predictor": "llm_calibrated",
+  "model": "claude-sonnet-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate-500",
+  "batch": true,
+  "usd_limit": 18,
+  "effort": "high"
+ }
+}
