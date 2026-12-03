@@ -173,5 +173,5 @@ def predict(data, write_persona) -> pd.DataFrame:
     predictions = pd.DataFrame(rows, columns=["person", "category", "probability"])
     predictions.attrs["cost"] = cost
     predictions.attrs["fallback_people"] = broken
-    predictions.attrs["calls"] = {p: str(results[prompt][3]) for p, prompt in prompts.items()}  # absolute paths
+    predictions.attrs["calls"] = {str(p): str(results[prompt][3]) for p, prompt in prompts.items()}  # absolute paths; str keys: REES46 person ids are numpy int64 (JSON)
     return predictions
