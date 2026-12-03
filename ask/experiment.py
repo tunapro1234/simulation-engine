@@ -3,6 +3,7 @@ result.json, ABSTRACT.md, prompts.json, gap.json, error.txt), its parent chain u
 abstract) and the rules (CONTRACT.md, experiments/PLAN.md).
 In: an experiment folder name. Out: build(name) -> str, or None if there is no such experiment.
 Item titles never enter the prompt: every "title" key is dropped (old result.json keep them in example_person).
+For a dataset whose loader sets publish_rows False (rees46) prompts.json and error.txt are left out too (raw rows).
 """
 import json
 import os
@@ -51,6 +52,13 @@ def pages(name):
     return [f"{SITE}/{name}{tab}.html" for tab in tabs]
 
 
+def rows_off(plan):
+    """True if the plan's dataset may not have its rows republished. Reads the loader's source, not the data: loading
+    the dataset on every question would be slow."""
+    loader = f"{ROOT}/data/{(plan.get('setup') or {}).get('data')}/load.py"
+    return os.path.exists(loader) and '"publish_rows": False' in context._read(loader)
+
+
 def parent(name):
     return json.load(open(f"{ROOT}/experiments/{name}/plan.json")).get("parent")
 
@@ -74,9 +82,11 @@ def build(name):
     parts = [RULES, "## Pages you may link\n" + "\n".join(links), f"## This experiment: {name}"]
     parts.append(f"### plan.json\n{json_text(f'{folder}/plan.json')}")
     parts.append(f"### result.json (none = not run yet)\n{json_text(f'{folder}/result.json')}")
-    parts.append(f"### prompts.json (example prompts; item titles masked)\n{json_text(f'{folder}/prompts.json')}")
+    hidden = rows_off(json.load(open(f"{folder}/plan.json")))
+    if not hidden:
+        parts.append(f"### prompts.json (example prompts; item titles masked)\n{json_text(f'{folder}/prompts.json')}")
     parts.append(f"### gap.json\n{json_text(f'{DETAILS}/{name}/gap.json')}")
-    for label in ["ABSTRACT.md", "error.txt"]:
+    for label in ["ABSTRACT.md"] if hidden else ["ABSTRACT.md", "error.txt"]:
         if os.path.exists(f"{folder}/{label}"):
             parts.append(f"### {label}\n{context._read(f'{folder}/{label}').strip()}")
     parts.append("## Parent chain, root first")
