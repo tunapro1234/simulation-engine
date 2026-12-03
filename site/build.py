@@ -65,7 +65,9 @@ def ask_box(name):
     return (box.replace('data-experiment=""', f'data-experiment="{escape(name)}"')
             .replace("<h2>Ask about the experiments</h2>", "<h2>Ask about this experiment</h2>")
             .replace("from this repo only (plans, results, code)",
-                     "from this experiment only (plan, result, abstract, prompts, its parents, the rules)"))
+                     "from this experiment only (plan, result, abstract, prompts, its parents, the rules)")
+            .replace("How do we do X? Is this really better than LightGBM?",
+                     "Why did it hold or fail? Is it better than LightGBM?"))
 
 
 def load(folder):

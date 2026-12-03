@@ -2,7 +2,8 @@
 
 The ask box under the experiment tree on Home: a visitor asks about the experiments and Sonnet answers from one cached system prompt built from this repo (`context.py`), rebuilt when a new `result.json` appears.
 `server.py` is the whole service (standard library + `anthropic`): one `POST /ask/` with `{question, history}` returns `{answer}` or `{error}`, and the limits are 5 USD/day, 20 questions/hour per visitor, 1,000 characters and the last 6 messages.
-`box.html` is the snippet for Home (text box, answer area, plain JS); every call writes a ledger line (`who: talp-ask`) and a full log line with a hashed IP on depo1.
+On experiment pages (`site/build.py` ask_box) the box sends `experiment`, and `experiment.py` builds a smaller prompt instead: that experiment in full (plan, result, abstract, prompts, gap.json), its parent chain to the root, CONTRACT.md and PLAN.md; item titles dropped; answers end with links to the pages used, which the box turns into links. Same limits, shared with Home.
+`box.html` is the snippet for Home and the experiment pages (text box, answer area, plain JS); every call writes a ledger line (`who: talp-ask`) and a full log line with a hashed IP on depo1.
 
 Run: `ASK_PORT=3130 .venv/bin/python ask/server.py` (binds 127.0.0.1; key from `OMEGA_ANTHROPIC_KEY_FILE`, default `/etc/omega/anthropic_api_key`). See the prompt: `.venv/bin/python ask/context.py`.
 
@@ -13,3 +14,7 @@ Run: `ASK_PORT=3130 .venv/bin/python ask/server.py` (binds 127.0.0.1; key from `
 3. "What will the weather be in Istanbul tomorrow?" One-sentence refusal: it only answers about these experiments. (0.007 USD)
 
 After the test the rules gained "plain text, no markdown" (answers used `**bold**`, which the box shows as is).
+
+## Test per experiment (3 Dec, 4 calls through a second instance on port 3131, about 0.35 USD; prompt 22-35k tokens)
+
+Held 1536 ("really better than LightGBM?"): no, 0.0832 vs 0.0829, a tie; held against its parent by -0.0047 [-0.0053, -0.0041]. Failed 1538 ("why did this fail?"): real gain of -0.0010, a quarter of the 0.004 bar, all calibration (DSC flat). Not run 0611 (Turkish question): answered in Turkish, said it is not run yet. Unknown name: "Unknown experiment.". First answers ran about 300 words, so the rule now asks for about 100. Checked on desktop and phone width.

@@ -1,6 +1,7 @@
-<!-- Ask box for Home, under the experiment tree. Posts {question, history} to /ask/ and shows the answer as plain text.
-     Uses the site's own classes and variables (panel, note, --accent...); no colours of its own. -->
-<section class="panel ask" id="ask">
+<!-- Ask box for Home (under the experiment tree) and every experiment page. Posts {question, history, experiment}
+     to /ask/ and shows the answer as plain text; talp.tunapro.xyz links in it become links. site/build.py fills
+     data-experiment and the texts on experiment pages. Uses the site's own classes and variables; no colours of its own. -->
+<section class="panel ask" id="ask" data-experiment="">
   <h2>Ask about the experiments</h2>
   <p class="note">Sonnet answers from this repo only (plans, results, code). Answers can be wrong; check the experiment it names.</p>
   <div class="ask-log" id="ask-log"></div>
@@ -15,6 +16,7 @@
   .ask-log .q { font-size: 13.5px; color: var(--muted); margin-top: 32px; white-space: pre-wrap; }
   .ask-log .q:first-child { margin-top: 0; }
   .ask-log .a { margin-top: 8px; padding-left: 14px; border-left: 2px solid var(--accent); white-space: pre-wrap; }
+  .ask-log .a a { word-break: break-all; }
   .ask-log .err { color: var(--bad); border-left-color: var(--bad); }
   #ask-form { display: flex; gap: 18px; align-items: flex-end; max-width: 760px; border-bottom: 1px solid var(--border-strong); }
   #ask-form:focus-within { border-bottom-color: var(--accent); }
@@ -29,7 +31,18 @@
 (() => {
   const log = document.getElementById("ask-log"), q = document.getElementById("ask-q"), go = document.getElementById("ask-go");
   const form = document.getElementById("ask-form");
-  const history = [];
+  const history = [], experiment = document.getElementById("ask").dataset.experiment || undefined;
+  const linked = (text) => {   // the answer as text nodes, with talp.tunapro.xyz links as <a> (no HTML from the answer)
+    const out = document.createDocumentFragment();
+    text.split(/(https:\/\/talp\.tunapro\.xyz\/(?:[\w.\/#-]*[\w\/])?)/).forEach((part, i) => {
+      if (i % 2 === 0) { out.appendChild(document.createTextNode(part)); return; }
+      const a = document.createElement("a");
+      a.href = part;
+      a.textContent = part.slice(25) || "home";   // the path without https://talp.tunapro.xyz/
+      out.appendChild(a);
+    });
+    return out;
+  };
   const add = (cls, text) => { const d = document.createElement("div"); d.className = cls; d.textContent = text; log.appendChild(d); return d; };
   const grow = () => { q.style.height = "auto"; q.style.height = q.scrollHeight + "px"; };
   form.addEventListener("submit", async (e) => {
@@ -40,9 +53,12 @@
     const wait = add("a", "Thinking…");
     try {
       const r = await fetch("/ask/", { method: "POST", headers: { "Content-Type": "application/json" },
-                                       body: JSON.stringify({ question, history: history.slice(-6) }) });
+                                       body: JSON.stringify({ question, history: history.slice(-6), experiment }) });
       const data = await r.json();
-      if (data.answer) { wait.textContent = data.answer; history.push({ role: "user", content: question }, { role: "assistant", content: data.answer }); }
+      if (data.answer) {
+        wait.replaceChildren(linked(data.answer));
+        history.push({ role: "user", content: question }, { role: "assistant", content: data.answer });
+      }
       else { wait.className = "a err"; wait.textContent = data.error || "Something went wrong."; }
     } catch { wait.className = "a err"; wait.textContent = "The ask box is not reachable right now."; }
     go.disabled = false; q.focus();

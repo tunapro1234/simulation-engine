@@ -1,5 +1,7 @@
-"""The ask box service: one POST /ask/ taking {"question": str, "history": [{"role", "content"}...]} and returning {"answer": str}
-or {"error": str}. Sonnet answers from one cached system prompt built by context.py (rebuilt when a new result.json appears).
+"""The ask box service: one POST /ask/ taking {"question": str, "history": [{"role", "content"}...], "experiment": name}
+("experiment" only on experiment pages) and returning {"answer": str} or {"error": str}. Sonnet answers from one cached
+system prompt: context.py for Home (rebuilt when a new result.json appears), experiment.py for an experiment page (that
+experiment, its parent chain, the rules).
 Limits: 5 USD/day from its own ledger lines, 20 questions/hour per visitor (X-Real-IP), 1,000 characters, last 6 messages.
 Every call: a ledger line in api-cost.jsonl and the full request + response + hashed IP in ask/log.jsonl on depo1.
 Run: ASK_PORT=3130 .venv/bin/python ask/server.py  (binds 127.0.0.1)
@@ -11,6 +13,7 @@ import anthropic
 
 sys.path.insert(0, os.path.dirname(__file__))
 import context
+import experiment
 
 MODEL = "claude-sonnet-5-5"
 PRICE = {"input": 2.0, "output": 10.0, "cache_read": 0.10, "cache_write": 2.50}  # USD per million tokens
@@ -28,14 +31,26 @@ if not os.path.exists(f"{HOME}/salt"):
 SALT = open(f"{HOME}/salt").read().strip()
 
 
-def system_prompt():
+def keep(text):
+    """Saves each system prompt version once under its hash; returns the hash."""
+    sha = hashlib.sha256(text.encode()).hexdigest()[:16]
+    if not os.path.exists(f"{HOME}/system/{sha}.txt"):
+        open(f"{HOME}/system/{sha}.txt", "w").write(text)
+    return sha
+
+
+def system_prompt(name=None):
+    """Home: the whole-repo prompt, rebuilt when a result.json changes.
+    An experiment page: that experiment's prompt, built on each question (a few small files)."""
+    if name:
+        text = experiment.build(name)
+        if text is None:
+            raise ValueError("Unknown experiment.")
+        return text, keep(text)
     stamp = context.stamp()
     if stamp != prompt["stamp"]:
         text = context.build()
-        sha = hashlib.sha256(text.encode()).hexdigest()[:16]
-        if not os.path.exists(f"{HOME}/system/{sha}.txt"):
-            open(f"{HOME}/system/{sha}.txt", "w").write(text)
-        prompt.update(stamp=stamp, text=text, sha=sha)
+        prompt.update(stamp=stamp, text=text, sha=keep(text))
     return prompt["text"], prompt["sha"]
 
 
@@ -61,7 +76,7 @@ def append(path, row):
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def ask(question, history, who):
+def ask(question, history, who, name=None):
     """Returns the answer text, or raises ValueError with a message for the visitor."""
     question = (question or "").strip()
     if not question or len(question) > MAX_CHARS:
@@ -78,11 +93,12 @@ def ask(question, history, who):
              if isinstance(h, dict) and h.get("role") in ("user", "assistant")][-MAX_HISTORY:]
     while turns and turns[0]["role"] != "user":
         turns = turns[1:]
-    system, sha = system_prompt()
+    system, sha = system_prompt(name)
     request = dict(model=MODEL, max_tokens=4000, output_config={"effort": "medium"},
                    system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
                    messages=turns + [{"role": "user", "content": question}])
-    record = {"date": datetime.datetime.now().isoformat(timespec="seconds"), "ip_hash": who, "system_sha": sha,
+    record = {"date": datetime.datetime.now().isoformat(timespec="seconds"), "ip_hash": who, "experiment": name,
+              "system_sha": sha,
               "request": {**request, "system": f"see {HOME}/system/{sha}.txt"}}
     try:
         response = client.messages.create(**request)
@@ -92,7 +108,8 @@ def ask(question, history, who):
     usd = cost(response.usage)
     append(LEDGER, {"date": record["date"], "model": MODEL, "input_tokens": response.usage.input_tokens,
                     "output_tokens": response.usage.output_tokens, "cache_read_tokens": response.usage.cache_read_input_tokens,
-                    "cache_write_tokens": response.usage.cache_creation_input_tokens, "usd": usd, "who": "talp-ask", "what": "ask box"})
+                    "cache_write_tokens": response.usage.cache_creation_input_tokens, "usd": usd, "who": "talp-ask",
+                    "what": f"ask box: {name}" if name else "ask box"})
     append(f"{HOME}/log.jsonl", {**record, "response": response.to_dict(), "usd": usd})
     text = "".join(b.text for b in response.content if b.type == "text").strip()
     if response.stop_reason == "refusal":
@@ -112,7 +129,8 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 200_000)) or b"{}")
             if not isinstance(body, dict):
                 raise ValueError("Bad request.")
-            self.reply(200, {"answer": ask(body.get("question"), body.get("history"), who)})
+            answer = ask(body.get("question"), body.get("history"), who, body.get("experiment") or None)
+            self.reply(200, {"answer": answer})
         except ValueError as e:   # also bad JSON
             self.reply(400, {"error": str(e) if not isinstance(e, json.JSONDecodeError) else "Bad request."})
 
