@@ -3,7 +3,7 @@
  "tree": "insight",
  "method": "id_renaming_check",
  "question": "Does the insight plane's first LLM prompt score the same when every ID is renamed?",
- "reasoning": "Guard before the first paid run of the insight plane (CONTRACT, Planes). The probe (parent) asks for recall directly; this check asks whether IDs help the real task. Take the prompt of the plane's first LLM pilot node on 500 test people. Run it twice: once with the real IDs, once with every user, video, author and music ID mapped through one fixed random bijection to new numbers of the same length. History and target stay as they are. Score both on the plane's own metric, paired over people. Data: history 5-31 Jul 2020 of the small matrix, target 1 Aug - 5 Sep 2020 of the small matrix; all 1,411 small-matrix people have rows on both sides; the md5 split puts 712 in test. Prompts carry IDs and numbers only (no captions). Cost: about 1,000 calls of the pilot prompt, Haiku batch, estimated 0.3 USD. The insight plane's first LLM pilot is 4 Dec 1611 (insight-swapped-person: Haiku writes claims from category counts). This check uses 1611's prompt on 500 test people, real IDs against renamed IDs, and must run before 1611's test-people run. The metric is 1611's claim hit rate on the claim's own author. 1611's prompt carries category ids and names, not user or video ids. So here the renamed ids are KuaiRec's category ids, with names kept and then with names dropped. If the final prompt has no dataset ids at all, the check passes by construction: it is recorded at 0 USD and not run.",
+ "reasoning": "Guard before the first paid run of the insight plane (CONTRACT, Planes). The probe (parent) asks for recall directly; this check asks whether IDs help the real task. Take the prompt of the plane's first LLM pilot node on 500 test people. Run it twice: once with the real IDs, once with every user, video, author and music ID mapped through one fixed random bijection to new numbers of the same length. History and target stay as they are. Score both on the plane's own metric, paired over people. Data: history small-matrix and big-matrix rows before 22 Aug 2020, target 22 Aug - 5 Sep 2020 of the small matrix; 712 test people by the md5 split (211,750 scored rows). Prompts carry IDs and numbers only (no captions). Cost: about 1,000 calls of the pilot prompt, Haiku batch, estimated 0.3 USD. The insight plane's first LLM pilot is 4 Dec 1611 (insight-swapped-person: Haiku writes claims from category counts). This check uses 1611's prompt on 500 test people, real IDs against renamed IDs, and must run before 1611's test-people run. The metric is 1611's claim hit rate on the claim's own author. 1611's prompt carries category ids and names, not user or video ids. So here the renamed ids are KuaiRec's category ids, with names kept and then with names dropped. If the final prompt has no dataset ids at all, the check passes by construction: it is recorded at 0 USD and not run. Cutoff 2020-08-22, 15 days, fake cutoff 2020-08-07: omega-data's loader proposal (472f638, 7151034), adopted by omega-verification on 3 Dec. The earlier 2020-08-01 left no room for a fake window inside the data.",
  "hypothesis": {
   "text": "Clean: real-ID prompts score no better than renamed-ID prompts; the paired 95% interval (real - renamed, on the plane's metric) is not wholly on the better side. Otherwise IDs leak, and the plane uses renamed IDs everywhere.",
   "metric": "claim_hit_rate",
@@ -12,7 +12,8 @@
  },
  "setup": {
   "data": "kuairec",
-  "cutoff": "2020-08-01",
+  "cutoff": "2020-08-22",
+  "period_days": 15,
   "sample": "test-500",
   "persona": "plane_pilot_prompt",
   "predictor": "id_renaming_check",

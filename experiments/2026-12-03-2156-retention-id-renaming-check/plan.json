@@ -3,7 +3,7 @@
  "tree": "retention",
  "method": "id_renaming_check",
  "question": "Does the retention plane's first LLM prompt score the same when every ID is renamed?",
- "reasoning": "Guard before the first paid run of the retention plane (CONTRACT, Planes). The probe (parent) asks for recall directly; this check asks whether IDs help the real task. Take the prompt of the plane's first LLM pilot node on 500 test people. Run it twice: once with the real IDs, once with every user, video, author and music ID mapped through one fixed random bijection to new numbers of the same length. History and target stay as they are. Score both on the plane's own metric, paired over people. Data: history 9-21 Apr 2022 (standard log), target 22 Apr - 8 May 2022 (the random-exposure log); 26,210 people have history and a random-log row; the md5 split puts 13,118 of them in test. Prompts carry IDs and numbers only (no captions). Cost: about 1,000 calls of the pilot prompt, Haiku batch, estimated 0.3 USD. The retention plane has no LLM node yet (3 Dec: 4 Dec 1600-1603 are constant and length-only, no LLM). This check waits for the plane's first LLM pilot plan, takes that node's prompt, and must run before it.",
+ "reasoning": "Guard before the first paid run of the retention plane (CONTRACT, Planes). The probe (parent) asks for recall directly; this check asks whether IDs help the real task. Take the prompt of the plane's first LLM pilot node on 500 test people. Run it twice: once with the real IDs, once with every user, video, author and music ID mapped through one fixed random bijection to new numbers of the same length. History and target stay as they are. Score both on the plane's own metric, paired over people. Data: history the standard log 9-21 Apr and the random log 22-30 Apr 2022, target 1-8 May 2022 (random exposures); 13,635 test people by the md5 split, 13,310 of them with scored rows in the window (373,970 rows). Prompts carry IDs and numbers only (no captions). Cost: about 1,000 calls of the pilot prompt, Haiku batch, estimated 0.3 USD. The retention plane has no LLM node yet (3 Dec: 4 Dec 1600-1603 are constant and length-only, no LLM). This check waits for the plane's first LLM pilot plan, takes that node's prompt, and must run before it. Cutoff 2022-05-01, 8 days, fake cutoff 2022-04-23: omega-data's loader proposal (472f638, 7151034), adopted by omega-verification on 3 Dec. The earlier 2022-04-22 left no room for a fake window inside the data.",
  "hypothesis": {
   "text": "Clean: real-ID prompts score no better than renamed-ID prompts; the paired 95% interval (real - renamed, on the plane's metric) is not wholly on the better side. Otherwise IDs leak, and the plane uses renamed IDs everywhere.",
   "metric": "plane_metric",
@@ -12,7 +12,8 @@
  },
  "setup": {
   "data": "kuairand-pure",
-  "cutoff": "2022-04-22",
+  "cutoff": "2022-05-01",
+  "period_days": 8,
   "sample": "test-500",
   "persona": "plane_pilot_prompt",
   "predictor": "id_renaming_check",

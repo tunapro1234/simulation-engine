@@ -26,8 +26,8 @@ The event encoder (0703), LightGBM, simple_logit, persistence and constant runs 
 | Open E-Commerce 1.0 (Amazon) | 2018 to 30 Jun 2022 | 84 days from 1 Jul 2022 | 2024 (Scientific Data 11, 491). The data itself was collected Nov 2022 - Mar 2023 | [Berke et al. 2024](https://doi.org/10.1038/s41597-024-03329-6), [Harvard Dataverse](https://doi.org/10.7910/DVN/YGLYDY) |
 | REES46 multi-category store, cutoff 1 Nov 2019 | Oct 2019 | 1-14 Nov 2019 | by 2020 at the latest (a 2020 IEEE paper is built on it). The Kaggle page shows no date to a script | [Kaggle](https://www.kaggle.com/datasets/mkechinov/ecommerce-behavior-data-from-multi-category-store), [IEEE 2020](https://ieeexplore.ieee.org/document/9238344) |
 | REES46, cutoff 15 Nov 2019 | 1 Oct - 14 Nov 2019 | 15-28 Nov 2019 | same | same |
-| KuaiRand-Pure (retention, planned) | 9-21 Apr 2022 | 22 Apr - 8 May 2022 | Aug 2022 (arXiv v1 18 Aug 2022, CIKM 2022) | [Gao et al.](https://arxiv.org/abs/2208.08696) |
-| KuaiRec small matrix (insight, planned) | 5-31 Jul 2020 | 1 Aug - 5 Sep 2020 | Feb 2022 (arXiv v1 22 Feb 2022, CIKM 2022) | [Gao et al.](https://arxiv.org/abs/2202.10842) |
+| KuaiRand-Pure (retention, planned) | 9 Apr - 30 Apr 2022 | 1-8 May 2022 (random exposures) | Aug 2022 (arXiv v1 18 Aug 2022, CIKM 2022) | [Gao et al.](https://arxiv.org/abs/2208.08696) |
+| KuaiRec small matrix (insight, planned) | 4 Jul - 21 Aug 2020 | 22 Aug - 5 Sep 2020 | Feb 2022 (arXiv v1 22 Feb 2022, CIKM 2022) | [Gao et al.](https://arxiv.org/abs/2202.10842) |
 
 Gap between the end of the target window and the LLM cutoff: about 4 years for Amazon and about 6.5 years for REES46.
 For Qwen3 the gap is at least 2.5 and 5 years.
@@ -46,8 +46,8 @@ before it. Counted by `verification/looks.py`, which writes [LOOKS.json](LOOKS.j
 | REES46 x cutoff 2019-11-01 | 12 | 6 | test-all 12 | 3 Dec 0740, 3 Dec 1413 |
 | REES46 x cutoff 2019-11-15 | 4 | 2 | test-all 4 | 3 Dec 0748, 3 Dec 0751 |
 | Amazon x cutoff 2022-09-23 (planned, Sales' next paid node) | 0 | 0 | - | - |
-| KuaiRand-Pure x cutoff 2022-04-22 (planned, retention) | 0 | 0 | - | - |
-| KuaiRec x cutoff 2020-08-01 (planned, insight) | 0 | 0 | - | - |
+| KuaiRand-Pure x cutoff 2022-05-01 (planned, retention) | 0 | 0 | - | - |
+| KuaiRec x cutoff 2020-08-22 (planned, insight) | 0 | 0 | - | - |
 
 The two REES46 test sets are chosen by the same rule from the events before each fake cutoff: 2,486 and 2,463 people. They overlap,
 but the overlap is not counted here, so a REES46 test person has been looked at 4, 12 or 16 times.

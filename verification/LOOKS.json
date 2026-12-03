@@ -1,21 +1,21 @@
 {
- "kuairand-pure x 2022-04-22": {
+ "kuairand-pure x 2022-05-01": {
   "looks": 0,
   "by_sample": {},
   "by_day": {},
   "with_llm": 0,
   "first": null,
   "last": null,
-  "planned": "retention: history = standard log 9-21 Apr 2022, target = random-exposure log 22 Apr - 8 May; 26,210 people on both sides, 13,118 test"
+  "planned": "retention (and the sharing count): 8 days, 1-8 May 2022, scored = random exposures; fake cutoff 23 Apr; 13,635 test people, 13,310 with scored rows (373,970 rows, 129 shares); omega-data's proposal"
  },
- "kuairec x 2020-08-01": {
+ "kuairec x 2020-08-22": {
   "looks": 0,
   "by_sample": {},
   "by_day": {},
   "with_llm": 0,
   "first": null,
   "last": null,
-  "planned": "insight: small matrix, history 5-31 Jul 2020, target 1 Aug - 5 Sep; 1,411 people, 712 test"
+  "planned": "insight: 15 days, 22 Aug - 5 Sep 2020, scored = small-matrix views; fake cutoff 7 Aug; 712 test people (211,750 rows); omega-data's proposal"
  },
  "open-ecommerce x 2022-07-01": {
   "looks": 134,

@@ -18,9 +18,10 @@ OUT = ROOT / "verification" / "LOOKS.json"
 PLANNED = {
     "open-ecommerce x 2022-09-23": "Sales, the next paid node: a later cutoff on the same hashed split; window 23 Sep - 16 Dec 2022 "
                                    "(Prime Early Access Sale, Black Friday); 2,725 fully observed people, 1,321 test",
-    "kuairand-pure x 2022-04-22": "retention: history = standard log 9-21 Apr 2022, target = random-exposure log 22 Apr - 8 May; "
-                                  "26,210 people on both sides, 13,118 test",
-    "kuairec x 2020-08-01": "insight: small matrix, history 5-31 Jul 2020, target 1 Aug - 5 Sep; 1,411 people, 712 test",
+    "kuairand-pure x 2022-05-01": "retention (and the sharing count): 8 days, 1-8 May 2022, scored = random exposures; fake cutoff 23 Apr; "
+                                  "13,635 test people, 13,310 with scored rows (373,970 rows, 129 shares); omega-data's proposal",
+    "kuairec x 2020-08-22": "insight: 15 days, 22 Aug - 5 Sep 2020, scored = small-matrix views; fake cutoff 7 Aug; 712 test people "
+                            "(211,750 rows); omega-data's proposal",
 }
 
 
