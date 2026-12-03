@@ -1,6 +1,6 @@
 """search.html (CONTRACT "Search loop", 3 Dec): the search's trial log as one page. One table row per generation:
 variants tried, best gain in per-category AUC and in DSC on SEARCH and on VALID, best AUC gain on the cells bought once, best
-Brier change, spend. Then the 5 best variants with their code collapsed.
+Brier change. Then the 5 best variants with their code collapsed.
 In: search/trials.jsonl, one trial per line (search/score.py's dict under "score" with "set" search or valid, or under
 "search" and "valid"); lines of the same generation and variant are merged. Out: body() for build.py, which writes it
 in every build; `python site/search_page.py` refreshes only search.html in the live site (run after appending trials).
@@ -60,7 +60,8 @@ def code_of(t):
 
 
 def variants(trials):
-    """One entry per (generation, variant): its SEARCH and VALID scores, summed spend, code, who proposed it."""
+    """One entry per (generation, variant): its SEARCH and VALID scores, summed spend, code, who proposed it.
+    Spend stays per variant: sums over the search are private (Tuna, 3 Dec 14:15)."""
     merged = {}
     for t in trials:
         generation = t.get("gen", t.get("generation"))
@@ -114,13 +115,12 @@ def generations_table(all_variants):
     generations = sorted({str(v["gen"]) for v in all_variants}, key=lambda g: (len(g), g))
     head = '<th>generation</th><th class="n">variants</th>'
     head += "".join(f'<th class="n">best {escape(header)}</th>' for header, *_ in COLUMNS)
-    head += '<th class="n">USD</th>'
     rows = ""
     for g in generations:
         of_gen = [v for v in all_variants if str(v["gen"]) == g]
         rows += f'<tr><td>{escape(g)}</td><td class="n">{len(of_gen)}</td>'
         rows += "".join(cell(best(of_gen, *column[1:])) for column in COLUMNS)
-        rows += f'<td class="n">{sum(v["usd"] for v in of_gen):.2f}</td></tr>'
+        rows += "</tr>"
     return f'<div class="table-wrap"><table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
 
 
@@ -168,9 +168,8 @@ def body(trials):
     if not trials:
         return head + '<section class="panel"><p class="empty">No trials yet.</p></section>'
     all_variants = variants(trials)
-    total = sum(v["usd"] for v in all_variants)
     sizes = set_sizes(all_variants)
-    note = (f'<p class="note">{len(all_variants)} variants, {total:.2f} USD{"; " + sizes if sizes else ""}. '
+    note = (f'<p class="note">{len(all_variants)} variants{"; " + sizes if sizes else ""}. '
             "Each number is this variant minus the counts persona, with a 95% interval from resampling people; "
             "bold = the interval excludes 0. Each column shows its own best variant. AUC and DSC up, Brier down are better.</p>")
     return (head + f'<section class="panel"><h2>By generation</h2>{generations_table(all_variants)}{note}</section>'

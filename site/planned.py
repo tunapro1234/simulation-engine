@@ -12,6 +12,7 @@ from md import convert
 from parts import escape, show, views
 
 OPEN_DATA = {"open-ecommerce"}  # datasets planned.json may list
+BUDGET = re.compile(r"\bbudget\b|\bcap\b|spend since|this month|monthly", re.I)  # lines on totals and budgets are private (Tuna, 3 Dec)
 DATE = re.compile(r"\s*\([^()]*\b\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[^()]*\)")
 
 
@@ -73,11 +74,12 @@ def json_text(rows):
 
 
 def findings(plan_text):
-    """The Findings section of PLAN.md (its body, dates taken out of its subheadings), or ''."""
+    """The Findings section of PLAN.md (its body, dates taken out of its subheadings, lines on budgets left out), or ''."""
     found = re.search(r"^## Findings.*?\n(.*?)(?=^## |\Z)", plan_text, re.S | re.M)
     if not found:
         return ""
-    return "\n".join(DATE.sub("", line) if line.startswith("#") else line for line in found.group(1).splitlines())
+    return "\n".join(DATE.sub("", line) if line.startswith("#") else line for line in found.group(1).splitlines()
+                     if not BUDGET.search(line))
 
 
 def price(usd, needs):

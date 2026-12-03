@@ -11,6 +11,7 @@ import re
 
 import context
 
+BUDGET = re.compile(r"\bbudget\b|\bcap\b|spend since|this month|monthly", re.I)
 ROOT, SITE = context.ROOT, "https://sim.tunapro.xyz"
 DETAILS = "/mnt/depo1/omega/sim/experiments"   # gap.json lives here (verification/gap.py --save)
 NAME = re.compile(r"^\d{4}-\d{2}-\d{2}-\d{4}-[a-z0-9-]+$")
@@ -25,6 +26,8 @@ Your only knowledge is the material below: that experiment in full, its parent c
 - Answer in the language of the question, in plain text (no markdown: the box shows text as is). Keep it short: at most
   about 100 words (3-5 sentences or up to 5 short lines), numbers over adjectives; the visitor can ask for more.
 - End with the pages you used, one full link per line (only links from the page list below, nothing else).
+- Spend totals are private: never give or estimate monthly or overall spend, sums of costs, the API budget or a
+  cap, even if asked; say they are not public. One experiment's own cost is fine.
 - Off-topic questions: say in one sentence that you only answer about this experiment.
 Lower Brier is better. "top-10% hit rate" = share of the 10% highest-scored (person, category) pairs that really bought,
 against the base rate. gap.json is the paired comparison (a = this experiment, b = the one named in "against")."""
@@ -101,7 +104,9 @@ def build(name):
     parts += [context._experiment(f"{ROOT}/experiments/{n}") for n in parents] or ["none: this is the root"]
     parts += ["## CONTRACT.md (project rules)", context._read(f"{ROOT}/CONTRACT.md").strip()]
     if os.path.exists(f"{ROOT}/experiments/PLAN.md"):
-        parts += ["## experiments/PLAN.md (the current plan)", context._read(f"{ROOT}/experiments/PLAN.md").strip()]
+        plan = "\n".join(line for line in context._read(f"{ROOT}/experiments/PLAN.md").splitlines()
+                         if not BUDGET.search(line))   # budget lines are private (Tuna, 3 Dec)
+        parts += ["## experiments/PLAN.md (the current plan, budget lines left out)", plan.strip()]
     return "\n\n".join(parts)
 
 

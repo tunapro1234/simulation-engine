@@ -127,7 +127,7 @@ def ask(question, history, who, name=None):
         raise ValueError(f"Please ask a question of 1 to {MAX_CHARS} characters.")
     limit("ask", who, PER_HOUR, "You asked 20 questions in the last hour; please try again later.")
     if spent_today() >= DAY_USD:
-        raise ValueError("The ask box has used today's budget; please try again tomorrow.")
+        raise ValueError("The ask box has reached today's limit; please try again tomorrow.")
     turns = [{"role": h["role"], "content": str(h["content"])[:8000]} for h in history or []
              if isinstance(h, dict) and h.get("role") in ("user", "assistant")][-MAX_HISTORY:]
     while turns and turns[0]["role"] != "user":

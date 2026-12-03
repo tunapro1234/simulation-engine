@@ -26,11 +26,9 @@ import pages
 import pipeline
 import planned
 import search_page
-from parts import LOCAL_GPU, badge, escape, experiment_list, kpi, shell, show, sig3, tabs
+from parts import badge, escape, experiment_list, kpi, shell, show, sig3, tabs
 from run import DETAILS, changed
 
-LEDGER = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")  # every paid API call of omega, one JSON per line
-MONTHLY_BUDGET = 500  # USD for omega's Anthropic API key (Tuna, 2 Dec)
 LIVE = ROOT / "site" / "cikti"  # default: the web server root (fixed path)
 if len(sys.argv) > 2:
     LIVE = pathlib.Path(sys.argv[2])
@@ -119,40 +117,6 @@ def state(d):
     return d["verdict"]
 
 
-def api_this_month():
-    """(USD, calls) on omega's API key this month, from the ledger (one JSON line per paid call; backfilled lines
-    carry a calls count). result.json costs are not summed: they count cached answers again."""
-    month = datetime.date.today().isoformat()[:7]
-    spent, calls = 0.0, 0
-    if LEDGER.exists():
-        for line in LEDGER.read_text().splitlines():
-            if line.strip():
-                entry = json.loads(line)
-                if str(entry.get("date", ""))[:7] == month:
-                    spent += entry.get("usd") or 0
-                    calls += entry.get("calls", 1)
-    return spent, calls
-
-
-def compute_strip(experiments):
-    """Home: four numbers on money and compute. API from the ledger; AWS and local GPU from the experiments."""
-    api_usd, api_calls = api_this_month()
-    aws_usd, gpu_seconds = 0.0, 0.0
-    for d in experiments:
-        cost = (d["result"] or {}).get("cost", {})
-        if cost.get("gpu") == LOCAL_GPU:
-            gpu_seconds += cost.get("gpu_seconds", 0)
-        elif cost.get("gpu"):
-            aws_usd += cost.get("usd") or 0
-    numbers = (
-        kpi("API spend this month", f"{api_usd:.2f} USD", f"of {MONTHLY_BUDGET} USD budget")
-        + kpi("API calls this month", f"{api_calls:,}", "paid calls, from the cost log")
-        + kpi("Local GPU time", f"{gpu_seconds / 3600:.1f} h", "RTX 3060 on this server, 0 USD")
-        + kpi("AWS spend", f"{aws_usd:.2f} USD", "GPU experiments on AWS")
-    )
-    return f'<section class="kpis">{numbers}</section>'
-
-
 def legend(entries):
     """A row of coloured dots with words. entries: (css colour class, word)."""
     return "".join(f'<span><span class="dot {colour}"></span> {word}</span>' for colour, word in entries)
@@ -227,7 +191,6 @@ def home(experiments, tree):
         f'<section class="panel hero"><nav class="trees">{switch}</nav><p class="note">{TREES[tree][2]}</p>'
         f"{picture}</section>"
         + read_text(ROOT / "ask/box.html")  # the ask box (ask/, omega-talp), pasted as it is
-        + compute_strip(experiments)
     )
     latest = (
         '<section class="panel"><h2>Latest experiments</h2>'
