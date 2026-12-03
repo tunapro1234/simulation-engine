@@ -212,8 +212,10 @@ def results(d, by_name):
     """Results tab: example person, targeting, against parent and constant, categories, calibration, repeats."""
     result = d["result"]
     charts = result["charts"]
+    from download import dataset  # lazy: download imports more than pages needs
+    rows_ok = dataset(d["setup"]).get("publish_rows", True)  # rees46: no per-person predictions on the public site (CONTRACT)
     parts = [
-        example_chart(result["example_person"]),
+        *([example_chart(result["example_person"])] if rows_ok and result.get("example_person") else []),
         targeting_chart(charts["top_tenth"]),
         reference_chart(d, by_name),
         *([gap_chart(d["gap"])] if d.get("gap") else []),

@@ -3,6 +3,7 @@ folder and the files it used at its commit (not the whole repo).
 Each file is written once as a highlighted HTML piece, site/cikti/code/<commit>/<path>.html, shared by experiments on
 the same commit; code.js fetches the clicked one. A piece already on the live site is linked, not written again.
 Skipped: dot-files, binaries, parquet, files over 200 KB."""
+import json
 import os
 import re
 import shutil
@@ -54,6 +55,19 @@ def files(root, commit, paths):
     return shown
 
 
+def rows_off(root, commit, path, raw):
+    """result.json of a dataset whose rows may not be republished (rees46, publish_rows False): example_person (one
+    person's predictions and outcomes) replaced by a note (CONTRACT, public repo 3 Dec). Other datasets unchanged."""
+    from download import dataset  # lazy: loads the dataset once per data and cutoff
+    plan = json.loads(git(root, "show", f"{commit}:{path.rsplit('/', 1)[0]}/plan.json"))
+    if dataset(plan["setup"]).get("publish_rows", True):
+        return raw
+    result = json.loads(raw)
+    result.pop("example_person", None)
+    result["example_person"] = "not published: per-person rows of this dataset stay off the site (CONTRACT)"
+    return json.dumps(result, ensure_ascii=False, indent=1).encode()
+
+
 def write(root, out, live, commit, paths):
     """Writes (or carries over from the live site) the highlighted pieces; returns the paths that are text."""
     shown = []
@@ -64,6 +78,7 @@ def write(root, out, live, commit, paths):
             raw = git(root, "show", f"{commit}:{path}")
             if private:
                 raw = TITLE.sub(rb'\1"[item title]"', raw)
+                raw = rows_off(root, commit, path, raw)
             if b"\0" in raw:
                 continue
             try:
