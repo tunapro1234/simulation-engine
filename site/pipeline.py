@@ -41,7 +41,10 @@ def answers_before(root, folder, test):
             answer = json.loads((root / file).read_text())["answer"] or {}
             rows += [(repeat, person, category, p) for category, p in answer.items()]
     table = pd.DataFrame(rows, columns=["repeat", "person", "category", "probability"])
-    return table[table["person"].isin(test)].groupby(["person", "category"], as_index=False)["probability"].mean()
+    ids = {str(x): x for x in test}  # calls are keyed by str(person) (since 92f3fce); test ids may be numbers (rees46)
+    table = table[table["person"].astype(str).isin(ids)]
+    table["person"] = table["person"].astype(str).map(ids)
+    return table.groupby(["person", "category"], as_index=False)["probability"].mean()
 
 
 def first_request(root, folder):
