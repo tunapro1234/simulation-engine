@@ -128,7 +128,14 @@ def files(r) -> dict:
         raise ValueError(f"no usable answer: {r['stop_reason']}")
     text = "".join(b["text"] for b in r["content"] if b["type"] == "text")
     found = re.findall(r"^=== FILE ([a-z0-9_]+)\.py ===\n(.*?)^=== END ===", text, re.M | re.S)
-    return {i: c.strip("\n") + "\n" for i, c in found}
+    return {i: unfence(c).strip("\n") + "\n" for i, c in found}
+
+
+def unfence(body) -> str:  # gen 3: Opus wrapped each body in ```python ... ```; drop such a first and last line
+    lines = body.strip("\n").split("\n")
+    if lines and re.fullmatch(r"```[a-z]*\s*", lines[0]) and lines[-1].strip() == "```":
+        lines = lines[1:-1]
+    return "\n".join(lines)
 
 
 def write(g, r) -> list:
