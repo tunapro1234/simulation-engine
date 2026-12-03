@@ -43,6 +43,7 @@ LOCK = threading.Lock()  # ledger lines from parallel calls must not interleave
 
 
 def write_prompt(persona, categories, cutoff, days, store="Amazon.com") -> str:
+    if persona.startswith("About this customer:\n"): return persona  # a whole prompt (model/persona/search_winner): used as written
     who = persona.strip() or "Nothing else is known about this customer."
     listing = "\n".join(f"- {c}" for c in categories)
     return (f"About this customer:\n{who}\n\n"
