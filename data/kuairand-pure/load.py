@@ -13,8 +13,8 @@ import pandas as pd
 
 RAW = Path("/mnt/depo1/omega/research-datasets/kuairand-pure/KuaiRand-Pure/data")  # untrusted, read-only (omega-main, 3 Dec)
 LOGS = ["log_standard_4_08_to_4_21_pure.csv", "log_standard_4_22_to_5_08_pure.csv", "log_random_4_22_to_5_08_pure.csv"]
-CUTOFF = "2022-05-01"   # proposal: scored window 1-8 May; fake cutoff 23 Apr (cutoff - period) for trials on open people
-PERIOD_DAYS = 8
+CUTOFF = "2022-04-22"   # omega-verification (LOOKS.json, 3 Dec): history = standard log 9-21 Apr, target = the random log 22 Apr - 8 May
+PERIOD_DAYS = 17
 FLAGS = {"is_click": "click", "is_like": "like", "is_follow": "follow", "is_comment": "comment", "is_forward": "share",
          "is_hate": "hate", "long_view": "long_view"}
 
@@ -53,7 +53,7 @@ def load(cutoff=None):
     people["split"] = ["test" if hashlib.md5(p.encode()).digest()[0] % 2 else "open" for p in people["person"]]
     history = rows[rows["time"] < cutoff].reset_index(drop=True)
     window = rows[(rows["time"] >= cutoff) & (rows["time"] < end)]
-    target = window[(window["is_rand"] == 1) & window["watch_ratio"].notna()].reset_index(drop=True)
+    target = window[window["is_rand"] == 1].reset_index(drop=True)  # watch_ratio is NaN where no length is known
     return {"people": people, "history": history, "target": target, "videos": videos(),
             "events": pd.DataFrame({"date": pd.to_datetime([]), "event": [], "source": []}), "categories": [],
             "cutoff": cutoff, "period_days": PERIOD_DAYS, "publish_rows": False}  # until the licence is checked: counts only
