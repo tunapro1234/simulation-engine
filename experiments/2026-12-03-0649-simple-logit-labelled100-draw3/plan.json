@@ -1,0 +1,25 @@
+{
+ "parent": "2026-12-03-0614-lightgbm-labelled100-draw3",
+ "question": "With labels from 100 open people (draw 3), does a simple per-category logistic beat LightGBM on the same people?",
+ "reasoning": "M2 small-data bar (omega-main's note in model/REVIEW.md, 3 Dec): LightGBM's settings (200 trees, 15 leaves) were tuned for 2,298 people, so at small n it may lose by overfitting, and 'the calibrated LLM beats the trained model below n' could just mean 'LightGBM overfits'. One change against the LightGBM node with the same labelled people: predictor lightgbm -> simple_logit (model/predictor/simple_logit, 6652573): one L2-penalised logistic per category on log(1 + purchases in the last 365 days) and days since the last purchase in the category (capped at 365), 3 weights per category, intercept pulled to the pooled rate. Same {n, draw} -> same people (model/predictor/labelled.py), so the gap is paired. No API, 0 USD, seconds. Expectation, written before any test score: the logistic wins by more than 0.001 at n = 25 and 50, about even at 100-500, and loses to LightGBM with all open people (season and the person total are missing), so this node's hypothesis may go either way.",
+ "hypothesis": {
+  "text": "Brier is at least 0.001 lower than the LightGBM parent on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "simple_logit",
+  "model": null,
+  "repeats": 1,
+  "labelled": {
+   "n": 100,
+   "draw": 3
+  }
+ }
+}
