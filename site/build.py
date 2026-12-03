@@ -146,6 +146,14 @@ def latest_rows(experiments):
     return rows
 
 
+def own_latest(members):
+    """The tree's own experiments for its Latest list: no parent from another tree, and no root without a child in this
+    tree (roots stay drawn on the canvas, CONTRACT; omega-talp 3 Dec)."""
+    own = [d for d in members if not d.get("other_tree")]
+    parents = {d["plan"]["parent"] for d in own}
+    return [d for d in own if d["plan"]["parent"] or d["name"] in parents]
+
+
 def tree_of(d, by_name):
     """The plan's "tree", else its parent's (CONTRACT, Trees); None for a root, which is in every tree."""
     if not d["plan"]["parent"]:
@@ -212,7 +220,7 @@ def home(experiments, tree):
     )
     latest = (
         '<section class="panel"><h2>Latest experiments</h2>'
-        f'<ul class="rows">{latest_rows([d for d in members if not d.get("other_tree")])}</ul></section>'
+        f'<ul class="rows">{latest_rows(own_latest(members))}</ul></section>'
     )
     cards = (
         '<section class="cards">'
