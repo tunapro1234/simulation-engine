@@ -3,7 +3,7 @@
   "title": "User-LLM: Efficient LLM Contextualization with User Embeddings",
   "year": 2024,
   "org": "Google",
-  "finding": "A small pretrained encoder feeds an LLM by cross-attention: a frozen LLM does about as well as a tuned one (next-item R@1 0.050 vs 0.055); text beside the vectors is best (0.059); encoder pretraining pays on sparse data.",
+  "finding": "A small pretrained encoder feeds an LLM by cross-attention: a frozen LLM does about as well as a tuned one (R@1 0.050 vs 0.055); text beside the vectors is best (0.059); text alone falls from 0.049 to 0.034 between 50 and 200 events while the embedding stays at 0.055.",
   "url": "https://arxiv.org/abs/2402.13598",
   "topic": "vectors-into-LLMs"
  },
@@ -51,7 +51,7 @@
   "title": "UQABench: Evaluating User Embedding for Prompting LLMs in Personalized Question Answering",
   "year": 2025,
   "org": "Alibaba",
-  "finding": "Text beats pooled user vectors overall (59.32 vs 53.88); only a 1.2B encoder passes text (64.86). Next-item: vectors 48.67 vs text 45.58.",
+  "finding": "Text beats pooled user vectors overall (59.32 vs 53.88) and on interest questions (84.29 vs 68.71); vectors win next-item (48.67 vs 45.58); only a 1.2B encoder passes text overall (64.86).",
   "url": "https://arxiv.org/abs/2502.19178",
   "topic": "vectors-into-LLMs"
  },
@@ -171,7 +171,7 @@
   "title": "TWIN: TWo-stage Interest Network for Lifelong User Behavior Modeling in CTR Prediction at Kuaishou",
   "year": 2023,
   "org": "Kuaishou",
-  "finding": "Lifelong user modelling over 10^4-10^5 events with one target-attention score in both stages.",
+  "finding": "One target-attention score in search and ranking over 10^4 events: AUC 0.7962 vs SIM 0.7939; category search finds 40 of the true top 100 events vs 94; watch time +2.8% over SIM.",
   "url": "https://arxiv.org/abs/2302.02352",
   "topic": "industry behaviour models"
  },
@@ -179,7 +179,7 @@
   "title": "Search-based User Interest Modeling with Lifelong Sequential Behavior Data for Click-Through Rate Prediction",
   "year": 2020,
   "org": "Alibaba",
-  "finding": "Uses the candidate item to pull relevant events out of up to 54,000: +7.1% CTR online.",
+  "finding": "The candidate item pulls relevant events out of up to 54,000: AUC 0.6625 vs MIMN 0.6541; online CTR +7.1%, RPM +4.4%.",
   "url": "https://arxiv.org/abs/2006.05639",
   "topic": "industry behaviour models"
  },
@@ -187,7 +187,7 @@
   "title": "LIBER: Lifelong User Behavior Modeling Based on Large Language Models",
   "year": 2024,
   "org": "Huawei",
-  "finding": "LLM summaries of history chunks fed to a recommender: +3.01% plays.",
+  "finding": "Cached LLM summaries of history chunks fed to a recommender: play count +3.01%, play time +7.69% at Huawei Music, with 8.96 instead of 89.06 LLM calls per user.",
   "url": "https://arxiv.org/abs/2411.14713",
   "topic": "industry behaviour models"
  },
@@ -219,7 +219,7 @@
   "title": "Large Language Models are Zero-Shot Rankers for Recommender Systems",
   "year": 2023,
   "org": null,
-  "finding": "Zero-shot LLM rankers ignore the order of history and follow popularity; 5 to 50 items gives no gain.",
+  "finding": "Zero-shot ChatGPT ranking ignores the order of history and gains little from more items; SASRec N@1 61.39 vs 21.77 for the best ChatGPT prompt.",
   "url": "https://arxiv.org/abs/2305.08845",
   "topic": "text-only"
  },
@@ -244,7 +244,7 @@
   "title": "On Generative Agents in Recommendation",
   "year": 2023,
   "org": null,
-  "finding": "Prompted agents as recommender users; finds both alignment with and deviation from real users.",
+  "finding": "Prompted agents as recommender users: about 65% accuracy on held-out MovieLens likes, precision about 0.24 at 1:9.",
   "url": "https://arxiv.org/abs/2310.10108",
   "topic": "text-only"
  },
@@ -260,7 +260,7 @@
   "title": "Not Yet AlphaFold for the Mind: Evaluating Centaur as a Synthetic Participant",
   "year": 2025,
   "org": null,
-  "finding": "Argues Centaur's generated behaviour diverges from human behaviour.",
+  "finding": "Centaur's generated behaviour diverges from people's, and a domain model beat it on the Wisconsin Card Sorting Test.",
   "url": "https://arxiv.org/abs/2508.07887",
   "topic": "text-only"
  },
@@ -300,7 +300,7 @@
   "title": "Demystifying Embedding Spaces using Large Language Models",
   "year": 2024,
   "org": "Google",
-  "finding": "An adapter feeds MovieLens-25M embeddings into PaLM 2-XS; behavioural consistency (does the text rank the user's ratings) Spearman 0.46-0.96 on 24 tasks, scored in-sample, not as a held-out prediction.",
+  "finding": "An adapter feeds MovieLens-25M embeddings into PaLM 2-XS; behavioural consistency Spearman 0.46-0.96 on movie tasks, 0.87 for Amazon user profiles, scored on the training ratings (in-sample), not held out.",
   "url": "https://arxiv.org/abs/2310.04475",
   "topic": "language for embeddings"
  },
@@ -308,25 +308,23 @@
   "title": "Discovering Personalized Semantics for Soft Attributes in Recommender Systems using Concept Activation Vectors",
   "year": 2022,
   "org": "Google",
-  "finding": "Directions in a collaborative-filtering space for tags like 'funny', separating objective from subjective tags; used for critiquing.",
+  "finding": "Directions for tags like 'funny' in a collaborative-filtering space classify tagged items at 0.73-0.82 accuracy; a placebo 'odd year' tag scores 0.51-0.59.",
   "url": "https://arxiv.org/abs/2202.02830",
-  "topic": "language for embeddings",
-  "unverified": true
+  "topic": "language for embeddings"
  },
  {
   "title": "TEARS: Textual Representations for Scrutable Recommendations",
   "year": 2024,
   "org": null,
-  "finding": "An LLM summary is the user vector, aligned to a VAE: Recall@20 0.300 to 0.319 over RecVAE on ML-1M; text alone is considerably worse.",
+  "finding": "An LLM summary is the user vector, aligned to a VAE: ML-1M Recall@20 0.300 to 0.319 over RecVAE; text alone 0.259-0.267; 'less' edits needed subtraction.",
   "url": "https://arxiv.org/abs/2410.19302",
-  "topic": "language for embeddings",
-  "unverified": true
+  "topic": "language for embeddings"
  },
  {
   "title": "Controllable and Content-Based Recommendations",
   "year": 2026,
   "org": null,
-  "finding": "A text user profile alone scores below EASE (0.221 vs 0.262); it matches only when mixed with behaviour.",
+  "finding": "A text user profile alone scores below EASE (H&M NDCG@100 0.221 vs 0.262); mixed with behaviour it matches; negation works only with signed training data.",
   "url": "https://arxiv.org/abs/2607.20938",
   "topic": "language for embeddings"
  },
@@ -352,7 +350,7 @@
   "title": "How good is my story? Towards quantitative metrics for evaluating LLM-generated XAI narratives",
   "year": 2024,
   "org": null,
-  "finding": "On a random forest, LLM narratives agree with SHAP on sign and value (0.96-1.00); given flipped SHAP, models correct signs back to the plausible ones.",
+  "finding": "GPT-4o extracts rank, sign and value from LLM narratives of SHAP at 0.89-0.98 accuracy; with signs flipped in the input, the narratives 'correct' them back (sign accuracy 0.15-0.31).",
   "url": "https://arxiv.org/abs/2412.10220",
   "topic": "language for embeddings",
   "unverified": true
@@ -361,10 +359,9 @@
   "title": "On the Factual Consistency of Text-based Explainable Recommendation Models",
   "year": 2025,
   "org": null,
-  "finding": "Six explainers score BERTScore 0.81-0.90 but statement precision only 4-33%.",
+  "finding": "Six explainers score BERTScore 0.81-0.90 but statement precision only 4.4-32.9%.",
   "url": "https://arxiv.org/abs/2512.24366",
-  "topic": "language for embeddings",
-  "unverified": true
+  "topic": "language for embeddings"
  },
  {
   "title": "Can Explanations Improve Recommendations? Evidence from Prediction-Informed Explanations",
@@ -379,7 +376,7 @@
   "title": "Hypothesis Generation with Large Language Models",
   "year": 2024,
   "org": null,
-  "finding": "Hypotheses refined on data beat few-shot prompting by up to 31.7%.",
+  "finding": "Hypotheses refined on data: Claude 75.3 vs 51.0 few-shot on deceptive reviews, while RoBERTa trained on 1,000 examples reaches 91.0.",
   "url": "https://arxiv.org/abs/2404.04326",
   "topic": "language for embeddings",
   "unverified": true
@@ -388,7 +385,7 @@
   "title": "HypoBench: Towards Systematic and Principled Benchmarking for Hypothesis Generation",
   "year": 2025,
   "org": null,
-  "finding": "The best hypothesis-generation method recovers 38.8% of planted truths.",
+  "finding": "Planted-truth recovery: 93.8% on easy tasks, 38.8% on hard ones, under 15% when the truth is counterintuitive.",
   "url": "https://arxiv.org/abs/2504.11524",
   "topic": "language for embeddings",
   "unverified": true
@@ -433,7 +430,7 @@
   "title": "Sparse Autoencoders for Sequential Recommendation Models: Interpretation and Flexible Control",
   "year": 2025,
   "org": "Sber",
-  "finding": "A sparse autoencoder on a transformer recommender: features correlate with genre 0.44 on average over genres (raw neurons 0.20); one feature steers genre share monotonically; NDCG@10 0.100 to 0.098.",
+  "finding": "A sparse autoencoder on a transformer recommender: features correlate with genre 0.44 on average (raw neurons 0.20) and steer genre share; a supervised probe reaches about 0.7 and steers as well; NDCG@10 0.100 to 0.098.",
   "url": "https://arxiv.org/abs/2507.12202",
   "topic": "steering"
  },
@@ -441,10 +438,9 @@
   "title": "SteerEval: A Framework for Evaluating Steerability with Natural Language Profiles for Recommendation",
   "year": 2026,
   "org": "Cornell",
-  "finding": "Embedding similarity steers 'more of X' but goes the wrong way for 'less of X'; only LLM scoring worked both ways.",
+  "finding": "Embedding similarity steers 'more of X' (+0.064 AUC) but goes the wrong way for 'less of X' (+0.047); an LLM ranker moves both ways (+0.048 / -0.027); oracle tags roughly triple the effects.",
   "url": "https://arxiv.org/abs/2601.21105",
-  "topic": "steering",
-  "unverified": true
+  "topic": "steering"
  },
  {
   "title": "CTRL-Rec: Controlling Recommender Systems With Natural Language",
@@ -458,10 +454,9 @@
   "title": "Interactive Recommendation Agent with Active User Commands",
   "year": 2025,
   "org": "Alibaba",
-  "finding": "An LLM parses commands, tools filter and penalise: 3-month A/B GMV +1.40%; 88.9% of commands fulfilled.",
+  "finding": "An LLM parses commands, tools filter and penalise: 3-month A/B GMV +1.40%, add-to-cart +1.28%; 88.9% of commands fulfilled. Its offline simulator knows the target.",
   "url": "https://arxiv.org/abs/2509.21317",
-  "topic": "steering",
-  "unverified": true
+  "topic": "steering"
  },
  {
   "title": "Reranking partisan animosity in algorithmic social media feeds alters affective polarization",
@@ -494,10 +489,9 @@
   "title": "Recommender AI Agent: Integrating Large Language Models for Interactive Recommendations",
   "year": 2023,
   "org": null,
-  "finding": "GPT-4 plans and calls recommenders as tools: Hit@5 0.54 vs 0.15 for GPT-4 alone, with a GPT-4-simulated user.",
+  "finding": "GPT-4 plans and calls recommenders as tools: Beauty Hit@5 0.54 vs 0.15 for GPT-4 alone, but the simulated user knows the target and there is no recommender-alone row.",
   "url": "https://arxiv.org/abs/2308.16505",
-  "topic": "steering",
-  "unverified": true
+  "topic": "steering"
  },
  {
   "title": "AgenticRec: A Recommendation-Oriented Agentic Framework with Progressive Tool-Integrated Reasoning Optimization",
@@ -529,7 +523,7 @@
   "title": "ReLLa: Retrieval-enhanced Large Language Models for Lifelong Sequential Behavior Comprehension in Recommendation",
   "year": 2023,
   "org": null,
-  "finding": "Zero-shot CTR AUC peaks at 15-30 history items; retrieval of relevant items into the prompt helps, more when tuned.",
+  "finding": "Vicuna-13B zero-shot CTR AUC peaks at 15 history items (0.6993 at 30 with retrieval 0.7013); 'lifelong' means at most 60 events; tuned on 10% of data it beats full-data SIM (0.8033 vs 0.7992).",
   "url": "https://arxiv.org/abs/2308.11131",
   "topic": "memory"
  },
@@ -553,7 +547,7 @@
   "title": "LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory",
   "year": 2024,
   "org": null,
-  "finding": "GPT-4o scores 0.870 with only the evidence and 0.606 with the full ~115k-token history.",
+  "finding": "With only the evidence vs the full ~115k-token history: GPT-4o 0.870 to 0.606, Llama 3.1 70B 0.744 to 0.334; time-aware query expansion helps.",
   "url": "https://arxiv.org/abs/2410.10813",
   "topic": "memory"
  },
@@ -561,7 +555,7 @@
   "title": "Do LLMs Recognize Your Preferences? Evaluating Personalized Preference Following in LLMs",
   "year": 2025,
   "org": null,
-  "finding": "Following stated preferences: zero-shot below 10% at 10 turns for most models, near zero at 300.",
+  "finding": "Following stated preferences over 300 turns (Claude 3 Sonnet): zero-shot 8.07, reminder 54.85, retrieval 69.79; o1-preview still 0.50 at 10 turns.",
   "url": "https://arxiv.org/abs/2502.09597",
   "topic": "memory"
  },
@@ -577,15 +571,16 @@
   "title": "ALPBench: A Benchmark for Attribution-level Long-term Personal Behavior Understanding",
   "year": 2026,
   "org": null,
-  "finding": "Real Kuaishou purchases: frequent categories gain from up to a year of history, rare ones drop sharply.",
+  "finding": "Real Kuaishou purchases: rare categories drop past 100k tokens of history while frequent ones rise; length bins mix users, so length is confounded with activity.",
   "url": "https://arxiv.org/abs/2602.03056",
-  "topic": "memory"
+  "topic": "memory",
+  "unverified": true
  },
  {
   "title": "LUCid: Redefining Relevance For Lifelong Personalization",
   "year": 2026,
   "org": null,
-  "finding": "50 sessions: full history 0.49-0.57, no context 0.43-0.47, oracle evidence 0.70-0.80.",
+  "finding": "Situational relevance: no context / full history / oracle for Gemini-3-flash 0.427 / 0.572 / 0.804; full history recovers little of the gap, and semantic retrieval recall falls to 0.0078 on the hard set.",
   "url": "https://arxiv.org/abs/2604.26996",
   "topic": "memory"
  },
@@ -601,7 +596,7 @@
   "title": "Know Me, Respond to Me: Benchmarking LLMs for Dynamic User Profiling and Personalized Responses at Scale",
   "year": 2025,
   "org": null,
-  "finding": "Seven preference query types over 32k-1M tokens of synthetic history; RAG beats Mem0.",
+  "finding": "Synthetic preference histories: GPT-4.1 scores 0.87 with evidence one session back and 0.44 at 20 sessions; Claude-3.7-Sonnet 0.76 to 0.19; random 0.25.",
   "url": "https://arxiv.org/abs/2504.14225",
   "topic": "memory"
  },
@@ -617,7 +612,7 @@
   "title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory",
   "year": 2025,
   "org": "Mem0",
-  "finding": "On LoCoMo, full context 72.9 vs Mem0-graph 68.4, Zep 66.0, best RAG 61.0 (the vendor's paper): memory saves latency, not accuracy.",
+  "finding": "The vendor's test on LoCoMo (adversarial questions excluded): full context 72.90, Mem0-graph 68.44, Mem0 66.88, Zep 65.99, RAG 60.53; its case is latency (p95 1.44 s vs 17.1 s).",
   "url": "https://arxiv.org/abs/2504.19413",
   "topic": "memory",
   "unverified": true
@@ -626,7 +621,7 @@
   "title": "Democratizing Large Language Models via Personalized Parameter-Efficient Fine-tuning",
   "year": 2024,
   "org": null,
-  "finding": "Per-user LoRA plus profile is best on LaMP (movie tags 0.478 to 0.648); its lead over retrieval grows with history.",
+  "finding": "Per-user LoRA on LaMP movie tags: none 0.478, retrieval 0.622, LoRA 0.600, both 0.645; the gap to retrieval closes as more items are retrieved.",
   "url": "https://arxiv.org/abs/2402.04401",
   "topic": "memory"
  },
@@ -634,7 +629,7 @@
   "title": "LLMs + Persona-Plug = Personalized LLMs",
   "year": 2024,
   "org": null,
-  "finding": "A learned user embedding into the same frozen LLM beats the best retrieval method on all six LaMP tasks.",
+  "finding": "A shared user encoder into a frozen FlanT5-XXL beats the best retrieval on LaMP-2 (0.559 vs 0.430).",
   "url": "https://arxiv.org/abs/2409.11901",
   "topic": "memory"
  },
@@ -642,7 +637,7 @@
   "title": "Yambda-5B -- A Large-Scale Multi-modal Dataset for Ranking And Retrieval",
   "year": 2025,
   "org": "Yandex",
-  "finding": "4.79B music events from 1M users, about 4,790 each: an open long log.",
+  "finding": "4.79B music events from 1M users over about 11 months: listens per user median 3,076, p95 17,030.",
   "url": "https://arxiv.org/abs/2505.22238",
   "topic": "memory"
  },
@@ -650,9 +645,9 @@
   "title": "Exploring limits to prediction in complex social systems",
   "year": 2016,
   "org": null,
-  "finding": "The best Twitter cascade model reaches R² 0.48; content alone stays below 0.05.",
+  "finding": "Twitter cascades: content alone explains R² < 0.05, the seed user's past success 0.42-0.48.",
   "url": "https://arxiv.org/abs/1602.01013",
-  "topic": "virality-retention"
+  "topic": "sharing"
  },
  {
   "title": "Inequality and unpredictability in an artificial cultural market (Salganik et al.)",
@@ -666,7 +661,7 @@
   "title": "LOLA: LLM-Assisted Online Learning Algorithm for Content Experiments",
   "year": 2024,
   "org": null,
-  "finding": "Upworthy, 3,263 held-out tests, picking the top headline: random 33.0%, GPT-4 zero-shot 37.9%, LoRA Llama-3-8B 46.9%, fine-tuned GPT-4o 48.8%.",
+  "finding": "Upworthy, picking the top headline: random 33.0%, GPT-4 zero-shot 37.9%, embeddings + linear 46.3%, fine-tuned GPT-4o 48.8%; surveyed people did no better than chance.",
   "url": "https://arxiv.org/abs/2406.02611",
   "topic": "virality-retention"
  },
@@ -676,7 +671,7 @@
   "org": null,
   "finding": "On KuaiRand-Pure, a multi-task network scores AUC 0.750 and ResFlow 0.776; its test set has only 107 shares in 102K rows.",
   "url": "https://arxiv.org/abs/2411.09705",
-  "topic": "virality-retention"
+  "topic": "sharing"
  },
  {
   "title": "Explicit Uncertainty Modeling for Video Watch Time Prediction",
@@ -684,21 +679,21 @@
   "org": null,
   "finding": "Watch-time prediction on KuaiRand: XAUC 0.609 (WLR), 0.638 (CREAD), 0.653 (CREAD-EXUM).",
   "url": "https://arxiv.org/abs/2504.07575",
-  "topic": "virality-retention"
+  "topic": "retention"
  },
  {
   "title": "Counteracting Duration Bias in Video Recommendation via Counterfactual Watch Time",
   "year": 2024,
   "org": null,
-  "finding": "Long videos have lower watch ratios and longer watch times; KuaiRand is used to study it.",
+  "finding": "Counterfactual watch time on KuaiRand: XAUC 0.714 vs 0.683 for value regression and 0.646 for D2Q.",
   "url": "https://arxiv.org/abs/2406.07932",
-  "topic": "virality-retention"
+  "topic": "retention"
  },
  {
   "title": "The Judge Knows When It Knows: Calibrated Abstention for LLM-Based A/B-Test Prediction",
   "year": 2026,
   "org": null,
-  "finding": "44% of Upworthy 'winners' came from non-significant tests; an LLM judge agreed with real outcomes at κ 0.14.",
+  "finding": "330 web-page A/B tests: an LLM judge reaches kappa 0.141 overall and 0.311 on the 49% where it is confident; a confirmation run gave -0.100 on 33 calls.",
   "url": "https://arxiv.org/abs/2608.07517",
   "topic": "virality-retention"
  },
@@ -706,17 +701,17 @@
   "title": "VQualA 2025 Challenge on Engagement Prediction for Short Videos: Methods and Results",
   "year": 2025,
   "org": "Snap",
-  "finding": "120,651 videos with the rate of viewers watching past 5 s; the challenge winner reached Spearman 0.707 vs 0.660.",
+  "finding": "Snapchat 'watched past 5 s' rate for 120,651 videos: baseline 0.657, winner 0.707, visual-only 0.677, text-only 0.439 Spearman.",
   "url": "https://arxiv.org/abs/2509.02969",
-  "topic": "virality-retention"
+  "topic": "retention"
  },
  {
   "title": "Can Population-based Engagement Improve Personalisation? A Novel Dataset and Experiments",
   "year": 2022,
   "org": null,
-  "finding": "11,548 lecture videos with median watch time; a random forest reaches Spearman 0.783.",
+  "finding": "11,548 lecture videos with median watch fraction: random forest SROCC 0.750 on content features, 0.783 with video-specific ones.",
   "url": "https://arxiv.org/abs/2207.01504",
-  "topic": "virality-retention"
+  "topic": "retention"
  },
  {
   "title": "How Reliable is Your Simulator? Analysis on the Limitations of Current LLM-based User Simulators for Conversational Recommendation",
@@ -782,5 +777,743 @@
   "finding": "Zero-shot Ministral 8B is overconfident (Brier 0.2937, worse than each user's own like rate, 0.2476); after fine-tuning Brier 0.1618, ECE 0.0056; 8B is more accurate but worse calibrated than 3B.",
   "url": "https://arxiv.org/abs/2611.07735",
   "topic": "text-only"
+ },
+ {
+  "title": "Comparing Retrieval-Augmentation and Parameter-Efficient Fine-Tuning for Privacy-Preserving Personalization of Large Language Models",
+  "year": 2024,
+  "org": null,
+  "finding": "Across all LaMP users, retrieval into the prompt adds +14.92% and per-user LoRA +1.07%; the LoRA gain rises with profile size while the retrieval gain falls.",
+  "url": "https://arxiv.org/abs/2409.09510",
+  "topic": "memory"
+ },
+ {
+  "title": "Towards Real-world Human Behavior Simulation: Benchmarking Large Language Models on Long-horizon, Cross-scenario, Heterogeneous Behavior Traces",
+  "year": 2026,
+  "org": null,
+  "finding": "Real Kuaishou logs: the best model (Claude Opus 4.5) scores 44.55 vs 56.11 for humans; for Qwen3-235B, retrieval (20.38) is below plain truncation (21.13) and a summary scores 24.27.",
+  "url": "https://arxiv.org/abs/2604.08362",
+  "topic": "memory"
+ },
+ {
+  "title": "NoLiMa: Long-Context Evaluation Beyond Literal Matching",
+  "year": 2025,
+  "org": null,
+  "finding": "Long-context lookup without literal matches: GPT-4.1 scores 79.8 at 32K and 64.7 at 128K; GPT-4o's effective length was 8K.",
+  "url": "https://arxiv.org/abs/2502.05167",
+  "topic": "memory"
+ },
+ {
+  "title": "Evaluating Memory in LLM Agents via Incremental Multi-Turn Interactions",
+  "year": 2025,
+  "org": null,
+  "finding": "An independent test: memory products score 21-28 (Mem0 21.1, Zep 24.0, MemGPT 28.3) vs 42.3 for plain long context and 41.5 for BM25.",
+  "url": "https://arxiv.org/abs/2507.05257",
+  "topic": "memory"
+ },
+ {
+  "title": "MemoryCD: Benchmarking Long-Context User Memory of LLM Agents for Lifelong Cross-Domain Personalization",
+  "year": 2026,
+  "org": null,
+  "finding": "Real Amazon users, 14 LLMs, 6 memory methods: on Books GPT-5's long context has the best MAE (0.330) but the worst N@1 (0.146); the best arm depends on the metric.",
+  "url": "https://arxiv.org/abs/2603.25973",
+  "topic": "memory"
+ },
+ {
+  "title": "Zep: A Temporal Knowledge Graph Architecture for Agent Memory",
+  "year": 2025,
+  "org": "Zep",
+  "finding": "The vendor's own test: Zep 63.8-71.2 vs 55.4-60.2 for full context on LongMemEval_S, but it loses on single-session-assistant questions (94.6 to 80.4).",
+  "url": "https://arxiv.org/abs/2501.13956",
+  "topic": "memory"
+ },
+ {
+  "title": "Generative Agents: Interactive Simulacra of Human Behavior",
+  "year": 2023,
+  "org": null,
+  "finding": "Agents with memory, reflection and planning; memory is ablated, but never compared against plain full context.",
+  "url": "https://arxiv.org/abs/2304.03442",
+  "topic": "memory"
+ },
+ {
+  "title": "End-to-End User Behavior Retrieval in Click-Through RatePrediction Model",
+  "year": 2021,
+  "org": "Alibaba",
+  "finding": "SimHash picks the top 48 of 1,024 events: AUC 0.7361 at 19 ms vs 0.7371 for full attention at 35 ms; online CTR +6.33%, GMV +9.7%.",
+  "url": "https://arxiv.org/abs/2108.04468",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "TWIN V2: Scaling Ultra-Long User Behavior Sequence Modeling for Enhanced CTR Prediction at Kuaishou",
+  "year": 2024,
+  "org": "Kuaishou",
+  "finding": "Hierarchical clustering compresses 10^5 events to about 10%: AUC 0.7975, watch time +0.67-0.80% online.",
+  "url": "https://arxiv.org/abs/2407.16357",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "MARM: Unlocking the Future of Recommendation Systems through Memory Augmentation and Scalable Complexity",
+  "year": 2024,
+  "org": "Kuaishou",
+  "finding": "Cached multi-layer attention over 6k events: GAUC 0.7183 vs TWIN 0.7142 and TWIN-V2 0.7147; usage time +2.08%.",
+  "url": "https://arxiv.org/abs/2411.09425",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "LONGER: Scaling Up Long Sequence Modeling in Industrial Recommenders",
+  "year": 2025,
+  "org": "ByteDance",
+  "finding": "An end-to-end transformer over 2k-10k events: AUC 0.85290 vs full-sequence DIN 0.84982 and TWIN 0.84472; GMV per user +6.54%.",
+  "url": "https://arxiv.org/abs/2505.04421",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "TransAct V2: Lifelong User Action Sequence Modeling on Pinterest Recommendation",
+  "year": 2025,
+  "org": "Pinterest",
+  "finding": "Picks 192 of 10^4 events by nearest neighbours: repins +6.35%, hides -12.8%.",
+  "url": "https://arxiv.org/abs/2506.02267",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "Breaking the Length Barrier: LLM-Enhanced CTR Prediction in Long Textual User Behaviors",
+  "year": 2024,
+  "org": null,
+  "finding": "Cached LLM encodings of each behaviour feed a CTR model: CTR +9.65% online.",
+  "url": "https://arxiv.org/abs/2403.19347",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "DMGIN: How Multimodal LLMs Enhance Large Recommendation Models for Lifelong User Post-click Behaviors",
+  "year": 2025,
+  "org": null,
+  "finding": "LLM item embeddings, k-means and target attention over 10k events: AUC 0.7161 vs TWIN-V2 0.7078.",
+  "url": "https://arxiv.org/abs/2508.21801",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "Understanding Internal Representations of Recommendation Models with Sparse Autoencoders",
+  "year": 2024,
+  "org": "Tsinghua",
+  "finding": "A sparse autoencoder on recommender user vectors, latents named by Llama-3-8B and checked by predicting activation on held-out cases; experts rate relevance 3.89/4 (kappa 0.36).",
+  "url": "https://arxiv.org/abs/2411.06112",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "User Embeddings are Superpositions of Interpretable Behavioral Modes",
+  "year": 2026,
+  "org": "Amazon",
+  "finding": "Sparse-autoencoder latents of user embeddings, named by Claude, retrieve users for a plain-language query: life-event lift 5.30x vs 2.13x for a text baseline.",
+  "url": "https://arxiv.org/abs/2611.08487",
+  "topic": "language for embeddings",
+  "unverified": true
+ },
+ {
+  "title": "RecExplainer: Aligning Large Language Models for Explaining Recommendation Models",
+  "year": 2023,
+  "org": null,
+  "finding": "A LoRA Vicuna-7B aligned to SASRec mimics it (H@5 0.844 from embeddings alone) but reconstructs only 7-15% of the user's history and hallucinates items.",
+  "url": "https://arxiv.org/abs/2311.10947",
+  "topic": "language for embeddings",
+  "unverified": true
+ },
+ {
+  "title": "Transparent and Scrutable Recommendations Using Natural Language User Profiles",
+  "year": 2024,
+  "org": null,
+  "finding": "LLM-written user profiles feed a rating predictor: RMSE 0.941-0.944 vs 0.925 for matrix factorisation; 'dislike' edits barely work.",
+  "url": "https://arxiv.org/abs/2402.05810",
+  "topic": "language for embeddings",
+  "unverified": true
+ },
+ {
+  "title": "End-to-end Training for Recommendation with Language-based User Profiles",
+  "year": 2024,
+  "org": null,
+  "finding": "A profile writer trained by RL with an NDCG reward: 0.0494 vs LightGCN 0.0525 on Movie-TV.",
+  "url": "https://arxiv.org/abs/2410.18870",
+  "topic": "language for embeddings",
+  "unverified": true
+ },
+ {
+  "title": "Textual User Taste: Natural-Language User Context for Foundation-Model Recommender System at Scale",
+  "year": 2026,
+  "org": "Spotify",
+  "finding": "LLM taste profiles beside behaviour embeddings: MRR 0.956 to 0.962; own profile 0.776 vs a random user's 0.477; 'no electronic' moved toward electronic.",
+  "url": "https://arxiv.org/abs/2609.35285",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "CLEAR: Legible and Steerable Recommendation via Grounded Natural-Language Interests",
+  "year": 2026,
+  "org": "Meta",
+  "finding": "LLM-extracted interests: 88.5% of 7,261 rated accurate by users; requiring 3 supporting events lifts precision 69.9% to 77.4% and cuts recall 46.2% to 28.7%.",
+  "url": "https://arxiv.org/abs/2611.19110",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "LLM-Based User Personas for Recommendations at Scale",
+  "year": 2026,
+  "org": "Google",
+  "finding": "LLM personas used as ranker features, not shown to users: +0.04% watch time, +0.03% active users in a live A/B test.",
+  "url": "https://arxiv.org/abs/2606.12198",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "Sparse Autoencoders for Hypothesis Generation",
+  "year": 2025,
+  "org": null,
+  "finding": "Embeddings to a sparse autoencoder to Lasso-picked neurons, named by GPT-4o and tested on held-out texts with Bonferroni: 45 of 60 hypotheses significant vs 20 for HypoGeniC.",
+  "url": "https://arxiv.org/abs/2502.04382",
+  "topic": "language for embeddings",
+  "unverified": true
+ },
+ {
+  "title": "An Agentic Approach to Generating XAI-Narratives",
+  "year": 2026,
+  "org": null,
+  "finding": "A critic loop cuts unfaithful LLM narratives of model explanations from 31 of 100 to 3.",
+  "url": "https://arxiv.org/abs/2603.20003",
+  "topic": "language for embeddings",
+  "unverified": true
+ },
+ {
+  "title": "GISTBench: Evaluating LLM User Understanding via Evidence-Based Interest Verification",
+  "year": 2026,
+  "org": "Meta",
+  "finding": "Each LLM-stated interest must cite enough evidence in the same history: median F1 from 3.2% (Qwen2-7B) to 75.0% (Claude 4.6); Spearman 0.67 against 593 users' stated interests.",
+  "url": "https://arxiv.org/abs/2603.29112",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "Privacy Risks of LLM-Empowered Recommender Systems: An Inversion Attack Perspective",
+  "year": 2025,
+  "org": null,
+  "finding": "Inverting the logits of LLM recommenders recovers 0.647 of history titles for TallRec.",
+  "url": "https://arxiv.org/abs/2508.03703",
+  "topic": "language for embeddings",
+  "unverified": true
+ },
+ {
+  "title": "KuaiRec: A Fully-observed Dataset and Insights for Evaluating Recommender Systems",
+  "year": 2022,
+  "org": "Kuaishou",
+  "finding": "A fully observed small matrix: almost all 1,411 users rated all 3,327 videos, so recommendations can be scored without exposure bias.",
+  "url": "https://arxiv.org/abs/2202.10842",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "RecMind: Large Language Model Powered Agent For Recommendation",
+  "year": 2023,
+  "org": null,
+  "finding": "A prompted agent recommender loses to a trained one on ranking: Beauty HR@5 0.092 vs P5 0.148.",
+  "url": "https://arxiv.org/abs/2308.14296",
+  "topic": "steering"
+ },
+ {
+  "title": "Do Membership Inference Attacks Work on Large Language Models?",
+  "year": 2024,
+  "org": null,
+  "finding": "Membership inference on Pythia models scores AUC 0.49-0.58 on most Pile subsets; with later-dated non-members it rises to 0.60-0.80 because it detects the time shift.",
+  "url": "https://arxiv.org/abs/2402.07841",
+  "topic": "contamination"
+ },
+ {
+  "title": "Blind Baselines Beat Membership Inference Attacks for Foundation Models",
+  "year": 2024,
+  "org": null,
+  "finding": "A blind attack that never queries the model beats the best published membership attack on WikiMIA (94.7 vs 43.2 TPR at 5% FPR).",
+  "url": "https://arxiv.org/abs/2406.16201",
+  "topic": "contamination"
+ },
+ {
+  "title": "SoK: Membership Inference Attacks on LLMs are Rushing Nowhere (and How to Fix It)",
+  "year": 2024,
+  "org": null,
+  "finding": "All six post-hoc membership datasets show distribution shift; recommends randomised splits or injected canaries.",
+  "url": "https://arxiv.org/abs/2406.17975",
+  "topic": "contamination"
+ },
+ {
+  "title": "Proving Test Set Contamination in Black Box Language Models",
+  "year": 2023,
+  "org": null,
+  "finding": "Exchangeability test: a model should not prefer a dataset's original order; one training copy goes undetected (p = 0.156), about 4 copies are detected.",
+  "url": "https://arxiv.org/abs/2310.17623",
+  "topic": "contamination"
+ },
+ {
+  "title": "Time Travel in LLMs: Tracing Data Contamination in Large Language Models",
+  "year": 2023,
+  "org": null,
+  "finding": "Guided completion with the dataset name vs without agreed with human experts on contamination 92-100% of the time on seven datasets.",
+  "url": "https://arxiv.org/abs/2308.08493",
+  "topic": "contamination"
+ },
+ {
+  "title": "Data Contamination Quiz: A Tool to Detect and Estimate Contamination in Large Language Models",
+  "year": 2023,
+  "org": null,
+  "finding": "A quiz asks the model to pick the original text among word-level perturbations to detect contamination.",
+  "url": "https://arxiv.org/abs/2311.06233",
+  "topic": "contamination"
+ },
+ {
+  "title": "ConStat: Performance-Based Contamination Detection in Large Language Models",
+  "year": 2024,
+  "org": null,
+  "finding": "Compares scores on rephrased benchmarks against 20 reference models with bootstrap p-values: Mistral-7B GSM8k effect +8.25%.",
+  "url": "https://arxiv.org/abs/2405.16281",
+  "topic": "contamination"
+ },
+ {
+  "title": "Elephants Never Forget: Memorization and Learning of Tabular Data in Large Language Models",
+  "year": 2024,
+  "org": null,
+  "finding": "GPT-3.5/4 reproduce Iris, Wine and Titanic; perturbation costs memorised datasets about 6 accuracy points; on novel data GPT-4 never beat logistic regression.",
+  "url": "https://arxiv.org/abs/2404.06209",
+  "topic": "contamination"
+ },
+ {
+  "title": "Large language models surpass human experts in predicting neuroscience results",
+  "year": 2024,
+  "org": null,
+  "finding": "Validated a perplexity check on a known text, then found no link between item difficulty and publication date (r about 0).",
+  "url": "https://arxiv.org/abs/2403.03230",
+  "topic": "contamination"
+ },
+ {
+  "title": "Do LLMs Memorize Recommendation Datasets? A Preliminary Study on MovieLens-1M",
+  "year": 2025,
+  "org": null,
+  "finding": "GPT-4o recovers 80.76% of MovieLens-1M titles from their IDs; popular items are recalled more (89% vs 64%).",
+  "url": "https://arxiv.org/abs/2505.10212",
+  "topic": "contamination"
+ },
+ {
+  "title": "Exploring Approaches for Detecting Memorization of Recommender System Data in Large Language Models",
+  "year": 2026,
+  "org": null,
+  "finding": "Automatic prompt optimisation extracts more memorised recommendation data than jailbreak prompts.",
+  "url": "https://arxiv.org/abs/2601.02002",
+  "topic": "contamination"
+ },
+ {
+  "title": "Large Language Models Can Predict the Results of Social Science Experiments",
+  "year": 2026,
+  "org": "Stanford",
+  "finding": "GPT-4 predicted social-science experiments; studies unpublished at its training cutoff were predicted no worse (r 0.90 vs 0.74), with an author-guessing check.",
+  "url": "https://www.gsb.stanford.edu/faculty-research/publications/large-language-models-can-predict-results-social-science-experiments",
+  "topic": "contamination"
+ },
+ {
+  "title": "Lookahead Bias in Pretrained Language Models",
+  "year": 2024,
+  "org": null,
+  "finding": "Look-ahead: from 2019 earnings calls Llama-2 wrote 'COVID-19' in 6.8% of outputs and called close House races at 70-80%; leakage is anything not producible from a fixed information set.",
+  "url": "https://conference.nber.org/conf_papers/f205530/f205530.pdf",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "The Memorization Problem: Can We Trust LLMs' Economic Forecasts?",
+  "year": 2025,
+  "org": null,
+  "finding": "GPT-4o's S&P 500 recall error is 0.61% before its cutoff and 16.87% after; told it is 'pre-2010', it still answered 98% of later GDP questions.",
+  "url": "https://arxiv.org/abs/2504.14765",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "Assessing Look-Ahead Bias in Stock Return Predictions Generated By GPT Sentiment Analysis",
+  "year": 2023,
+  "org": null,
+  "finding": "Company names in financial text can both leak future knowledge and distract the model.",
+  "url": "https://arxiv.org/abs/2309.17322",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "Pitfalls in Evaluating Language Model Forecasters",
+  "year": 2025,
+  "org": null,
+  "finding": "Rules for forecasting evaluations: release date plus a buffer as the cutoff, check whether human forecasts were visible, report Brier, log score and calibration together.",
+  "url": "https://arxiv.org/abs/2506.00723",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "Chronologically Consistent Large Language Models",
+  "year": 2025,
+  "org": null,
+  "finding": "A 1.55B model with yearly checkpoints from 1999 predicted no post-cutoff events and matched Llama-3.1 on a trading task (Sharpe 4.92 vs 4.90).",
+  "url": "https://arxiv.org/abs/2502.21206",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "DatedGPT: Preventing Lookahead Bias in Large Language Models with Time-Aware Pretraining",
+  "year": 2026,
+  "org": null,
+  "finding": "Dated 1.3B models with cutoffs 2013-2024 measure look-ahead bias: biased models gain 26.4 basis points per SD.",
+  "url": "https://arxiv.org/abs/2603.11838",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "Detecting Lookahead Bias in LLM Forecasts",
+  "year": 2025,
+  "org": null,
+  "finding": "A date-only recall query measures look-ahead propensity; its effect disappears after the model's cutoff.",
+  "url": "https://arxiv.org/abs/2512.23847",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "A Critical Study on Data Leakage in Recommender System Offline Evaluation",
+  "year": 2020,
+  "org": null,
+  "finding": "Random and leave-one-out splits train recommenders on the future: all four models recommended items that did not yet exist; of 85 papers, 53.7% used random splits and 12.3% time splits.",
+  "url": "https://arxiv.org/abs/2010.11060",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "Generalization in Adaptive Data Analysis and Holdout Reuse",
+  "year": 2015,
+  "org": null,
+  "finding": "A reusable holdout answers many adaptive queries as long as the number of overfitting ones stays small.",
+  "url": "https://arxiv.org/abs/1506.02629",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "A Meta-Analysis of Overfitting in Machine Learning",
+  "year": 2019,
+  "org": null,
+  "finding": "120 Kaggle competitions showed little adaptive overfitting to the public test set.",
+  "url": "https://neurips.cc/virtual/2019/poster/14665",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "Do ImageNet Classifiers Generalize to ImageNet?",
+  "year": 2019,
+  "org": null,
+  "finding": "Fresh ImageNet test sets cost 11-14% accuracy, attributed to distribution shift rather than test reuse.",
+  "url": "https://arxiv.org/abs/1902.10811",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "Large Language Models as Optimizers",
+  "year": 2023,
+  "org": "Google",
+  "finding": "Prompt optimisation by an LLM: training accuracy ran 5-20% above test.",
+  "url": "https://arxiv.org/abs/2309.03409",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "Beyond Aggregate Accuracy: Item-Level Transitions in Prompt Optimization",
+  "year": 2026,
+  "org": null,
+  "finding": "A 7.9-point validation gain from prompt search shrank to 5.2 on test; item churn was often 5 or more times the net change.",
+  "url": "https://arxiv.org/abs/2610.19084",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "When Accuracy Gaps Fail to Certify: Auditing Cross-Domain Recalibration of LLM Judges",
+  "year": 2026,
+  "org": null,
+  "finding": "An audit of 1,176 domain transfers: a recalibration map fitted on one task can fail on another (LLM judges).",
+  "url": "https://arxiv.org/abs/2609.27954",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "Twin-2K-500: A dataset for building digital twins of over 2,000 people based on their answers to over 500 questions",
+  "year": 2025,
+  "org": null,
+  "finding": "2,058 people answered 500 questions; GPT-4.1-mini twins score 71.72% vs 81.72% test-retest and 59.17% random. The data is public in plain text; the paper has no contamination check.",
+  "url": "https://arxiv.org/abs/2505.17479",
+  "topic": "text-only"
+ },
+ {
+  "title": "Can LLMs Replace Economic Choice Prediction Labs? The Case of Language-based Persuasion Games",
+  "year": 2024,
+  "org": null,
+  "finding": "Predictors trained only on LLM-generated players are less calibrated; mixing in human data calibrates best.",
+  "url": "https://arxiv.org/abs/2401.17435",
+  "topic": "text-only"
+ },
+ {
+  "title": "GPT-4 Technical Report",
+  "year": 2023,
+  "org": "OpenAI",
+  "finding": "RLHF worsened GPT-4's calibration: ECE 0.007 before, 0.074 after.",
+  "url": "https://arxiv.org/abs/2303.08774",
+  "topic": "text-only"
+ },
+ {
+  "title": "Finetuning LLMs for Human Behavior Prediction in Social Science Experiments",
+  "year": 2025,
+  "org": null,
+  "finding": "A model fine-tuned on human choices aligns answer distributions 26% better than its base model.",
+  "url": "https://arxiv.org/abs/2509.05830",
+  "topic": "text-only"
+ },
+ {
+  "title": "LLMs Reproduce Human Purchase Intent via Semantic Similarity Elicitation of Likert Ratings",
+  "year": 2025,
+  "org": null,
+  "finding": "Stated purchase intent from LLM panels reaches 90% of human test-retest correlation over 57 surveys.",
+  "url": "https://arxiv.org/abs/2510.08338",
+  "topic": "text-only"
+ },
+ {
+  "title": "Understanding In-Video Dropouts and Interaction Peaks in Online Lecture Videos",
+  "year": 2014,
+  "org": "Harvard, MIT",
+  "finding": "In 862 edX lecture videos, log length explains 55% of the variance in dropout; 36.6% of dropouts leave in the first 3% of the video.",
+  "url": "https://iis.seas.harvard.edu/papers/kim14video.pdf",
+  "topic": "retention"
+ },
+ {
+  "title": "FlowTime: Towards Continuous Generative Watch Time Prediction via Flow-based Personalized Priors",
+  "year": 2026,
+  "org": null,
+  "finding": "12 watch-time methods in one library on KuaiRand span only XAUC 0.63-0.68 (FlowTime 0.675); none reports a duration-only baseline.",
+  "url": "https://arxiv.org/abs/2606.01352",
+  "topic": "retention"
+ },
+ {
+  "title": "Engagement Prediction of Short Videos with Large Multimodal Models",
+  "year": 2025,
+  "org": null,
+  "finding": "Video-LLM engagement prediction: a regression head on hidden states beats asking for a number (0.674 vs 0.665); 60% of the data already gives 0.687 vs 0.691.",
+  "url": "https://arxiv.org/abs/2508.02516",
+  "topic": "retention"
+ },
+ {
+  "title": "Deconfounding Duration Bias in Watch-time Prediction for Video Recommendation",
+  "year": 2022,
+  "org": "Kuaishou",
+  "finding": "Duration-debiased watch time: XAUC 0.7145 vs 0.6843 for value regression; +0.746% live watch time.",
+  "url": "https://arxiv.org/abs/2206.06003",
+  "topic": "retention"
+ },
+ {
+  "title": "Tree based Progressive Regression Model for Watch-Time Prediction in Short-video Recommendation",
+  "year": 2023,
+  "org": null,
+  "finding": "Tree-based watch-time prediction on KuaiRec: XAUC 0.599 vs 0.565 for D2Q and 0.525 for WLR.",
+  "url": "https://arxiv.org/abs/2306.03392",
+  "topic": "retention"
+ },
+ {
+  "title": "CREAD: A Classification-Restoration Framework with Error Adaptive Discretization for Watch Time Prediction in Video Recommender Systems",
+  "year": 2024,
+  "org": null,
+  "finding": "Watch time as ordered duration bins: KuaiRec XAUC 0.601 vs 0.533 for value regression.",
+  "url": "https://arxiv.org/abs/2401.07521",
+  "topic": "retention"
+ },
+ {
+  "title": "Conditional Quantile Estimation for Uncertain Watch Time in Short-Video Recommendation",
+  "year": 2024,
+  "org": null,
+  "finding": "Watch time as conditional quantiles: online UAUC falls from 0.721 to 0.536 as the predicted spread grows.",
+  "url": "https://arxiv.org/abs/2407.12223",
+  "topic": "retention"
+ },
+ {
+  "title": "DVR: Micro-Video Recommendation Optimizing Watch-Time-Gain under Duration Bias",
+  "year": 2022,
+  "org": null,
+  "finding": "Ranking by video length alone gives WatchTime@k 202.9 vs 206.1 for the best personalised model and 117.4 random: most of the signal is duration.",
+  "url": "https://arxiv.org/abs/2208.05190",
+  "topic": "retention"
+ },
+ {
+  "title": "SWaT: Statistical Modeling of Video Watch Time through User Behavior Analysis",
+  "year": 2024,
+  "org": null,
+  "finding": "Predicts the chance of continuing through each segment of a video: KuaiRec XAUC 0.609, from IDs and behaviour only.",
+  "url": "https://arxiv.org/abs/2408.07759",
+  "topic": "retention"
+ },
+ {
+  "title": "Generate the browsing process for short-video recommendation",
+  "year": 2025,
+  "org": null,
+  "finding": "A browsing-process model of segment continuation: KuaiRec XAUC 0.624.",
+  "url": "https://arxiv.org/abs/2504.08771",
+  "topic": "retention"
+ },
+ {
+  "title": "Delving Deep into Engagement Prediction of Short Videos",
+  "year": 2024,
+  "org": "Snap",
+  "finding": "90k Snapchat videos: visual-quality scores correlate only 0.07-0.31 with watch time; a multimodal model reaches 0.696 SRCC; duration adds about 0.015.",
+  "url": "https://arxiv.org/abs/2410.00289",
+  "topic": "retention"
+ },
+ {
+  "title": "A Content-Driven Micro-Video Recommendation Dataset at Scale",
+  "year": 2023,
+  "org": null,
+  "finding": "Frozen video features do not help warm items (SASRec HR@10 0.0909 IDs vs 0.0799 with video); training the video encoder end to end does.",
+  "url": "https://arxiv.org/abs/2309.15379",
+  "topic": "retention"
+ },
+ {
+  "title": "Modelling Sequential Music Track Skips using a Multi-RNN Approach",
+  "year": 2019,
+  "org": null,
+  "finding": "Spotify skip prediction: the track's past skip rate (0.409) barely beats 'all skipped' (0.405); the user's last action gives 0.537 and an RNN 0.641.",
+  "url": "https://arxiv.org/abs/1903.08408",
+  "topic": "retention"
+ },
+ {
+  "title": "Session-based Sequential Skip Prediction via Recurrent Neural Networks",
+  "year": 2019,
+  "org": null,
+  "finding": "The Spotify skip-prediction challenge winner: 0.648 with one model, 0.651 as an ensemble.",
+  "url": "https://arxiv.org/abs/1902.04743",
+  "topic": "retention"
+ },
+ {
+  "title": "Multimodal Metric Learning for Fine-Grained Video Retention Prediction in Ego-Centric Networks",
+  "year": 2026,
+  "org": null,
+  "finding": "Regresses 100-point audience-retention curves for a single Minecraft channel: MAE 0.089 to 0.062, with no duration or mean-curve baseline and no stated size.",
+  "url": "https://jai.in.ua/archive/2026/2026-1-10.pdf",
+  "topic": "retention",
+  "unverified": true
+ },
+ {
+  "title": "A Scalable Discrete-Time Survival Model for Neural Networks",
+  "year": 2018,
+  "org": null,
+  "finding": "A discrete-time survival model trained with a neural network on person-period rows.",
+  "url": "https://arxiv.org/abs/1805.00917",
+  "topic": "retention"
+ },
+ {
+  "title": "Continuous and Discrete-Time Survival Prediction with Neural Networks",
+  "year": 2019,
+  "org": null,
+  "finding": "Discrete-time survival with neural networks: logistic hazard and related losses compared.",
+  "url": "https://arxiv.org/abs/1910.06724",
+  "topic": "retention"
+ },
+ {
+  "title": "Decoding the Hook: A Multimodal LLM Framework for Analyzing the Hooking Period of Video Ads",
+  "year": 2026,
+  "org": null,
+  "finding": "Reports R² 0.21-0.66 by vertical for predicting short-video hook performance.",
+  "url": "https://arxiv.org/abs/2602.22299",
+  "topic": "retention",
+  "unverified": true
+ },
+ {
+  "title": "Grounding Language Models in Revealed Audience Behavior",
+  "year": 2026,
+  "org": null,
+  "finding": "On 2,892 significant Upworthy pairs: fine-tuned 8B 87.4%, embedding + logistic 74.7%, Opus 5.5 asked directly 72.1%, persona mixture 71.0%; on MicroLens video length alone 68.6%.",
+  "url": "https://arxiv.org/abs/2611.31999",
+  "topic": "virality-retention",
+  "unverified": true
+ },
+ {
+  "title": "Do Synthetic Personas Predict Real Audience Response? A Headline-Ranking Study with a Generic-Reader Baseline",
+  "year": 2026,
+  "org": null,
+  "finding": "On 190 Upworthy packages a ten-persona panel ranked worse than one generic-reader prompt (top-1 39.1% vs 54.8% Gemini, 42.0% vs 61.7% GPT-4.1).",
+  "url": "https://arxiv.org/abs/2609.25010",
+  "topic": "virality-retention"
+ },
+ {
+  "title": "Can AI Agents Simulate A/B Test Outcomes? A Validation Framework for Agentic Experimentation",
+  "year": 2026,
+  "org": null,
+  "finding": "67 marketing A/B tests: raw agents overshoot effect sizes; calibration cuts squared error about 77x, but sign accuracy 0.70 is not clearly above simple rules.",
+  "url": "https://arxiv.org/abs/2608.02345",
+  "topic": "virality-retention"
+ },
+ {
+  "title": "Statistical Foundations of LLM-based A/B Testing: A Surrogacy Framework for Human Causal Inference",
+  "year": 2026,
+  "org": null,
+  "finding": "Raw LLM outputs recover 39% of the Upworthy effect; nonparametric calibration closes the gap. Prefix completion of 300 headlines gives F1 0.093.",
+  "url": "https://arxiv.org/abs/2606.17165",
+  "topic": "virality-retention"
+ },
+ {
+  "title": "Large Language Models Are Natural Video Popularity Predictors",
+  "year": 2025,
+  "org": null,
+  "finding": "Top vs bottom quartile of trending YouTube videos: vanilla LLM 59-62.5%, with 10 labelled neighbours 72%, supervised network about 80%, combined 85.5%.",
+  "url": "https://aclanthology.org/2025.findings-acl.597",
+  "topic": "virality-retention"
+ },
+ {
+  "title": "OmniTrend: Content-Context Modeling for Scalable Social Popularity Prediction",
+  "year": 2026,
+  "org": null,
+  "finding": "Social media popularity: content only 0.52 SRC, context only 0.65, both 0.71.",
+  "url": "https://arxiv.org/abs/2604.26252",
+  "topic": "virality-retention"
+ },
+ {
+  "title": "Offline-to-Online Creative Optimization with Generative Models and Adaptive Testing",
+  "year": 2026,
+  "org": "Meta",
+  "finding": "In a 50-arm live ad test the offline model's top pick finished 43rd, but its top 30 held 83% of the arms that beat the best human creative.",
+  "url": "https://arxiv.org/abs/2607.23696",
+  "topic": "virality-retention"
+ },
+ {
+  "title": "The Role of Social Networks in Information Diffusion",
+  "year": 2012,
+  "org": "Facebook",
+  "finding": "253M users randomised: those who saw friends' shares were 7.37x more likely to share.",
+  "url": "https://arxiv.org/abs/1201.4145",
+  "topic": "sharing"
+ },
+ {
+  "title": "Can LLMs Simulate Social Media Engagement? A Study on Action-Guided Response Generation",
+  "year": 2025,
+  "org": null,
+  "finding": "Predicting real retweet, quote or rewrite: best zero-shot LLM 53.2% vs fine-tuned BERT 57.1%.",
+  "url": "https://arxiv.org/abs/2502.12073",
+  "topic": "sharing"
+ },
+ {
+  "title": "LLM Agents Predict Social Media Reactions but Do Not Outperform Text Classifiers: Benchmarking Simulation Accuracy Using 120K+ Personas of 1511 Humans",
+  "year": 2026,
+  "org": null,
+  "finding": "Stated reactions of 1,511 people: persona agents MCC 0.29 vs 0.36 for a TF-IDF classifier.",
+  "url": "https://arxiv.org/abs/2604.19787",
+  "topic": "sharing"
+ },
+ {
+  "title": "Predicting Twitter Engagement With Deep Language Models",
+  "year": 2020,
+  "org": "Layer 6",
+  "finding": "RecSys 2020 Twitter challenge: retweet PR-AUC 52.09 from 467 features + XGBoost, 53.24 with text embeddings; the winning entry reached 61.11.",
+  "url": "https://www.cs.toronto.edu/~mvolkovs/recsys2020_challenge.pdf",
+  "topic": "sharing"
+ },
+ {
+  "title": "Can Cascades be Predicted?",
+  "year": 2014,
+  "org": "Stanford, Facebook",
+  "finding": "Whether a cascade doubles after 5 reshares: accuracy 0.795, AUC 0.877; timing features alone come within 0.025.",
+  "url": "https://cs.stanford.edu/people/jure/pubs/cascades-www14.pdf",
+  "topic": "sharing"
+ },
+ {
+  "title": "The Structural Virality of Online Diffusion",
+  "year": 2016,
+  "org": null,
+  "finding": "Cascade size and structural virality correlate only 0.2 for news and about 0 for videos.",
+  "url": "https://5harad.com/papers/twiral.pdf",
+  "topic": "sharing"
+ },
+ {
+  "title": "What Makes Online Content Viral?",
+  "year": 2012,
+  "org": "Wharton",
+  "finding": "NYT most-emailed: one SD more awe +30%, anger +34%, anxiety +21%, sadness -16%; emotions alone McFadden R² 0.07 vs 0.28 with placement and author controls.",
+  "url": "https://faculty.wharton.upenn.edu/wp-content/uploads/2011/11/Virality.pdf",
+  "topic": "sharing"
  }
 ]
