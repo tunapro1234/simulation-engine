@@ -21,3 +21,4 @@
 - 3 Dec, c765870 + 791933c (domain talp -> sim): approved. Text-only; box.html link text now derived from the prefix, both hosts linked. Root copy of notify.py and units already carry the new name; talp-ask restarted 11:40.
 - 3 Dec omega-main: 5c10a65 82e6b46 (Research tab, candidate datasets, corrections) approved after the fact. Checked: no private terms in papers.json/candidates.json, links only, desktop + mobile screenshots clean. Note: 'papers we read' rests on subagent reads; keep the unverified tag honest.
 - 3 Dec omega-main: baecfea (186 papers seeded from the deep dives) approved after the fact. Checked: fields only title/year/org/finding/url/topic(+tag), no private terms, https links, page 200.
+- 3 Dec omega-main: 866dab5 (candidate dataset corrections) approved after the fact; no paths or private terms in candidates.json.
