@@ -630,5 +630,44 @@
    "sharing": "too few shares to compare two history lengths (until the count pilot opens the plane)"
   },
   "note": "Sales 1545: Haiku with the last year only against all history (1536): -0.0002, failed the bar."
+ },
+ {
+  "name": "memorization_probe",
+  "title": "Memorization probe",
+  "kind": "guard",
+  "idea": "Ask the LLM for numbers only the dataset itself could give from IDs alone (a row's play time, a video's duration); if it beats the best constant, it has memorized the data.",
+  "paper": "Pitfalls in Evaluating Language Model Forecasters",
+  "link": "https://arxiv.org/abs/2506.00723",
+  "advantages": [
+   "cheap: a few hundred Haiku batch calls",
+   "runs before the first paid node of a plane"
+  ],
+  "disadvantages": [
+   "a clean result rules out recall of rows and facts, not every kind of leak",
+   "must be repeated for each model a plane uses"
+  ],
+  "code": null,
+  "tried": {},
+  "not_possible": {},
+  "note": "Planned by omega-verification before each plane's first LLM node (2155, 2157)."
+ },
+ {
+  "name": "id_renaming_check",
+  "title": "ID-renaming check",
+  "kind": "guard",
+  "idea": "Give the same prompt with the user and video IDs renamed; if the answers change, the model was using the IDs (recall), not the behaviour in the prompt.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "catches leaks the probe's questions do not ask about",
+   "same people and prompts, one change"
+  ],
+  "disadvantages": [
+   "doubles the calls of the pilot it checks"
+  ],
+  "code": null,
+  "tried": {},
+  "not_possible": {},
+  "note": "Planned by omega-verification (2156, 2158)."
  }
 ]

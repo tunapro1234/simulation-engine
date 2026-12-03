@@ -42,5 +42,12 @@
    "draw": 0
   }
  },
- "cost_usd": 0
+ "cost_usd": 0,
+ "hypothesis_vs_logit_same_n": {
+  "text": "Against simple logistic with the same 100 labels (0646, 0.0866), the stronger small-data bar: gap.py this node - 0646 Brier with its 95% interval; below zero means TabPFN beats the best non-LLM control at n = 100. One draw: LightGBM draws at n = 100 spread sd 0.0015, more than the 0.001 bar, so held or failed here is a pilot signal only.",
+  "against": "2026-12-03-0646-simple-logit-labelled100-draw0",
+  "metric": "brier",
+  "direction": "lower",
+  "expected": -0.0006
+ }
 }
