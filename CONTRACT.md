@@ -33,7 +33,7 @@ Code and conversations are in **English**: file and folder names, identifiers, c
   model/methods.json          the method list shown on the site        (omega-model)
   verification/               scoring and statistics                   (omega-verification)
   experiments/<date>-<name>/  one folder per experiment                (plan: whoever runs it; result: run.py)
-  site/                       generator for talp.tunapro.xyz           (omega-verification)
+  site/                       generator for sim.tunapro.xyz           (omega-verification)
 ```
 
 ## Interfaces (plain functions)
@@ -106,7 +106,7 @@ A search is many cheap trials chosen and judged without a person in the loop. It
 - **World model (omega-model):** the deterministic part outside the persona's decision. `model/world/graph.json` describes it as a graph for the site: nodes (persona decision, demand, price floor, budget, stock and warehouse capacity, courier capacity, returns, company cash, fulfilled orders, revenue...) and edges (what affects what); each node marked `implemented` or `planned`, and `from data` or `assumption`.
 - **Verification (omega-verification):** the simplest statistics that answer the hypothesis: Brier, accuracy, category share error, intervals, paired comparison with the parent, detectable difference, verdict rule. Plus `run.py`, experiment records and the site.
 
-## Site (omega-site from 3 Dec; built by omega-verification before): https://talp.tunapro.xyz/
+## Site (omega-site from 3 Dec; built by omega-verification before): https://sim.tunapro.xyz/
 
 Root `/srv/omega/sim/site/cikti` (path fixed by the web server). Static HTML. **No password anywhere on the site** (Tuna, 2 Dec). JavaScript only for search, the code browser, the ask box, the tree canvas, the experiment list (filter, sort, column toggle) and opening the side list at the current experiment. `site-yap` style: white, one accent, lots of space, **pictures over text**, at most two sentences per paragraph. Check every page with `site-kontrol` (desktop and mobile screenshots) before reporting. Publishing must never leave the site half built: build into a new folder and swap it in (Tuna hit a 404 during a rebuild). No guesses about Talp.
 
