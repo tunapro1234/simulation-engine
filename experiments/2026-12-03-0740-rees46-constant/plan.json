@@ -1,0 +1,21 @@
+{
+ "parent": null,
+ "question": "How well does one shared purchase rate predict who buys in each of 20 store categories in the 14 days from 1 Nov 2019 (REES46)?",
+ "reasoning": "Root of the 'behaviour' tree (omega-talp, 3 Dec): REES46 has views, carts and sessions besides purchases, so later nodes can ask whether browsing adds to purchases. Every person gets the open people's buy rate in the 14 days before the cutoff. On open people that window's rate is 0.0100 per cell while the rate after the cutoff is about 0.0065 (people are chosen for activity before 18 Oct; data/rees46/README.md), so the constant is somewhat too high. Expectation, written before any test score: Brier about 0.0064 (the base rate times one minus it, plus a little for the level).",
+ "hypothesis": {
+  "text": "Root node: no parent to beat; recorded for the tree.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0
+ },
+ "setup": {
+  "data": "rees46",
+  "cutoff": "2019-11-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "model": null,
+  "repeats": 1,
+  "predictor": "constant"
+ }
+}

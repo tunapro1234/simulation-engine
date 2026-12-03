@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-03-0740-rees46-constant",
+ "question": "Does LightGBM on purchases only (the open-ecommerce bar) beat one shared rate on REES46?",
+ "reasoning": "One change against the constant root: predictor constant -> lightgbm, unchanged code (model/predictor/lightgbm). It reads history, which on REES46 is purchases only (views and carts are in data['behaviour'], which it does not read), so this is the purchases-only trained bar for the later behaviour nodes. It trains at the fake cutoff 18 Oct on all 2,514 open people (features from 1-18 Oct, labels 18 Oct - 1 Nov). Season and last-year features are zero (one month of history). The bar is 0.0002, not the usual 0.001: with a base rate of 0.0064 the constant's whole Brier is about 0.0064, so 0.001 would be a sixth of all error. No API, 0 USD, about a minute. Expectation, written before any test score: lower than the constant by 0.0002 to 0.0005, almost all of it from smartphones (0.076 of cells; the other 19 categories have 1 to 25 test buyers each); it may overfit the rare categories (200 trees, 15 leaves, about 250 positive labels).",
+ "hypothesis": {
+  "text": "Brier is at least 0.0002 lower than the constant on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0002
+ },
+ "setup": {
+  "data": "rees46",
+  "cutoff": "2019-11-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "model": null,
+  "repeats": 1,
+  "predictor": "lightgbm"
+ }
+}

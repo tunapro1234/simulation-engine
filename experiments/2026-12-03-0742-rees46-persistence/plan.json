@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-03-0740-rees46-constant",
+ "question": "Does a counts table (bought in the category in the last 14 days or not, per category) beat one shared rate on REES46?",
+ "reasoning": "One change against the constant root: predictor constant -> persistence (model/predictor/persistence, 61d4f01): per category, the open people's rate of buying in the next 14 days given that they did or did not buy in that category in the 14 days before, measured at the fake cutoff and pulled towards the category rate (as if 5 extra people). No model and nothing to tune, so it is the simplest counts baseline beside LightGBM; it uses per-category rates, which the constant does not. Bar 0.0002 for the same reason as 0741 (base rate 0.0064). No API, 0 USD, seconds. Expectation, written before any test score: lower than the constant by about 0.0002 to 0.0004, mostly from the per-category rates (smartphone 0.076 against 0.0006-0.010 for the rest); close to LightGBM.",
+ "hypothesis": {
+  "text": "Brier is at least 0.0002 lower than the constant on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0002
+ },
+ "setup": {
+  "data": "rees46",
+  "cutoff": "2019-11-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "model": null,
+  "repeats": 1,
+  "predictor": "persistence"
+ }
+}
