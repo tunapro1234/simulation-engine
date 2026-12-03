@@ -69,7 +69,7 @@ def calibrator(kind, train, data, fit_people, fake) -> tuple:
     if kind in ("platt-percategory", "percategory-own-rate", "percategory-own-rate-500"):
         strength = cal.choose_strength(z, yv, cat, y.index.get_level_values("person").to_numpy())
         pooled, fits = cal.fit_by_group(z, yv, cat, strength)
-        info.update(strength=strength, by_category={c: [float(v) for v in w] for c, w in fits.items()})
+        info.update(strength=strength, by_category={str(c): [float(v) for v in w] for c, w in fits.items()})
         by_category = lambda t: cal.apply_by_group(cal.logit(t["probability"].to_numpy()), t["category"].to_numpy(), pooled, fits)
         if kind == "platt-percategory":
             return by_category, info
