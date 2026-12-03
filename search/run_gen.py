@@ -97,11 +97,13 @@ def render(path, inputs) -> dict:
     return {"format": m.FORMAT, "system": getattr(m, "SYSTEM", None), "prompts": prompts}
 
 
-def render_in_subprocess(path, pkl, g, set_name) -> dict:
+def render_in_subprocess(path, pkl, g, set_name, people) -> dict:
     out = WORK / "prompts" / f"gen{g}" / f"{path.stem}-{set_name}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     if out.exists() and out.stat().st_mtime > max(path.stat().st_mtime, pkl.stat().st_mtime - 1, SEEDLIB.stat().st_mtime):
-        return json.loads(out.read_text())  # rendered already from the same code and the same inputs (restart)
+        old = json.loads(out.read_text())  # rendered already from the same code and the same inputs (restart)
+        if set(old.get("prompts", {})) == set(map(str, people)):
+            return old
     env = {"PYTHONPATH": str(ROOT), "PATH": "/usr/bin:/bin", "OMEGA_ANTHROPIC_KEY_FILE": "/nonexistent/no-key",
            "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
     try:
@@ -293,7 +295,7 @@ def main(g, set_name, ids, usd_limit, dry):
             say(p.stem, "check failed:", "; ".join(bad)[:300])
     good = [p for p in paths if not checked[p] and p != COUNTS]
     with cf.ThreadPoolExecutor(2) as pool:
-        rendered = dict(zip([COUNTS] + good, pool.map(lambda p: render_in_subprocess(p, pkl, g, set_name), [COUNTS] + good)))
+        rendered = dict(zip([COUNTS] + good, pool.map(lambda p: render_in_subprocess(p, pkl, g, set_name, people), [COUNTS] + good)))
     if "error" in rendered[COUNTS]:
         raise SystemExit(f"v00_counts did not render: {rendered[COUNTS]['error']}")
     ok = {p: r for p, r in rendered.items() if "error" not in r}
