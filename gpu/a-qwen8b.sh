@@ -22,7 +22,7 @@ pack)
   grep -q "\"$MODEL\"" $SIM/model/predictor/llm_calibrated/predict.py || { echo "llm_calibrated LOCAL lacks $MODEL"; exit 1; }
   git -C $SIM log -1 --format=%h -- experiments/$EXP/plan.json | grep -q . || { echo "commit plan.json first"; exit 1; }
   mkdir -p $JOB && cd $JOB
-  git -C $SIM bundle create $JOB/sim.bundle dev && git -C $SIM rev-parse dev > commit.txt
+  git -C $SIM bundle create $JOB/sim.bundle HEAD dev && git -C $SIM rev-parse dev > commit.txt
   tar -C $SIM -cf ham.tar data/open-ecommerce/ham
   cp $DEPO/experiments/$PARENT/predictions.parquet parent-predictions.parquet
   cp $SIM/gpu/a-qwen8b.sh .
