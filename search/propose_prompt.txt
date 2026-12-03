@@ -49,6 +49,6 @@ Write {n} NEW variants that you expect to beat the best ones. Mix: refine what s
 some clearly different ideas; do not repeat a tried idea under a new name. Name each id gen{g}_<two-digit number>_<short
 slug>, lowercase. Start each file with a one-line docstring saying the idea and its parent variant. Output exactly:
 === FILE <id>.py ===
-<code>
+<code: the plain Python file, no ``` lines>
 === END ===
 for each file, and nothing else.
