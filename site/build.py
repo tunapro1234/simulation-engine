@@ -26,6 +26,7 @@ import pages
 import pipeline
 import planned
 import progress
+import research
 import search_page
 from parts import GUARDS, badge, escape, experiment_list, kpi, shell, show, sig3, tabs
 from run import DETAILS, changed
@@ -255,6 +256,7 @@ def data_page(experiments):
         '<section class="head"><h1>Data</h1>'
         '<p class="sub">Datasets from the most cited human-simulation papers.</p></section>'
         f'<section class="panel">{listing}</section>'
+        + research.candidates()  # site/candidates.json: not on disk yet
     )
 
 
@@ -325,7 +327,7 @@ def main():
         shutil.rmtree(OUT)  # left over from a build that failed
     OUT.mkdir()
     download.build(ROOT, OUT, LIVE, experiments)
-    for f in ["style.css", "search.js", "code.js", "tree.js", "list.js"]:
+    for f in ["style.css", "search.js", "code.js", "tree.js", "list.js", "research.js"]:
         shutil.copy(ROOT / "site" / f, OUT)
     shutil.copytree(ROOT / "site/fonts", OUT / "fonts")
     (OUT / "code.css").write_text(browser.style())
@@ -351,6 +353,7 @@ def main():
     write("experiments.html", "Experiments", "experiments.html", listing.page(experiments, tree_of, words))  # the menu's list
     write("methods.html", "Methods", "methods.html", methods_page(experiments))
     write("data.html", "Data", "data.html", data_page(experiments))
+    write("research.html", "Research", "research.html", research.page())
     write("world.html", "World model", "world.html", world_page())
     planned_rows = planned.entries(experiments, by_name)  # plan.json without result.json (site/planned.py)
     write("plan.html", "Planned", "experiments.html", planned.page(planned_rows, read_text(PLAN) if PLAN.exists() else ""))

@@ -1,0 +1,718 @@
+[
+ {
+  "title": "User-LLM: Efficient LLM Contextualization with User Embeddings",
+  "year": 2024,
+  "org": "Google",
+  "finding": "A small encoder pretrained on behaviour sequences feeds an LLM by cross-attention: 12-22x fewer FLOPs; wins on favourite category and review writing, loses 8.8% on next item.",
+  "url": "https://arxiv.org/abs/2402.13598",
+  "topic": "vectors-into-LLMs"
+ },
+ {
+  "title": "CoLLM: Integrating Collaborative Embeddings into Large Language Models for Recommendation",
+  "year": 2023,
+  "org": "academic",
+  "finding": "Recommender embeddings mapped into token space close the gap text-only LLMs show on warm users.",
+  "url": "https://arxiv.org/abs/2310.19488",
+  "topic": "vectors-into-LLMs"
+ },
+ {
+  "title": "LLaRA: Large Language-Recommendation Assistant",
+  "year": 2023,
+  "org": "academic",
+  "finding": "Behaviour as a modality: ID embeddings plus item text through a projector.",
+  "url": "https://arxiv.org/abs/2312.02445",
+  "topic": "vectors-into-LLMs"
+ },
+ {
+  "title": "Representation Learning with Large Language Models for Recommendation",
+  "year": 2023,
+  "org": "academic",
+  "finding": "The reverse direction: LLM-written profiles improve the recommender's own embeddings.",
+  "url": "https://arxiv.org/abs/2310.15950",
+  "topic": "vectors-into-LLMs"
+ },
+ {
+  "title": "PERSOMA: PERsonalized SOft ProMpt Adapter Architecture for Personalized Language Prompting",
+  "year": 2024,
+  "org": "Google",
+  "finding": "Close to text at 5-10 items (F1 0.278 vs 0.285); 50 items cost about 130 tokens instead of about 16,000 as text.",
+  "url": "https://arxiv.org/abs/2408.00960",
+  "topic": "vectors-into-LLMs"
+ },
+ {
+  "title": "Customizing Language Models with Instance-wise LoRA for Sequential Recommendation",
+  "year": 2024,
+  "org": "academic",
+  "finding": "A per-user mixture of LoRA experts: +11.4% hit ratio over plain LoRA.",
+  "url": "https://arxiv.org/abs/2408.10159",
+  "topic": "vectors-into-LLMs"
+ },
+ {
+  "title": "UQABench: Evaluating User Embedding for Prompting LLMs in Personalized Question Answering",
+  "year": 2025,
+  "org": "Alibaba",
+  "finding": "Vectors about equal to text overall (53.9 vs 59.3); vectors win item prediction (68.7 vs 45.6), text wins interest questions (84.3 vs 68.7); 8-19x fewer tokens.",
+  "url": "https://arxiv.org/abs/2502.19178",
+  "topic": "vectors-into-LLMs"
+ },
+ {
+  "title": "Embedding-to-Prefix: Parameter-Efficient Personalization for Pre-Trained Large Language Models",
+  "year": 2025,
+  "org": "Spotify",
+  "finding": "One soft token into a frozen LLM loses to text on podcast recommendations (+2.2% vs +10.3%); both together are best (+13.7%).",
+  "url": "https://arxiv.org/abs/2505.17051",
+  "topic": "vectors-into-LLMs"
+ },
+ {
+  "title": "SeqLLM: Augmenting LLMs with Behavioral-Sequence Modeling for High-Stakes Decisions at WeChat Pay",
+  "year": 2026,
+  "org": "WeChat Pay",
+  "finding": "Events as new tokens: production precision 92.0% to 97.5%; up to +32% Recall@5 over User-LLM.",
+  "url": "https://arxiv.org/abs/2608.03063",
+  "topic": "vectors-into-LLMs"
+ },
+ {
+  "title": "Learning User Representations to Improve Simulation Fidelity",
+  "year": 2026,
+  "org": null,
+  "finding": "A user simulator conditioned on learned user representations; cites User-LLM.",
+  "url": "https://arxiv.org/abs/2610.22518",
+  "topic": "vectors-into-LLMs"
+ },
+ {
+  "title": "CUEing User Simulators: Calibrated User Embeddings for Multi-Turn Benchmarking",
+  "year": 2026,
+  "org": null,
+  "finding": "A user simulator conditioned on learned user representations; cites User-LLM.",
+  "url": "https://arxiv.org/abs/2610.02460",
+  "topic": "vectors-into-LLMs"
+ },
+ {
+  "title": "Recommender Systems with Generative Retrieval",
+  "year": 2023,
+  "org": "Google",
+  "finding": "Items get short learned codes; a model generates the next item's code.",
+  "url": "https://arxiv.org/abs/2305.05065",
+  "topic": "semantic IDs"
+ },
+ {
+  "title": "Adapting Large Language Models by Integrating Collaborative Semantics for Recommendation",
+  "year": 2023,
+  "org": "academic",
+  "finding": "Those item codes placed inside an LLM's vocabulary.",
+  "url": "https://arxiv.org/abs/2311.09049",
+  "topic": "semantic IDs"
+ },
+ {
+  "title": "PLUM: Adapting Pre-trained Language Models for Industrial-scale Generative Recommendations",
+  "year": 2025,
+  "org": "YouTube",
+  "finding": "Semantic IDs plus continued LLM pretraining beat a heavily tuned production retrieval model.",
+  "url": "https://arxiv.org/abs/2510.07784",
+  "topic": "semantic IDs"
+ },
+ {
+  "title": "PinnerFormer: Sequence Modeling for User Representation at Pinterest",
+  "year": 2022,
+  "org": "Pinterest",
+  "finding": "A user model over long action sequences at Pinterest.",
+  "url": "https://arxiv.org/abs/2205.04507",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "TransAct: Transformer-based Realtime User Action Model for Recommendation at Pinterest",
+  "year": 2023,
+  "org": "Pinterest",
+  "finding": "Real-time user actions in Pinterest's ranking model.",
+  "url": "https://arxiv.org/abs/2306.00248",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "PinFM: Foundation Model for User Activity Sequences at a Billion-scale Visual Discovery Platform",
+  "year": 2025,
+  "org": "Pinterest",
+  "finding": "A 20B+ parameter behaviour foundation model: +20% engagement with new items.",
+  "url": "https://arxiv.org/abs/2507.12704",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers for Generative Recommendations",
+  "year": 2024,
+  "org": "Meta",
+  "finding": "User actions as sequences at 1.5T parameters: +12.4% online.",
+  "url": "https://arxiv.org/abs/2402.17152",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "HLLM: Enhancing Sequential Recommendations via Hierarchical Large Language Models for Item and User Modeling",
+  "year": 2024,
+  "org": "ByteDance",
+  "finding": "An item LLM feeds a user LLM (7B); beats ID-based models.",
+  "url": "https://arxiv.org/abs/2409.12740",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "Unlocking Scaling Law in Industrial Recommendation Systems with a Three-step Paradigm based Large User Model",
+  "year": 2025,
+  "org": "Alibaba",
+  "finding": "Pretrain on behaviour, feed the outputs to the existing ranker: +2.9% CTR in Taobao search.",
+  "url": "https://arxiv.org/abs/2502.08309",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "Generative recommendations at Shopify",
+  "year": 2026,
+  "org": "Shopify",
+  "finding": "An HSTU-style model on raw events: +0.94% orders in an A/B test.",
+  "url": "https://shopify.engineering/generative-recommendations",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "TWIN: TWo-stage Interest Network for Lifelong User Behavior Modeling in CTR Prediction at Kuaishou",
+  "year": 2023,
+  "org": "Kuaishou",
+  "finding": "Lifelong user modelling over 10^4-10^5 events with one target-attention score in both stages.",
+  "url": "https://arxiv.org/abs/2302.02352",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "Search-based User Interest Modeling with Lifelong Sequential Behavior Data for Click-Through Rate Prediction",
+  "year": 2020,
+  "org": "Alibaba",
+  "finding": "Uses the candidate item to pull relevant events out of up to 54,000: +7.1% CTR online.",
+  "url": "https://arxiv.org/abs/2006.05639",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "LIBER: Lifelong User Behavior Modeling Based on Large Language Models",
+  "year": 2024,
+  "org": "Huawei",
+  "finding": "LLM summaries of history chunks fed to a recommender: +3.01% plays.",
+  "url": "https://arxiv.org/abs/2411.14713",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "Recommendation as Language Processing (RLP): A Unified Pretrain, Personalized Prompt & Predict Paradigm (P5)",
+  "year": 2022,
+  "org": null,
+  "finding": "All recommendation tasks as text-to-text.",
+  "url": "https://arxiv.org/abs/2203.13366",
+  "topic": "text-only"
+ },
+ {
+  "title": "TALLRec: An Effective and Efficient Tuning Framework to Align Large Language Model with Recommendation",
+  "year": 2023,
+  "org": null,
+  "finding": "A LoRA-tuned LLM recommends well from under 100 examples.",
+  "url": "https://arxiv.org/abs/2305.00447",
+  "topic": "text-only"
+ },
+ {
+  "title": "Do LLMs Understand User Preferences? Evaluating LLMs On User Rating Prediction",
+  "year": 2023,
+  "org": "Google",
+  "finding": "Zero-shot LLMs lag collaborative filtering; fine-tuned, they match it with little data.",
+  "url": "https://arxiv.org/abs/2305.06474",
+  "topic": "text-only"
+ },
+ {
+  "title": "Large Language Models are Zero-Shot Rankers for Recommender Systems",
+  "year": 2023,
+  "org": null,
+  "finding": "Zero-shot LLM rankers ignore the order of history and follow popularity; 5 to 50 items gives no gain.",
+  "url": "https://arxiv.org/abs/2305.08845",
+  "topic": "text-only"
+ },
+ {
+  "title": "360Brew: A Decoder-only Foundation Model for Personalized Ranking and Recommendation",
+  "year": 2025,
+  "org": "LinkedIn",
+  "finding": "A 150B decoder with behaviour as text matches or beats production on 30+ tasks offline.",
+  "url": "https://arxiv.org/abs/2501.16450",
+  "topic": "text-only"
+ },
+ {
+  "title": "User Behavior Simulation with Large Language Model based Agents",
+  "year": 2023,
+  "org": null,
+  "finding": "Prompted LLM agents as recommender users.",
+  "url": "https://arxiv.org/abs/2306.02552",
+  "topic": "text-only"
+ },
+ {
+  "title": "On Generative Agents in Recommendation",
+  "year": 2023,
+  "org": null,
+  "finding": "Prompted agents as recommender users; finds both alignment with and deviation from real users.",
+  "url": "https://arxiv.org/abs/2310.10108",
+  "topic": "text-only"
+ },
+ {
+  "title": "Centaur: a foundation model of human cognition",
+  "year": 2024,
+  "org": null,
+  "finding": "Fine-tuned on 10M human choices; predicts well, but its generated behaviour diverges from humans.",
+  "url": "https://arxiv.org/abs/2410.20268",
+  "topic": "text-only"
+ },
+ {
+  "title": "Not Yet AlphaFold for the Mind: Evaluating Centaur as a Synthetic Participant",
+  "year": 2025,
+  "org": null,
+  "finding": "Argues Centaur's generated behaviour diverges from human behaviour.",
+  "url": "https://arxiv.org/abs/2508.07887",
+  "topic": "text-only"
+ },
+ {
+  "title": "AI Simulations Grounded in Rich Self-Reports Increase Accuracy and Reduce Distortion",
+  "year": 2024,
+  "org": null,
+  "finding": "1,052 people: a fine-tuned open model reaches 75.2% on GSS items vs 72.8% for the best prompt; test-retest is 79.5%.",
+  "url": "https://arxiv.org/abs/2411.10109",
+  "topic": "text-only"
+ },
+ {
+  "title": "Customer-R1: Personalized Simulation of Human Behaviors via RL-based LLM Agent in Online Shopping",
+  "year": 2025,
+  "org": null,
+  "finding": "A 7B with SFT and RL predicts the next shopping action 39.6% vs 7.3% prompted (OPeRA sessions).",
+  "url": "https://arxiv.org/abs/2510.07230",
+  "topic": "text-only"
+ },
+ {
+  "title": "OPeRA: A Dataset of Observation, Persona, Rationale, and Action for Evaluating LLMs on Human Online Shopping Behavior Simulation",
+  "year": 2025,
+  "org": null,
+  "finding": "A dataset of real online shopping sessions with actions.",
+  "url": "https://arxiv.org/abs/2506.05606",
+  "topic": "text-only"
+ },
+ {
+  "title": "Large Behavior Model: A Promptable Digital Twin of the Retail Customer",
+  "year": 2026,
+  "org": null,
+  "finding": "Qwen 8-9B pretrained on retail transactions as text beats GPT-5.5 in-domain (82.2% vs 72.7%), loses where the signal sits in IDs or numbers.",
+  "url": "https://arxiv.org/abs/2607.06993",
+  "topic": "text-only"
+ },
+ {
+  "title": "Demystifying Embedding Spaces using Large Language Models",
+  "year": 2024,
+  "org": "Google",
+  "finding": "An adapter feeds MovieLens-25M embeddings into PaLM 2-XS; behavioural consistency (does the text rank the user's real ratings) Spearman 0.46-0.96 on 24 tasks.",
+  "url": "https://arxiv.org/abs/2310.04475",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "Discovering Personalized Semantics for Soft Attributes in Recommender Systems using Concept Activation Vectors",
+  "year": 2022,
+  "org": "Google",
+  "finding": "Directions in a collaborative-filtering space for tags like 'funny', separating objective from subjective tags; used for critiquing.",
+  "url": "https://arxiv.org/abs/2202.02830",
+  "topic": "language for embeddings",
+  "unverified": true
+ },
+ {
+  "title": "TEARS: Textual Representations for Scrutable Recommendations",
+  "year": 2024,
+  "org": null,
+  "finding": "An LLM summary is the user vector, aligned to a VAE: Recall@20 0.300 to 0.319 over RecVAE on ML-1M; text alone is considerably worse.",
+  "url": "https://arxiv.org/abs/2410.19302",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "Controllable and Content-Based Recommendations",
+  "year": 2026,
+  "org": null,
+  "finding": "Claims to beat TEARS; no numbers on the abstract page.",
+  "url": "https://arxiv.org/abs/2607.20938",
+  "topic": "language for embeddings",
+  "unverified": true
+ },
+ {
+  "title": "FACE: A General Framework for Mapping Collaborative Filtering Embeddings into LLM Tokens",
+  "year": 2025,
+  "org": null,
+  "finding": "Maps collaborative-filtering vectors to LLM tokens; no numbers on the abstract page.",
+  "url": "https://arxiv.org/abs/2510.15729",
+  "topic": "language for embeddings",
+  "unverified": true
+ },
+ {
+  "title": "Text Embeddings Reveal (Almost) As Much As Text",
+  "year": 2023,
+  "org": null,
+  "finding": "Recovers 92% of 32-token texts exactly from their embeddings, names in clinical notes included: speaking vectors can leak.",
+  "url": "https://arxiv.org/abs/2310.06816",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "How good is my story? Towards quantitative metrics for evaluating LLM-generated XAI narratives",
+  "year": 2024,
+  "org": null,
+  "finding": "On a random forest, LLM narratives agree with SHAP on sign and value (0.96-1.00); given flipped SHAP, models correct signs back to the plausible ones.",
+  "url": "https://arxiv.org/abs/2412.10220",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "On the Factual Consistency of Text-based Explainable Recommendation Models",
+  "year": 2025,
+  "org": null,
+  "finding": "Six explainers score BERTScore 0.81-0.90 but statement precision only 4-33%.",
+  "url": "https://arxiv.org/abs/2512.24366",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "Can Explanations Improve Recommendations? Evidence from Prediction-Informed Explanations",
+  "year": 2025,
+  "org": "Google",
+  "finding": "Rewards explanations that improve prediction: +1.7-3.6% accuracy on Google Maps data.",
+  "url": "https://arxiv.org/abs/2502.16759",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "Hypothesis Generation with Large Language Models",
+  "year": 2024,
+  "org": null,
+  "finding": "Hypotheses refined on data beat few-shot prompting by up to 31.7%.",
+  "url": "https://arxiv.org/abs/2404.04326",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "HypoBench: Towards Systematic and Principled Benchmarking for Hypothesis Generation",
+  "year": 2025,
+  "org": null,
+  "finding": "The best hypothesis-generation method recovers 38.8% of planted truths.",
+  "url": "https://arxiv.org/abs/2504.11524",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "AlignUSER: Human-Aligned LLM Agents via World Models for Recommender System Evaluation",
+  "year": 2026,
+  "org": "Toyota",
+  "finding": "Checks simulated users against held-out behaviour and against 55 real A/B tests.",
+  "url": "https://arxiv.org/abs/2601.00930",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "LLM-Powered User Simulator for Recommender System",
+  "year": 2024,
+  "org": null,
+  "finding": "Adds a trained statistical model to an LLM user simulator to make it reliable.",
+  "url": "https://arxiv.org/abs/2412.16984",
+  "topic": "language for embeddings",
+  "unverified": true
+ },
+ {
+  "title": "Open Bandit Dataset and Pipeline: Towards Realistic and Reproducible Off-Policy Evaluation",
+  "year": 2020,
+  "org": null,
+  "finding": "Logs from several policies on one platform, so an off-policy estimate can be checked against what the other policy did.",
+  "url": "https://arxiv.org/abs/2008.07146",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "TalkToModel",
+  "year": 2023,
+  "org": null,
+  "finding": "Answers questions about a model by running real explanation operations; users preferred it.",
+  "url": "https://www.nature.com/articles/s42256-023-00692-8",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "Sparse Autoencoders for Sequential Recommendation Models: Interpretation and Flexible Control",
+  "year": 2025,
+  "org": "Sber",
+  "finding": "A sparse autoencoder on a transformer recommender: one feature steers genre share monotonically; NDCG@10 0.100 to 0.098.",
+  "url": "https://arxiv.org/abs/2507.12202",
+  "topic": "steering"
+ },
+ {
+  "title": "SteerEval: A Framework for Evaluating Steerability with Natural Language Profiles for Recommendation",
+  "year": 2026,
+  "org": "Cornell",
+  "finding": "Embedding similarity steers 'more of X' but goes the wrong way for 'less of X'; only LLM scoring worked both ways.",
+  "url": "https://arxiv.org/abs/2601.21105",
+  "topic": "steering"
+ },
+ {
+  "title": "CTRL-Rec: Controlling Recommender Systems With Natural Language",
+  "year": 2025,
+  "org": null,
+  "finding": "LLM judgments distilled into one embedding per request, mixed with the engagement score: control 5.4 vs 4.4 with 19 users.",
+  "url": "https://arxiv.org/abs/2510.12742",
+  "topic": "steering"
+ },
+ {
+  "title": "Interactive Recommendation Agent with Active User Commands",
+  "year": 2025,
+  "org": "Alibaba",
+  "finding": "An LLM parses commands, tools filter and penalise: 3-month A/B GMV +1.40%; 88.9% of commands fulfilled.",
+  "url": "https://arxiv.org/abs/2509.21317",
+  "topic": "steering"
+ },
+ {
+  "title": "Reranking partisan animosity in algorithmic social media feeds alters affective polarization",
+  "year": 2025,
+  "org": null,
+  "finding": "An LLM scores posts for partisan animosity and re-ranks X feeds: 1,256 people over 10 days, animosity moved 2 points on a 100-point scale.",
+  "url": "https://arxiv.org/abs/2411.14652",
+  "topic": "steering"
+ },
+ {
+  "title": "Engagement, User Satisfaction, and the Amplification of Divisive Content on Social Media",
+  "year": 2025,
+  "org": null,
+  "finding": "Ranking by stated rather than revealed preference shows less angry, partisan content than engagement ranking.",
+  "url": "https://arxiv.org/abs/2305.16941",
+  "topic": "steering"
+ },
+ {
+  "title": "Bridging systems",
+  "year": 2023,
+  "org": "Knight First Amendment Institute",
+  "finding": "Reward approval across divides, Community Notes style; the authors call the evidence limited.",
+  "url": "https://knightcolumbia.org/research/bridging-systems",
+  "topic": "steering"
+ },
+ {
+  "title": "Recommender AI Agent: Integrating Large Language Models for Interactive Recommendations",
+  "year": 2023,
+  "org": null,
+  "finding": "GPT-4 plans and calls recommenders as tools: Hit@5 0.54 vs 0.15 for GPT-4 alone, with a GPT-4-simulated user.",
+  "url": "https://arxiv.org/abs/2308.16505",
+  "topic": "steering"
+ },
+ {
+  "title": "AgenticRec: A Recommendation-Oriented Agentic Framework with Progressive Tool-Integrated Reasoning Optimization",
+  "year": 2026,
+  "org": null,
+  "finding": "An RL-trained Qwen3 agent calling SASRec beats SASRec on Amazon (CDs H@10 0.81 vs 0.47) at 16-21 s per request.",
+  "url": "https://arxiv.org/abs/2603.21613",
+  "topic": "steering"
+ },
+ {
+  "title": "The Future is Agentic: Definitions, Perspectives, and Open Challenges of Multi-Agent Recommender Systems",
+  "year": 2025,
+  "org": null,
+  "finding": "On typical users no multi-agent pipeline beats one LLM call (NDCG@10 0.720 vs 0.721); ensembles gain 2.5% on diverse histories at 5x cost.",
+  "url": "https://arxiv.org/abs/2507.02097",
+  "topic": "steering"
+ },
+ {
+  "title": "Lost in the Middle: How Language Models Use Long Contexts",
+  "year": 2023,
+  "org": null,
+  "finding": "With 20 documents, answers placed in the middle score 53.8% vs 75.8% first, below no documents at all.",
+  "url": "https://arxiv.org/abs/2307.03172",
+  "topic": "memory"
+ },
+ {
+  "title": "ReLLa: Retrieval-enhanced Large Language Models for Lifelong Sequential Behavior Comprehension in Recommendation",
+  "year": 2023,
+  "org": null,
+  "finding": "Zero-shot CTR AUC peaks at 15-30 history items; retrieval of relevant items into the prompt helps, more when tuned.",
+  "url": "https://arxiv.org/abs/2308.11131",
+  "topic": "memory"
+ },
+ {
+  "title": "LaMP: When Large Language Models Meet Personalization",
+  "year": 2023,
+  "org": null,
+  "finding": "A personalisation benchmark on real user text: tag, rate, write.",
+  "url": "https://arxiv.org/abs/2304.11406",
+  "topic": "memory"
+ },
+ {
+  "title": "LongLaMP: A Benchmark for Personalized Long-form Text Generation",
+  "year": 2024,
+  "org": null,
+  "finding": "Long-form personalised writing: topic and review writing peak at 1-2 retrieved profile items.",
+  "url": "https://arxiv.org/abs/2407.11016",
+  "topic": "memory"
+ },
+ {
+  "title": "LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory",
+  "year": 2024,
+  "org": null,
+  "finding": "GPT-4o scores 0.870 with only the evidence and 0.606 with the full ~115k-token history.",
+  "url": "https://arxiv.org/abs/2410.10813",
+  "topic": "memory"
+ },
+ {
+  "title": "Do LLMs Recognize Your Preferences? Evaluating Personalized Preference Following in LLMs",
+  "year": 2025,
+  "org": null,
+  "finding": "Following stated preferences: zero-shot below 10% at 10 turns for most models, near zero at 300.",
+  "url": "https://arxiv.org/abs/2502.09597",
+  "topic": "memory"
+ },
+ {
+  "title": "Context Rot",
+  "year": 2025,
+  "org": "Chroma",
+  "finding": "18 models get worse with input length in every test; focused ~300-token prompts beat full ~113k-token prompts.",
+  "url": "https://www.trychroma.com/research/context-rot",
+  "topic": "memory"
+ },
+ {
+  "title": "ALPBench: A Benchmark for Attribution-level Long-term Personal Behavior Understanding",
+  "year": 2026,
+  "org": null,
+  "finding": "Real Kuaishou purchases: frequent categories gain from up to a year of history, rare ones drop sharply.",
+  "url": "https://arxiv.org/abs/2602.03056",
+  "topic": "memory"
+ },
+ {
+  "title": "LUCid: Redefining Relevance For Lifelong Personalization",
+  "year": 2026,
+  "org": null,
+  "finding": "50 sessions: full history 0.49-0.57, no context 0.43-0.47, oracle evidence 0.70-0.80.",
+  "url": "https://arxiv.org/abs/2604.26996",
+  "topic": "memory"
+ },
+ {
+  "title": "Evaluating Very Long-Term Conversational Memory of LLM Agents",
+  "year": 2024,
+  "org": null,
+  "finding": "QA over long dialogues: retrieved observations 41.4 F1, full context 37.8, summaries 32.5.",
+  "url": "https://arxiv.org/abs/2402.17753",
+  "topic": "memory"
+ },
+ {
+  "title": "Know Me, Respond to Me: Benchmarking LLMs for Dynamic User Profiling and Personalized Responses at Scale",
+  "year": 2025,
+  "org": null,
+  "finding": "Seven preference query types over 32k-1M tokens of synthetic history; RAG beats Mem0.",
+  "url": "https://arxiv.org/abs/2504.14225",
+  "topic": "memory"
+ },
+ {
+  "title": "HORIZON: A Benchmark for In-the-wild User Behaviour Modeling",
+  "year": 2026,
+  "org": null,
+  "finding": "Next items across all Amazon categories, some users with over 1,000 events; recommenders vs 8B LLMs.",
+  "url": "https://arxiv.org/abs/2604.17259",
+  "topic": "memory"
+ },
+ {
+  "title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory",
+  "year": 2025,
+  "org": "Mem0",
+  "finding": "On LoCoMo, full context 72.9 vs Mem0-graph 68.4, Zep 66.0, best RAG 61.0 (the vendor's paper): memory saves latency, not accuracy.",
+  "url": "https://arxiv.org/abs/2504.19413",
+  "topic": "memory"
+ },
+ {
+  "title": "Democratizing Large Language Models via Personalized Parameter-Efficient Fine-tuning",
+  "year": 2024,
+  "org": null,
+  "finding": "Per-user LoRA plus profile is best on LaMP (movie tags 0.478 to 0.648); its lead over retrieval grows with history.",
+  "url": "https://arxiv.org/abs/2402.04401",
+  "topic": "memory"
+ },
+ {
+  "title": "LLMs + Persona-Plug = Personalized LLMs",
+  "year": 2024,
+  "org": null,
+  "finding": "A learned user embedding into the same frozen LLM beats the best retrieval method on all six LaMP tasks.",
+  "url": "https://arxiv.org/abs/2409.11901",
+  "topic": "memory"
+ },
+ {
+  "title": "Yambda-5B -- A Large-Scale Multi-modal Dataset for Ranking And Retrieval",
+  "year": 2025,
+  "org": "Yandex",
+  "finding": "4.79B music events from 1M users, about 4,790 each: an open long log.",
+  "url": "https://arxiv.org/abs/2505.22238",
+  "topic": "memory"
+ },
+ {
+  "title": "Exploring limits to prediction in complex social systems",
+  "year": 2016,
+  "org": null,
+  "finding": "The best Twitter cascade model reaches R² 0.48; content alone stays below 0.05.",
+  "url": "https://arxiv.org/abs/1602.01013",
+  "topic": "virality-retention"
+ },
+ {
+  "title": "Inequality and unpredictability in an artificial cultural market (Salganik et al.)",
+  "year": 2006,
+  "org": null,
+  "finding": "Social influence made success less predictable.",
+  "url": "https://doi.org/10.1126/science.1121066",
+  "topic": "virality-retention"
+ },
+ {
+  "title": "LOLA: LLM-Assisted Online Learning Algorithm for Content Experiments",
+  "year": 2024,
+  "org": null,
+  "finding": "Upworthy, 3,263 held-out tests, picking the top headline: random 33.0%, GPT-4 zero-shot 37.9%, LoRA Llama-3-8B 46.9%, fine-tuned GPT-4o 48.8%.",
+  "url": "https://arxiv.org/abs/2406.02611",
+  "topic": "virality-retention"
+ },
+ {
+  "title": "Residual Multi-Task Learner for Applied Ranking",
+  "year": 2024,
+  "org": null,
+  "finding": "On KuaiRand-Pure, a multi-task network scores AUC 0.750 and ResFlow 0.776; its test set has only 107 shares in 102K rows.",
+  "url": "https://arxiv.org/abs/2411.09705",
+  "topic": "virality-retention"
+ },
+ {
+  "title": "Explicit Uncertainty Modeling for Video Watch Time Prediction",
+  "year": 2025,
+  "org": null,
+  "finding": "Watch-time prediction on KuaiRand: XAUC 0.609 (WLR), 0.638 (CREAD), 0.653 (CREAD-EXUM).",
+  "url": "https://arxiv.org/abs/2504.07575",
+  "topic": "virality-retention"
+ },
+ {
+  "title": "Counteracting Duration Bias in Video Recommendation via Counterfactual Watch Time",
+  "year": 2024,
+  "org": null,
+  "finding": "Long videos have lower watch ratios and longer watch times; KuaiRand is used to study it.",
+  "url": "https://arxiv.org/abs/2406.07932",
+  "topic": "virality-retention"
+ },
+ {
+  "title": "The Judge Knows When It Knows: Calibrated Abstention for LLM-Based A/B-Test Prediction",
+  "year": 2026,
+  "org": null,
+  "finding": "44% of Upworthy 'winners' came from non-significant tests; an LLM judge agreed with real outcomes at κ 0.14.",
+  "url": "https://arxiv.org/abs/2608.07517",
+  "topic": "virality-retention"
+ },
+ {
+  "title": "VQualA 2025 Challenge on Engagement Prediction for Short Videos: Methods and Results",
+  "year": 2025,
+  "org": "Snap",
+  "finding": "120,651 videos with the rate of viewers watching past 5 s; the challenge winner reached Spearman 0.707 vs 0.660.",
+  "url": "https://arxiv.org/abs/2509.02969",
+  "topic": "virality-retention"
+ },
+ {
+  "title": "Can Population-based Engagement Improve Personalisation? A Novel Dataset and Experiments",
+  "year": 2022,
+  "org": null,
+  "finding": "11,548 lecture videos with median watch time; a random forest reaches Spearman 0.783.",
+  "url": "https://arxiv.org/abs/2207.01504",
+  "topic": "virality-retention"
+ },
+ {
+  "title": "How Reliable is Your Simulator? Analysis on the Limitations of Current LLM-based User Simulators for Conversational Recommendation",
+  "year": 2024,
+  "org": null,
+  "finding": "Shows leakage inflating user-simulator scores.",
+  "url": "https://arxiv.org/abs/2403.16416",
+  "topic": "contamination"
+ },
+ {
+  "title": "Not Your Diary, Just Your Topic: Grading the Wrong-User Control",
+  "year": 2026,
+  "org": null,
+  "finding": "Swap-user controls also swap topics: a check that a personalised gain comes from the person.",
+  "url": "https://arxiv.org/abs/2611.09609",
+  "topic": "contamination"
+ }
+]

@@ -10,9 +10,10 @@ MENU = [
     ("experiments.html", "Experiments"),
     ("methods.html", "Methods"),
     ("data.html", "Data"),
+    ("research.html", "Research"),
     ("world.html", "World"),
 ]
-NOTE_PAGES = {"experiments.html", "methods.html", "data.html"}  # menu sections with "Add a note / suggest" (ask/note.html)
+NOTE_PAGES = {"experiments.html", "methods.html", "data.html", "research.html"}  # menu sections with "Add a note / suggest" (ask/note.html)
 VIEWS = [("experiments.html", "All"), ("plan.html", "Planned"), ("search.html", "Search")]  # the Experiments views
 VERDICT = {"held": "good", "failed": "bad", "inconclusive": "warn", "root": "accent"}  # verdict -> css colour class
 

@@ -282,3 +282,11 @@ details.trial { margin: 12px 0; } details.trial summary { color: var(--text); } 
 .planned .q { margin: 8px 0 0; }
 .planned .meta { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
 .note.run { max-width: 760px; }
+/* Research tab: one paper per row, the finding under it */
+.papers { list-style: none; margin: 0; padding: 0; }
+.papers li { padding: 16px 0; border-top: 1px solid var(--border); }
+.papers li[hidden] { display: none; }
+.papers .t { color: var(--text); font-weight: 550; text-decoration: none; } .papers .t:hover { color: var(--accent); }
+.papers small { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; }
+.papers p { margin: 6px 0 0; max-width: 78ch; }
+.tag { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 9px; font-size: 12px; color: #8a6400; background: #fdf3dc; }
