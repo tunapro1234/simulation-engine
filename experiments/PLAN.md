@@ -99,6 +99,23 @@ personal persona (counts based) = max(3 x run-to-run sd, 0.001), never below 0.0
 
 So personal-persona nodes on test-all: 3 x sd is about 0.0002, the floor decides: **min_change 0.001** (no lower tier). On test-500: x 2.1, 0.0021. Empty-persona nodes keep the repeats rule (their sd does not shrink with people).
 
+### Which bar judged each node (min_change in its plan.json)
+
+A plan's bar is fixed before its run and never changed afterwards. Negative = "no more than this much worse" (a match check).
+
+| Bar | Nodes |
+|---|---|
+| **0.004, the old bar for new LLM answers on test-all** | 2 Dec 1021, 1533, 1536, 1537, 1538, 1539, 1541 |
+| **0.001** | 2 Dec 1202, 1530-1532, 1534, 1535, 1542-1551; 3 Dec 0635-0654, 0700, 0701, 0702 (never ran), 0711, 0712, 0722-0726, 3 Dec 1200 |
+| **-0.001** (match within 0.001) | 2 Dec 1100, 1111, 1552; 3 Dec 0601-0634, 0703, 1400-1413 |
+| 0.0021 (the 0.001 rule on 500 test people) | 2 Dec 1553; 3 Dec 0710, 0720, 0721 |
+| 0.0002 (REES46, base rate 0.0064) | 3 Dec 0741-0747, 0749-0751 |
+| older bars, 500-people or repeats rule (0.002 to 0.039; -0.005; -0.002; 0.0003) | 2 Dec 0030-0049, 0525-0527, 0830, 0905, 0906, 0930, 0940-0945, 1020, 1022, 1030, 1031, 1110, 1112, 2 Dec 1200, 1201, 1540 |
+| none (baselines) | 2 Dec 0027; 3 Dec 0740, 0748 |
+
+Under 0.001 instead of 0.004 (diagnostic only; the recorded verdicts stand): 1021 inconclusive -> held, 1537 failed -> held,
+1541 failed -> held, 1538 failed -> inconclusive. 1533 and 1536 stay held; 1539 stays failed.
+
 Columns: **cost** = new API spend (cached answers are free), **min** = wall-clock, **status** = what happened (2 Dec, 20:14).
 
 ## A. Calibration of the answers we already have (cheap, fast)
