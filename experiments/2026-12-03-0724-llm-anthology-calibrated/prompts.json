@@ -1,0 +1,77 @@
+[
+ {
+  "prompt": "About this customer:\nQuestion: Tell me about yourself and how you shop on Amazon.\n\nAnswer: Racially, I am White or Caucasian. I describe my gender as female. My age group is 55 - 64 years. I live in Pennsylvania. The highest education I completed is: Bachelor's degree. My household income before taxes last year was $25,000 - $49,999. The number of people in my household is 2. The number of people who order with my Amazon account is 1. We order Amazon deliveries less than 5 times per month. Someone in my household drinks alcohol regularly. Over 53 months I bought 1053 items on Amazon, about 19.8 a month, and spent around $14,952. What I buy most is PET_FOOD, ABIS_BOOK, GROCERY. Most recently I ordered NUTRITIONAL_SUPPLEMENT, HOME_MIRROR, TOILET_PAPER.\n\nYou are the person who gave this answer. In everything that follows, stay in character and decide exactly as this person would.\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.75,
+   "BATTERY": 0.193,
+   "BEAUTY": 0.212,
+   "CELLULAR_PHONE_CASE": 0.073,
+   "CHARGING_ADAPTER": 0.111,
+   "DRINKING_CUP": 0.036,
+   "ELECTRONIC_CABLE": 0.244,
+   "GIFT_CARD": 0.181,
+   "HEADPHONES": 0.132,
+   "HEALTH_PERSONAL_CARE": 0.437,
+   "HOME": 0.172,
+   "NUTRITIONAL_SUPPLEMENT": 0.517,
+   "PANTS": 0.301,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.024,
+   "SCREEN_PROTECTOR": 0.067,
+   "SHIRT": 0.268,
+   "SHOES": 0.137,
+   "SKIN_MOISTURIZER": 0.278,
+   "SOCKS": 0.226,
+   "TOYS_AND_GAMES": 0.089
+  }
+ },
+ {
+  "prompt": "About this customer:\nQuestion: Tell me about yourself and how you shop on Amazon.\n\nAnswer: Racially, I am White or Caucasian. I describe my gender as male. My age group is 35 - 44 years. I live in Virginia. The highest education I completed is: Bachelor's degree. My household income before taxes last year was $50,000 - $74,999. The number of people in my household is 4+. The number of people who order with my Amazon account is 1. We order Amazon deliveries less than 5 times per month. Over 51 months I bought 153 items on Amazon, about 3.0 a month, and spent around $3,427. What I buy most is MEDICATION, ABIS_BOOK, CHOCOLATE_CANDY. Most recently I ordered SCREEN_PROTECTOR, PANTS, GUN_HOLSTER.\n\nYou are the person who gave this answer. In everything that follows, stay in character and decide exactly as this person would.\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.262,
+   "BATTERY": 0.068,
+   "BEAUTY": 0.047,
+   "CELLULAR_PHONE_CASE": 0.083,
+   "CHARGING_ADAPTER": 0.041,
+   "DRINKING_CUP": 0.05,
+   "ELECTRONIC_CABLE": 0.086,
+   "GIFT_CARD": 0.114,
+   "HEADPHONES": 0.037,
+   "HEALTH_PERSONAL_CARE": 0.055,
+   "HOME": 0.02,
+   "NUTRITIONAL_SUPPLEMENT": 0.043,
+   "PANTS": 0.132,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.058,
+   "SCREEN_PROTECTOR": 0.087,
+   "SHIRT": 0.149,
+   "SHOES": 0.052,
+   "SKIN_MOISTURIZER": 0.023,
+   "SOCKS": 0.039,
+   "TOYS_AND_GAMES": 0.016
+  }
+ },
+ {
+  "prompt": "About this customer:\nQuestion: Tell me about yourself and how you shop on Amazon.\n\nAnswer: Racially, I am White or Caucasian. I describe my gender as female. My age group is 65 and older. I live in South Dakota. The highest education I completed is: Bachelor's degree. My household income before taxes last year was $75,000 - $99,999. The number of people in my household is 2. The number of people who order with my Amazon account is 1. We order Amazon deliveries more than 10 times per month. Someone in my household has diabetes. In 2021, my household went through these changes: Moved place of residence. Over 53 months I bought 355 items on Amazon, about 6.7 a month, and spent around $8,739. What I buy most is ABIS_BOOK, HEALTH_PERSONAL_CARE, SHAMPOO. Most recently I ordered VITAMIN, HEALTH_PERSONAL_CARE, VEHICLE_WIND_DEFLECTOR.\n\nYou are the person who gave this answer. In everything that follows, stay in character and decide exactly as this person would.\n\nFor each product category below, give the probability (0 to 1) that this customer buys at least one item in it on Amazon.com during the 84 days starting July 01, 2022.\nCategories:\n- ABIS_BOOK\n- BATTERY\n- BEAUTY\n- CELLULAR_PHONE_CASE\n- CHARGING_ADAPTER\n- DRINKING_CUP\n- ELECTRONIC_CABLE\n- GIFT_CARD\n- HEADPHONES\n- HEALTH_PERSONAL_CARE\n- HOME\n- NUTRITIONAL_SUPPLEMENT\n- PANTS\n- PORTABLE_ELECTRONIC_DEVICE_COVER\n- SCREEN_PROTECTOR\n- SHIRT\n- SHOES\n- SKIN_MOISTURIZER\n- SOCKS\n- TOYS_AND_GAMES\n\nReply with one JSON object mapping each category name exactly as written to a number, e.g. {\"name\": 0.3}.",
+  "answer": {
+   "ABIS_BOOK": 0.342,
+   "BATTERY": 0.118,
+   "BEAUTY": 0.087,
+   "CELLULAR_PHONE_CASE": 0.096,
+   "CHARGING_ADAPTER": 0.055,
+   "DRINKING_CUP": 0.137,
+   "ELECTRONIC_CABLE": 0.103,
+   "GIFT_CARD": 0.017,
+   "HEADPHONES": 0.06,
+   "HEALTH_PERSONAL_CARE": 0.413,
+   "HOME": 0.074,
+   "NUTRITIONAL_SUPPLEMENT": 0.136,
+   "PANTS": 0.11,
+   "PORTABLE_ELECTRONIC_DEVICE_COVER": 0.137,
+   "SCREEN_PROTECTOR": 0.081,
+   "SHIRT": 0.129,
+   "SHOES": 0.264,
+   "SKIN_MOISTURIZER": 0.128,
+   "SOCKS": 0.264,
+   "TOYS_AND_GAMES": 0.101
+  }
+ }
+]
