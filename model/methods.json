@@ -553,12 +553,12 @@
   ],
   "code": "model/predictor/labelled.py",
   "tried": {
-   "persona": "2026-12-03-1406-llm-counts-calibrated-opus-labelled250-draw0"
+   "persona": "2026-12-03-1401-llm-counts-calibrated-opus-labelled100-draw0"
   },
   "not_possible": {
    "sharing": "too few shares for small labelled samples to hold any (until the count pilot opens the plane)"
   },
-  "note": "Sales: M2 (0601-0654, Haiku vs LightGBM and logistic on the same few people) and M3 (1400-1408, Opus); 1406 is one draw and needs 5 draws."
+  "note": "Sales: M2 (0601-0654, Haiku against LightGBM and logistic on the same few people) and M3 (1400-1408, Opus). Headline: Opus at n = 100, five draws 1401-1405 (draw 0 linked); 1406 at n = 250 is one draw until 2150-2153 run."
  },
  {
   "name": "behaviour_encoder",
@@ -622,14 +622,12 @@
    "short histories leave some people with nothing to read",
    "on KuaiRand the whole log is one month, so 'long' is short"
   ],
-  "code": "model/persona/history_lastyear",
-  "tried": {
-   "persona": "2026-12-02-1545-llm-history-lastyear-calibrated"
-  },
+  "code": null,
+  "tried": {},
   "not_possible": {
    "sharing": "too few shares to compare two history lengths (until the count pilot opens the plane)"
   },
-  "note": "Sales 1545: Haiku with the last year only against all history (1536): -0.0002, failed the bar."
+  "note": "Not tried yet. 1545 (history_lastyear) is not this split: it adds the same window one year earlier to the counts persona; it does not shorten the history."
  },
  {
   "name": "memorization_probe",
