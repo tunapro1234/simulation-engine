@@ -18,7 +18,7 @@ Code and conversations are in **English**: file and folder names, identifiers, c
 4. **Each method in its own folder.** A new method is a new folder; methods do not edit each other.
 5. **Python only.** One shared environment: `/srv/omega/sim/.venv` (GPU work: `.venv-gpu`).
 6. **Bloat review is required.** When a folder is done, its owner messages omega-main: "review: <folder>, <commit>". omega-main (Fable) reads it and writes one line to that folder's `REVIEW.md`. Unreviewed code does not enter `stable`.
-7. **Git.** Branches: `old` (everything before 1 Dec 2026, read-only copy at `/srv/omega/sim-old`), `dev` (everyone works here, small commits, only your own folders), `stable` (reviewed; only omega-main merges). **No push.** No `git checkout` (one shared working tree). No data files, personal information, keys or guesses about Talp in the repo.
+7. **Git.** Branches: `old` (everything before 1 Dec 2026, read-only copy at `/srv/omega/sim-old`), `dev` (everyone works here, small commits, only your own folders), `stable` (reviewed; only omega-main merges). **Push (Tuna, 3 Dec): the repo is public** at github.com/tunapro1234/simulation-engine with exactly these three branches, `stable` the default. Only omega-main pushes: `stable` after each merge, `dev` with it. Everything committed is therefore public within hours: before every commit check there is no key, no raw row of a `publish_rows = False` dataset and nothing private in it. No `git checkout` (one shared working tree). No data files, personal information, keys or guesses about Talp in the repo.
 
 ## Folders and owners
 
