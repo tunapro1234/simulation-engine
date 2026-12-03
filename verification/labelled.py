@@ -66,7 +66,7 @@ def table(results):
     """One row per n: mean over draws of the paired diff, the spread (sd over draws), and each draw's interval."""
     rows = []
     for n in sorted({k[0] for k in results}, key=lambda n: (n == "all", n if n != "all" else 0)):
-        gs = [results[k] for k in sorted(results) if k[0] == n and results[k]]
+        gs = [results[k] for k in sorted((k for k in results if k[0] == n), key=lambda k: k[1]) if results[k]]
         if not gs:
             continue
         cell = {}
@@ -79,7 +79,7 @@ def table(results):
 
 
 def show(rows):
-    print(f"{'n':>5} {'draws':>5}  {'Brier LLM - LightGBM':34} {'DSC':26} {'AUC per category':26}")
+    print(f"{'n':>5} {'draws':>5}  {'Brier':34} {'DSC':26} {'AUC per category':26}")
     for n, k, cell, one in rows:
         def f(key):
             m, sd, below, above = cell[key]
@@ -87,6 +87,26 @@ def show(rows):
                 return f'{m:+.4f} [{one[key]["low"]:+.4f}, {one[key]["high"]:+.4f}]'
             return f"{m:+.4f} sd {sd:.4f} ({below} below 0, {above} above)"
         print(f"{n!s:>5} {k:>5}  {f('brier'):34} {f('DSC (discrimination)'):26} {f('AUC mean per category'):26}")
+
+
+def report(results):
+    for name, a, b in COMPARISONS:
+        rows = table({k: g for k, g in results[name].items() if g})
+        print(f"\n{name}  (Brier, DSC, AUC per category: {name} on all test people; mean over draws)")
+        show(rows)
+        if rows:
+            print(f"{name.split(' - ')[0]} beats {name.split(' - ')[1]}: {beats(rows)}")
+    # the M2 line (omega-talp, 3 Dec): the LLM against the better small-data bar at each n, chosen by the mean Brier over
+    # draws of LightGBM - simple (> 0: simple is the better bar). Later folders win in pairs() (0653/0654 replace 0644/0649).
+    bar = {n: cell["brier"][0] > 0 for n, k, cell, one in table({k: g for k, g in results["LightGBM - simple"].items() if g})}
+    vs = {True: table({k: g for k, g in results["LLM - simple"].items() if g}),
+          False: table({k: g for k, g in results["LLM - LightGBM"].items() if g})}
+    rows = [r for r in vs[False] if r[0] in bar and not bar[r[0]]] + [r for r in vs[True] if r[0] in bar and bar[r[0]]]
+    rows.sort(key=lambda r: (r[0] == "all", r[0] if r[0] != "all" else 0))
+    print("\nLLM - the better bar at each n (" + ", ".join(f"{n}: {'simple' if s else 'LightGBM'}" for n, s in bar.items()) + ")")
+    show(rows)
+    if rows:
+        print(f"the calibrated LLM beats the better of LightGBM and simple_logit: {beats(rows)}")
 
 
 if __name__ == "__main__":
@@ -98,9 +118,4 @@ if __name__ == "__main__":
         if "--wait" not in sys.argv or done:
             break
         time.sleep(120)
-    for name, a, b in COMPARISONS:
-        rows = table({k: g for k, g in results[name].items() if g})
-        print(f"\n{name}  (Brier, DSC, AUC per category: {name} on all test people; mean over draws)")
-        show(rows)
-        if rows:
-            print(f"{name.split(' - ')[0]} beats {name.split(' - ')[1]}: {beats(rows)}")
+    report(results)
