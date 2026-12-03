@@ -3,3 +3,5 @@ On all test people Brier is 0.0823, +0.0002 [+0.0001, +0.0004] against 0722: hel
 Pre-registered check against LightGBM trained on all 2,298 labelled people (1110), match = upper end at most +0.0005: Brier -0.0007 [-0.0011, -0.0003], DSC +0.0007 [+0.0003, +0.0011], AUC per category +0.0088 [+0.0052, +0.0125]: match (omega-verification, verification/m3.py).
 Across the M3 grid Opus matches or beats LightGBM-all from 100 labels on 4 of 5 draws and beats it from 250 on; Haiku does not match even with 1,000 (1400) or all labels (1536).
 All answers cached; run with no key; 0 USD new.
+
+One draw is not a result: the interval above resamples test people only, not the choice of the 100 labelled people, and label draws move Brier more. Across the 5 draws at n = 100 (1401-1405) calibrated Opus scored Brier 0.0823 to 0.0832 (sd 0.0004, against a people half-width of about 0.0002); verdicts: 4 held, 1 inconclusive.

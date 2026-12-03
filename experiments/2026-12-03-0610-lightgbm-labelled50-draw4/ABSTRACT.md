@@ -2,3 +2,5 @@ We expected LightGBM trained on the labels of only 50 open people (draw 4, the s
 On all 2,223 test people Brier was 0.0994, +0.0165 [+0.0152, +0.0177] against 1110: the hypothesis failed.
 With the same 50 labelled people the calibrated LLM scored 0.0843 (node 0627), so the LLM is 0.0151 better at this draw.
 Over the 5 draws at n = 50, LightGBM averages 0.0977 and the calibrated LLM 0.0844 (all labels: 1110 0.0829, 1536 0.0832): LightGBM needs its labels, the LLM's calibrator hardly does. Cost 0 USD (all answers cached, no key).
+
+One draw is not a result: the interval above resamples test people only, not the choice of the 50 labelled people, and label draws move Brier more. Across the 5 draws at n = 50 (0606-0610) LightGBM scored Brier 0.0936 to 0.1020 (sd 0.0032, against a people half-width of about 0.0012); verdicts: 5 failed.

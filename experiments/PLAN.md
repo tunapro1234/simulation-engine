@@ -33,7 +33,7 @@ REES46: the calibrated LLM ranks far better than persistence at both cutoffs (AU
 Brier change, 95% interval from resampling people; below 0 = better. LightGBM = LightGBM 1110, fitted on all 2,298 labelled people.
 
 - **Opus beats LightGBM.** Opus, calibrated: -0.0009 [-0.0013, -0.0005] vs LightGBM; AUC per category +0.0097 [+0.0062, +0.0136]. [0722](2026-12-03-0722-llm-counts-calibrated-opus.html)
-- **Few labels are enough.** M2: calibrated Haiku beats the better fitted model trained on the same few people, from n = 25 (-0.0060, sd 0.0024 over 5 draws) to n = 500; [0618](2026-12-03-0618-llm-counts-calibrated-labelled25-draw0.html). M3: Opus calibrated on 250 labelled people beats LightGBM on all 2,298: -0.0006 [-0.0010, -0.0002]; [1406](2026-12-03-1406-llm-counts-calibrated-opus-labelled250-draw0.html)
+- **Few labels are enough.** M2: calibrated Haiku beats the better fitted model trained on the same few people, from n = 25 (-0.0060, sd 0.0024 over 5 draws) to n = 500; [0618](2026-12-03-0618-llm-counts-calibrated-labelled25-draw0.html). M3: Opus calibrated on 250 labelled people beats LightGBM on all 2,298: -0.0006 [-0.0010, -0.0002], one draw only (at 100 labels Opus's draws spread with sd 0.0004, so this needs 5 draws before it is a result); [1406](2026-12-03-1406-llm-counts-calibrated-opus-labelled250-draw0.html)
 - **LoRA Qwen3-8B beats LightGBM**: -0.0006 [-0.0010, -0.0002]; AUC per category +0.0065 [+0.0027, +0.0101]. [0701](2026-12-03-0701-lora-counts-calibrated-qwen8b.html). The no-LLM control (event encoder + head) ranks like it, AUC per category +0.0062 [+0.0023, +0.0103], and is level on Brier, +0.0001 [-0.0004, +0.0006] (its named +0.0005 level check missed by 0.0001). [0703](2026-12-03-0703-event-encoder-head-calibrated.html)
 - **Search winner: ranking held, Brier failed.** vs 1536: AUC per category +0.0100 [+0.0071, +0.0134], held; Brier +0.0002 [-0.0001, +0.0006], failed. [3 Dec 1200](2026-12-03-1200-llm-search-winner-calibrated.html)
 - **REES46 blind repeat did not hold**: +0.0000 [-0.0000, +0.0001] vs its parent 0750. [0751](2026-12-03-0751-rees46-1115-llm-store-counts-persistence-level.html)
@@ -214,6 +214,31 @@ Grid fixed from the M2 table before any run (plans 1ab5dab); all answers cached,
 | 1410 / 1411 | REES46, LightGBM | 250 / 500 | held | vs persistence 0742 | +0.0003 [+0.0001, +0.0005] / +0.0002 [-0.0000, +0.0004] | -0.0002 / +0.0000 | -0.130 / -0.061 | reported (LightGBM on few labels is worse than persistence) |
 
 **The company answer: Opus calibrated on 250 labelled customers beats LightGBM trained on all 2,298** (-0.0006 [-0.0010, -0.0002]); on 100 it matches on 4 of 5 draws. Haiku needs all the labels just to draw level, so the gain comes from the bigger model. On REES46, with 250 labels the LLM beats LightGBM fitted on the same 250 people; with 500 it is level; persistence (no labels) stays level with both.
+
+### Few labels: one draw is not a result
+
+Every interval on an M2 or M3 node resamples test people only. It leaves out which n labelled people were drawn, and that choice moves Brier more:
+on Amazon the sd across draws is 1.5 to 5 times the people half-width. At 25 labels, Haiku's 5 draws run from +0.0005 to +0.0035 against 1536, with 2 held and 3 failed.
+So a single draw's verdict, held or failed, is not a result. Read the spread below, and run at least 5 draws per n before calling one.
+
+Brier per model and n across draws (all 2,223 test people; half-width = the mean half of a draw's people interval against its parent):
+
+| model | n labelled | draws (nodes) | Brier, lowest to highest | sd across draws | people half-width | verdicts |
+|---|---|---|---|---|---|---|
+| LightGBM | 25 | 5 (0601-0605) | 0.0982 to 0.1103 | 0.0051 | 0.0014 | 5 failed |
+| LightGBM | 50 | 5 (0606-0610) | 0.0936 to 0.1020 | 0.0032 | 0.0012 | 5 failed |
+| LightGBM | 100 | 5 (0611-0615) | 0.0902 to 0.0940 | 0.0015 | 0.0010 | 5 failed |
+| Haiku, calibrated | 25 | 5 (0618-0622) | 0.0837 to 0.0867 | 0.0012 | 0.0003 | 2 held, 3 failed |
+| Haiku, calibrated | 50 | 5 (0623-0627) | 0.0837 to 0.0862 | 0.0010 | 0.0002 | 3 held, 1 failed, 1 inconclusive |
+| Haiku, calibrated | 100 | 5 (0628-0632) | 0.0836 to 0.0847 | 0.0005 | 0.0002 | 3 held, 1 failed, 1 inconclusive |
+| simple_logit | 25 | 5 (0636-0640) | 0.0892 to 0.0952 | 0.0025 | 0.0014 | 5 held |
+| simple_logit | 50 | 5 (0641-0645) | 0.0872 to 0.1023 | 0.0066 | 0.0012 | 4 held, 1 inconclusive (draw 3, before the fit fix) |
+| simple_logit | 100 | 5 (0646-0650) | 0.0859 to 0.1246 | 0.0170 | 0.0011 | 4 held, 1 failed (draw 3, before the fit fix) |
+| Opus, calibrated | 100 | 5 (1401-1405) | 0.0823 to 0.0832 | 0.0004 | 0.0002 | 4 held, 1 inconclusive |
+| one draw only, spread unknown | 250, 500, 1000 | 1 each: LightGBM 0616, 0617; Haiku 0633, 0634, 1400; simple_logit 0651, 0652; Opus 1406-1408; REES46 1410-1413 | - | - | - | - |
+
+This touches the headline "Opus calibrated on 250 labels beats LightGBM-all" (1406). It is one draw. At 100 labels Opus's draws spread with sd 0.0004, the same size as its -0.0006 lead.
+Before it counts as a result it needs 5 draws at n = 250. 0653 and 0654 rerun only draw 3 of simple_logit after the fix, so the fixed model has no spread either.
 
 ## E. REES46: a second store (open e-commerce events, cutoff 1 Nov 2019, 2,486 test people, base rate 0.0064)
 
