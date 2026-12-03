@@ -4,7 +4,7 @@ Input: one experiment dict (name, plan, setup, result, verdict, changed, prompts
 the repo.
 Output: HTML text. Charts follow CONTRACT.md "Site": a picture first, one "how to read" sentence under it."""
 from md import convert
-from parts import badge, bars, calibration, chart, dots, escape, intervals, kpi, lines, number, run_cost, change_text
+from parts import badge, bars, calibration, chart, dots, escape, intervals, kpi, lines, number, run_cost, change_text, dated_ids, short_id
 
 TOTALS = {"weekly_error": "weekly", "pd_mix_error": "pd_mix"}  # metrics on order totals: the parent's is scored in this run
 BETTER = {"brier": "lower", "accuracy": "higher", "share_error": "lower", "weekly_error": "lower", "pd_mix_error": "lower"}  # metric -> which direction is better
@@ -55,7 +55,7 @@ def header(d):
         changed += f"<li><b>{escape(key)}</b> {escape(text).replace(' → ', ' <span>→</span> ')}</li>"
     changed_list = f"<ul class=changed>{changed}</ul>" if changed else ""
     state = (d["verdict"] or ("root" if not plan["parent"] else None)) if d["result"] else "not run yet"
-    hypothesis = escape((plan.get("hypothesis") or {}).get("text", ""))
+    hypothesis = escape(dated_ids((plan.get("hypothesis") or {}).get("text", ""), d["name"]))
     status = f'<p class="hyp">{badge(state)} {hypothesis}</p>'
     links = d.get("download") or {}
     download = ""
@@ -66,7 +66,7 @@ def header(d):
         download += '<a href="experiments.json">All experiments</a></p>'
     return (
         f'<section class="head"><h1>{escape(d["name"][16:])}</h1>'
-        f'<p class="sub">{escape(plan.get("question", ""))}</p>'
+        f'<p class="sub">{escape(dated_ids(plan.get("question", ""), d["name"]))}</p>'
         f'<p class="lede">Parent: {parent}</p>{changed_list}{status}{facts(d)}{download}</section>'
     )
 
@@ -85,10 +85,10 @@ def brier_note(result):
 def abstract(d):
     """Abstract tab: ABSTRACT.md, the reasoning, then the four key numbers (or the error if the run failed)."""
     if d["abstract"]:
-        page = f'<section class="panel md">{convert(d["abstract"])}</section>'
+        page = f'<section class="panel md">{convert(dated_ids(d["abstract"], d["name"]))}</section>'
     else:
         page = '<p class="note"><span class="dot warn"></span> Abstract pending.</p>'
-    page += f'<section class="panel"><h2>Why we asked</h2><p>{escape(d["plan"].get("reasoning", ""))}</p></section>'
+    page += f'<section class="panel"><h2>Why we asked</h2><p>{escape(dated_ids(d["plan"].get("reasoning", ""), d["name"]))}</p></section>'
     result = d["result"]
     if not result:
         if d["error"]:
@@ -202,7 +202,7 @@ def gap_chart(g):
     row = lambda label, key: (label, g[key]["diff"], g[key]["low"], g[key]["high"])
     brier = intervals([row("Calibration error (MCB)", "MCB (calibration)"), row("Ranking (DSC)", "DSC (discrimination)")])
     auc = intervals([row("AUC per category", "AUC mean per category"), row("AUC pooled", "AUC pooled")])
-    return chart(f'Calibration or ranking? (against {g["against"][11:15]})',
+    return chart(f'Calibration or ranking? (against {short_id(g["against"])})',
                  f"<h3>Parts of Brier, this minus the parent</h3>{brier}<h3>AUC, this minus the parent</h3>{auc}",
                  "Brier = calibration error - ranking + base-rate spread. Calibration error lower and ranking (DSC) and "
                  "AUC higher are better. A calibrator can only fix the first; the second is how well the model sorts "

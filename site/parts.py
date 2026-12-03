@@ -3,6 +3,7 @@
 Input: ready HTML pieces and numbers. Output: HTML text. Used by site/build.py and pages.py.
 The only JavaScript is search.js (the search box) and code.js (the Code tab file browser)."""
 import html
+import re
 import pathlib
 
 MENU = [
@@ -83,6 +84,29 @@ def shell(title, active, body, side=""):
 
 
 GUARDS = {"usd_limit", "batch"}  # spending guards, not method changes: never shown as a change (omega-main, 3 Dec)
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+ID_DAYS = {}  # HHMM -> the days with an experiment at that time; build.py fills it. One HHMM can exist on two days
+
+
+def short_id(name):
+    """'3 Dec 1200' from '2026-12-03-1200-...': an HHMM alone is ambiguous across days (1200 is on 2 and 3 Dec)."""
+    return f"{int(name[8:10])} {MONTHS[int(name[5:7]) - 1]} {name[11:15]}"
+
+
+def dated_ids(text, own):
+    """Text written for experiment `own` (question, abstract): a bare HHMM that names experiments on more than one day
+    gets the day of `own` in front ('1200' -> '2 Dec 1200'), when that day has it. Unique HHMMs stay as written."""
+    day = own[:10]
+
+    def fix(m):
+        hhmm, before = m.group(1), text[max(0, m.start() - 4):m.start()]
+        days = ID_DAYS.get(hhmm, ())
+        if len(days) < 2 or day not in days or before[:3] in MONTHS:
+            return hhmm
+        return short_id(f"{day}-{hhmm}")
+    return re.sub(r"(?<![\w:.,/-])(\d{4})(?!\w|[.,]\d|[:/%-])", fix, text) if text else text
+
+
 LOCAL_GPU = "NVIDIA GeForce RTX 3060"  # the server's own card: no money per run
 
 
@@ -98,7 +122,9 @@ def duration(seconds):
 
 
 def usd(amount):
-    if amount and amount < 0.01:
+    if amount == 0:
+        return "0 USD"
+    if amount < 0.01:
         return "under 0.01 USD"
     return f"{amount:.2f} USD"
 
@@ -106,11 +132,13 @@ def usd(amount):
 def run_cost(result):
     """result.json cost as plain text: {"time", "compute", "money"}; '-' for each if the experiment has not run.
     compute: the GPU (local or AWS), the API (calls, tokens) or CPU. money by source: API, AWS, local GPU = 0.
-    For API runs with cached answers, cost.usd is the list price to run it from scratch, not new spend."""
+    money leads with cost.usd_new, what the run newly spent ("new spend"). cost.usd is API-equivalent (cached answers
+    at the price they first cost) and is only ever shown labelled so. Never summed anywhere (CONTRACT, 3 Dec)."""
     if not result:
         return {"time": "-", "compute": "-", "money": "-"}
     cost = result.get("cost", {})
     amount = cost.get("usd") or 0
+    fresh = cost.get("usd_new")
     gpu = cost.get("gpu")
     if gpu == LOCAL_GPU:
         compute, money = "RTX 3060, local", "0 USD (local GPU)"
@@ -119,9 +147,13 @@ def run_cost(result):
     elif cost.get("calls"):
         tokens = (cost.get("input_tokens", 0) + cost.get("output_tokens", 0)) / 1e6
         compute = f'API, {cost["calls"]:,} calls, {tokens:.1f}M tokens'
-        money = f"{usd(amount)} API"
+        equivalent = f"API-equivalent, incl. cached: {usd(amount)}"
         if cost.get("cached_calls"):
-            money = f'{usd(amount)} from scratch ({cost["cached_calls"]:,} of {cost["calls"]:,} calls were cached)'
+            equivalent += f'; {cost["cached_calls"]:,} of {cost["calls"]:,} calls cached'
+        if fresh is None:
+            money = f"new spend not recorded ({equivalent})"
+        else:
+            money = f"{usd(fresh)} new spend ({equivalent})"
     else:
         compute, money = "CPU", "no cost"
     return {"time": duration(cost.get("seconds", 0)), "compute": compute, "money": money}

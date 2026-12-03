@@ -8,7 +8,7 @@ Out: row() -> HTML.
 """
 import json
 
-from parts import escape, kpi
+from parts import escape, kpi, short_id
 from run import DETAILS
 
 
@@ -35,8 +35,8 @@ def signed(x):
 
 
 def short(name):
-    """'0722 llm-counts-calibrated-opus' from '2026-12-03-0722-llm-counts-calibrated-opus'."""
-    return f"{name[11:15]} {name[16:]}"
+    """'3 Dec 0722 llm-counts-calibrated-opus' from '2026-12-03-0722-llm-counts-calibrated-opus' (HHMM alone is ambiguous)."""
+    return f"{short_id(name)} {name[16:]}"
 
 
 def row(members, bar, bar_label="LightGBM"):

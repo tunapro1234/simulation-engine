@@ -28,7 +28,7 @@ import planned
 import progress
 import research
 import search_page
-from parts import GUARDS, badge, change_line, escape, experiment_list, kpi, shell, sig3, tabs
+from parts import GUARDS, ID_DAYS, badge, change_line, dated_ids, escape, experiment_list, kpi, shell, sig3, tabs
 from run import DETAILS, changed
 
 LIVE = ROOT / "site" / "cikti"  # default: the web server root (fixed path)
@@ -106,6 +106,8 @@ def load(folder):
             every = {}
         d["changed"] = {k: v for k, v in every.items() if k not in GUARDS}  # money guards stay out of the open
         d["guard_only"] = bool(every) and not d["changed"]  # only a guard changed: no change label at all
+    for d in experiments:
+        ID_DAYS.setdefault(d["name"][11:15], set()).add(d["name"][:10])
     return experiments, by_name
 
 
@@ -140,7 +142,7 @@ def latest_rows(experiments):
         number = f'<span class="s">{main_number(d)}</span>' if d["result"] else ""  # not run: the badge says it (Tuna)
         rows += (
             f'<li class="b"><span class="t"><a href="{d["name"]}.html">{escape(d["name"][16:])}</a>'
-            f'<small>{escape(change or d["plan"].get("question", ""))}</small></span>'
+            f'<small>{escape(change or dated_ids(d["plan"].get("question", ""), d["name"]))}</small></span>'
             f'{number}{badge(state(d))}</li>'
         )
     return rows

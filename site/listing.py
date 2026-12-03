@@ -3,7 +3,7 @@ columns. The number columns come from result.json generically: any top-level met
 vs_constant differences, the top-10% chart, the repeat spread, people and cost; a new metric shows up without code changes.
 list.js filters (a select per key feature plus a text box over the words of the header search), sorts by any header and
 shows or hides columns (key ones shown first). Without the script the whole table shows, newest first."""
-from parts import VERDICT, escape, views
+from parts import VERDICT, escape, short_id, views
 
 FILTERS = ["tree", "persona", "predictor", "model", "verdict", "sample"]  # the features with a select above the table
 FEATURES = ["date", "name", "tree", "parent", "persona", "predictor", "model", "sample", "repeats", "calibrator", "weights",
@@ -31,7 +31,8 @@ def numbers(r):
             out[f"repeat sd {k}"] = v
     cost = r.get("cost") or {}
     out["people"] = (r.get("vs_constant") or {}).get("n_people")
-    out["cost USD"] = cost.get("usd") or 0.0  # CPU and local GPU runs cost nothing
+    # new spend only (cost.usd_new): cost.usd counts cached answers again. Blank when the run did not record it.
+    out["new spend USD"] = cost.get("usd_new") if cost.get("calls") else (cost.get("usd") or 0.0)
     out["seconds"] = cost.get("seconds")
     return {k: v for k, v in out.items() if is_number(v)}
 
@@ -45,8 +46,8 @@ def order(key):
     for i, g in enumerate(groups):
         if key.startswith(g):
             return (3 + i, key != f"{g} brier", key)
-    if key in ("people", "cost USD", "seconds"):
-        return (9, ["people", "cost USD", "seconds"].index(key), key)
+    if key in ("people", "new spend USD", "seconds"):
+        return (9, ["people", "new spend USD", "seconds"].index(key), key)
     return (1, 0, key)  # any other top-level metric (weekly_error, pd_mix_error, ...)
 
 
@@ -55,8 +56,8 @@ def cell(v, key):
         return '<td class="n" data-v=""></td>'
     if key.startswith("vs "):
         text = f"{v:+.4f}"
-    elif key in ("people", "seconds") or key == "cost USD":
-        text = f"{v:,.0f}" if key != "cost USD" else f"{v:.2f}"
+    elif key in ("people", "seconds") or key == "new spend USD":
+        text = f"{v:,.0f}" if key != "new spend USD" else f"{v:.2f}"
     else:
         text = f"{v:.4f}" if abs(v) < 1 else f"{v:.3g}"
     return f'<td class="n" data-v="{v}">{text}</td>'
@@ -66,7 +67,7 @@ def page(experiments, tree_of, words):
     by_name = {d["name"]: d for d in experiments}
     measured = [numbers(d["result"] or {}) for d in experiments]
     keys = sorted({k for m in measured for k in m}, key=order)
-    shown = {"brier", "vs parent brier", "top-10%", "cost USD"}  # the key columns; the rest under "columns"
+    shown = {"brier", "vs parent brier", "top-10%", "new spend USD"}  # the key columns; the rest under "columns"
     rows, choices = [], {k: set() for k in FILTERS}
     for d, m in zip(experiments, measured):
         s, r, parent = d["setup"], d["result"], d["plan"]["parent"]
@@ -79,7 +80,7 @@ def page(experiments, tree_of, words):
         cells = [
             f'<td data-v="{d["name"][:15]}">{d["name"][5:10]} {d["name"][11:13]}:{d["name"][13:15]}</td>',
             f'<td class="name"><a href="{d["name"]}.html">{escape(d["name"][16:])}</a></td>',
-            *(f"<td>{escape(str(v))}</td>" for v in [feature["tree"], parent[11:15] if parent else "", feature["persona"],
+            *(f"<td>{escape(str(v))}</td>" for v in [feature["tree"], short_id(parent) if parent else "", feature["persona"],
                                                      feature["predictor"], feature["model"], feature["sample"]]),
             f'<td class="n" data-v="{s.get("repeats", 1)}">{s.get("repeats", 1)}</td>',
             f"<td>{escape(calibrator)}</td>",

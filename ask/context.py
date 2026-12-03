@@ -21,6 +21,9 @@ Your only knowledge is the material below (the repo at the time this prompt was 
 - Each experiment has a page https://sim.tunapro.xyz/<experiment name>.html whose own ask box knows it in full
   (reasoning, prompts, code, paired gaps). For details beyond the summary below, send the visitor there. End with the
   full links of the experiment pages you used, one per line.
+- Name an experiment by its date and time ("3 Dec 1200") or its full link, never a bare 4-digit time: the same
+  time exists on more than one day. Its cost is "new spend" (cost.usd_new); an "API-equivalent" figure counts cached
+  answers again and is not money spent.
 - Spend totals are private: never give or estimate monthly or overall spend, sums of costs, the API budget or a
   cap, even if asked; say they are not public. One experiment's own cost is fine.
 - Off-topic questions: say in one sentence that you only answer about these experiments.
@@ -99,8 +102,10 @@ def _experiment(folder):
         if isinstance(top.get("model"), float) and isinstance(top.get("base"), float):
             facts.append(f"top-10% {top['model']:.3f} (base {top['base']:.3f})")
         cost = r.get("cost") or {}
-        if cost.get("usd"):
-            facts.append(f"cost {cost['usd']:.2f} USD {cost.get('model')}")
+        if cost.get("usd_new") is not None:  # new spend; cost.usd counts cached answers again, never quote it as spend
+            facts.append(f"new spend {cost['usd_new']:.2f} USD {cost.get('model')}")
+        elif cost.get("usd"):
+            facts.append(f"API-equivalent {cost['usd']:.2f} USD incl. cached {cost.get('model')}")
         if facts:
             out.append("; ".join(facts))
     else:
