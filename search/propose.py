@@ -20,27 +20,50 @@ TASK = (ROOT / "search" / "propose_prompt.txt").read_text()  # the user message;
 
 
 def trials() -> list:
-    return [json.loads(l) for l in TRIALS.read_text().splitlines() if l.strip()] if TRIALS.exists() else []
+    """One entry per (generation, variant): lines are merged as site/search_page.py does; each set's score.py dict sits under
+    "search" / "valid" (from a line's "score" with "set", or from its own "search" / "valid" keys)."""
+    merged = {}
+    for t in [json.loads(l) for l in TRIALS.read_text().splitlines() if l.strip()] if TRIALS.exists() else []:
+        v = merged.setdefault((t.get("gen", t.get("generation", 0)), str(t.get("variant") or t.get("name") or t.get("id"))),
+                              {"usd": 0.0})
+        v.update({k: t[k] for k in ["variant", "name", "id", "path", "code", "format"] if t.get(k) is not None and k not in v})
+        if isinstance(t.get("score"), dict):
+            v[(t.get("set") or "search").lower()] = t["score"]
+        for k in ["search", "valid"]:
+            v[k] = t[k] if isinstance(t.get(k), dict) else v.get(k)
+        cost = t.get("cost")
+        v["usd"] += float(t.get("usd") or (cost.get("usd") if isinstance(cost, dict) else cost) or 0)
+    return [dict(v, variant=v.get("variant") or v.get("name") or v.get("id")) for v in merged.values()]
 
 
-def key(t):  # main ranking: the AUC difference (CONTRACT: the search maximises ranking)
-    return t.get("score", {}).get("main", {}).get(MAIN[0], {}).get("diff", float("-inf"))
+def diff(t, block, name, part=None):
+    s = (t.get(block) or {}) if part is None else ((t.get(block) or {}).get(part) or {})
+    return (s.get("main") or {}).get(name) or {}
 
 
-def cell(m, name):
-    d = m.get(name, {})
+def key(t):  # selection (omega-talp, 3 Dec): pooled AUC per category plus DSC, both on SEARCH
+    a, d = diff(t, "search", MAIN[0]), diff(t, "search", MAIN[1])
+    return a["diff"] + d["diff"] if "diff" in a and "diff" in d else float("-inf")
+
+
+def cell(d):
     return f"{d['diff']:+.4f} [{d['low']:+.4f}, {d['high']:+.4f}]" if "diff" in d else "-"
 
 
+def fmt(t) -> str:  # the trial's FORMAT, else the one written in its code
+    found = re.search(r'^FORMAT\s*=\s*["']([a-z-]+)["']', code_of(t), re.M)
+    return t.get("format") or (found.group(1) if found else "-")
+
+
 def table(ts) -> str:
-    head = ["variant", "format"] + MAIN + ["once AUC", "once DSC", "once cells", "USD"]
+    head = ["variant", "format", "SEARCH AUC", "SEARCH DSC", "VALID AUC", "VALID DSC", "SEARCH brier",
+            "SEARCH once AUC", "VALID once AUC", "USD"]
     lines = [" | ".join(head), " | ".join("---" for _ in head)]
     for t in ts:
-        s = t.get("score", {})
-        o = s.get("once", {})
-        lines.append(" | ".join([str(t.get("variant")), str(t.get("format", "-"))] + [cell(s.get("main", {}), m) for m in MAIN]
-                                + [cell(o.get("main", {}), MAIN[0]), cell(o.get("main", {}), MAIN[1]), str(o.get("n_cells", "-")),
-                                   f"{t.get('cost', {}).get('usd', 0):.2f}"]))
+        lines.append(" | ".join([str(t["variant"]), fmt(t), cell(diff(t, "search", MAIN[0])),
+                                 cell(diff(t, "search", MAIN[1])), cell(diff(t, "valid", MAIN[0])), cell(diff(t, "valid", MAIN[1])),
+                                 cell(diff(t, "search", "brier")), cell(diff(t, "search", MAIN[0], "once")),
+                                 cell(diff(t, "valid", MAIN[0], "once")), f"{t['usd']:.2f}"]))
     return "\n".join(lines)
 
 

@@ -26,7 +26,10 @@ model/persona/history_counts/persona.py (what v00 uses):
 ```python
 {counts}
 ```
-Trial log (best first, {shown} of {total} trials; diff = variant minus v00, [95% interval]):
+Trial log (best first by SEARCH AUC + DSC, {shown} of {total} variants; diff = variant minus v00, [95% interval]).
+SEARCH and VALID are the two halves of the open people (about 1,150 each): the search selects on SEARCH, and
+VALID checks that a gain is real and not luck on SEARCH. A gain on SEARCH that VALID does not repeat is noise.
+The once columns are wide (few cells): read them as a hint, not a verdict.
 {table}
 
 All variant ids tried so far: {ids}
