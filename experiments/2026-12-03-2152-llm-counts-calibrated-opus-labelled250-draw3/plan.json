@@ -1,0 +1,60 @@
+{
+ "parent": "2026-12-03-0722-llm-counts-calibrated-opus",
+ "tree": "persona",
+ "method": "llm_calibrated",
+ "question": "With labels from 250 open people (draw 3), does the calibrated Opus (3 Dec 0722) still beat LightGBM trained on all 2,298 (2 Dec 1110)?",
+ "reasoning": "Sales M3 at n = 250, label draws 1-4 (omega-talp, 3 Dec evening). The headline 'Opus calibrated on 250 labels beats LightGBM-all' (3 Dec 1406: -0.0006 [-0.0010, -0.0002]) is one draw. Its interval resamples test people only, not which 250 people gave the labels. At n = 100 the 5 Opus draws (1401-1405) had Brier sd 0.0004 against a people half-width of 0.0002, and their gaps to 1110 ran -0.0007 to +0.0002. So the headline needs the other draws. Only setup.labelled.draw changes against 1406 (same parent 0722, same calibrator, same cached Opus answers for all open and test people): 0 USD, run with no key. This scores on the OLD Amazon test split, which already has 134 looks (verification/LOOKS.json); these four make 138. It is a robustness check of a reported result, not a new search, and the next paid Sales node moves to a fresh split (PLAN). Expected: 3 to 5 of the 5 draws below zero against 1110.",
+ "hypothesis": {
+  "text": "Brier is no more than 0.001 worse than 2026-12-03-0722 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": -0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts",
+  "predictor": "llm_calibrated",
+  "model": "claude-opus-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate",
+  "batch": true,
+  "usd_limit": 1,
+  "labelled": {
+   "n": 250,
+   "draw": 3
+  }
+ },
+ "cost_usd": 0,
+ "pilot": {
+  "sample": "draw 1 alone, run first with no API key",
+  "go": "run draws 2-4 only if draw 1 is answered fully from the cache (0 new calls) and writes result.json; any uncached prompt fails the run and stops the series"
+ },
+ "hypothesis_vs_lightgbm_all": {
+  "text": "Beats LightGBM 1110 trained on all labelled open people: gap.py this node - 1110 Brier, whole 95% interval below 0; AUC mean per category and DSC reported beside it",
+  "against": "2026-12-02-1110-lightgbm-fixed",
+  "metric": "brier",
+  "direction": "lower",
+  "expected": -0.0006
+ },
+ "hypothesis_draws": {
+  "text": "Written before any of draws 1-4 ran: the 1406 headline stands only if at least 4 of the 5 draws at n = 250 (1406 and these four) have their gap.py Brier interval against 1110 wholly below 0. Otherwise the headline is withdrawn and PLAN says 'matches' or 'does not beat' as the draws show",
+  "nodes": [
+   "2026-12-03-1406-llm-counts-calibrated-opus-labelled250-draw0",
+   "2026-12-03-2150-llm-counts-calibrated-opus-labelled250-draw1",
+   "2026-12-03-2151-llm-counts-calibrated-opus-labelled250-draw2",
+   "2026-12-03-2152-llm-counts-calibrated-opus-labelled250-draw3",
+   "2026-12-03-2153-llm-counts-calibrated-opus-labelled250-draw4"
+  ],
+  "against": "2026-12-02-1110-lightgbm-fixed",
+  "rule": "at least 4 of 5 upper ends < 0"
+ },
+ "looks": {
+  "test_set": "open-ecommerce x 2022-07-01",
+  "before": 134,
+  "after": 138
+ }
+}
