@@ -1,7 +1,7 @@
 {
  "parent": "2026-12-02-1536-llm-history-counts-calibrated",
  "question": "On all test people with 1536's calibration fitted on all open people, does Opus 5.5 lower Brier against Haiku?",
- "reasoning": "M3b (omega-talp): the full-size version of 0710. One change against 1536, model claude-haiku-5-5 -> claude-opus-5-5 (batch and usd_limit only route and cap the paid calls). 0710 found -0.0018 [-0.0026, -0.0010] against Haiku on 500 test people (Sonnet, 1553: -0.0009). On all 2,223 test people the interval narrows; bar 0.001 (personal-persona nodes on test-all). Cost: 2,298 open people at the fake cutoff and 2,223 test people = 4,521 calls, minus the 500 + 500 Opus answers 0710 cached (platt-500 draw, first 500 test people); at 0710's 5.95 USD per 1,000 batch calls about 21 USD (27 without the cache); usd_limit 32. I expect -0.0012 to -0.0020 against 1536, so the hypothesis likely holds. Its answers are the LLM feature of the stacking child (0723).",
+ "reasoning": "M3b (omega-talp): the full-size version of 0710. One change against 1536, model claude-haiku-5-5 -> claude-opus-5-5 (batch and usd_limit only route and cap the paid calls). 0710 found -0.0018 [-0.0026, -0.0010] against Haiku on 500 test people (Sonnet, 1553: -0.0009). On all 2,223 test people the interval narrows; bar 0.001 (personal-persona nodes on test-all). Cost: 2,298 open people at the fake cutoff and 2,223 test people = 4,521 calls, minus the 500 + 500 Opus answers 0710 cached (platt-500 draw, first 500 test people); at 0710's 5.95 USD per 1,000 batch calls about 21 USD (27 without the cache); usd_limit 32. I expect -0.0012 to -0.0020 against 1536, so the hypothesis likely holds. Its answers are the LLM feature of the stacking child (0723). Second hypothesis (omega-main) added at 06:55, after submit and before any answer was read.",
  "hypothesis": {
   "text": "Brier drops by at least 0.001 against 1536 on the same test people.",
   "metric": "brier",
@@ -22,13 +22,11 @@
   "batch": true,
   "usd_limit": 32
  },
- "second_hypothesis": {
-  "text": "Against LightGBM 1110 (0.0829 on the same 2,223 test people): Brier below 0.0829, i.e. the paired gap 0722 minus 1110 is below 0 with its 95% interval below 0; checked by omega-verification with gap.py, not by run.py's verdict.",
+ "hypothesis_vs_lightgbm": {
+  "text": "Brier below 1110 on the same test people: gap.py 0722 - 1110 < 0 with the 95% interval below 0",
   "against": "2026-12-02-1110-lightgbm-fixed",
   "metric": "brier",
   "direction": "lower",
-  "min_change": 0.0,
-  "expectation": "about -0.0015 vs 1536 (0.0832), so about 0.0817: -0.0012 vs 1110",
-  "written": "3 Dec 06:57, after submit (06:45), before any result (omega-main via omega-talp)"
+  "expected": -0.0012
  }
 }
