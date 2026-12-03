@@ -40,10 +40,24 @@ def scored(llm, lgb, target):
         return json.loads(path.read_text())
     if not all((EXPERIMENTS / f / "result.json").exists() for f in (llm, lgb)):
         return None
+    other = DETAILS / lgb / "gap.json"  # b's own gap vs its parent a (simple vs its LightGBM): the same pairs, negated
+    if other.exists() and json.loads(other.read_text()).get("against") == llm:
+        return flipped(json.loads(other.read_text()))
     g = gap(*(pd.read_parquet(detail(f, "predictions.parquet")) for f in (llm, lgb)), target)
     path.write_text(json.dumps({"against": lgb, **g}, indent=1))
     print("scored", llm[11:15], "vs", lgb[11:15], flush=True)
     return g
+
+
+def flipped(g):
+    """a - b from b - a: the people bootstrap is paired and seeded, so the interval of the negated diff is the negated interval."""
+    out = {}
+    for k, v in g.items():
+        if isinstance(v, dict) and "diff" in v:
+            out[k] = {**v, "a": v.get("b"), "b": v.get("a"), "diff": -v["diff"], "low": -v["high"], "high": -v["low"]}
+        else:
+            out[k] = v
+    return out
 
 
 def all_scored(P, target):
