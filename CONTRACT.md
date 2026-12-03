@@ -4,7 +4,7 @@ The common rules for omega-data, omega-model and omega-verification. Only omega-
 
 ## Goal
 
-Build the **simplest working system** that simulates US e-commerce customers on real data, then grow it one experiment at a time. Tuna follows every experiment on https://talp.tunapro.xyz/.
+Build the **simplest working system** that simulates US e-commerce customers on real data, then grow it one experiment at a time. Tuna follows every experiment on https://sim.tunapro.xyz/.
 
 ## Language (Tuna, 1 Dec)
 
