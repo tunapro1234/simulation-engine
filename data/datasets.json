@@ -78,6 +78,58 @@
   ]
  },
  {
+  "name": "KuaiRand-Pure",
+  "folder": "data/kuairand-pure",
+  "used_in": "retention and sharing planes (planned)",
+  "description": "Every exposure of 7,583 short videos to 27,285 Kuaishou users, 9 Apr - 8 May 2022, with play time, video length and reactions; 1.19 million exposures were random videos, not the recommender's pick.",
+  "paper": {
+   "title": "KuaiRand: An Unbiased Sequential Recommendation Dataset with Randomly Exposed Videos",
+   "authors": "Gao et al.",
+   "year": 2022,
+   "url": "https://arxiv.org/abs/2208.08696"
+  },
+  "data_url": "https://kuairand.com/",
+  "size": "27,285 users, 7,583 videos, 2.60 million exposures (1,186,049 random, holding 402 shares)",
+  "licence": "CC BY-SA 4.0 (LICENSE file in the archive; badge on kuairand.com). Rows stay off the site until the licence is checked; derived counts only.",
+  "on_disk": true,
+  "advantages": [
+   "random exposures: the recommender did not choose these videos",
+   "play time and video length on every row: watch ratio",
+   "about 72 exposures per user over 18 active days"
+  ],
+  "disadvantages": [
+   "shares are rare: 402 in the random rows",
+   "random rows only 22 Apr - 8 May, twice as many per day from 2 May",
+   "no video content in the main archive; anonymous users"
+  ]
+ },
+ {
+  "name": "KuaiRec 2.0",
+  "folder": "data/kuairec",
+  "used_in": "insight and retention planes (planned)",
+  "description": "How long Kuaishou users watched short videos, 5 Jul - 5 Sep 2020: a fully observed small matrix (1,411 users each saw almost all of 3,327 videos) and the ordinary feed of 7,176 users.",
+  "paper": {
+   "title": "KuaiRec: A Fully-Observed Dataset and Insights for Evaluating Recommender Systems",
+   "authors": "Gao et al.",
+   "year": 2022,
+   "url": "https://arxiv.org/abs/2202.10842"
+  },
+  "data_url": "https://kuairec.com/",
+  "size": "small matrix 1,411 users x 3,327 videos, 4.68 million views (99.6% filled); big matrix 7,176 x 10,728, 12.5 million rows",
+  "licence": "CC BY-SA 4.0 (LICENSE file in the archive; badge on kuairec.com). Rows and captions stay off the site; derived counts only.",
+  "on_disk": true,
+  "advantages": [
+   "fully observed: every small-matrix user watched almost every video",
+   "about 3,300 views per user over two months",
+   "category names for every video"
+  ],
+  "disadvantages": [
+   "no share or like column",
+   "after a cutoff only the videos a person has not watched yet are left",
+   "big matrix covers only 28 days and has duplicate rows"
+  ]
+ },
+ {
   "name": "Twin-2K-500",
   "folder": null,
   "used_in": "not yet; candidate second dataset (target is survey answers, not purchases)",
