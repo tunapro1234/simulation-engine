@@ -46,7 +46,7 @@ Code and conversations are in **English**: file and folder names, identifiers, c
 | `model/world/world.py` | `apply(demand, constraints, data=None) -> DataFrame` | applies business constraints to demand; `model/world/season.py` `weekly(data, people, constraints)` gives the weekly order forecast |
 | `verification/score.py` | `score(prediction, target, baseline=None) -> dict` | numbers and chart data |
 
-Run settings ride along in `data`: `run.py` sets `data["repeat"]` (0, 1, 2...) and `data["model"]` (from `setup.model`) before calling a predictor. A predictor that costs money or can fall back returns `predictions.attrs["cost"]` and `predictions.attrs["fallback_people"]`; `run.py` copies both into `result.json` and refuses a run whose reported model differs from `setup.model`.
+Run settings ride along in `data`: `run.py` sets `data["repeat"]` (0, 1, 2...) and `data["model"]` (from `setup.model`) before calling a predictor. A predictor that costs money or can fall back returns `predictions.attrs["cost"]` and `predictions.attrs["fallback_people"]`; `run.py` copies both into `result.json` and refuses a run whose reported model differs from `setup.model`. In `result.json`, `cost.usd` is API-equivalent (every answer at the price it first cost, cached ones included) and must never be summed as spend; `cost.usd_new` is what the run newly spent (from the ledger; `null` when unknown). An experiment id's HHMM is never reused.
 
 Honesty rules: prediction and world code never see `target` or `target_orders` (`run.py` removes both before calling them). Training, tuning and prompt trials use `open` people only; experiment scores come from `test` people only. Cutoff 2022-07-01, target period 84 days. Trial runs never go through `run.py`.
 

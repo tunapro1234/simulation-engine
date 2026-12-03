@@ -34,3 +34,4 @@ date | reviewer | approved/rejected | note
 2026-12-03 | omega-main | approved | 2cab2b1 ensemble calls/fit_calls shape for site/download.py; predictions unchanged.
 2026-12-03 | omega-main | approved | 92f3fce llm predictor: calls keyed by str(person); Amazon ids already str, unchanged.
 2026-12-03 | omega-main | approved | 6bd7491 isotonic calibrator (PAV, 14 lines) added to llm_calibrated, additive; 1536 reproduces exactly. Remark: an end block at exactly 0 or 1 gives infinite log loss on a miss; fine for Brier (the verdict metric), but say it in the 0746 abstract and do not read log loss from this node.
+- 3 Dec omega-main: 64768a8 57a1d58 5557047 approved after the fact (cost.usd_new from the ledger, HHMM never reused, backfill 45 x 0 / 39 x null, 0720/0721 notes). Read the run.py diff. CONTRACT updated by me.
