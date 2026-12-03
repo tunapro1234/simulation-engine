@@ -29,5 +29,6 @@
   "batch": true,
   "usd_limit": 5,
   "persona": "store_counts"
- }
+ },
+ "cost_usd": 0
 }
