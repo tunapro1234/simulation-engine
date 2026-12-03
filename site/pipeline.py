@@ -41,9 +41,7 @@ def answers_before(root, folder, test):
             answer = json.loads((root / file).read_text())["answer"] or {}
             rows += [(repeat, person, category, p) for category, p in answer.items()]
     table = pd.DataFrame(rows, columns=["repeat", "person", "category", "probability"])
-    ids = {str(x): x for x in test}  # calls are keyed by str(person) (since 92f3fce); test ids may be numbers (rees46)
-    table = table[table["person"].astype(str).isin(ids)]
-    table["person"] = table["person"].astype(str).map(ids)
+    table = test_people(table, test)
     return table.groupby(["person", "category"], as_index=False)["probability"].mean()
 
 
@@ -63,6 +61,15 @@ def first_request(root, folder):
     if request is None and rebuilt.exists():
         request = json.loads(gzip.decompress(rebuilt.read_bytes())).get(files[0])
     return {k: v for k, v in (request or {}).items() if k != "messages"}
+
+
+def test_people(table, test):
+    """The rows of the test people, with the dataset's own person ids. Calls and predictions are keyed by str(person)
+    since 92f3fce; the dataset's ids may be numbers (rees46)."""
+    ids = {str(x): x for x in test}
+    table = table[table["person"].astype(str).isin(ids)].copy()
+    table["person"] = table["person"].astype(str).map(ids)
+    return table
 
 
 def brier(table, target):
@@ -101,7 +108,7 @@ def numbers(root, d):
         seen = {k: v for k, v in data.items() if k not in ("target", "target_orders")} | {"people": people}  # as run.py passes it
         texts = [write(rows.loc[p], groups.get(p, data["history"].iloc[:0]), seen) for p in test[:PERSONAS_MEASURED]]
         out["persona"] = {"example": public(texts[0]), "lengths": shares([len(t) for t in texts], LENGTH_BINS)}
-    predictions = pd.read_parquet(detail(d["name"], "predictions.parquet"))
+    predictions = test_people(pd.read_parquet(detail(d["name"], "predictions.parquet")), test)
     out["answers"] = shares(predictions["probability"], np.linspace(0, 1, 21))
     out["mean_predicted"] = float(predictions["probability"].mean())
     out["brier"] = brier(predictions, target)
