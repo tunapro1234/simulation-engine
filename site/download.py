@@ -144,8 +144,10 @@ def experiment(root, d, path):
         "error": d["error"] or None,
         "calibration": calibration,
         "code": code,
-        "predictions": predictions(d["name"], d["setup"]) if result else None,
+        "predictions": None,
     }
+    if result and dataset(d["setup"]).get("publish_rows", True):  # rees46: per-user rows stay off the site (CONTRACT)
+        content["predictions"] = predictions(d["name"], d["setup"])
     path.write_text(json.dumps(content, ensure_ascii=False))
 
 
