@@ -27,27 +27,23 @@ def people_text(result, setup):
 
 
 def facts(d):
-    """The small fact row under the header: model, compute, duration, cost, people, repeats, date, commit."""
+    """The small fact row under the header. Only facts that exist: a plan that has not run shows model, people, repeats."""
     result = d["result"] or {}
     setup = d["setup"]
-    cost = result.get("cost", {})
-    spent = run_cost(d["result"])
-    items = [
-        ("Model", setup.get("model") or cost.get("model") or setup["predictor"]),
-        ("Compute", spent["compute"]),
-        ("Duration", spent["time"]),
-        ("Cost", spent["money"]),
-        ("People", people_text(d["result"], setup)),
-        ("Repeats", setup.get("repeats", 1)),
-        ("Run on", result.get("date", "not run yet")[:16].replace("T", " ")),
-        ("Commit", result.get("commit", "-")),
-    ]
-    rows = "".join(f"<div><dt>{title}</dt><dd>{escape(str(value))}</dd></div>" for title, value in items)
+    items = [("Model", setup.get("model") or result.get("cost", {}).get("model") or setup["predictor"]),
+             ("People", people_text(d["result"], setup)), ("Repeats", setup.get("repeats", 1))]
+    if result:
+        spent = run_cost(result)
+        items[1:1] = [("Compute", spent["compute"]), ("Duration", spent["time"]), ("Cost", spent["money"])]
+        items += [("Run on", result.get("date", "")[:16].replace("T", " ")), ("Commit", result.get("commit"))]
+    rows = "".join(f"<div><dt>{title}</dt><dd>{escape(str(value))}</dd></div>" for title, value in items
+                   if value not in (None, "", "-"))
     return f'<dl class="facts">{rows}</dl>'
 
 
 def header(d):
-    """Experiment title, question, parent link, changed variables (from -> to), hypothesis with its verdict, facts."""
+    """One calm block: title, question, parent, changed variables (from -> to), status with the hypothesis, the facts
+    that exist, and small download links (Tuna, 3 Dec)."""
     plan = d["plan"]
     if plan["parent"]:
         parent = f'<a href="{plan["parent"]}.html">{escape(plan["parent"])}</a>'
@@ -57,21 +53,20 @@ def header(d):
     for key, (old, new) in d["changed"].items():
         changed += f"<li><b>{escape(key)}</b> {escape(show(old))} <span>→</span> {escape(show(new))}</li>"
     changed_list = f"<ul class=changed>{changed}</ul>" if changed else ""
-    hypothesis = ""
-    if plan.get("hypothesis"):
-        state = d["verdict"] if d["result"] else "not run yet"
-        hypothesis = f'<p class="hyp">{badge(state)} {escape(plan["hypothesis"]["text"])}</p>'
+    state = (d["verdict"] or ("root" if not plan["parent"] else None)) if d["result"] else "not run yet"
+    hypothesis = escape((plan.get("hypothesis") or {}).get("text", ""))
+    status = f'<p class="hyp">{badge(state)} {hypothesis}</p>'
     links = d.get("download") or {}
     download = ""
     if links:
-        download = f'<p class="download"><a class="button" href="{links["json"]}" download>Download (JSON)</a>'
+        download = f'<p class="download"><a href="{links["json"]}" download>Download (JSON)</a>'
         if links["calls"]:
             download += f'<a href="{links["calls"]}" download>API calls (JSON lines, gzip)</a>'
         download += '<a href="experiments.json">All experiments</a></p>'
     return (
         f'<section class="head"><h1>{escape(d["name"][16:])}</h1>'
         f'<p class="sub">{escape(plan.get("question", ""))}</p>'
-        f'<p class="lede">Parent: {parent}</p>{changed_list}{hypothesis}{facts(d)}{download}</section>'
+        f'<p class="lede">Parent: {parent}</p>{changed_list}{status}{facts(d)}{download}</section>'
     )
 
 
