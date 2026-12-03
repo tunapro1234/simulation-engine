@@ -6,7 +6,7 @@
   "with_llm": 0,
   "first": null,
   "last": null,
-  "planned": "retention (and the sharing count): 8 days, 1-8 May 2022, scored = random exposures; fake cutoff 23 Apr; 13,635 test people, 13,310 with scored rows (373,970 rows, 129 shares); omega-data's proposal"
+  "planned": "retention (and the sharing count): 8 days, 1-8 May 2022, scored = random exposures; fake cutoff 23 Apr; 13,635 test people, 13,316 with random rows in the window (385,961 rows, 132 shares; 373,970 rows from 13,310 people have a length); loader 432df3c"
  },
  "kuairec x 2020-08-22": {
   "looks": 0,

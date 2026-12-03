@@ -19,7 +19,8 @@ PLANNED = {
     "open-ecommerce x 2022-09-23": "Sales, the next paid node: a later cutoff on the same hashed split; window 23 Sep - 16 Dec 2022 "
                                    "(Prime Early Access Sale, Black Friday); 2,725 fully observed people, 1,321 test",
     "kuairand-pure x 2022-05-01": "retention (and the sharing count): 8 days, 1-8 May 2022, scored = random exposures; fake cutoff 23 Apr; "
-                                  "13,635 test people, 13,310 with scored rows (373,970 rows, 129 shares); omega-data's proposal",
+                                  "13,635 test people, 13,316 with random rows in the window (385,961 rows, 132 shares; 373,970 rows from 13,310 "
+                                  "people have a length); loader 432df3c",
     "kuairec x 2020-08-22": "insight: 15 days, 22 Aug - 5 Sep 2020, scored = small-matrix views; fake cutoff 7 Aug; 712 test people "
                             "(211,750 rows); omega-data's proposal",
 }
