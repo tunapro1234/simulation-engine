@@ -35,14 +35,19 @@ if len(sys.argv) > 2:
     LIVE = pathlib.Path(sys.argv[2])
 OUT = LIVE.with_name(LIVE.name + "-new")  # the build goes here first
 PLAN = ROOT / "experiments" / "PLAN.md"  # the current plan (omega-talp), one page linked from Home when it exists
-BARS = {"persona": "2026-12-02-1110-lightgbm-fixed"}  # tree -> the experiment its best is measured against
-TREES = {  # CONTRACT, Trees: tree -> (its Home page, name, its question and how it is scored)
-    "persona": ("index.html", "Persona injection", "How to put a person into a model. Scored per person on what they "
-                "really bought (Brier, top-10%); LightGBM is the bar to beat."),
-    "world": ("tree-world.html", "World model", "What happens around the people's decisions: budget, prices, stock, "
-              "couriers, returns, events. Scored on totals the data really has: weekly orders, category shares, real "
-              "price changes, events such as Prime Day."),
-}
+TREES_FILE = ROOT / "site" / "trees.json"  # the trees: name, goal, data, ground_truth, metric, bar, budget_share
+
+
+def load_trees():
+    """{key: tree} in file order, each with its Home page: the first tree is index.html, the others tree-<key>.html.
+    A new tree needs only a new entry in trees.json (plans name it in their "tree" field). budget_share is private:
+    never shown."""
+    trees = json.loads(TREES_FILE.read_text())
+    return {t["key"]: {**t, "page": "index.html" if i == 0 else f"tree-{t['key']}.html"} for i, t in enumerate(trees)}
+
+
+TREES = load_trees()
+BAR_NAMES = {"lightgbm": "LightGBM", "constant": "the constant"}  # a bar's predictor as the progress row names it
 
 
 def read_json(path):
@@ -172,8 +177,12 @@ def home(experiments, tree):
     if any(d.get("other_tree") for d in members):
         entries.append(("", "from another tree (grey box)"))
     tree_legend = legend(entries)
-    others = "".join(f'<a href="{page}">{name} →</a>' for key, (page, name, _) in TREES.items() if key != tree)
-    switch = f"<h2>{TREES[tree][1]}</h2>{others}"  # this tree as the title, the other one small on the right (Tuna)
+    this = TREES[tree]
+    switch = "".join(f'<a href="{t["page"]}"{' class="on" aria-current="page"' if key == tree else ""}>{escape(t["name"])}</a>'
+                     for key, t in TREES.items())  # the tree selector: plain links, this tree marked (no tabs or pills)
+    switch = f'<nav class="trees" aria-label="Trees">{switch}</nav>' if len(TREES) > 1 else ""
+    bar = next((d for d in experiments if d["name"] == this.get("bar")), None)
+    bar_label = BAR_NAMES.get(bar["setup"]["predictor"], bar["setup"]["predictor"]) if bar else "the bar"
     if any(d["plan"]["parent"] for d in members):
         picture = (f'<div class="canvas">{graphs.tree(members, main_number)}</div>'  # tree.js: pan and zoom
                    f'<p class="note legend">{tree_legend}</p>'
@@ -190,10 +199,11 @@ def home(experiments, tree):
         "</p></section>"
     )
     hero = (
-        f'<section class="panel hero"><nav class="trees">{switch}</nav><p class="note">{TREES[tree][2]}</p>'
+        f'<section class="panel hero">{switch}<h2 class="tree-title">{escape(this["name"])}</h2>'
+        f'<p class="note goal">{escape(this["goal"])}</p>'
         f"{picture}</section>"
         + read_text(ROOT / "ask/box.html")  # the ask box (ask/, omega-talp), pasted as it is
-        + progress.row(members, BARS.get(tree))
+        + progress.row(members, this.get("bar"), bar_label)
     )
     latest = (
         '<section class="panel"><h2>Latest experiments</h2>'
@@ -332,8 +342,8 @@ def main():
             page = pages.header(d) + tabs(d, suffix) + body + box
             write(f'{d["name"]}{suffix}.html', d["name"][16:], "experiments.html", page, side)
 
-    for tree, (page, name, _) in TREES.items():
-        write(page, f"Experiment tree: {name}", "index.html", home(experiments, tree))
+    for tree, this in TREES.items():
+        write(this["page"], f"Experiment tree: {this['name']}", "index.html", home(experiments, tree))
     write("experiments.html", "Experiments", "experiments.html", listing.page(experiments, tree_of, words))  # the menu's list
     write("methods.html", "Methods", "methods.html", methods_page(experiments))
     write("data.html", "Data", "data.html", data_page(experiments))

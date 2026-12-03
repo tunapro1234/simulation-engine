@@ -1,0 +1,22 @@
+[
+ {
+  "key": "persona",
+  "name": "Persona injection",
+  "goal": "How to put a person into a model. Data: Open E-Commerce 1.0, the Amazon purchase histories (2018-2022) of 5,027 US adults. Predicted: for each test person and each of the 20 most-bought categories, whether they buy in that category in the 84 days after the cutoff (1 July 2022). Ground truth: their real orders in that window. Scored per person with Brier (lower is better) and the top-10% hit rate; the bar to beat is LightGBM on the same purchase history.",
+  "data": "open-ecommerce",
+  "ground_truth": "real orders per person and category in the 84 days after the cutoff",
+  "metric": "brier",
+  "bar": "2026-12-02-1110-lightgbm-fixed",
+  "budget_share": null
+ },
+ {
+  "key": "world",
+  "name": "World model",
+  "goal": "What happens around the people's decisions: budget, prices, stock, couriers, returns, events. Scored on totals the data really has: weekly orders, category shares, real price changes, and events such as Prime Day.",
+  "data": "open-ecommerce",
+  "ground_truth": "the real totals in the window: weekly orders, category shares, price changes, events",
+  "metric": "weekly_error",
+  "bar": null,
+  "budget_share": null
+ }
+]
