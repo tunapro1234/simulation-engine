@@ -13,8 +13,8 @@ re-run reports the true original cost) and counts how many came from the cache; 
 fallbacks; attrs["calls"] maps each person to the absolute path of the cache file (full request and response) that answered.
 Every paid call is also appended to the omega-wide LEDGER. data["model"] and data["repeat"] enter the cache key, and so
 does data["effort"] when it is not "low".
-data["batch"] (setup "batch", default off): the uncached prompts go first through the Message Batches API at half the list
-price (model/predictor/llm/batch.py); data["usd_limit"] (setup "usd_limit") stops it before it would pass that many USD."""
+data["batch"] (setup "batch", default ON since 3 Dec; false only with setup "live_reason"): the uncached prompts go first
+through the Message Batches API at half the list price (model/predictor/llm/batch.py); data["usd_limit"] (setup "usd_limit") stops it before it would pass that many USD."""
 import datetime, hashlib, json, os, pathlib, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 import anthropic
@@ -160,7 +160,10 @@ def predict(data, write_persona) -> pd.DataFrame:
     unique = list(dict.fromkeys(prompts.values()))  # the same prompt (e.g. empty persona) is asked only once
     repeat, effort = data.get("repeat", 0), data.get("effort") or "low"
     api = client() if any(not cache_file(i, model, repeat, effort).exists() for i in unique) else None  # a fully cached re-run needs no key
-    if api and data.get("batch"):
+    live = data.get("batch") is False  # Message Batches by default (omega-main, 3 Dec); live only with batch false and a reason
+    if api and live and not data.get("live_reason"):
+        raise ValueError("llm predictor: batch false (full-price live calls) needs setup live_reason")
+    if api and not live:
         from model.predictor.llm.batch import ask  # what fails there is asked below the normal way
         ask(api, unique, categories, model, repeat, data.get("usd_limit"), effort)
     with ThreadPoolExecutor(PARALLEL) as pool:

@@ -120,7 +120,8 @@ def predict_all(data, s, test, parent_setup):
         data["repeat"] = r
         data["model"] = s.get("model")
         data["calibrator"] = s.get("calibrator")  # llm_calibrated: which calibration (None = its default)
-        data["batch"], data["usd_limit"] = s.get("batch"), s.get("usd_limit")  # llm: Message Batches path and its USD stop
+        data["batch"], data["usd_limit"] = s.get("batch"), s.get("usd_limit")  # llm: Message Batches path (None = on) and its USD stop
+        data["live_reason"] = s.get("live_reason")  # llm: why batch is false (required then)
         data["llm_repeats"] = s.get("llm_repeats")  # llm_calibrated: mean of that many answers per prompt, one calibrator
         data["effort"] = s.get("effort")  # llm: the API's output_config effort (None = low, as before)
         data["labelled"] = s.get("labelled")  # lightgbm, llm_calibrated: learn labels from n open people only (M2)
@@ -159,6 +160,7 @@ def run(folder):
     plan = json.loads((folder / "plan.json").read_text())
     s = plan["setup"]
     assert not (folder / "result.json").exists(), "already run: an experiment is a permanent record"
+    assert s.get("batch") is not False or s.get("live_reason"), "setup batch: false (full-price live API calls) needs a live_reason"
     (folder / "error.txt").unlink(missing_ok=True)
     assert git("log", "-1", "--format=%h", "--", str(folder.resolve() / "plan.json")), "commit plan.json before running"
     data = importlib.import_module(f"data.{s['data']}.load").load(s.get("cutoff"))
