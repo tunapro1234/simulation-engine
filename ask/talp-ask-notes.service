@@ -4,7 +4,7 @@
 # so root must not execute it). A change to ask/notify.py goes live only after omega-main reviews it and copies it to
 # /usr/local/lib/talp-ask-notify.py; a change to this file only after omega-main installs it.
 [Unit]
-Description=talp.tunapro.xyz visitor notes -> bp msg omega-main
+Description=sim.tunapro.xyz visitor notes -> bp msg omega-main
 [Service]
 Type=oneshot
 Environment=BP=/usr/local/bin/bp NOTES_TO=omega-main
