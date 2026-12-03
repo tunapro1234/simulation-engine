@@ -50,6 +50,8 @@ Run settings ride along in `data`: `run.py` sets `data["repeat"]` (0, 1, 2...) a
 
 Honesty rules: prediction and world code never see `target` or `target_orders` (`run.py` removes both before calling them). Training, tuning and prompt trials use `open` people only; experiment scores come from `test` people only. Cutoff 2022-07-01, target period 84 days. Trial runs never go through `run.py`.
 
+Raw rows off the repo and site (3 Dec): a loader whose licence does not allow republishing rows returns `data["publish_rows"] = False` (rees46 does). `run.py` then writes `example_person` without `last_purchases` and saves `prompts.json` under DETAILS on depo1 instead of the experiment folder; the site shows only derived numbers for that dataset. Default (key absent) is today's behaviour.
+
 ## Experiments (Tuna, 2 Dec): no experiment stands alone
 
 An experiment is a **question asked of a parent experiment**: take an existing experiment, change something, say in advance what you expect, run, and record whether you were right.
