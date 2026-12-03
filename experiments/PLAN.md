@@ -145,7 +145,7 @@ Bar 0.0002 (base rate 0.0064). Item rows are not republished (CONTRACT): no pers
 | E1 | [0741](2026-12-03-0741-rees46-lightgbm.html) | 0740 constant | LightGBM on purchase counts | 0.0002 | held: 0.0058, -0.0004 [-0.0007, -0.0001] vs the constant |
 | E2 | [0742](2026-12-03-0742-rees46-persistence.html) | 0740 constant | Persistence: each person's own past rate per category | 0.0002 | held: 0.0056, -0.0006 [-0.0008, -0.0004]; the best purchases-only bar so far |
 | E3 | [0743](2026-12-03-0743-rees46-llm-store-counts-calibrated.html) | 0742 | Haiku, purchases-only counts persona (store wording), 1536's calibration | 0.0002 | inconclusive: +0.0000 [-0.0002, +0.0003], as expected before the run. Ranks much better: DSC +0.0003 [+0.0002, +0.0005], AUC per category 0.761 vs 0.582, +0.179 [+0.128, +0.229], top-10% hit rate +0.0048 [+0.0030, +0.0066]; calibration worse, MCB +0.0003 [+0.0002, +0.0005] (few positives per category for the Platt fit); 0.63 USD |
-| E4 | 0744 | 0743 | Adds browsing (views, carts) to the persona | 0.0002 | waiting for the rerun |
+| E4 | [0744](2026-12-03-0744-rees46-llm-store-behaviour-calibrated.html) | 0743 | Adds browsing (views, carts) to the persona | 0.0002 | failed: +0.0002 [+0.0001, +0.0003] worse; DSC -0.0000 [-0.0001, +0.0000], AUC per category -0.002 [-0.052, +0.050] n.s., MCB +0.0001 [+0.0001, +0.0002]: browsing adds no ranking signal and costs calibration. vs persistence 0742: +0.0002 [-0.0001, +0.0005] n.s., AUC per category +0.177 [+0.121, +0.234]; 0.77 USD |
 
 ## From the literature (links opened and checked)
 
