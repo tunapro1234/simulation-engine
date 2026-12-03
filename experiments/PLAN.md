@@ -152,6 +152,15 @@ Bar 0.0002 (base rate 0.0064). Item rows are not republished (CONTRACT): no pers
 | E6 | [0745](2026-12-03-0745-rees46-lightgbm-behaviour.html) | 0741 | LightGBM with views and cart adds as features | 0.0002 | inconclusive: -0.0002 [-0.0004, -0.0000]; browsing helps the trained model rank: AUC per category +0.126 [+0.064, +0.185], AUC pooled +0.057, top-10% +0.0032 [+0.0014, +0.0054]; MCB -0.0001, DSC +0.0000 n.s. (unlike the LLM, 0744). 0 USD |
 | E7 | [0747](2026-12-03-0747-rees46-llm-store-counts-persistence-level.html) | 0743 | 0746's isotonic map, shifted in logit space so the mean prediction matches persistence's (0.0061, history only). Not blind: a second try after 0746's test diagnostic; the shift was chosen on open people (the buy rate falls week by week after the fit window) | 0.0002 | **held**: -0.0002 [-0.0004, -0.0001]; all from calibration: MCB -0.0003 [-0.0004, -0.0001], DSC -0.0000, AUC per category -0.0002 n.s. (0746's ranking). vs persistence 0742 (diagnostic): -0.0002 [-0.0004, -0.0000], DSC +0.0003 [+0.0001, +0.0004], AUC per category +0.179, MCB +0.0001: the first REES46 LLM node below persistence, at the edge of the interval; repeat on a fresh cutoff before calling it a finding. 0 USD |
 
+Blind repeat of 0747 at a new cutoff (15 Nov 2019, window 15-28 Nov, fake cutoff 1 Nov, 2,463 test people); all four plans written before any run at this cutoff (2a3d98b).
+
+| # | Node | Parent | Change | Bar | Result |
+|---|---|---|---|---|---|
+| E8 | [0748](2026-12-03-0748-rees46-1115-constant.html) | - | Constant (root at 15 Nov) | - | Brier 0.0075 |
+| E9 | [0749](2026-12-03-0749-rees46-1115-persistence.html) | 0748 | Persistence | 0.0002 | held: 0.0069, -0.0006 [-0.0007, -0.0005]; DSC +0.0008, AUC per category 0.535 (many ties); the bar for 0751 |
+| E10 | 0750 | 0749 | Haiku counts persona, calibrated as 0743 | 0.0002 | running |
+| E11 | 0751 | 0750 | 0747's isotonic-persistence-level on 0750's answers (the blind test) | 0.0002 | waiting for 0750 |
+
 ## From the literature (links opened and checked)
 
 - Rich self-reports beat demographics for individual prediction (Park et al. 2024, [arXiv 2411.10109](https://arxiv.org/abs/2411.10109): 60.4% demographics vs 72.8% combined). Our demographic and backstory personas agree: worse than the constant.
