@@ -1,0 +1,240 @@
+{
+ "n_people": 2463,
+ "n_categories": 20,
+ "purchase_rate": 0.007592367032074706,
+ "weighted": false,
+ "brier": {
+  "value": 0.00693342809371531,
+  "low": 0.0061329593851084,
+  "high": 0.007762557059861775
+ },
+ "accuracy": {
+  "value": 0.9924076329679254,
+  "low": 0.991534713763703,
+  "high": 0.9933008526187577
+ },
+ "share_error": {
+  "value": 0.003456071733001153,
+  "low": 0.0027457789924554285,
+  "high": 0.004399154916627269
+ },
+ "constant": {
+  "brier": {
+   "value": 0.007535951392018006,
+   "low": 0.006654315078399864,
+   "high": 0.00839755051669027
+  },
+  "accuracy": {
+   "value": 0.9924076329679254,
+   "low": 0.991534713763703,
+   "high": 0.9933008526187577
+  },
+  "share_error": {
+   "value": 0.007628125264557924,
+   "low": 0.007020292264817665,
+   "high": 0.008501044468780417
+  }
+ },
+ "charts": {
+  "top_tenth": {
+   "model": 0.048721071863580996,
+   "base": 0.007592367032074706
+  },
+  "category": [
+   {
+    "category": "apparel.shoes",
+    "predicted": 0.00036472020464420774,
+    "actual": 0.0028420625253755584
+   },
+   {
+    "category": "appliances.environment.vacuum",
+    "predicted": 0.001726546878062529,
+    "actual": 0.007714169711733658
+   },
+   {
+    "category": "appliances.environment.water_heater",
+    "predicted": 0.0019773170097751053,
+    "actual": 0.0004060089321965083
+   },
+   {
+    "category": "appliances.iron",
+    "predicted": 0.0008587126841422936,
+    "actual": 0.0016240357287860333
+   },
+   {
+    "category": "appliances.kitchen.blender",
+    "predicted": 0.0011855594005708465,
+    "actual": 0.0020300446609825416
+   },
+   {
+    "category": "appliances.kitchen.kettle",
+    "predicted": 0.0027663052679987505,
+    "actual": 0.00243605359317905
+   },
+   {
+    "category": "appliances.kitchen.microwave",
+    "predicted": 0.0007916169037879764,
+    "actual": 0.001218026796589525
+   },
+   {
+    "category": "appliances.kitchen.refrigerators",
+    "predicted": 0.0022102644129460185,
+    "actual": 0.004466098254161592
+   },
+   {
+    "category": "appliances.kitchen.washer",
+    "predicted": 0.0038762743509652706,
+    "actual": 0.005684125050751117
+   },
+   {
+    "category": "auto.accessories.player",
+    "predicted": 0.0013109929045278385,
+    "actual": 0.001218026796589525
+   },
+   {
+    "category": "computers.desktop",
+    "predicted": 0.0006424435558186352,
+    "actual": 0.0004060089321965083
+   },
+   {
+    "category": "computers.notebook",
+    "predicted": 0.0030973594097571484,
+    "actual": 0.006496142915144133
+   },
+   {
+    "category": "construction.tools.drill",
+    "predicted": 0.00013002333707391476,
+    "actual": 0.0008120178643930166
+   },
+   {
+    "category": "electronics.audio.headphone",
+    "predicted": 0.008234580368035515,
+    "actual": 0.013398294762484775
+   },
+   {
+    "category": "electronics.audio.subwoofer",
+    "predicted": 6.336314018784642e-05,
+    "actual": 0.0004060089321965083
+   },
+   {
+    "category": "electronics.clocks",
+    "predicted": 0.0029865411790548162,
+    "actual": 0.010556232237109216
+   },
+   {
+    "category": "electronics.smartphone",
+    "predicted": 0.050396698808325195,
+    "actual": 0.07714169711733658
+   },
+   {
+    "category": "electronics.tablet",
+    "predicted": 0.0004974521571867689,
+    "actual": 0.0016240357287860333
+   },
+   {
+    "category": "electronics.telephone",
+    "predicted": 0.00039554726888395275,
+    "actual": 0.0004060089321965083
+   },
+   {
+    "category": "electronics.video.tv",
+    "predicted": 0.003675507707642467,
+    "actual": 0.010962241169305725
+   }
+  ],
+  "calibration": [
+   {
+    "predicted": 0.003490256712077579,
+    "actual": 0.005934778618481431,
+    "n": 49033
+   },
+   {
+    "predicted": 0.12812542377545325,
+    "actual": 0.22,
+    "n": 50
+   },
+   {
+    "predicted": 0.21016717075860455,
+    "actual": 0.4067796610169492,
+    "n": 177
+   }
+  ]
+ },
+ "scored": "mean of 1 repeat(s)' probabilities",
+ "repeats": [
+  {
+   "brier": 0.00693342809371531,
+   "accuracy": 0.9924076329679254,
+   "share_error": 0.003456071733001153
+  }
+ ],
+ "repeat_mean": {
+  "brier": 0.00693342809371531,
+  "accuracy": 0.9924076329679254,
+  "share_error": 0.003456071733001153
+ },
+ "repeat_spread": {
+  "brier": 0.0,
+  "accuracy": 0.0,
+  "share_error": 0.0
+ },
+ "fallback_people": [
+  0
+ ],
+ "vs_constant": {
+  "n_people": 2463,
+  "brier": {
+   "value": -0.0006025232983026957,
+   "low": -0.0007378585333651525,
+   "high": -0.00047105346195022154,
+   "se": 6.973551204597426e-05
+  },
+  "accuracy": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "se": 0.0
+  },
+  "share_error": {
+   "value": -0.004172053531556771,
+   "low": -0.00474774791717706,
+   "high": -0.003589944070521416,
+   "se": 0.0002982103329265677
+  }
+ },
+ "vs_parent": {
+  "n_people": 2463,
+  "brier": {
+   "value": -0.0006025232983026957,
+   "low": -0.0007378585333651525,
+   "high": -0.00047105346195022154,
+   "se": 6.973551204597426e-05
+  },
+  "accuracy": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "se": 0.0
+  },
+  "share_error": {
+   "value": -0.004172053531556771,
+   "low": -0.00474774791717706,
+   "high": -0.003589944070521416,
+   "se": 0.0002982103329265677
+  }
+ },
+ "changed": {
+  "predictor": [
+   "constant",
+   "persistence"
+  ]
+ },
+ "verdict": "held",
+ "cost": {
+  "seconds": 0.1
+ },
+ "commit": "2a3d98b",
+ "uncommitted": [],
+ "date": "2026-12-03T12:36:13",
+ "example_person": "not published: per-person rows of this dataset stay off the site (CONTRACT)"
+}
