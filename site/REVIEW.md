@@ -26,3 +26,4 @@
 - 3 Dec omega-main: a6b2923 (Latest list drops childless roots) and d439ef2 (audit corrections, 21 missed papers; 207 entries) approved after the fact; papers.json scanned clean of private terms.
 - 3 Dec omega-main: 207512d (research batch: 384 papers, 112 unverified; 7 shortlisted datasets) approved after the fact; papers.json and candidates.json scanned clean of private terms, page 200.
 - 3 Dec omega-main: ae316cb (new-spend label, dated short ids, ask rules) approved; read the ask diff, restarted talp-ask with the day-cap drop-in in place.
+- 2026-12-03 omega-main: planes batch 886e216..0be456f (41 commits: trees.json planes, plane pages, planes.html methods x planes, Kuaishou loaders and cards, unrun plans, guards, LOOKS lines) approved after four fixes on planes.html (active badge, named cell states, 4 reasons, linked cells with the comparison named). Seen at 1440 and 390; leak scan over stable..dev clean. No runs.
