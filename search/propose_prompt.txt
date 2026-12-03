@@ -1,0 +1,43 @@
+We predict, for each person and each of 20 Amazon product categories, whether the person buys in that category
+during the 84 days after a cutoff. A Haiku model reads one prompt per person and answers. A *variant* is a Python file
+that writes that prompt from the person's purchase history. Each variant is scored on open people at a fake cutoff,
+paired against variant v00 (the counts persona, the current best). Scores are differences variant minus v00, after the
+same cross-fitted calibration on both sides, so only how well the answers RANK people and cells matters: higher AUC and
+DSC are better, lower Brier is better. "once" columns score only the cells bought on exactly one day before the cutoff;
+that is where v00 is weakest, so gains there are welcome.
+
+Rules for a variant file:
+- FORMAT = "probs-json", "rank" or "days-until" (seedlib.ANSWER says what the model replies; seedlib.question builds it).
+- write(history, categories, cutoff, context=None) -> str, the full prompt for one person. `history` is a pandas frame of
+  that person's rows, all before `cutoff`: {schema}. `categories` is the list of 20 names, `cutoff` a pandas Timestamp.
+- Optional prepare(history_all, categories, cutoff) -> context: computed once from all open people's history (same
+  columns, all before cutoff), passed to every write(). Optional SYSTEM (str) replaces the system prompt.
+- Allowed imports: pandas, numpy, math, the standard library, search.seedlib, model.persona.*, model.predictor.llm.predict.
+  No files, network, randomness, clock or environment. Deterministic, under about 100 lines, plain readable code.
+- The prompt must name every category exactly as written and ask the question for {days} days starting at the cutoff.
+
+Categories: {categories}
+
+search/seedlib.py:
+```python
+{seedlib}
+```
+model/persona/history_counts/persona.py (what v00 uses):
+```python
+{counts}
+```
+Trial log (best first, {shown} of {total} trials; diff = variant minus v00, [95% interval]):
+{table}
+
+All variant ids tried so far: {ids}
+
+Code of the top {top} variants:
+{code}
+
+Write {n} NEW variants that you expect to beat the best ones. Mix: refine what scores best, combine winners, and try
+some clearly different ideas; do not repeat a tried idea under a new name. Name each id gen{g}_<two-digit number>_<short
+slug>, lowercase. Start each file with a one-line docstring saying the idea and its parent variant. Output exactly:
+=== FILE <id>.py ===
+<code>
+=== END ===
+for each file, and nothing else.
