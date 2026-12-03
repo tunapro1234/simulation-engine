@@ -188,16 +188,16 @@
    "note": "GPU seconds incl. model load"
   },
   {
-   "method": "Qwen3-8B + LoRA (0701)",
+   "method": "Qwen3-8B + LoRA, calibrated (AWS L4)",
    "experiment": "2026-12-03-0701",
-   "brier": null,
-   "auc_per_category": null,
-   "usd_per_1000": null,
-   "wall_s_per_1000": null,
-   "one_off_usd": null,
-   "one_off": "pending; plan: training capped at 3.5 L4 h (<= 3.0 USD) on 4,596 open-people examples",
-   "labels_needed": "2,298 open people at 2 earlier fake cutoffs",
-   "note": "result not in yet; scoring expected near 0700's 0.18 USD per 1,000 plus unmerged-adapter overhead"
+   "brier": 0.08237,
+   "auc_per_category": 0.7762,
+   "usd_per_1000": 0.192,
+   "wall_s_per_1000": 806,
+   "one_off_usd": 2.95,
+   "one_off": "LoRA training 2.9 L4 h on 4,596 open examples + open answers; plus setup and download",
+   "labels_needed": "2,298 open people at 3 fake cutoffs (2 for training, 1 for the calibrator)",
+   "note": "GPU seconds incl. model load"
   }
  ],
  "few_label_m2": [

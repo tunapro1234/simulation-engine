@@ -50,7 +50,7 @@ About 4.5 L4 hours and 4 USD in all; R0 + R1 alone, the question that matters, i
 - R1 vs R1c: does any gain come from browsing, or only from the encoder path?
 - R1 vs 0745 (LightGBM + browsing) and vs 0744 (Haiku reading browsing as text), with gap.py: does the LLM path reach the trained model?
 - A1 vs 0700: the same path on purchases only, against the frozen 8B that already sees the counts as text.
-- A1 vs 0701 (LoRA, result pending): is an encoder worth more than tuning the reader? This is the paper's Table 12 question, on our task.
+- A1 vs 0701 (LoRA: 0.0824, -0.0023 vs 0700, AUC per category +0.028; beats LightGBM 1110 by -0.0006): is an encoder worth more than tuning the reader? This is the paper's Table 12 question, on our task, and 0701 sets a high bar.
 
 **Why the earlier soft-token node failed, and why this differs**
 - 0526 was a frozen Qwen3-1.7B reading one soft token: a linear map from 21 log counts, with no pretraining and no text persona.

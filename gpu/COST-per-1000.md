@@ -27,7 +27,7 @@ omega-gpu, 3 Dec. Built from existing records only, with no new runs and no API 
 | LightGBM + Opus answer | 0723 | 0.0823 | 0.779 | 5.95 | 375 s* | 13.67 USD | 2,298 open people |
 | Qwen3-1.7B frozen, calibrated (local RTX 3060) | 1549 | 0.0851 | 0.748 | 0 (own GPU) | 421 GPU s | ~16 GPU min | 2,298 open people |
 | Qwen3-8B frozen, calibrated (AWS L4) | 0700 | 0.0847 | 0.748 | 0.18 | 759 GPU s | 0.42 USD (~29 GPU min) + ~10 min setup | 2,298 open people |
-| Qwen3-8B + LoRA | 0701 | pending | pending | ~0.2 (est.) | ~800 GPU s (est.) | ≤3.0 USD (training capped at 3.5 L4 h) | 2,298 open people at 2 earlier cutoffs |
+| **Qwen3-8B + LoRA, calibrated (AWS L4)** | 0701 | **0.0824** | 0.776 | 0.19 | 806 GPU s | 2.95 USD (2.9 L4 h of LoRA training + the open answers) + ~10 min setup | 2,298 open people at 3 fake cutoffs (2 for training, 1 for the calibrator) |
 
 \* Batch rows: the whole run's wall time spread over its 4,519 calls. Batch turnaround is roughly fixed (tens of minutes per batch), so it does not scale linearly.
 
@@ -45,4 +45,5 @@ The one-off for calibrated LLMs is the same model answering for 2,296 open peopl
 - With all 2,298 open people labelled, LightGBM is the cheapest good model: Brier 0.0830 at about 0 USD and a second of CPU.
 - Only Opus beats it clearly: −0.0009 [−0.0013, −0.0005] Brier, paired, in PLAN.md D1, at 6 USD per 1,000 with batch. Sonnet is level with it (D2: −0.0003, n.s.). LightGBM + the Opus answer gains −0.0006 (D4) at the same API cost.
 - With 25–100 labelled people, calibrated Haiku clearly beats both trained models (Brier 0.0849 vs 0.0909 and 0.1049 at n = 25) for 0.31 USD per 1,000, or 0.16 with batch. This is the product case.
-- The open-weights 8B costs less per 1,000 than Haiku (0.18 vs 0.31 USD) but ranks no better than the 1.7B, and worse than Haiku.
+- The frozen open-weights 8B costs less per 1,000 than Haiku (0.18 vs 0.31 USD) but ranks no better than the 1.7B, and worse than Haiku.
+- After the LoRA fine-tune (0701), the same 8B beats LightGBM: −0.0006 [−0.0010, −0.0002] Brier and +0.0065 AUC per category, paired. It also beats Haiku (−0.0009) and comes within +0.0003 of Opus. That costs 0.19 USD per 1,000 scored and about 3 USD once for training, against Opus's 5.95 per 1,000. Unlike the LLM rows, it needs the full set of labels.
