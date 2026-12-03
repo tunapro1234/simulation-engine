@@ -1,0 +1,5 @@
+This node reruns 0725 (the Haiku + Sonnet + Opus ensemble, raw answers averaged in logit space and calibrated as 1536) on the committed predictor, because 0725 imported llm_ensemble_calibrated about ten seconds before omega-data's commit 2cab2b1 and so lists it as uncommitted; 0725 stays as the record and this rerun is the one that counts.
+The plan, hypothesis and bar are copied from 0725 unchanged: about -0.0014 against 1536, past the 0.001 bar, and below LightGBM 1110.
+On all 2,223 test people Brier is 0.0824 [0.0793, 0.0854], -0.0009 [-0.0011, -0.0007] against 1536, identical to 0725 to every digit, so the verdict is again inconclusive: a real gain whose interval reaches the bar only at its lower end.
+This time uncommitted is empty, which confirms that 2cab2b1 changed only the calls index, not the predictions; the comparisons with LightGBM 1110 (-0.0006, held) and with Opus alone 0722 (+0.0003, worse) carry over unchanged.
+All 13,557 answers came from the members' caches and the run had no API key: 0 USD new spend (result.json's cost is the cached answers' original price).
