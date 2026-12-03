@@ -88,6 +88,15 @@ An experiment is a **question asked of a parent experiment**: take an existing e
 
 Failed and inconclusive experiments stay; they are results. The experiments recorded before this version are re-run under this protocol as the first nodes of the tree (constant as root, then LightGBM, then the LLM arms); the old records are removed from the tree (git history keeps them).
 
+## Search loop (Tuna, 3 Dec): the engine that moves by itself
+
+A search is many cheap trials chosen and judged without a person in the loop. It lives in `search/` (owner omega-talp).
+- **Trials use open people only**, at a fake cutoff one period before the real one. A trial never touches test people or the scored window. Trials need no plan.json; each is one line in `search/trials.jsonl` (variant, its code or prompt, score, cost, who proposed it), so nothing is hidden.
+- **Score of a trial**: paired against the current best on the same open people. Ranking is the open gap, so the search maximises ranking (per-category AUC, DSC) with Brier beside it, calibrator cross-fitted.
+- **Loop**: propose N variants (an LLM reads the trial log and writes them) -> run them in parallel (Haiku, Batches API) -> keep the best few -> propose again. It stops on a budget or when a generation brings no gain.
+- **Only a confirmation is an experiment**: the search's winner gets one plan.json (parent, hypothesis, bar by the PLAN.md rule, expectation) and is scored once on test people. Its page links the trial log and says how many variants were tried.
+- Until 13:00 on 3 Dec omega-talp runs this without asking; reviews happen after the fact.
+
 ## Layer notes
 
 - **Data (omega-data):** datasets used by the most cited human-simulation papers first. Default: Open E-Commerce 1.0. `data/datasets.json` is a flat list: name, one-line description, paper title and link, size, licence, whether it is on disk, advantages, disadvantages. Links are opened and checked, never written from memory.
