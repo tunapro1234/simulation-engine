@@ -1,0 +1,23 @@
+{
+ "parent": "2026-12-02-1549-llm-counts-calibrated-qwen",
+ "question": "With the counts persona and 1536's calibration, does a larger open base model (Qwen3-8B-Base) rank people better than Qwen3-1.7B-Base?",
+ "reasoning": "GPU track A (omega-gpu). Only the model changes against 1549: Qwen/Qwen3-1.7B-Base -> Qwen/Qwen3-8B-Base, the same family and tokenizer, so the prompt, the yes - no logit read by local_yesno and the calibrator (per-category Platt mixed with the own past rate, fitted on open people at the fake cutoff) stay as they are. In the 2 Dec push only model size moved ranking (1549 Qwen 1.7B 0.0851 < Haiku 1536 0.0832; Sonnet over Haiku -0.0009 on 500, all ranking). 8B is the largest Qwen3 base model that fits bf16 in the L4's 24 GB with room for the persona cache (14B needs about 30 GB, so only quantized, a second change; Qwen3.5-9B-Base is a hybrid-attention vision-language model that local_yesno does not handle). I expect about 0.0839, -0.0012 against 1549, just past the bar, still above Haiku's 0.0832. Run on AWS omega-gpu (g6.2xlarge, NVIDIA L4), about 1 hour, about 1 USD machine cost, no API calls. Bar 0.001 per the PLAN.md rule for test-all (the model is deterministic, run noise about 0). gap.py vs 1549 and vs 1536 (DSC, AUC per category) after the run.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1549 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts",
+  "predictor": "llm_calibrated",
+  "model": "Qwen/Qwen3-8B-Base",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate"
+ }
+}
