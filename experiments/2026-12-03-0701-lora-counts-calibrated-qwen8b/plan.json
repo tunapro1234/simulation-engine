@@ -1,0 +1,23 @@
+{
+ "parent": "2026-12-03-0700-llm-counts-calibrated-qwen8b",
+ "question": "Does a LoRA fine-tune of Qwen3-8B-Base on open people at earlier fake cutoffs (Centaur style) rank people better than the frozen model with the same calibration?",
+ "reasoning": "GPU track B (omega-gpu). One change against 0700: predictor llm_calibrated -> lora_yesno, the same Qwen3-8B-Base, counts persona, prompt, yes - no reading and calibrator (percategory-own-rate), plus a LoRA adapter (rank 16 on every attention and MLP projection, one epoch, lr 1e-4) trained on the 2,298 open people at two fake cutoffs, 2022-01-14 and 2021-10-22 (4,596 examples x 20 categories, loss = cross-entropy of P(yes) against buying in the next 84 days). Every label window ends by 2022-04-08, the calibrator's fake cutoff, so the calibrator is still fitted on answers to a window the adapter never saw; test people and the scored window are never touched. In the 2 Dec push the prompt never moved ranking and only the model did; training the model on the task is the direct way to teach it what LightGBM learns from the same counts (Centaur: fine-tuning a base model on choices beat the frozen model and domain models). I expect about 0.0826, -0.0013 against 0700, just past the bar and level with LightGBM 0.0829. AWS omega-gpu (L4), about 3.5 hours (training about 2.6 h, capped at 3.5 h in the code, then the open and test answers), about 3 USD machine cost. Bar 0.001 per the PLAN.md rule for test-all (adapter training is seeded and reading is deterministic; one run). gap.py vs 0700 and vs LightGBM 1110 afterwards.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 0700 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts",
+  "predictor": "lora_yesno",
+  "model": "Qwen/Qwen3-8B-Base",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate"
+ }
+}
