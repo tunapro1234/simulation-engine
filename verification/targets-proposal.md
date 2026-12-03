@@ -7,6 +7,9 @@ All four keep the honesty rule: prediction code still gets only data without `ta
 built at scoring time from `target`, `target_orders` and the history before the cutoff. Cell = (person, asked category),
 the same 20 categories and 84-day window as now. "Last period" = the 84 days before the cutoff (as long as the window).
 Every number below is on **open people only** (2,298 people, 45,960 cells, base rate 0.1132); test people were not looked at.
+These sizes use open people's real window, to describe the targets. No baseline or model is fitted on them: **every baseline
+is fitted on open people at the fake cutoff** (cutoff − 84 days, history only, its last period the 84 days before that), as the
+constant predictor and the calibrators already do.
 
 ## T1. First purchase in a category
 
@@ -15,7 +18,8 @@ Every number below is on **open people only** (2,298 people, 45,960 cells, base 
 - **Why counts are not enough:** the cell's own count and recency are all zero. Only other categories, demographics or the
   text of what they bought can tell who starts. In M1 (74f1852) the LLM and LightGBM were level here
   (Haiku −0.0000 Brier, AUC per category −0.025 [−0.057, +0.004]), so neither has solved it.
-- **Baseline:** the per-category first-purchase rate, fitted on open people (a constant within each category).
+- **Baseline:** the per-category first-purchase rate at the fake cutoff (open people's cells never bought before it, share
+  bought in the 84 days after it), a constant within each category.
 - **Scored on:** Brier, log loss (T4), AUC per category, and the top-10% hit rate inside these cells. Skill is measured
   against the baseline, with a 95% interval from resampling people, as gap.py does.
 - **Note:** the rate is low (UNC about 0.033), so Brier differences will be small. AUC and log loss carry the signal here.
@@ -28,7 +32,8 @@ Two separate groups, by whether the cell was bought in the last period (pooling 
 - **Stop:** cells bought last period (open: 4,920, 11%). Label = **not** bought in the window (open: 65.6% stop).
 - **Start:** cells not bought last period (open: 41,040, 89%). Label = bought in the window (open: 8.55%). This group
   includes T1's cells. Its other part, bought before but not in the last period, is 21,635 cells at 13.2%.
-- **Baseline: calibrated persistence**, the per-category rate of buying given last-period status, fitted on open people.
+- **Baseline: calibrated persistence**, the per-category rate of buying given last-period status, measured at the fake cutoff
+  on open people.
   A raw 0/1 "same as last period" rule gets 85.4% accuracy on open, but as a probability it is useless for Brier and
   log loss.
 - **Scored on:** Brier, log loss, AUC per category and top-10% inside each group, each as skill against persistence.
@@ -45,8 +50,8 @@ Two separate groups, by whether the cell was bought in the last period (pooling 
   (quartiles 13 and 56).
 - **Scored on:** the mean Brier over the four horizons (a discrete integrated Brier score), plus log loss and AUC per
   category at each horizon.
-- **Baseline:** per-category rates at each horizon, from open people. There is no censoring before day 84, so these are
-  plain rates.
+- **Baseline:** per-category rates at each horizon after the fake cutoff, on open people. There is no censoring before
+  day 84, so these are plain rates.
 - **Honest note:** timing may be where counts are *strongest*, since recency and the typical gap are already counts
   features. This target tests that rather than assumes it.
 - **Cost:** LightGBM needs one model per horizon (free). The LLM needs a new prompt asking four numbers per category,
