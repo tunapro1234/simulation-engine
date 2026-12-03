@@ -33,7 +33,8 @@
   "metric_text": "Error on watch ratio, plus AUC inside video-length buckets",
   "base": "Video length only: anything that does not beat it is nothing",
   "bar": null,
-  "budget_share": null
+  "budget_share": null,
+  "ask_hint": "Does anything beat video length alone?"
  },
  {
   "key": "insight",
@@ -51,7 +52,8 @@
   "metric_text": "Claim hit rate minus the same claim's hit rate on a swapped person and on everyone",
   "base": "The same claim scored on a swapped person",
   "bar": null,
-  "budget_share": null
+  "budget_share": null,
+  "ask_hint": "Do the claims beat a swapped person?"
  },
  {
   "key": "sharing",
@@ -69,7 +71,8 @@
   "metric_text": "Pilot first: count the usable events, then decide",
   "base": "Decided after the pilot",
   "bar": null,
-  "budget_share": null
+  "budget_share": null,
+  "ask_hint": "How many shares are usable?"
  },
  {
   "key": "world",
@@ -85,7 +88,8 @@
   "data_text": "Open E-Commerce 1.0, store totals",
   "truth": "Real totals in the window: weekly orders, category shares, price changes, events",
   "metric_text": "Error on weekly order totals and category shares",
-  "base": "LightGBM's per-person forecasts, summed into store totals"
+  "base": "LightGBM's per-person forecasts, summed into store totals",
+  "ask_hint": "Does it beat LightGBM's totals?"
  },
  {
   "key": "offers",

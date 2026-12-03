@@ -238,7 +238,8 @@ def home(experiments, tree):
         f'<section class="panel hero">{switch}<h2 class="tree-title">{escape(this["name"])}</h2>'
         f'{about}'
         f"{picture}</section>"
-        + read_text(ROOT / "ask/box.html")  # the ask box (ask/, omega-talp), pasted as it is
+        + read_text(ROOT / "ask/box.html").replace('placeholder="Is it better than LightGBM?"',  # the ask box (ask/)
+                                                   f'placeholder="{escape(this.get("ask_hint") or "Is it better than LightGBM?")}"')
         + (progress.row(members, this.get("bar"), bar_label) if this.get("status", "active") == "active" else "")
     )
     latest = (
@@ -375,6 +376,9 @@ def main():
         commit = (d["result"] or {}).get("commit", head)
         bodies.append(("-code", browser.page(ROOT, OUT, LIVE, d, commit, head)))
         box = ask_box(d["name"])
+        hint = (TREES.get(tree_of(d, by_name) or "persona") or {}).get("ask_hint")
+        if hint:  # a plane without LightGBM: its own example question
+            box = box.replace('placeholder="Is it better than LightGBM?"', f'placeholder="{escape(hint)}"')
         for suffix, body in bodies:
             page = pages.header(d) + tabs(d, suffix) + body + box
             write(f'{d["name"]}{suffix}.html', d["name"][16:], "experiments.html", page, side)

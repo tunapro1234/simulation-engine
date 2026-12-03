@@ -62,6 +62,12 @@
     if (r.width < 10 || r.height < 10) return;  // hidden or not laid out yet: the ResizeObserver calls again
     fit();
     var last = svg.querySelector(".node.start rect"), readable = r.width >= 640 ? 0.85 : 0.7;
+    if (!last) {  // a plane with plans only (no held box yet): the right-most box, its parents to the left
+      Array.prototype.forEach.call(svg.querySelectorAll(".node rect"), function (n) {
+        var b = n.getBBox();
+        if (!last || b.x + b.width > last.getBBox().x + last.getBBox().width) last = n;
+      });
+    }
     if (view.s < readable && last) {
       var b = last.getBBox();
       view.s = readable;
