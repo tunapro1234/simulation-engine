@@ -4,7 +4,7 @@ paired(child, parent, target) -> per metric child - parent with a 95% interval a
 Command line: .venv/bin/python -m verification.compare experiments/<name> prints the detectable difference for several sample sizes."""
 import json, pathlib, sys
 import numpy as np
-from verification.score import METRICS, RESAMPLES, _matrix, _measure, _weights
+from verification.score import METRICS, RESAMPLES, _matrix, _measure, _weights, str_person
 
 SIZES = [100, 250, 500, 1000, 2223]  # 2223 = all test people of open-ecommerce
 
@@ -12,6 +12,7 @@ SIZES = [100, 250, 500, 1000, 2223]  # 2223 = all test people of open-ecommerce
 def paired(child, parent, target, weights=None, parent_weights=None) -> dict:
     """Only people that both tables predicted (and that have a target) are compared. Each side is scored with its own
     weights (None = every person counts the same), so 'same predictions, weighted' against its unweighted parent is a valid pair."""
+    child, parent, target = (str_person(t) for t in (child, parent, target))
     people = set(child["person"]) & set(parent["person"]) & set(target["person"])
     C, P, Y = (_matrix(t[t["person"].isin(people)], c) for t, c in [(child, "probability"), (parent, "probability"), (target, "bought")])
     assert C.index.equals(P.index) and C.columns.equals(P.columns) and C.index.equals(Y.index) and C.columns.equals(Y.columns), "grids differ"

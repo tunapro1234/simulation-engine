@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import isotonic_regression
 from run import DETAILS, detail
-from verification.score import RESAMPLES, _matrix
+from verification.score import RESAMPLES, _matrix, str_person
 
 NAMES = ["brier", "MCB (calibration)", "DSC (discrimination)", "brier after isotonic", "top-10% hit rate",
          "AUC pooled", "AUC mean per category", "UNC", "log loss"]
@@ -56,9 +56,10 @@ def gap(a, b, target, only_people=None, cells=None, resamples=RESAMPLES):
     """a, b: prediction tables (person, category, probability); target (person, category, bought).
     only_people: optional set of people to keep; cells: optional table (person, category, keep) of the cells to score
     (verification/subsets.py); resamples: bootstrap draws (search/score.py may use fewer). Returns {measure: {a, b, diff, low, high, se}} with diff = a - b."""
+    a, b, target, cells = (str_person(t) for t in (a, b, target, cells))  # join on str(person)
     people = set(a["person"]) & set(b["person"]) & set(target["person"])
     if only_people is not None:
-        people &= set(only_people)
+        people &= {str(p) for p in only_people}
     A, B, Y = (_matrix(t[t["person"].isin(people)], c) for t, c in [(a, "probability"), (b, "probability"), (target, "bought")])
     assert A.index.equals(Y.index) and B.index.equals(Y.index) and A.columns.equals(Y.columns) and B.columns.equals(Y.columns), "grids differ"
     M = None

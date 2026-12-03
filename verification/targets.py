@@ -22,7 +22,7 @@ import pandas as pd
 from run import DETAILS, EXPERIMENTS, detail
 from model.predictor.lightgbm.predict import bought_in
 from verification.gap import NAMES, gap, measures
-from verification.score import _matrix
+from verification.score import _matrix, str_person
 
 DATA, CUTOFF = "open-ecommerce", "2022-07-01"
 TARGETS = ["all", "first", "stop", "start"]
@@ -82,6 +82,7 @@ def paired(a, b, target, spec, resamples=1000):
 def points(pred, target, spec):
     """Point values (no interval) of every gap.py measure for one prediction table on one target."""
     mask, flip = spec
+    pred, target, mask = (str_person(t) for t in (pred, target, mask))  # join on str(person), as gap.py
     people = set(pred["person"]) & set(target["person"])
     P = _matrix(pred[pred["person"].isin(people)], "probability")
     Y = _matrix(target[target["person"].isin(people)], "bought")

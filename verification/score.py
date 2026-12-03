@@ -34,8 +34,15 @@ def _interval(value, samples):
 
 
 def _weights(weights, people):
-    """A weight per person (Series indexed by person) as an array in the matrix's row order; None stays None."""
-    return None if weights is None else weights.reindex(people).to_numpy(float)
+    """A weight per person (Series indexed by person) as an array in the matrix's row order; None stays None.
+    Matched on str(person), so int-id and str-id tables line up (see str_person)."""
+    return None if weights is None else weights.set_axis(weights.index.map(str)).reindex(people.map(str)).to_numpy(float)
+
+
+def str_person(table):
+    """table with person as str: every pairing joins on str(person), so REES46 nodes saved with int ids (0740-0742) pair
+    with later str-id nodes (omega-talp, 3 Dec). Amazon ids are already str: unchanged. None stays None."""
+    return None if table is None else table.assign(person=table["person"].astype(str))
 
 
 def values(prediction, target, weights=None) -> dict:
