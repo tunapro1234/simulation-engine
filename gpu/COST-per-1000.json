@@ -1,0 +1,355 @@
+{
+ "note": "Amazon (open-ecommerce) test-all, cutoff 2022-07-01, 2,223 test people x 20 categories. Derived numbers only.",
+ "prices_usd_per_mtok": {
+  "haiku": [
+   0.1,
+   0.5
+  ],
+  "sonnet": [
+   2.0,
+   10.0
+  ],
+  "opus": [
+   4.0,
+   20.0
+  ],
+  "batch": "half"
+ },
+ "l4_usd_per_hour": 0.86,
+ "tokens_per_call": {
+  "haiku": [
+   1332,
+   358
+  ],
+  "sonnet": [
+   1332,
+   326
+  ],
+  "opus": [
+   1332,
+   329
+  ]
+ },
+ "rows": [
+  {
+   "method": "constant (base rate)",
+   "experiment": "2026-12-02-0027",
+   "brier": 0.10028,
+   "auc_per_category": 0.5,
+   "usd_per_1000": 0,
+   "wall_s_per_1000": 0,
+   "one_off_usd": 0,
+   "one_off": "count base rate",
+   "labels_needed": "2,298 open people (rate only)",
+   "note": "reference"
+  },
+  {
+   "method": "LightGBM (counts features)",
+   "experiment": "2026-12-02-1110",
+   "brier": 0.08295,
+   "auc_per_category": 0.7697,
+   "usd_per_1000": 0,
+   "wall_s_per_1000": 0.3,
+   "one_off_usd": 0,
+   "one_off": "fit ~1 CPU s (whole run 2.0 CPU s, 2.5 s wall, 1 thread)",
+   "labels_needed": "2,298 open people",
+   "note": ""
+  },
+  {
+   "method": "simple_logit",
+   "experiment": "2026-12-03-0635",
+   "brier": 0.08479,
+   "auc_per_category": 0.7076,
+   "usd_per_1000": 0,
+   "wall_s_per_1000": 0.2,
+   "one_off_usd": 0,
+   "one_off": "fit + predict 0.9 CPU s in all",
+   "labels_needed": "2,298 open people",
+   "note": ""
+  },
+  {
+   "method": "Haiku, counts persona, uncalibrated",
+   "experiment": "2026-12-02-1533",
+   "brier": 0.08792,
+   "auc_per_category": 0.7485,
+   "usd_per_1000": 0.312,
+   "wall_s_per_1000": 247,
+   "one_off_usd": 0,
+   "one_off": "none",
+   "labels_needed": "none",
+   "note": "non-batch; batch would be half"
+  },
+  {
+   "method": "Haiku calibrated (counts persona, percategory-own-rate)",
+   "experiment": "2026-12-02-1536",
+   "brier": 0.08324,
+   "auc_per_category": 0.7616,
+   "usd_per_1000": 0.312,
+   "wall_s_per_1000": 247,
+   "one_off_usd": 0.72,
+   "one_off": "answers for 2,296 open people at the fake cutoff, then fit (s)",
+   "labels_needed": "2,298 open people",
+   "note": "non-batch; batch 0.16 / non-batch 0.31 USD per 1,000"
+  },
+  {
+   "method": "Sonnet calibrated (counts persona, percategory-own-rate)",
+   "experiment": "2026-12-03-0711",
+   "brier": 0.08269,
+   "auc_per_category": 0.7664,
+   "usd_per_1000": 2.962,
+   "wall_s_per_1000": 447,
+   "one_off_usd": 6.8,
+   "one_off": "answers for 2,296 open people at the fake cutoff, then fit (s)",
+   "labels_needed": "2,298 open people",
+   "note": "batch; batch 2.96 / non-batch 5.92 USD per 1,000"
+  },
+  {
+   "method": "Opus calibrated (counts persona, percategory-own-rate)",
+   "experiment": "2026-12-03-0722",
+   "brier": 0.08204,
+   "auc_per_category": 0.7794,
+   "usd_per_1000": 5.954,
+   "wall_s_per_1000": 375,
+   "one_off_usd": 13.67,
+   "one_off": "answers for 2,296 open people at the fake cutoff, then fit (s)",
+   "labels_needed": "2,298 open people",
+   "note": "batch; batch 5.95 / non-batch 11.91 USD per 1,000"
+  },
+  {
+   "method": "Ensemble Haiku + Sonnet + Opus calibrated",
+   "experiment": "2026-12-03-0725",
+   "brier": 0.08236,
+   "auc_per_category": 0.7737,
+   "usd_per_1000": 9.228,
+   "wall_s_per_1000": null,
+   "one_off_usd": 21.19,
+   "one_off": "the three models' open answers",
+   "labels_needed": "2,298 open people",
+   "note": "answers reused from the three runs"
+  },
+  {
+   "method": "LightGBM + Haiku answer as a feature",
+   "experiment": "2026-12-02-1544",
+   "brier": 0.08278,
+   "auc_per_category": 0.7709,
+   "usd_per_1000": 0.312,
+   "wall_s_per_1000": null,
+   "one_off_usd": 0.72,
+   "one_off": "open answers + LightGBM fit",
+   "labels_needed": "2,298 open people",
+   "note": "answers reused"
+  },
+  {
+   "method": "LightGBM + Sonnet answer as a feature",
+   "experiment": "2026-12-03-0712",
+   "brier": 0.08274,
+   "auc_per_category": 0.7725,
+   "usd_per_1000": 2.962,
+   "wall_s_per_1000": null,
+   "one_off_usd": 6.8,
+   "one_off": "open answers + LightGBM fit",
+   "labels_needed": "2,298 open people",
+   "note": "answers reused"
+  },
+  {
+   "method": "LightGBM + Opus answer as a feature",
+   "experiment": "2026-12-03-0723",
+   "brier": 0.0823,
+   "auc_per_category": 0.7792,
+   "usd_per_1000": 5.954,
+   "wall_s_per_1000": null,
+   "one_off_usd": 13.67,
+   "one_off": "open answers + LightGBM fit",
+   "labels_needed": "2,298 open people",
+   "note": "answers reused"
+  },
+  {
+   "method": "Qwen3-1.7B frozen calibrated (local RTX 3060)",
+   "experiment": "2026-12-02-1549",
+   "brier": 0.08513,
+   "auc_per_category": 0.7484,
+   "usd_per_1000": 0,
+   "wall_s_per_1000": 421,
+   "one_off_usd": 0,
+   "one_off": "2,296 open answers, ~16 GPU min",
+   "labels_needed": "2,298 open people",
+   "note": "own GPU; electricity not counted"
+  },
+  {
+   "method": "Qwen3-8B frozen calibrated (AWS L4)",
+   "experiment": "2026-12-03-0700",
+   "brier": 0.0847,
+   "auc_per_category": 0.7483,
+   "usd_per_1000": 0.181,
+   "wall_s_per_1000": 759,
+   "one_off_usd": 0.42,
+   "one_off": "2,296 open answers, ~29 GPU min; plus ~10 min machine setup and a 16 GB weight download",
+   "labels_needed": "2,298 open people",
+   "note": "GPU seconds incl. model load"
+  },
+  {
+   "method": "Qwen3-8B + LoRA (0701)",
+   "experiment": "2026-12-03-0701",
+   "brier": null,
+   "auc_per_category": null,
+   "usd_per_1000": null,
+   "wall_s_per_1000": null,
+   "one_off_usd": null,
+   "one_off": "pending; plan: training capped at 3.5 L4 h (<= 3.0 USD) on 4,596 open-people examples",
+   "labels_needed": "2,298 open people at 2 earlier fake cutoffs",
+   "note": "result not in yet; scoring expected near 0700's 0.18 USD per 1,000 plus unmerged-adapter overhead"
+  }
+ ],
+ "few_label_m2": [
+  {
+   "method": "LightGBM",
+   "labelled_people": 25,
+   "draws": 5,
+   "brier": 0.10491,
+   "brier_sd": 0.00509,
+   "auc_per_category": 0.6674,
+   "auc_sd": 0.0423,
+   "usd_per_1000": 0,
+   "one_off_usd": 0,
+   "experiments": [
+    "2026-12-03-0601-lightgbm-labelled25-draw0",
+    "2026-12-03-0602-lightgbm-labelled25-draw1",
+    "2026-12-03-0603-lightgbm-labelled25-draw2",
+    "2026-12-03-0604-lightgbm-labelled25-draw3",
+    "2026-12-03-0605-lightgbm-labelled25-draw4"
+   ]
+  },
+  {
+   "method": "LightGBM",
+   "labelled_people": 100,
+   "draws": 5,
+   "brier": 0.0927,
+   "brier_sd": 0.00154,
+   "auc_per_category": 0.699,
+   "auc_sd": 0.0107,
+   "usd_per_1000": 0,
+   "one_off_usd": 0,
+   "experiments": [
+    "2026-12-03-0611-lightgbm-labelled100-draw0",
+    "2026-12-03-0612-lightgbm-labelled100-draw1",
+    "2026-12-03-0613-lightgbm-labelled100-draw2",
+    "2026-12-03-0614-lightgbm-labelled100-draw3",
+    "2026-12-03-0615-lightgbm-labelled100-draw4"
+   ]
+  },
+  {
+   "method": "LightGBM",
+   "labelled_people": 500,
+   "draws": 1,
+   "brier": 0.08516,
+   "brier_sd": null,
+   "auc_per_category": 0.7585,
+   "auc_sd": null,
+   "usd_per_1000": 0,
+   "one_off_usd": 0,
+   "experiments": [
+    "2026-12-03-0617-lightgbm-labelled500-draw0"
+   ]
+  },
+  {
+   "method": "simple_logit",
+   "labelled_people": 25,
+   "draws": 5,
+   "brier": 0.09091,
+   "brier_sd": 0.00247,
+   "auc_per_category": 0.6719,
+   "auc_sd": 0.03,
+   "usd_per_1000": 0,
+   "one_off_usd": 0,
+   "experiments": [
+    "2026-12-03-0636-simple-logit-labelled25-draw0",
+    "2026-12-03-0637-simple-logit-labelled25-draw1",
+    "2026-12-03-0638-simple-logit-labelled25-draw2",
+    "2026-12-03-0639-simple-logit-labelled25-draw3",
+    "2026-12-03-0640-simple-logit-labelled25-draw4"
+   ]
+  },
+  {
+   "method": "simple_logit",
+   "labelled_people": 100,
+   "draws": 5,
+   "brier": 0.08697,
+   "brier_sd": 0.00101,
+   "auc_per_category": 0.6967,
+   "auc_sd": 0.0098,
+   "usd_per_1000": 0,
+   "one_off_usd": 0,
+   "experiments": [
+    "2026-12-03-0646-simple-logit-labelled100-draw0",
+    "2026-12-03-0647-simple-logit-labelled100-draw1",
+    "2026-12-03-0648-simple-logit-labelled100-draw2",
+    "2026-12-03-0650-simple-logit-labelled100-draw4",
+    "2026-12-03-0654-simple-logit-fixed-labelled100-draw3"
+   ]
+  },
+  {
+   "method": "simple_logit",
+   "labelled_people": 500,
+   "draws": 1,
+   "brier": 0.08525,
+   "brier_sd": null,
+   "auc_per_category": 0.7071,
+   "auc_sd": null,
+   "usd_per_1000": 0,
+   "one_off_usd": 0,
+   "experiments": [
+    "2026-12-03-0652-simple-logit-labelled500-draw0"
+   ]
+  },
+  {
+   "method": "Haiku calibrated",
+   "labelled_people": 25,
+   "draws": 5,
+   "brier": 0.08488,
+   "brier_sd": 0.00118,
+   "auc_per_category": 0.7581,
+   "auc_sd": 0.0035,
+   "usd_per_1000": 0.312,
+   "one_off_usd": 0.008,
+   "experiments": [
+    "2026-12-03-0618-llm-counts-calibrated-labelled25-draw0",
+    "2026-12-03-0619-llm-counts-calibrated-labelled25-draw1",
+    "2026-12-03-0620-llm-counts-calibrated-labelled25-draw2",
+    "2026-12-03-0621-llm-counts-calibrated-labelled25-draw3",
+    "2026-12-03-0622-llm-counts-calibrated-labelled25-draw4"
+   ]
+  },
+  {
+   "method": "Haiku calibrated",
+   "labelled_people": 100,
+   "draws": 5,
+   "brier": 0.08395,
+   "brier_sd": 0.00046,
+   "auc_per_category": 0.7602,
+   "auc_sd": 0.0027,
+   "usd_per_1000": 0.312,
+   "one_off_usd": 0.031,
+   "experiments": [
+    "2026-12-03-0628-llm-counts-calibrated-labelled100-draw0",
+    "2026-12-03-0629-llm-counts-calibrated-labelled100-draw1",
+    "2026-12-03-0630-llm-counts-calibrated-labelled100-draw2",
+    "2026-12-03-0631-llm-counts-calibrated-labelled100-draw3",
+    "2026-12-03-0632-llm-counts-calibrated-labelled100-draw4"
+   ]
+  },
+  {
+   "method": "Haiku calibrated",
+   "labelled_people": 500,
+   "draws": 1,
+   "brier": 0.08334,
+   "brier_sd": null,
+   "auc_per_category": 0.7615,
+   "auc_sd": null,
+   "usd_per_1000": 0.312,
+   "one_off_usd": 0.156,
+   "experiments": [
+    "2026-12-03-0634-llm-counts-calibrated-labelled500-draw0"
+   ]
+  }
+ ]
+}
