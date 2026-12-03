@@ -7,6 +7,7 @@ data["calibrator"] (setup "calibrator"; default "platt-500", the method of 1021/
   percategory-own-rate  (1 - alpha) * platt-percategory + alpha * the person's own past rate in the category; alpha
                      (grid 0..1) minimises the open people's Brier
   percategory-own-rate-500  the same, fitted on the platt-500 draw of N_FIT open people (C1: fewer paid fit answers)
+  isotonic           a monotone step function of p (pool adjacent violators) fitted on the fit people (back for 0746)
 The answers come from the API (model/predictor/llm) or, when data["model"] is a local base model, from
 model/predictor/local_yesno (P(yes) on the GPU, 0 USD), so a node can change only the model.
 data["labelled"] (setup "labelled", M2): fit the calibrator on n open people (model/predictor/labelled.py) instead.
@@ -23,7 +24,7 @@ from model.predictor.lightgbm.predict import bought_in
 from model.predictor.labelled import labelled
 
 N_FIT = 500  # open people the platt-500 fit is made on
-CALIBRATORS = ["platt-500", "platt-percategory", "percategory-own-rate", "percategory-own-rate-500"]  # platt-allopen (1530) and isotonic removed after group A; git keeps them
+CALIBRATORS = ["platt-500", "platt-percategory", "percategory-own-rate", "percategory-own-rate-500", "isotonic"]  # platt-allopen (1530) removed after group A; git keeps it
 ALPHAS = np.round(np.arange(0, 1.0001, 0.05), 2)
 LOCAL = {"Qwen/Qwen3-1.7B-Base", "Qwen/Qwen3-8B-Base"}  # local base models, read by model/predictor/local_yesno on the GPU (8B: AWS L4)
 
@@ -82,6 +83,10 @@ def calibrator(kind, train, data, fit_people, fake) -> tuple:
             r = cal.own_rate(data["history"], list(t["person"].unique()), categories, data["cutoff"], days)
             return (1 - alpha) * by_category(t) + alpha * r.reindex(pd.MultiIndex.from_frame(t[["person", "category"]])).to_numpy()
         return mix, info
+    if kind == "isotonic":
+        knots, values = cal.isotonic(p, yv)
+        info.update(knots=len(knots))
+        return (lambda t: np.interp(t["probability"].to_numpy(), knots, values)), info
     raise ValueError(f"llm_calibrated: unknown calibrator {kind!r}, choose one of {CALIBRATORS}")
 
 

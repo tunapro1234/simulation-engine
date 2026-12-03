@@ -3,6 +3,7 @@ Everything here is fitted on open people's labels at a fake cutoff and then appl
 - fit: two-parameter logistic fit P = sigmoid(a * logit(raw) + b) (Platt); with prior and strength, a ridge pull toward prior.
 - fit_by_group / choose_strength: one Platt fit per group (category), pulled toward the pooled fit; the pull is chosen by
   cross-validation over people.
+- isotonic: a monotone step function from raw probability to rate (pool adjacent violators).
 - own_rate: the person's own past rate per category (share of earlier period_days windows with a purchase; days is an int)."""
 import numpy as np
 import pandas as pd
@@ -57,6 +58,19 @@ def choose_strength(z, y, group, person) -> float:
             err += ((apply_by_group(z[f == k], group[f == k], pooled, fits) - y[f == k]) ** 2).sum()
         brier.append(err / len(y))
     return STRENGTHS[int(np.argmin(brier))]
+
+
+def isotonic(x, y) -> tuple:
+    """Pool adjacent violators: returns (knots, values) of the non-decreasing fit; apply with np.interp(new, knots, values)."""
+    order = np.argsort(x, kind="stable")
+    xs, ys = x[order], y[order].astype(float)
+    blocks = []  # [sum of y, count, max x]
+    for xi, yi in zip(xs, ys):
+        blocks.append([yi, 1, xi])
+        while len(blocks) > 1 and blocks[-2][0] / blocks[-2][1] >= blocks[-1][0] / blocks[-1][1]:
+            s, n, top = blocks.pop()
+            blocks[-1] = [blocks[-1][0] + s, blocks[-1][1] + n, top]
+    return np.array([b[2] for b in blocks]), np.array([b[0] / b[1] for b in blocks])
 
 
 def own_rate(history, people, categories, cutoff, days) -> pd.Series:
