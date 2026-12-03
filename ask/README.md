@@ -22,3 +22,7 @@ Held 1536 ("really better than LightGBM?"): no, 0.0832 vs 0.0829, a tie; held ag
 ## Home prompt slimmed (3 Dec)
 
 With 113 experiments the Home prompt had grown to 186k tokens (0.46 USD per question when the cache is cold). Each experiment is now a few lines (question, hypothesis, setup on one line, verdict, Brier and the hypothesis metric, top-10%, cost, abstract; no reasoning), and the code is run.py, personas, predictors' predict.py and verification score.py and gap.py. About 280k characters, roughly 120k tokens (estimated from the old characters-per-token ratio; the key is not readable in omega-site's box, so not counted). The live service uses it after a restart.
+
+## Home prompt under 60k tokens (3 Dec, after the restart)
+
+The slimmed Home prompt was really 150k tokens (0.38 USD per cold question, measured by omega-main). Now: no code (each experiment page's box gets its own persona and predictor code instead), each experiment in about 6 lines with the first ~250 characters of its abstract and Brier vs parent only, methods and datasets one item per line. About 55k tokens with 127 experiments, estimated with the Qwen tokenizer scaled by the Claude/Qwen ratio of the 07:29 prompt (1.26). Each new experiment adds about 430 tokens, so 60k is passed at about 140 experiments; then the next step is one line per experiment for old, superseded branches.

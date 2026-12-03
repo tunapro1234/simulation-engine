@@ -1,6 +1,6 @@
 """Builds the ask box's system prompt for one experiment page: the answering rules, that experiment in full (plan.json,
-result.json, ABSTRACT.md, prompts.json, gap.json, error.txt), its parent chain up to the root (plan, main numbers,
-abstract) and the rules (CONTRACT.md, experiments/PLAN.md).
+result.json, ABSTRACT.md, prompts.json, gap.json, error.txt, its persona and predictor code), its parent chain up to the
+root (short entries from context.py) and the rules (CONTRACT.md, experiments/PLAN.md).
 In: an experiment folder name. Out: build(name) -> str, or None if there is no such experiment.
 Item titles never enter the prompt: every "title" key is dropped (old result.json keep them in example_person).
 For a dataset whose loader sets publish_rows False (rees46) prompts.json and error.txt are left out too (raw rows).
@@ -73,6 +73,13 @@ def chain(name):
     return names
 
 
+def code(setup):
+    """The current code of the experiment's persona and predictor (the Home prompt has no code)."""
+    paths = [f"model/persona/{setup.get('persona')}/persona.py", f"model/predictor/{setup.get('predictor')}/predict.py"]
+    return [f"### {p} (current version)\n```python\n{context._read(f'{ROOT}/{p}').strip()}\n```"
+            for p in paths if os.path.exists(f"{ROOT}/{p}")]
+
+
 def build(name):
     if not isinstance(name, str) or not NAME.match(name) or not os.path.exists(f"{ROOT}/experiments/{name}/plan.json"):
         return None
@@ -89,6 +96,7 @@ def build(name):
     for label in ["ABSTRACT.md"] if hidden else ["ABSTRACT.md", "error.txt"]:
         if os.path.exists(f"{folder}/{label}"):
             parts.append(f"### {label}\n{context._read(f'{folder}/{label}').strip()}")
+    parts += code(json.load(open(f"{folder}/plan.json")).get("setup") or {})
     parts.append("## Parent chain, root first")
     parts += [context._experiment(f"{ROOT}/experiments/{n}") for n in parents] or ["none: this is the root"]
     parts += ["## CONTRACT.md (project rules)", context._read(f"{ROOT}/CONTRACT.md").strip()]
