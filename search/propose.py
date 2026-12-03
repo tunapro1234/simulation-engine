@@ -101,7 +101,8 @@ def ledger(r, g) -> float:
     read, write = u.get("cache_read_input_tokens") or 0, u.get("cache_creation_input_tokens") or 0
     usd = (u["input_tokens"] * usd_in + read * usd_read + write * 1.25 * usd_in + u["output_tokens"] * usd_out) / 1e6
     line = {"date": datetime.datetime.now().isoformat(timespec="seconds"), "model": MODEL, "output_tokens": u["output_tokens"],
-            "input_tokens": u["input_tokens"] + read + write, "usd": round(usd, 6), "who": "omega-data", "what": f"search propose gen{g}"}
+            "input_tokens": u["input_tokens"] + read + write, "usd": round(usd, 6), "who": "omega-data", "what": f"search propose gen{g}",
+            "experiment": "search"}
     with LEDGER.open("a") as f:
         f.write(json.dumps(line) + "\n")
     return usd

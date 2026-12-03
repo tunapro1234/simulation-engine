@@ -148,7 +148,7 @@ def ask(question, history, who, name=None):
     append(LEDGER, {"date": record["date"], "model": MODEL, "input_tokens": response.usage.input_tokens,
                     "output_tokens": response.usage.output_tokens, "cache_read_tokens": response.usage.cache_read_input_tokens,
                     "cache_write_tokens": response.usage.cache_creation_input_tokens, "usd": usd, "who": "talp-ask",
-                    "what": f"ask box: {name}" if name else "ask box"})
+                    "what": f"ask box: {name}" if name else "ask box", "experiment": "ask box"})
     append(f"{HOME}/log.jsonl", {**record, "response": response.to_dict(), "usd": usd})
     text = "".join(b.text for b in response.content if b.type == "text").strip()
     if response.stop_reason == "refusal":

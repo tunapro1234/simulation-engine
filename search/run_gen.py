@@ -169,7 +169,7 @@ def collect(api, job) -> tuple:
         line = {"request": request(system, prompt), "batch": job}
         if item.result.type == "succeeded":
             r = item.result.message
-            usd += L.charge(r, MODEL, cost, BATCH_RATE, "search trial (batch)")
+            usd += L.charge(r, MODEL, cost, BATCH_RATE, "search trial (batch)", "search")
             line.update(response=r.to_dict(mode="json"), cost=cost)
             try:
                 line["text"] = L.text_of(r)

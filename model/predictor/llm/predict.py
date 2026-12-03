@@ -15,7 +15,7 @@ Every paid call is also appended to the omega-wide LEDGER. data["model"] and dat
 does data["effort"] when it is not "low".
 data["batch"] (setup "batch", default off): the uncached prompts go first through the Message Batches API at half the list
 price (model/predictor/llm/batch.py); data["usd_limit"] (setup "usd_limit") stops it before it would pass that many USD."""
-import datetime, hashlib, json, os, pathlib, threading
+import datetime, hashlib, json, os, pathlib, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 import anthropic
 import pandas as pd
@@ -67,8 +67,17 @@ def request_of(prompt, model, effort="low") -> dict:
             "messages": [{"role": "user", "content": prompt}]}
 
 
-def charge(r, model, cost, rate=1.0, what="llm predictor") -> float:
-    """Adds a response's tokens and USD (list price x rate) to `cost` and appends a LEDGER line; returns the USD."""
+def experiment_name() -> str:
+    """The ledger's "experiment": the experiment folder run.py was started with, else the script's name."""
+    for a in sys.argv[1:]:
+        if pathlib.Path(a).parent.name == "experiments":
+            return pathlib.Path(a).name
+    return pathlib.Path(sys.argv[0]).stem or "python"
+
+
+def charge(r, model, cost, rate=1.0, what="llm predictor", experiment=None) -> float:
+    """Adds a response's tokens and USD (list price x rate) to `cost` and appends a LEDGER line; returns the USD.
+    experiment: the ledger row's "experiment" (default: experiment_name())."""
     u, (usd_in, usd_out, usd_read) = r.usage, PRICE[model]
     read, write = u.cache_read_input_tokens or 0, u.cache_creation_input_tokens or 0
     cost["calls"] += 1
@@ -77,7 +86,8 @@ def charge(r, model, cost, rate=1.0, what="llm predictor") -> float:
     usd = rate * (u.input_tokens * usd_in + read * usd_read + write * 1.25 * usd_in + u.output_tokens * usd_out) / 1e6
     cost["usd"] += usd
     line = {"date": datetime.datetime.now().isoformat(timespec="seconds"), "model": model, "input_tokens": u.input_tokens + read + write,
-            "output_tokens": u.output_tokens, "usd": round(usd, 6), "who": "omega-model", "what": what}
+            "output_tokens": u.output_tokens, "usd": round(usd, 6), "who": "omega-model", "what": what,
+            "experiment": experiment or experiment_name()}
     with LOCK, LEDGER.open("a") as f:
         f.write(json.dumps(line) + "\n")
     return usd
