@@ -22,7 +22,20 @@ All three wins of 3 Dec gain ranking and lose a little calibration against their
 For 1200 the ranking gain is within categories (AUC per category) and does not show in DSC; the calibration loss takes the whole Brier gain.
 REES46: the calibrated LLM ranks far better than persistence at both cutoffs (AUC per category +0.179 [+0.128, +0.229] at 1 Nov, 0743; +0.117 [+0.052, +0.165] at 15 Nov, 0750) but is level on Brier. At 1 Nov the loss is in calibration (MCB +0.0003 [+0.0002, +0.0005]); at 15 Nov MCB is level (-0.0001 n.s.) and DSC is level, so the within-category gain does not reach Brier there either. The calibrator, not the persona, is where the next gain has to come from.
 
-## Findings (2 Dec; every node of the push has its result)
+## Findings
+
+### Headlines (3 Dec)
+
+Brier change, 95% interval from resampling people; below 0 = better. LightGBM = LightGBM 1110, fitted on all 2,298 labelled people.
+
+- **Opus beats LightGBM.** Opus, calibrated: -0.0009 [-0.0013, -0.0005] vs LightGBM; AUC per category +0.0097 [+0.0062, +0.0136]. [0722](2026-12-03-0722-llm-counts-calibrated-opus.html)
+- **Few labels are enough.** M2: calibrated Haiku beats the better fitted model trained on the same few people, from n = 25 (-0.0060, sd 0.0024 over 5 draws) to n = 500; [0618](2026-12-03-0618-llm-counts-calibrated-labelled25-draw0.html). M3: Opus calibrated on 250 labelled people beats LightGBM on all 2,298: -0.0006 [-0.0010, -0.0002]; [1406](2026-12-03-1406-llm-counts-calibrated-opus-labelled250-draw0.html)
+- **LoRA Qwen3-8B beats LightGBM**: -0.0006 [-0.0010, -0.0002]; AUC per category +0.0065 [+0.0027, +0.0101]. [0701](2026-12-03-0701-lora-counts-calibrated-qwen8b.html). The no-LLM control (event encoder + head) ranks like it, AUC per category +0.0062 [+0.0023, +0.0103], and is level on Brier, +0.0001 [-0.0004, +0.0006] (its named +0.0005 level check missed by 0.0001). [0703](2026-12-03-0703-event-encoder-head-calibrated.html)
+- **Search winner: ranking held, Brier failed.** vs 1536: AUC per category +0.0100 [+0.0071, +0.0134], held; Brier +0.0002 [-0.0001, +0.0006], failed. [1200](2026-12-03-1200-llm-search-winner-calibrated.html)
+- **REES46 blind repeat did not hold**: +0.0000 [-0.0000, +0.0001] vs its parent 0750. [0751](2026-12-03-0751-rees46-1115-llm-store-counts-persistence-level.html)
+- **Calibration, not the persona, is the bottleneck.** The wins gain ranking and lose calibration against their bar (LightGBM for 0722 and 0701, 1536 for 1200): MCB (calibration error, + is worse) +0.0002 [+0.0000, +0.0003] for [0722](2026-12-03-0722-llm-counts-calibrated-opus.html), +0.0002 [+0.0000, +0.0004] for [0701](2026-12-03-0701-lora-counts-calibrated-qwen8b.html), +0.0003 [+0.0001, +0.0004] for [1200](2026-12-03-1200-llm-search-winner-calibrated.html).
+
+### Every node of the push (2 Dec)
 
 Brier change, this minus its parent, on all 2,223 test people, 95% interval from resampling people; n.s. = the interval crosses 0.
 Calibrated = per-category Platt + own rate (1536's calibration). Ranking change = gap.py DSC (Brier's discrimination part, + is better)
