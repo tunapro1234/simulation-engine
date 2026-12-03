@@ -6,7 +6,7 @@ again. usd_limit: stop (RuntimeError) before a chunk whose expected cost, at the
 process's batch spend past it. Every batch is recorded in PENDING (id and custom_id -> prompt) as soon as it is created
 and its id printed; a later run first collects any recorded batch by id (paid already: never resubmitted), then asks only
 what is still missing. Input: the API client, prompts, categories, model, repeat, effort. Output: none (the cache files)."""
-import json, time
+import json, os, time
 from model.predictor.llm.predict import CACHE, cache_file, charge, parse, request_of, text_of
 
 BATCH_PRICE = 0.5  # Message Batches: half the list price for input and output
@@ -35,7 +35,18 @@ def collect(api, job_id, ids, categories, model, effort="low") -> None:
             broken = file.with_name(file.stem + ".broken.json")
             old = json.loads(broken.read_text())["tries"] if broken.exists() else []
             broken.write_text(json.dumps({"answer": None, "cost": cost, "tries": old + tries}))
-    (PENDING / f"{job_id}.json").unlink()
+    (PENDING / f"{job_id}.json").unlink(missing_ok=True)
+
+
+def alive(pid) -> bool:
+    """True when process pid still runs (its batch is not an orphan: that run collects it itself)."""
+    try:
+        os.kill(pid, 0)
+    except (ProcessLookupError, TypeError):
+        return False
+    except PermissionError:
+        return True
+    return True
 
 
 def ask(api, prompts, categories, model, repeat, usd_limit=None, effort="low") -> None:
@@ -46,9 +57,9 @@ def ask(api, prompts, categories, model, repeat, usd_limit=None, effort="low") -
     PENDING.mkdir(exist_ok=True)
     for record in sorted(PENDING.glob("*.json")):  # a batch from a run that died while waiting: already paid, collect it
         saved = json.loads(record.read_text())
-        if saved["model"] == model and saved.get("effort", "low") == effort:
-            print(f"llm predictor: collecting earlier batch {saved['id']}", flush=True)
-            collect(api, saved["id"], saved["ids"], categories, model, effort)
+        if saved["model"] == model and saved.get("effort", "low") == effort and not alive(saved.get("pid")):
+            print(f"llm predictor: collecting earlier batch {saved['id']}", flush=True)  # with its own run's categories
+            collect(api, saved["id"], saved["ids"], saved.get("categories", categories), model, effort)
     todo = [p for p in prompts if not cache_file(p, model, repeat, effort).exists()]
     while todo:
         size = CHUNKS[1] if SPENT["calls"] else CHUNKS[0]
@@ -57,6 +68,7 @@ def ask(api, prompts, categories, model, repeat, usd_limit=None, effort="low") -
             raise RuntimeError(f"llm predictor: batch spend {SPENT['usd']:.2f} USD, the next {len(chunk)} calls would pass {usd_limit} USD")
         ids = {cache_file(p, model, repeat, effort).stem: p for p in chunk}
         job = api.messages.batches.create(requests=[{"custom_id": i, "params": request_of(p, model, effort)} for i, p in ids.items()])
-        (PENDING / f"{job.id}.json").write_text(json.dumps({"id": job.id, "model": model, "effort": effort, "ids": ids}))
+        (PENDING / f"{job.id}.json").write_text(json.dumps({"id": job.id, "model": model, "effort": effort, "ids": ids,
+                                                         "pid": os.getpid(), "categories": list(categories)}))
         print(f"llm predictor: batch {job.id}, {len(chunk)} prompts", flush=True)
         collect(api, job.id, ids, categories, model, effort)
