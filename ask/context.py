@@ -1,7 +1,8 @@
 """Builds the Home ask box's system prompt from the repo: the rules for answering, then every experiment in a few lines
 (question, hypothesis, what changed, verdict, Brier and the hypothesis metric, top-10%, cost, the start of the abstract),
 methods.json and datasets.json one item per line, and the experiment rules of CONTRACT.md. No code: each experiment
-page's own box (experiment.py) has its persona and predictor code. About 55k tokens with 127 experiments (3 Dec).
+page's own box (experiment.py) has its persona and predictor code. Sweeps (as folded on the Home tree) get one line per
+experiment. About 57k tokens with 131 experiments before sweeps were folded (3 Dec).
 In: nothing (reads /srv/omega/sim). Out: build() -> str; stamp() changes when a result.json appears or changes.
 """
 import glob
@@ -103,6 +104,60 @@ def _experiment(folder):
     return "\n".join(out)
 
 
+DESIGN = {"persona", "predictor", "data", "model"}  # as site/graphs.py: changing one of these is a new method, never folded
+
+
+def _changed_keys(setup, parent_setup):
+    return tuple(sorted(k for k in dict.fromkeys([*parent_setup, *setup]) if parent_setup.get(k) != setup.get(k)))
+
+
+def _sweeps(plans):
+    """Sweeps as on the Home tree (site/graphs.py): 3+ siblings with the same parent that changed the same variables,
+    none of them in DESIGN (e.g. labelled n x draw). -> {member name: (parent, keys, members)}; members oldest first."""
+    groups = {}
+    for name, plan in sorted(plans.items()):
+        parent = plan.get("parent")
+        if parent in plans:
+            keys = _changed_keys(plan.get("setup") or {}, plans[parent].get("setup") or {})
+            if keys and not set(keys) & DESIGN:
+                groups.setdefault((parent, keys), []).append(name)
+    return {m: (parent, keys, tuple(members)) for (parent, keys), members in groups.items() if len(members) >= 3 for m in members}
+
+
+def _line(name, plans, top):
+    """One line for an experiment inside a sweep: what changed, verdict, Brier and Brier vs parent. top: the sweep's
+    parent, not repeated."""
+    plan = plans[name]
+    change = _changed(plan.get("setup") or {}, f"{ROOT}/experiments/{plan.get('parent')}").removeprefix("changed: ")
+    out = f"- {name}{'' if plan.get('parent') == top else ' (parent ' + str(plan.get('parent')) + ')'}: {change}; "
+    path = f"{ROOT}/experiments/{name}/result.json"
+    if not os.path.exists(path):
+        return out + "not run yet"
+    r = json.load(open(path))
+    vs = _num(r.get("vs_parent") or {}, "brier")
+    return out + f"{r.get('verdict')}; brier {_num(r, 'brier')}" + (f", vs parent {vs}" if vs else "")
+
+
+def _sweep(parent, keys, members, plans, children):
+    """A sweep in one block: one line per member and per descendant. Each still has its own page with its own box."""
+    names = []
+
+    def walk(name):
+        names.append(name)
+        for child in children.get(name, []):
+            walk(child)
+
+    for m in members:
+        walk(m)
+    head = (f"### sweep after {parent}: {len(members)} experiments that changed {', '.join(keys)}"
+            f"{f', {len(names) - len(members)} more below them' if len(names) > len(members) else ''} (one line each)")
+    first = plans[members[0]]
+    about = [f"Q (first of the sweep): {first.get('question', '')}"]
+    if first.get("hypothesis"):
+        about.append(f"H (first of the sweep): {first['hypothesis'].get('text', '')}")
+    return "\n".join([head, *about] + [_line(n, plans, parent) for n in names])
+
+
 def _contract_rules():
     text = _read(f"{ROOT}/CONTRACT.md")
     start = text.index("## Experiments")
@@ -121,7 +176,24 @@ def stamp():
 
 def build():
     parts = [RULES, "## Experiments (oldest first; each names its parent)"]
-    parts += [_experiment(f) for f in sorted(glob.glob(f"{ROOT}/experiments/*/")) if os.path.exists(f"{f}/plan.json")]
+    folders = [f for f in sorted(glob.glob(f"{ROOT}/experiments/*/")) if os.path.exists(f"{f}/plan.json")]
+    plans = {os.path.basename(f.rstrip("/")): json.load(open(f"{f}/plan.json")) for f in folders}
+    children = {}
+    for name, plan in sorted(plans.items()):
+        children.setdefault(plan.get("parent"), []).append(name)
+    sweeps = _sweeps(plans)
+    folded = set()  # sweep members and everything below them: written in their sweep's block
+    for parent, keys, members in set(sweeps.values()):
+        stack = list(members)
+        while stack:
+            folded.add(stack[-1])
+            stack += children.get(stack.pop(), [])
+    for f in folders:
+        name = os.path.basename(f.rstrip("/"))
+        if name in sweeps and name == sweeps[name][2][0]:
+            parts.append(_sweep(*sweeps[name], plans, children))
+        elif name not in folded:
+            parts.append(_experiment(f))
     parts += ["## Experiment rules (from CONTRACT.md)", _contract_rules()]
     parts += ["## model/methods.json", _compact(f"{ROOT}/model/methods.json")]
     parts += ["## data/datasets.json", _compact(f"{ROOT}/data/datasets.json")]

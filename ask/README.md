@@ -42,3 +42,11 @@ keeps the byte offset. It is started by talp-ask-notes.path when notes.jsonl cha
 use bp and root must not run the repo copy (boxed agents can write it). A change to notify.py or the unit files goes
 live only when omega-main reviews and copies or installs it. `python ask/notify.py --dry-run` prints what it would send.
 Tested on port 3131 with ASK_HOME in the scratchpad: limits, HTML refusal, bad JSON, the notifier's offset with a fake bp.
+
+## Home prompt: sweeps in one line each (3 Dec)
+
+At 131 experiments the Home prompt was about 57k tokens (Qwen estimate x 1.26), close to the 60k target. Sweeps, as
+folded on the Home tree (3+ siblings that changed the same non-method variables, e.g. labelled n x draw), now get one
+block: the first member's question and hypothesis once, then one line per member and per descendant (what changed,
+verdict, Brier with its interval, vs parent). The two labelled sweeps (53 experiments) fold: about 45k tokens. Live after
+a talp-ask restart.
