@@ -1,0 +1,22 @@
+{
+ "parent": "2026-12-03-0748-rees46-1115-constant",
+ "question": "At the 15 Nov cutoff, does the persistence table beat one shared rate (as 0742 did at 1 Nov)?",
+ "reasoning": "Blind repeat of 0747 (omega-talp, 3 Dec: 0747 was a second try after a test diagnostic, so it must be repeated blind before it counts). Same store, a later cutoff: 15 Nov 2019, window 15-28 Nov (ends before Black Friday, 29 Nov), fake cutoff 1 Nov; people chosen on events before 1 Nov (5,000: 2,537 open, 2,463 test; 2,808 of them were in the 1 Nov sample); categories chosen before 1 Nov (18 of the 1 Nov list plus apparel.shoes and construction.tools.drill). All four plans (0748-0751) are written and committed before any of them runs; nothing at this cutoff has been scored. Seen before writing, open people only: their buy rate in the fake window 1-14 Nov is 0.0065. Bar 0.0002 as in the 1 Nov tree. One change against 0748: predictor constant -> persistence (unchanged code). The bar 0751 is judged against. Expectation: lower than the constant by about 0.0005, as at 1 Nov (0.0006).",
+ "hypothesis": {
+  "text": "Brier is at least 0.0002 lower than the constant on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0002
+ },
+ "cost_usd": 0,
+ "setup": {
+  "data": "rees46",
+  "cutoff": "2019-11-15",
+  "constraints": {},
+  "sample": "test-all",
+  "repeats": 1,
+  "persona": "empty",
+  "model": null,
+  "predictor": "persistence"
+ }
+}

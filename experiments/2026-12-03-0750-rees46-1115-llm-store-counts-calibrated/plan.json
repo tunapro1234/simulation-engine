@@ -1,0 +1,26 @@
+{
+ "parent": "2026-12-03-0749-rees46-1115-persistence",
+ "question": "At the 15 Nov cutoff, does Haiku with the purchases-only persona, calibrated as 0743, beat persistence?",
+ "reasoning": "Blind repeat of 0747 (omega-talp, 3 Dec: 0747 was a second try after a test diagnostic, so it must be repeated blind before it counts). Same store, a later cutoff: 15 Nov 2019, window 15-28 Nov (ends before Black Friday, 29 Nov), fake cutoff 1 Nov; people chosen on events before 1 Nov (5,000: 2,537 open, 2,463 test; 2,808 of them were in the 1 Nov sample); categories chosen before 1 Nov (18 of the 1 Nov list plus apparel.shoes and construction.tools.drill). All four plans (0748-0751) are written and committed before any of them runs; nothing at this cutoff has been scored. Seen before writing, open people only: their buy rate in the fake window 1-14 Nov is 0.0065. Bar 0.0002 as in the 1 Nov tree. Setup of 0743 at the new cutoff (the setup keys that make the calibrated LLM change together against the persistence parent, as in 0743). New answers: about 5,000 Haiku batch calls (open people at 1 Nov, test people at 15 Nov), about 0.7 USD (0743: 0.63 USD for 4,856), usd_limit 5. Run before 0751, which reuses these answers. Expectation: level with persistence (inconclusive), as 0743 was at 1 Nov.",
+ "hypothesis": {
+  "text": "Brier is at least 0.0002 lower than the persistence table on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0002
+ },
+ "cost_usd": 0.7,
+ "setup": {
+  "data": "rees46",
+  "cutoff": "2019-11-15",
+  "constraints": {},
+  "sample": "test-all",
+  "repeats": 1,
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "batch": true,
+  "usd_limit": 5,
+  "persona": "store_counts",
+  "calibrator": "percategory-own-rate"
+ }
+}

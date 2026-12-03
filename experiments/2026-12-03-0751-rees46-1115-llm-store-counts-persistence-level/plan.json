@@ -1,0 +1,34 @@
+{
+ "parent": "2026-12-03-0750-rees46-1115-llm-store-counts-calibrated",
+ "question": "Blind: does 0747's calibration (isotonic, level from persistence) beat persistence at a cutoff nobody has scored?",
+ "reasoning": "Blind repeat of 0747 (omega-talp, 3 Dec: 0747 was a second try after a test diagnostic, so it must be repeated blind before it counts). Same store, a later cutoff: 15 Nov 2019, window 15-28 Nov (ends before Black Friday, 29 Nov), fake cutoff 1 Nov; people chosen on events before 1 Nov (5,000: 2,537 open, 2,463 test; 2,808 of them were in the 1 Nov sample); categories chosen before 1 Nov (18 of the 1 Nov list plus apparel.shoes and construction.tools.drill). All four plans (0748-0751) are written and committed before any of them runs; nothing at this cutoff has been scored. Seen before writing, open people only: their buy rate in the fake window 1-14 Nov is 0.0065. Bar 0.0002 as in the 1 Nov tree. One change against 0750: calibrator percategory-own-rate -> isotonic-persistence-level (4f3aa62, unchanged), on 0750's cached answers, 0 USD. The claim that matters, and the one 0747 missed by 0.00001, is against persistence 0749 (gap.py, hypothesis_vs_persistence). Here the fake window is not busier than the real one should be (open fake-window rate 0.0065, not 0.0100 as at 1 Nov), so the level shift may matter less than at 1 Nov. Expectation, written blind: about -0.0001 against 0749, the ranking gain without much of 0747's calibration gain; inconclusive is likely.",
+ "hypothesis": {
+  "text": "Brier is at least 0.0002 lower than 0750 (same answers, percategory-own-rate) on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0002
+ },
+ "hypothesis_vs_persistence": {
+  "text": "Brier at least 0.0002 below persistence 0749 on the same test people: gap.py 0751 - 0749 <= -0.0002 with the 95% interval below 0",
+  "against": "2026-12-03-0749-rees46-1115-persistence",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0002,
+  "expected": -0.0001
+ },
+ "cost_usd": 0,
+ "setup": {
+  "data": "rees46",
+  "cutoff": "2019-11-15",
+  "constraints": {},
+  "sample": "test-all",
+  "repeats": 1,
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "batch": true,
+  "usd_limit": 5,
+  "persona": "store_counts",
+  "calibrator": "isotonic-persistence-level"
+ }
+}
