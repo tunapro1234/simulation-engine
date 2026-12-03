@@ -67,6 +67,8 @@ def score(variant, counts, data, folds=FOLDS, resamples=RESAMPLES, seed=0):
     v = variant.set_index(["person", "category"])["probability"].sort_index()
     c = counts.set_index(["person", "category"])["probability"].sort_index()
     assert v.index.equals(c.index), "variant and counts must cover the same people and categories"
+    for side in (v, c):  # rank / days-until answers must be converted by the runner (fixed per FORMAT, monotone) first
+        assert np.isfinite(side.to_numpy()).all() and side.between(0, 1).all(), "probabilities must be finite and in [0, 1]"
     people = sorted(v.index.get_level_values("person").unique())
     y = bought_in(history, people, categories, fake, cutoff).reindex(v.index)
     assert not y.isna().any(), "answers for a category outside data['categories']"
