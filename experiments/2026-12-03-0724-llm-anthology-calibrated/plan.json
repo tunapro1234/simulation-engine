@@ -1,0 +1,25 @@
+{
+ "parent": "2026-12-02-1536-llm-history-counts-calibrated",
+ "question": "With 1536's calibration (per category, mixed with the own past rate, fitted on all open people), does the Anthology story persona beat the counts persona?",
+ "reasoning": "B8 (T3, Tuna via omega-talp): one change against 1536, persona history_counts -> anthology (Moon et al. 2024 style first-person story from survey and purchases, built without an LLM; batch and usd_limit only route and cap the paid calls). Uncalibrated, anthology scored 0.1126 (0944), far behind the history personas, but most of that gap was level and spread, which the calibrator removes. The story carries fewer per-category numbers than the counts lines, so ranking within categories should stay weaker. Cost: the 2,223 test answers are cached from 0944; 2,298 new open answers at the fake cutoff in Message Batches, about 0.4 USD; usd_limit 2. I expect +0.002 to +0.005 against 1536 (worse), so the hypothesis likely fails.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1536 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "anthology",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate",
+  "batch": true,
+  "usd_limit": 2
+ }
+}
