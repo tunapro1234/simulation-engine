@@ -1,0 +1,34 @@
+{
+ "parent": "2026-12-04-2200-sales-fresh-constant",
+ "tree": "persona",
+ "method": "base",
+ "question": "Does LightGBM on purchase counts (1110's code) beat the constant on the fresh 23 Sep 2022 split?",
+ "reasoning": "The LightGBM base at 23 Sep 2022 (cost 0): the same predictor and features as 2 Dec 1110, trained at the fake cutoff 1 Jul 2022 on open people. It is the parent of omega-model's addendum nodes (a) NBD / BG-NBD and (c) LLM category features, which score here and not on the old split. One change against 2200: predictor constant -> lightgbm. Split rule for the addendum (PLAN, Rules): a robustness check of a result already reported on the old split stays there, paired with stored predictions, and counts its looks; anything new that could become a 'beats' claim scores only on the fresh split (cutoff 23 Sep 2022) after a pilot on open people at its fake cutoff (1 Jul 2022, 0 looks); estimates that need labels only from open people stay on open people at a fake cutoff (0 looks). Expected: about the old gap (1110 vs 0027: -0.017).",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.004 against 2200 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.004
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-09-23",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "lightgbm",
+  "model": null,
+  "repeats": 1
+ },
+ "cost_usd": 0,
+ "pilot": {
+  "sample": "open people (1,404) at the fake cutoff 1 Jul 2022, trained at 8 Apr 2022 (0 looks)",
+  "go": "Brier at least 0.004 below the constant on the same open people; then test-all once, with 2200",
+  "stop": "not below the constant on open people: the season shift breaks the 84-day-back training; tell omega-model before any child node"
+ },
+ "looks": {
+  "test_set": "open-ecommerce x 2022-09-23",
+  "before": 1,
+  "after": 2
+ }
+}

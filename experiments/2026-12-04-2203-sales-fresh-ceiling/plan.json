@@ -1,0 +1,52 @@
+{
+ "parent": "2026-12-04-2201-sales-fresh-lightgbm",
+ "tree": "persona",
+ "method": "completeness",
+ "question": "The same ceiling on the fresh 23 Sep 2022 split, so new nodes report completeness there.",
+ "reasoning": "2202's definition moved 84 days later: stacks 27 Aug 2021 - 1 Jul 2022, selection on open people at the fake cutoff 1 Jul 2022. Every addendum node on the fresh split (NBD, category features) is then read as a share of the way from 2200 to this node. Split rule for the addendum (PLAN, Rules): a robustness check of a result already reported on the old split stays there, paired with stored predictions, and counts its looks; anything new that could become a 'beats' claim scores only on the fresh split (cutoff 23 Sep 2022) after a pilot on open people at its fake cutoff (1 Jul 2022, 0 looks); estimates that need labels only from open people stay on open people at a fake cutoff (0 looks).",
+ "hypothesis": {
+  "text": "Reference node: recorded; Brier expected below 2201.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-09-23",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "lightgbm_ceiling",
+  "model": null,
+  "repeats": 1,
+  "ceiling": {
+   "written_before": true,
+   "model": "LightGBM, binary objective, one model for all 20 categories (category id as a categorical column)",
+   "training": "open people only; 12 stacked fake cutoffs 28 days apart, 2021-08-27 to 2022-07-01; each stack's label = bought the category in the 84 days after its cutoff; features from history before its cutoff only",
+   "features": [
+    "the 7 columns of the lightgbm predictor (1110)",
+    "purchases in the category in the last 28 days",
+    "the person's last-84-day counts in each of the 20 categories (the whole basket)",
+    "spend (price x quantity) in the category in the last 365 days, and its mean unit price",
+    "distinct order days in the last 365 days, all categories",
+    "days since the person's first purchase",
+    "the cutoff's month (season)",
+    "survey demographics Q-demos-age, -gender, -income, -education, -race, -hispanic, -state (stable traits; the survey was filled in after the window, so no survey item about plans or changes is used)"
+   ],
+   "not_used": "item titles, any LLM output, anything from the test people's target window",
+   "selection": "6 configurations fixed now (num_leaves 15/31/63 x min_data_in_leaf 20/100, learning rate 0.03, rounds by early stopping, at most 2000) plus 1110's own configuration on one stack. Chosen by Brier on open people at the fake cutoff 2022-07-01 (label window 2022-07-01 to 2022-09-23), trained on the stacks whose label windows end on or before 2022-07-01; then refitted with the chosen configuration on all stacks and run once on the test people. Because 1110's configuration is in the grid, the ceiling is never worse than 1110 on the validation stack.",
+   "reading": "the ceiling is the best flexible model we fit, not the noise floor: a node can pass 100% (it then holds information the features lack)"
+  }
+ },
+ "cost_usd": 0,
+ "pilot": {
+  "sample": "model selection on open people at the fake cutoff 1 Jul 2022 (0 looks)",
+  "go": "as 2202; runs after 2201",
+  "stop": "as 2202"
+ },
+ "looks": {
+  "test_set": "open-ecommerce x 2022-09-23",
+  "before": 2,
+  "after": 3
+ }
+}

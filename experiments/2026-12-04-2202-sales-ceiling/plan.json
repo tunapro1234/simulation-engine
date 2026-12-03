@@ -1,0 +1,52 @@
+{
+ "parent": "2026-12-02-1110-lightgbm-fixed",
+ "tree": "persona",
+ "method": "completeness",
+ "question": "How low can a flexible model with every feature we have get Brier on the old split (the ceiling for completeness)?",
+ "reasoning": "Ceiling for the completeness view 2204 (Fudenberg et al., JPE 2022), on the old split so that the reported nodes can be read against it. Defined before any run (setup.ceiling): naive = the constant 0027, ceiling = the best flexible model on many fake-cutoff stacks with all features, chosen on open people only. It is a robustness view of results already reported, so it stays on the old split and counts one look. Not one change against 1110 (many columns and stacks at once): it is a reference, not a method claim, and no node is judged against it as a win. Split rule for the addendum (PLAN, Rules): a robustness check of a result already reported on the old split stays there, paired with stored predictions, and counts its looks; anything new that could become a 'beats' claim scores only on the fresh split (cutoff 23 Sep 2022) after a pilot on open people at its fake cutoff (1 Jul 2022, 0 looks); estimates that need labels only from open people stay on open people at a fake cutoff (0 looks). Expected: Brier 0.0005 to 0.0020 below 1110 (0.0829); if it is not below 1110, the 7 features are already the ceiling and completeness of 1110 is about 100%. Needs code: predictor lightgbm_ceiling (omega-model, model/) when runs open.",
+ "hypothesis": {
+  "text": "Reference node: recorded; Brier expected below 1110 by 0.0005 to 0.0020.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "lightgbm_ceiling",
+  "model": null,
+  "repeats": 1,
+  "ceiling": {
+   "written_before": true,
+   "model": "LightGBM, binary objective, one model for all 20 categories (category id as a categorical column)",
+   "training": "open people only; 12 stacked fake cutoffs 28 days apart, 2021-06-04 to 2022-04-08; each stack's label = bought the category in the 84 days after its cutoff; features from history before its cutoff only",
+   "features": [
+    "the 7 columns of the lightgbm predictor (1110)",
+    "purchases in the category in the last 28 days",
+    "the person's last-84-day counts in each of the 20 categories (the whole basket)",
+    "spend (price x quantity) in the category in the last 365 days, and its mean unit price",
+    "distinct order days in the last 365 days, all categories",
+    "days since the person's first purchase",
+    "the cutoff's month (season)",
+    "survey demographics Q-demos-age, -gender, -income, -education, -race, -hispanic, -state (stable traits; the survey was filled in after the window, so no survey item about plans or changes is used)"
+   ],
+   "not_used": "item titles, any LLM output, anything from the test people's target window",
+   "selection": "6 configurations fixed now (num_leaves 15/31/63 x min_data_in_leaf 20/100, learning rate 0.03, rounds by early stopping, at most 2000) plus 1110's own configuration on one stack. Chosen by Brier on open people at the fake cutoff 2022-04-08 (label window 2022-04-08 to 2022-07-01), trained on the stacks whose label windows end on or before 2022-04-08; then refitted with the chosen configuration on all stacks and run once on the test people. Because 1110's configuration is in the grid, the ceiling is never worse than 1110 on the validation stack.",
+   "reading": "the ceiling is the best flexible model we fit, not the noise floor: a node can pass 100% (it then holds information the features lack)"
+  }
+ },
+ "cost_usd": 0,
+ "pilot": {
+  "sample": "model selection on open people at the fake cutoff 8 Apr 2022 (0 looks)",
+  "go": "the chosen configuration's validation Brier is at or below 1110's configuration on the same open people; then one test-all run",
+  "stop": "a feature built from rows on or after its stack's cutoff (a leak check over the stacks fails): fix first"
+ },
+ "looks": {
+  "test_set": "open-ecommerce x 2022-07-01",
+  "before": "134 + the old-split nodes that run first (2150-2153 make 138)",
+  "adds": 1
+ }
+}

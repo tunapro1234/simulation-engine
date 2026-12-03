@@ -1,0 +1,34 @@
+{
+ "parent": null,
+ "tree": "persona",
+ "method": "constant",
+ "question": "How well does one shared purchase rate predict who buys from each category in the 12 weeks after 23 Sep 2022?",
+ "reasoning": "Root of the Sales plane on the fresh split (PLAN, Rules: the old test split has 134 looks). Same constant as 2 Dec 0027, moved to cutoff 23 Sep 2022: window 23 Sep - 16 Dec 2022 (Prime Early Access Sale, Black Friday), 2,725 fully observed people, 1,404 open and 1,321 test by the same md5 split. A new cutoff changes the truth, so nodes there compare only with nodes on the same cutoff; this root and LightGBM 2201 are the base every new addendum node is paired with. Split rule for the addendum (PLAN, Rules): a robustness check of a result already reported on the old split stays there, paired with stored predictions, and counts its looks; anything new that could become a 'beats' claim scores only on the fresh split (cutoff 23 Sep 2022) after a pilot on open people at its fake cutoff (1 Jul 2022, 0 looks); estimates that need labels only from open people stay on open people at a fake cutoff (0 looks). Expected: Brier above the old 0.1003, because the holiday window has more buyers.",
+ "hypothesis": {
+  "text": "Root node: no parent to beat; recorded for the tree.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-09-23",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "constant",
+  "model": null,
+  "repeats": 1
+ },
+ "cost_usd": 0,
+ "pilot": {
+  "sample": "open people (1,404) at the fake cutoff 1 Jul 2022, window 1 Jul - 23 Sep (labels from open people only; 0 looks)",
+  "go": "the loader gives 1,404 open and 1,321 test people at 23 Sep and the open-people run writes a Brier; then run 2200 and 2201 on test-all once, together",
+  "stop": "people counts differ from 2,725 / 1,321: recheck the fully-observed rule with omega-data first"
+ },
+ "looks": {
+  "test_set": "open-ecommerce x 2022-09-23",
+  "before": 0,
+  "after": 1
+ }
+}

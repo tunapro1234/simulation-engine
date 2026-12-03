@@ -1,0 +1,43 @@
+{
+ "parent": null,
+ "tree": "persona",
+ "method": "prediction_powered_inference",
+ "question": "With 100 labelled people, do LLM answers for everyone give valid intervals for the 20 category purchase shares that are narrower than the 100 labels alone?",
+ "reasoning": "Prediction-powered inference (Angelopoulos et al., Science 2023) for population numbers, cost 0, 0 looks: open people at the fake cutoff 8 Apr 2022, where stored answers exist for all 2,298 open people (the fit_calls of Haiku 1536 and Opus 0722; window 8 Apr - 1 Jul 2022, labels known). Estimand per category: the share of the 2,298 open people who bought it in the window. 200 redraws of n = 100 people (seeds 0-199, without replacement); n = 50 and 250 reported beside. Intervals at 95%: classical (normal, and Wilson) from the labels alone; PPI (labels correct the mean of the predictions for all 2,298); PPI++ (the same with the weight on the predictions tuned on the labelled sample, so bad predictions cannot widen it). Predictions: the raw (uncalibrated) Opus and Haiku answers, since a calibrator fitted on these labels would reuse them; and a no-LLM control, persistence (bought the category in the 84 days before 8 Apr). The LLM is useful here only if its interval is narrower than with persistence. Per category and averaged: coverage (share of redraws whose interval holds the true share) and mean width over classical normal. Outputs are 20 shares and coverage tables, no per-person rows. Split rule for the addendum (PLAN, Rules): a robustness check of a result already reported on the old split stays there, paired with stored predictions, and counts its looks; anything new that could become a 'beats' claim scores only on the fresh split (cutoff 23 Sep 2022) after a pilot on open people at its fake cutoff (1 Jul 2022, 0 looks); estimates that need labels only from open people stay on open people at a fake cutoff (0 looks). Expected: width ratio 0.85 to 0.95 for PPI++ with Opus, nearer 1 with Haiku, persistence close to Opus; plain PPI with Haiku's raw answers may be wider than classical (its answers are badly scaled: calibrator slope 0.67).",
+ "hypothesis": {
+  "text": "PPI++ with Opus answers: mean coverage over the 20 categories at least 0.93, no category below 0.88, and mean width at most 0.90 of the classical normal interval, at n = 100.",
+  "metric": "ppi_width_ratio",
+  "direction": "lower",
+  "min_change": 0.1
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "fake_cutoff": "2022-04-08",
+  "sample": "open-2298 (fake cutoff)",
+  "predictor": "stored",
+  "model": null,
+  "predictions": {
+   "opus": "fit_calls of 2026-12-03-0722-llm-counts-calibrated-opus",
+   "haiku": "fit_calls of 2026-12-02-1536-llm-history-counts-calibrated",
+   "control": "persistence (no LLM)"
+  },
+  "n_labelled": [
+   100,
+   50,
+   250
+  ],
+  "redraws": 200,
+  "level": 0.95
+ },
+ "cost_usd": 0,
+ "pilot": {
+  "sample": "10 redraws at n = 100, Opus only",
+  "go": "every stored answer for the 2,298 open people loads from the cache (0 new calls) and parses to 20 numbers; then all 200 redraws",
+  "stop": "any open person without a stored answer: report the count; no new calls"
+ },
+ "looks": {
+  "test_set": "none (open people at a fake cutoff)",
+  "adds": 0
+ }
+}

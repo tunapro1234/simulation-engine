@@ -1,0 +1,43 @@
+{
+ "parent": "2026-12-02-1536-llm-history-counts-calibrated",
+ "tree": "persona",
+ "method": "id_renaming_check",
+ "question": "Does calibrated Haiku (1536) rank as well when the category names in its prompt are codes C01..C20?",
+ "reasoning": "Shortcut test (ders-main item 4, after Xie & Zhu on Centaur): one change against 1536, every category name in the prompt replaced by a code (the 20 asked: C01..C20 in a fixed random order, seed 0; any other category named in the history lines: K001...). Same persona otherwise, same model, same calibrator (percategory-own-rate) refitted on the renamed answers of the 2,298 open people at the fake cutoff 8 Apr. If AUC falls, Haiku's ranking leans on what it knows about the categories, not on the person. Note: Haiku 1536 has no ranking gain over LightGBM to lose (AUC mean per category vs 1110: -0.0080 [-0.0126, -0.0040]); the +0.0097 gain is Opus 0722's, and 2207 is the same check on Opus. This one is the cheap pilot of that question. A robustness check of a reported result, so it stays on the old split (paired with the stored 1536 answers; only the renamed arm is paid) and counts one look. Needs code: a setup flag that renames categories in persona and question (omega-model, model/). Cost: 4,521 new Haiku calls (2,223 test + 2,298 open), Batches API, about 0.75 USD (1536 was 1.41 at list price); the fixed instructions are under the caching minimum, so no caching gain is counted. Split rule for the addendum (PLAN, Rules): a robustness check of a result already reported on the old split stays there, paired with stored predictions, and counts its looks; anything new that could become a 'beats' claim scores only on the fresh split (cutoff 23 Sep 2022) after a pilot on open people at its fake cutoff (1 Jul 2022, 0 looks); estimates that need labels only from open people stay on open people at a fake cutoff (0 looks).",
+ "hypothesis": {
+  "text": "Decision rule, written before: gap.py renamed - 1536 on AUC mean per category. Interval wholly below 0: names carry Haiku's ranking. Interval inside [-0.004, +0.004]: names do not matter for Haiku. Otherwise unclear. Brier and the gap to 1110 reported beside it.",
+  "metric": "auc_mean_per_category",
+  "direction": "level",
+  "level_margin": 0.004,
+  "min_change": 0
+ },
+ "expectation": {
+  "vs_1536_auc": "-0.002 to -0.006 (counts carry most of the signal; names add priors on repurchase rate)"
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate",
+  "batch": true,
+  "usd_limit": 2,
+  "category_names": "codes"
+ },
+ "cost_usd": 0.75,
+ "pilot": {
+  "sample": "50 open people at the fake cutoff 8 Apr, renamed, Haiku batch (about 0.01 USD)",
+  "go": "run all only if (1) no prompt of the 50 contains any category name of the dataset, (2) a diff against the 1536 prompt of the same person shows only category tokens changed, (3) at least 49 of 50 answers parse to 20 probabilities",
+  "stop": "any real name left or a parse rate below 98%: fix the renaming, rerun the pilot"
+ },
+ "looks": {
+  "test_set": "open-ecommerce x 2022-07-01",
+  "before": "134 + the old-split nodes that run first",
+  "adds": 1
+ }
+}

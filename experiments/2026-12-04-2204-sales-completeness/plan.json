@@ -1,0 +1,39 @@
+{
+ "parent": "2026-12-04-2202-sales-ceiling",
+ "tree": "persona",
+ "method": "completeness",
+ "question": "What share of the way from the constant to the ceiling does each Sales node cover?",
+ "reasoning": "Completeness view (Fudenberg, Kleinberg, Liang, Mullainathan, JPE 2022), cost 0: no new predictions. For each Sales node with stored test predictions on the old split: completeness = (Brier 0027 - Brier node) / (Brier 0027 - Brier 2202), with a paired bootstrap over test people (the same 2,000 resamples for numerator and denominator); test-500 nodes are read on their 500 people. The AUC form (mean AUC per category - 0.5) / (ceiling - 0.5) is reported beside it. Re-scoring stored predictions is not a look (like gap.py). The ceiling and the formula are fixed here before 2202 runs. No site column until this runs. Split rule for the addendum (PLAN, Rules): a robustness check of a result already reported on the old split stays there, paired with stored predictions, and counts its looks; anything new that could become a 'beats' claim scores only on the fresh split (cutoff 23 Sep 2022) after a pilot on open people at its fake cutoff (1 Jul 2022, 0 looks); estimates that need labels only from open people stay on open people at a fake cutoff (0 looks). The hypothesis is ders-main's (C-behaviour-omega.md, section 5 item 2). Today's numbers for scale: 0027 0.1003, 1110 0.0829, Opus 0722 0.0820; with a ceiling at 0.0815 LightGBM would be 92% complete.",
+ "hypothesis": {
+  "text": "LightGBM 1110 is at least 80% complete: the lower end of its 95% interval is at least 0.80.",
+  "metric": "completeness_brier",
+  "direction": "higher",
+  "min_change": 0.8
+ },
+ "expectation": {
+  "1110": "0.85 to 0.95",
+  "0722": "0.90 to 1.00 or above",
+  "1536": "about 1110's"
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "sample": "stored predictions (test-all, test-500)",
+  "predictor": "stored",
+  "model": null,
+  "naive": "2026-12-02-0027-constant",
+  "ceiling": "2026-12-04-2202-sales-ceiling",
+  "nodes": "every Sales node on the old split with predictions.parquet in DETAILS"
+ },
+ "cost_usd": 0,
+ "pilot": {
+  "sample": "1110 and 0722 only",
+  "go": "both ratios and intervals compute and match a hand check from their result.json Briers; then all nodes",
+  "stop": "the ceiling is above the constant or 2202 did not run: no completeness numbers"
+ },
+ "looks": {
+  "test_set": "open-ecommerce x 2022-07-01",
+  "adds": 0,
+  "why": "re-scores stored predictions"
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "parent": "2026-12-03-0722-llm-counts-calibrated-opus",
+ "tree": "persona",
+ "method": "id_renaming_check",
+ "question": "Does calibrated Opus (0722) keep its ranking gain over LightGBM when the category names are codes C01..C20?",
+ "reasoning": "The same renaming as 2206 on the node that has the ranking gain: Opus 0722, AUC mean per category vs 1110 +0.0097 [+0.0062, +0.0136]. One change against 0722. If the gain is category semantics rather than person modelling, it goes away here, and the cheaper route is ders-main item 3 (20 per-category LLM calls into LightGBM, omega-model's node (c)). Old split, paired with the stored 0722 answers, one look. Cost: 4,521 new Opus calls, Batches API, about 27 USD (0722 cost 26.9 with batches). Not started without omega-talp's go, and only after 2206's pilot passes (the renaming code is shared). Split rule for the addendum (PLAN, Rules): a robustness check of a result already reported on the old split stays there, paired with stored predictions, and counts its looks; anything new that could become a 'beats' claim scores only on the fresh split (cutoff 23 Sep 2022) after a pilot on open people at its fake cutoff (1 Jul 2022, 0 looks); estimates that need labels only from open people stay on open people at a fake cutoff (0 looks).",
+ "hypothesis": {
+  "text": "Decision rule, written before: gap.py renamed - 1110 on AUC mean per category. Lower end above 0: the gain survives renaming (it is about the person). Upper end at or below 0: the gain is gone (category semantics). Otherwise unclear; renamed - 0722 reported beside it.",
+  "metric": "auc_mean_per_category",
+  "direction": "higher",
+  "min_change": 0
+ },
+ "expectation": {
+  "vs_1110_auc": "about +0.004: about half the gain survives"
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts",
+  "predictor": "llm_calibrated",
+  "model": "claude-opus-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate",
+  "batch": true,
+  "usd_limit": 32,
+  "category_names": "codes"
+ },
+ "cost_usd": 27,
+ "pilot": {
+  "sample": "2206's pilot (same renaming code) plus 20 open people on Opus (about 0.12 USD)",
+  "go": "2206's go rule holds on the 20 Opus prompts and omega-talp gives the go for the full run",
+  "stop": "as 2206"
+ },
+ "looks": {
+  "test_set": "open-ecommerce x 2022-07-01",
+  "before": "134 + the old-split nodes that run first",
+  "adds": 1
+ }
+}
