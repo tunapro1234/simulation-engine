@@ -1,0 +1,346 @@
+{
+ "n_people": 2486,
+ "n_categories": 20,
+ "purchase_rate": 0.006214802896218825,
+ "weighted": false,
+ "brier": {
+  "value": 0.005595036980557669,
+  "low": 0.0049107900770969165,
+  "high": 0.00625015615018866
+ },
+ "accuracy": {
+  "value": 0.993785197103781,
+  "low": 0.9930405269509252,
+  "high": 0.9945494770716008
+ },
+ "share_error": {
+  "value": 0.0015288221601966081,
+  "low": 0.0012986567998316226,
+  "high": 0.002403301350945348
+ },
+ "constant": {
+  "brier": {
+   "value": 0.006190237103401171,
+   "low": 0.005441188013221739,
+   "high": 0.0069200671708720875
+  },
+  "accuracy": {
+   "value": 0.993785197103781,
+   "low": 0.9930405269509252,
+   "high": 0.9945494770716008
+  },
+  "share_error": {
+   "value": 0.009993524596931421,
+   "low": 0.009399357163840712,
+   "high": 0.010657241411090713
+  }
+ },
+ "charts": {
+  "top_tenth": {
+   "model": 0.044650040225261464,
+   "base": 0.006214802896218825
+  },
+  "category": [
+   {
+    "category": "appliances.environment.vacuum",
+    "predicted": 0.003834309417363059,
+    "actual": 0.0012067578439259854
+   },
+   {
+    "category": "appliances.environment.water_heater",
+    "predicted": 0.0007997535223337271,
+    "actual": 0.0012067578439259854
+   },
+   {
+    "category": "appliances.iron",
+    "predicted": 0.0016528237045513447,
+    "actual": 0.0008045052292839903
+   },
+   {
+    "category": "appliances.kitchen.blender",
+    "predicted": 0.0008559576385586045,
+    "actual": 0.002011263073209976
+   },
+   {
+    "category": "appliances.kitchen.kettle",
+    "predicted": 0.001601647539666874,
+    "actual": 0.0016090104585679806
+   },
+   {
+    "category": "appliances.kitchen.microwave",
+    "predicted": 0.0023991091667371735,
+    "actual": 0.0008045052292839903
+   },
+   {
+    "category": "appliances.kitchen.refrigerators",
+    "predicted": 0.0022442625982632327,
+    "actual": 0.002413515687851971
+   },
+   {
+    "category": "appliances.kitchen.washer",
+    "predicted": 0.004507058221974524,
+    "actual": 0.0028157683024939663
+   },
+   {
+    "category": "auto.accessories.alarm",
+    "predicted": 0.0007991254805755101,
+    "actual": 0.0012067578439259854
+   },
+   {
+    "category": "auto.accessories.player",
+    "predicted": 0.00047284054325390874,
+    "actual": 0.002011263073209976
+   },
+   {
+    "category": "auto.accessories.videoregister",
+    "predicted": 0.0005125319657427975,
+    "actual": 0.0012067578439259854
+   },
+   {
+    "category": "computers.desktop",
+    "predicted": 0.002284209230631834,
+    "actual": 0.002011263073209976
+   },
+   {
+    "category": "computers.notebook",
+    "predicted": 0.003714260649440188,
+    "actual": 0.004022526146419952
+   },
+   {
+    "category": "electronics.audio.headphone",
+    "predicted": 0.01552350568997566,
+    "actual": 0.008849557522123894
+   },
+   {
+    "category": "electronics.audio.subwoofer",
+    "predicted": 0.0016946852318325861,
+    "actual": 0.0028157683024939663
+   },
+   {
+    "category": "electronics.clocks",
+    "predicted": 0.007940408425090912,
+    "actual": 0.008447304907481898
+   },
+   {
+    "category": "electronics.smartphone",
+    "predicted": 0.06274913495143726,
+    "actual": 0.07240547063555913
+   },
+   {
+    "category": "electronics.tablet",
+    "predicted": 0.000916701330171301,
+    "actual": 0.0016090104585679806
+   },
+   {
+    "category": "electronics.telephone",
+    "predicted": 0.0016975013829320788,
+    "actual": 0.0016090104585679806
+   },
+   {
+    "category": "electronics.video.tv",
+    "predicted": 0.005114086340461243,
+    "actual": 0.005229283990345938
+   }
+  ],
+  "calibration": [
+   {
+    "predicted": 0.004450224372064547,
+    "actual": 0.004317946846682479,
+    "n": 49329
+   },
+   {
+    "predicted": 0.1381969448017727,
+    "actual": 0.1452991452991453,
+    "n": 117
+   },
+   {
+    "predicted": 0.24048258103529888,
+    "actual": 0.28832116788321166,
+    "n": 274
+   }
+  ]
+ },
+ "scored": "mean of 1 repeat(s)' probabilities",
+ "repeats": [
+  {
+   "brier": 0.005595036980557669,
+   "accuracy": 0.993785197103781,
+   "share_error": 0.0015288221601966081
+  }
+ ],
+ "repeat_mean": {
+  "brier": 0.005595036980557669,
+  "accuracy": 0.993785197103781,
+  "share_error": 0.0015288221601966081
+ },
+ "repeat_spread": {
+  "brier": 0.0,
+  "accuracy": 0.0,
+  "share_error": 0.0
+ },
+ "fallback_people": [
+  0
+ ],
+ "vs_constant": {
+  "n_people": 2486,
+  "brier": {
+   "value": -0.0005952001228435016,
+   "low": -0.000752203770704092,
+   "high": -0.0004313626723588548,
+   "se": 8.207796051311832e-05
+  },
+  "accuracy": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "se": 0.0
+  },
+  "share_error": {
+   "value": -0.008464702436734813,
+   "low": -0.008790181169504035,
+   "high": -0.007631094117854775,
+   "se": 0.00030731495669890027
+  }
+ },
+ "vs_parent": {
+  "n_people": 2486,
+  "brier": {
+   "value": -0.0005952001228435016,
+   "low": -0.000752203770704092,
+   "high": -0.0004313626723588548,
+   "se": 8.207796051311832e-05
+  },
+  "accuracy": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "se": 0.0
+  },
+  "share_error": {
+   "value": -0.008464702436734813,
+   "low": -0.008790181169504035,
+   "high": -0.007631094117854775,
+   "se": 0.00030731495669890027
+  }
+ },
+ "changed": {
+  "predictor": [
+   "constant",
+   "persistence"
+  ]
+ },
+ "verdict": "held",
+ "cost": {
+  "seconds": 0.3
+ },
+ "commit": "ece745e",
+ "uncommitted": [],
+ "date": "2026-12-03T06:55:49",
+ "example_person": {
+  "last_purchases": [],
+  "question": "Will they buy at least one item from this category in the 14 days after 01 Nov 2019?",
+  "categories": [
+   {
+    "category": "electronics.smartphone",
+    "probability": 0.04073332833888074,
+    "bought": 0
+   },
+   {
+    "category": "electronics.audio.headphone",
+    "probability": 0.014323985596660382,
+    "bought": 0
+   },
+   {
+    "category": "electronics.clocks",
+    "probability": 0.006136041753623654,
+    "bought": 0
+   },
+   {
+    "category": "electronics.video.tv",
+    "probability": 0.004117980718391114,
+    "bought": 0
+   },
+   {
+    "category": "appliances.kitchen.washer",
+    "probability": 0.003678261669504197,
+    "bought": 0
+   },
+   {
+    "category": "computers.notebook",
+    "probability": 0.0032607002734322235,
+    "bought": 0
+   },
+   {
+    "category": "appliances.environment.vacuum",
+    "probability": 0.002847586739542194,
+    "bought": 0
+   },
+   {
+    "category": "appliances.kitchen.microwave",
+    "probability": 0.0024028509888986186,
+    "bought": 0
+   },
+   {
+    "category": "appliances.kitchen.refrigerators",
+    "probability": 0.00204314089570908,
+    "bought": 0
+   },
+   {
+    "category": "computers.desktop",
+    "probability": 0.00200635736158997,
+    "bought": 0
+   },
+   {
+    "category": "electronics.audio.subwoofer",
+    "probability": 0.0016067013112632533,
+    "bought": 0
+   },
+   {
+    "category": "electronics.telephone",
+    "probability": 0.0016060581161826835,
+    "bought": 0
+   },
+   {
+    "category": "appliances.iron",
+    "probability": 0.0016039777247414478,
+    "bought": 0
+   },
+   {
+    "category": "appliances.kitchen.kettle",
+    "probability": 0.0016031821797931585,
+    "bought": 0
+   },
+   {
+    "category": "electronics.tablet",
+    "probability": 0.0008036725108622483,
+    "bought": 0
+   },
+   {
+    "category": "appliances.kitchen.blender",
+    "probability": 0.0008017452386539455,
+    "bought": 0
+   },
+   {
+    "category": "appliances.environment.water_heater",
+    "probability": 0.0007999911076812168,
+    "bought": 0
+   },
+   {
+    "category": "auto.accessories.alarm",
+    "probability": 0.0007993529017716187,
+    "bought": 0
+   },
+   {
+    "category": "auto.accessories.player",
+    "probability": 0.0004041649606718248,
+    "bought": 0
+   },
+   {
+    "category": "auto.accessories.videoregister",
+    "probability": 0.0004028598918796546,
+    "bought": 0
+   }
+  ],
+  "redacted": "REES46: raw rows stay off the site (omega-main, 3 Dec); full result on depo1 DETAILS/<name>/result-full.json"
+ }
+}
