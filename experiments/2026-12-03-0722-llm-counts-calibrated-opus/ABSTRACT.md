@@ -1,0 +1,5 @@
+We expected Opus 5.5 in place of Haiku 5.5 on 1536's full setup (counts persona, per-category Platt mixed with the own past rate, fitted on all 2,298 open people) to lower Brier by 0.0012 to 0.0020, past the 0.001 bar, because on 500 test people (0710) it had gained 0.0018; a second hypothesis (written after submit, before any answer was read) is that it also beats LightGBM 1110 (0.0829) with gap.py's paired interval below 0.
+On all 2,223 test people Brier went from 0.0832 to 0.0820, -0.0012 [-0.0015, -0.0009] against 1536: the hypothesis held.
+Its Brier is also below LightGBM's 0.0829 on the same people, the first single LLM line to pass it; whether the paired gap's interval is below 0 is omega-verification's gap.py check.
+The fit needed the steepest slope yet (a 0.96; Sonnet 0.89, Haiku 0.67) and the least own rate (alpha 0.15; 0.20, 0.35), so Opus's raw answers carry more of the ranking themselves; accuracy +0.0009 [-0.0000, +0.0019], no person fell back.
+3,519 new calls in Message Batches (1,000 cached from 0710): new spend about 21.0 USD (ledger), under the 32 USD limit.

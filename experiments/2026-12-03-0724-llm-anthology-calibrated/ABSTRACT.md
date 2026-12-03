@@ -1,0 +1,4 @@
+We expected the Anthology story persona (Moon et al. 2024 style, first-person story from survey and purchases, no LLM) in place of the counts persona, through 1536's calibration, to be 0.002 to 0.005 worse than 1536, because the story carries fewer per-category numbers than the counts lines.
+On all 2,223 test people Brier was 0.0846, +0.0014 [+0.0010, +0.0018] against 1536: worse, so the hypothesis failed (the gap was smaller than we expected).
+Calibration closed most of the uncalibrated gap (0944: 0.1126), but it leaned hard on the own past rate (alpha 0.60 against 0.35) and the answers ranked less well (slope a 0.69), and accuracy fell by 0.0024 [0.0013, 0.0035]: a story does not replace the per-category lines.
+The 2,223 test answers were cached from 0944; 2,298 new open answers in Message Batches: new spend 0.43 USD (ledger), under the 2 USD limit.
