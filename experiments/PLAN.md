@@ -104,6 +104,22 @@ Columns: **cost** = new API spend (cached answers are free), **min** = wall-cloc
 | C3 | ensemble-haiku-sonnet-qwen | best calibrated B node | Trimmed mean in logit space of Haiku, Sonnet (500) and Qwen, then Platt (Wisdom of the Silicon Crowd 2024) | -0.001 | 0 if C1/C2 ran | 5 | 3 | not run |
 | C2 | numbers-as-text-history-counts | 0830 | Base model (Qwen3-1.7B, GPU, free) reading the B1 persona, calibrated | ~0.090 | 0 (GPU) | 45 | 3 | failed: [1549](2026-12-02-1549-llm-counts-calibrated-qwen.html) (parent 1536: 0.0851, +0.0019 [+0.0015, +0.0023], bar 0.001; MCB +0.0003 [+0.0002, +0.0005], DSC -0.0015 [-0.0020, -0.0012], AUC per category -0.0132 [-0.0168, -0.0099]: the small local model ranks worse; 0 USD) |
 
+## D. 3 Dec push: bigger models on all test people, and how many labelled people (M2)
+
+Each row: verdict by the plan's own bar, Brier vs parent with gap.py's split (paired people bootstrap, all 2,223 test people unless said), and the diagnostic against LightGBM 1110.
+
+| # | node | parent | question | bar | status |
+|---|---|---|---|---|---|
+| D1 | [0722](2026-12-03-0722-llm-counts-calibrated-opus.html) | 1536 | Opus 5.5 instead of Haiku, same persona and calibration | 0.001 | **held**: -0.0012 [-0.0015, -0.0009]; MCB +0.0002 [+0.0001, +0.0003], DSC +0.0014 [+0.0010, +0.0017], AUC per category +0.0177 [+0.0142, +0.0217]. Pre-registered vs LightGBM 1110: **-0.0009 [-0.0013, -0.0005], holds** (0.0820 vs 0.0829; DSC +0.0011, AUC per category +0.0097 [+0.0062, +0.0136]): the first node below LightGBM on all test people; 26.91 USD |
+| D2 | [0711](2026-12-03-0711-llm-counts-calibrated-sonnet.html) | 1536 | Sonnet 5.5 instead of Haiku | 0.001 | failed by rule: -0.0005 [-0.0008, -0.0003]; DSC +0.0007, AUC per category +0.0047 [+0.0013, +0.0082]. vs 1110: -0.0003 [-0.0007, +0.0002] n.s.: level with LightGBM. Opus - Sonnet: -0.0007 [-0.0009, -0.0004]; 13.39 USD |
+| D3 | [0725](2026-12-03-0725-llm-ensemble-haiku-sonnet-opus-calibrated.html) | 1536 | Mean in logit space of Haiku, Sonnet and Opus answers, calibrated | 0.001 | inconclusive: -0.0009 [-0.0011, -0.0007]; DSC +0.0010, AUC per category +0.0121. Pre-registered vs 1110: -0.0006 [-0.0010, -0.0002], holds; but vs Opus alone (0722) +0.0003 [+0.0001, +0.0005], AUC per category -0.0057: the ensemble is worse than Opus alone; 0 USD new (reused answers) |
+| D4 | [0723](2026-12-03-0723-lightgbm-plus-llm-counts-opus.html) | 1544 | Stacking: LightGBM plus the Opus answer as a feature | 0.001 | failed by rule: -0.0005 [-0.0007, -0.0003]; DSC +0.0005, AUC per category +0.0083 [+0.0057, +0.0111] (0 USD new) |
+| D5 | [0712](2026-12-03-0712-lightgbm-plus-llm-counts-sonnet.html) | 1544 | Stacking with the Sonnet answer | 0.001 | failed: -0.0000 [-0.0002, +0.0002] (0 USD new) |
+| D6 | [0720](2026-12-03-0720-llm-counts-calibrated500-test500-sonnet-effort-medium.html) | 1553 | Sonnet at effort medium instead of low (test-500) | 0.0021 | failed: +0.0002 [-0.0000, +0.0005]; AUC per category -0.0017 n.s.: more thinking does not help |
+| D7 | [0721](2026-12-03-0721-llm-counts-calibrated500-test500-sonnet-effort-high.html) | 1553 | Sonnet at effort high | 0.0021 | failed: +0.0001 [-0.0001, +0.0004]; AUC per category +0.0002 n.s. |
+| D8 | [0724](2026-12-03-0724-llm-anthology-calibrated.html) | 1536 | Anthology backstory persona with 1536's calibration | 0.001 | failed: +0.0014 [+0.0010, +0.0018] worse; DSC -0.0012, though AUC per category +0.0047 [+0.0015, +0.0081] |
+| M2 | 0601-0654 | 1110 / 1536 | With n labelled open people, does the calibrated LLM beat a model fitted on the same n (the better of LightGBM and simple_logit at each n)? | - | the calibrated Haiku LLM wins at every n from 25 to 500 on every draw; LLM - better bar: n=25 -0.0060 (sd 0.0024, vs simple), n=100 -0.0030 (sd 0.0006, vs simple), n=500 -0.0018 [-0.0025, -0.0012] (vs LightGBM); at all 2,298 labelled people level (1536 - 1110 +0.0003 [-0.0002, +0.0007]). **Below n = 2,298 labelled people the calibrated LLM beats both.** Full table below when all pairs are scored |
+
 ## From the literature (links opened and checked)
 
 - Rich self-reports beat demographics for individual prediction (Park et al. 2024, [arXiv 2411.10109](https://arxiv.org/abs/2411.10109): 60.4% demographics vs 72.8% combined). Our demographic and backstory personas agree: worse than the constant.
