@@ -1,0 +1,38 @@
+{
+ "parent": "2026-12-03-0722-llm-counts-calibrated-opus",
+ "question": "With labels from only 100 open people (draw 3), how much does the calibrated Opus (0722) lose, and does it still match LightGBM on all 2,298?",
+ "reasoning": "M3 (omega-talp, 3 Dec, the company question): how few labelled people does the calibrated LLM need to match LightGBM trained on all labelled open people, and does it hold on REES46? Setup 'labelled' {n, draw} (model/predictor/labelled.py): only the labels (what they bought after the fake cutoff) come from n open people drawn with seed 'draw'; history-only inputs and the LLM's answers use all open people. All answers are cached (0 USD); run with no key, so an uncached prompt fails instead of paying. Grid fixed before any run, from published M2 numbers only (experiments/PLAN.md, M2 table), not from new test-people gaps. Verdict by run.py against the same predictor with all labels, bar 0.001 worse (as M2). The company answer is the pre-registered gap.py check against LightGBM with all labels (omega-verification), read across n. Opus with all labels beats LightGBM-all (0722 - 1110 -0.0009 [-0.0013, -0.0005]); its answers for all 2,298 open people are cached from 0722. Haiku in M2 lost almost nothing from its calibration down to n = 500 (1552 on test-500: +0.0001), and Opus needs a steeper fit (a 0.96, alpha 0.15), which few labels estimate less well. n = 100 in 5 draws (mean and spread, as M2). I expect about +0.0006 against 0722 (holds) and about -0.0003 against 1110: a match on the point, the interval may reach past the margin.",
+ "hypothesis": {
+  "text": "Brier is no more than 0.001 worse than 2026-12-03-0722 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": -0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts",
+  "predictor": "llm_calibrated",
+  "model": "claude-opus-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate",
+  "batch": true,
+  "usd_limit": 1,
+  "labelled": {
+   "n": 100,
+   "draw": 3
+  }
+ },
+ "cost_usd": 0,
+ "hypothesis_vs_lightgbm_all": {
+  "text": "Matches LightGBM 1110 trained on all labelled open people: gap.py this node - 1110 Brier, upper end of the 95% interval at most +0.0005 (level or better); AUC mean per category and DSC reported beside it",
+  "against": "2026-12-02-1110-lightgbm-fixed",
+  "metric": "brier",
+  "direction": "lower or level",
+  "margin": 0.0005,
+  "expected": -0.0003
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "parent": "2026-12-03-0741-rees46-lightgbm",
+ "question": "REES46: with labels from 500 open people (draw 0), how much worse is LightGBM than with all 2,514 (0741)?",
+ "reasoning": "M3 (omega-talp, 3 Dec, the company question): how few labelled people does the calibrated LLM need to match LightGBM trained on all labelled open people, and does it hold on REES46? Setup 'labelled' {n, draw} (model/predictor/labelled.py): only the labels (what they bought after the fake cutoff) come from n open people drawn with seed 'draw'; history-only inputs and the LLM's answers use all open people. All answers are cached (0 USD); run with no key, so an uncached prompt fails instead of paying. Grid fixed before any run, from published M2 numbers only (experiments/PLAN.md, M2 table), not from new test-people gaps. Verdict by run.py against the same predictor with all labels, bar 0.001 worse (as M2). The company answer is the pre-registered gap.py check against LightGBM with all labels (omega-verification), read across n. REES46 (cutoff 1 Nov 2019, fake cutoff 18 Oct): 2,514 open people; the fake window's buy rate is about 0.0100 per cell, so 250 people give about 50 positive cells over 20 categories. Persistence 0742 needs no labels at all and is the best purchases-only bar (0.0056); LightGBM-all 0741 is 0.0058, and Haiku-all 0743 is level with persistence (+0.0000). The one free check omega-talp asked for. 200 trees on 500 rows with so few positives overfit: I expect about +0.0004 against 0741, so the hypothesis likely fails at 500 (rees46 bar here is 0.001 as M2, which is loose for a 0.0064 base rate; read the gap too).",
+ "hypothesis": {
+  "text": "Brier is no more than 0.001 worse than 2026-12-03-0741 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": -0.001
+ },
+ "setup": {
+  "data": "rees46",
+  "cutoff": "2019-11-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "model": null,
+  "repeats": 1,
+  "predictor": "lightgbm",
+  "labelled": {
+   "n": 500,
+   "draw": 0
+  }
+ },
+ "cost_usd": 0,
+ "hypothesis_vs_persistence": {
+  "text": "Against persistence 0742 (no labels needed): gap.py this node - 0742, Brier; expected worse",
+  "against": "2026-12-03-0742-rees46-persistence",
+  "metric": "brier",
+  "expected": 0.0006
+ }
+}

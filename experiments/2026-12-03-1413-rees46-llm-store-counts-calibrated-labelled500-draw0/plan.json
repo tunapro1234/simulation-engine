@@ -1,0 +1,43 @@
+{
+ "parent": "2026-12-03-0743-rees46-llm-store-counts-calibrated",
+ "question": "REES46: with labels from 500 open people (draw 0), does the calibrated Haiku (0743) stay level with persistence and beat LightGBM trained on the same 500?",
+ "reasoning": "M3 (omega-talp, 3 Dec, the company question): how few labelled people does the calibrated LLM need to match LightGBM trained on all labelled open people, and does it hold on REES46? Setup 'labelled' {n, draw} (model/predictor/labelled.py): only the labels (what they bought after the fake cutoff) come from n open people drawn with seed 'draw'; history-only inputs and the LLM's answers use all open people. All answers are cached (0 USD); run with no key, so an uncached prompt fails instead of paying. Grid fixed before any run, from published M2 numbers only (experiments/PLAN.md, M2 table), not from new test-people gaps. Verdict by run.py against the same predictor with all labels, bar 0.001 worse (as M2). The company answer is the pre-registered gap.py check against LightGBM with all labels (omega-verification), read across n. REES46 (cutoff 1 Nov 2019, fake cutoff 18 Oct): 2,514 open people; the fake window's buy rate is about 0.0100 per cell, so 250 people give about 50 positive cells over 20 categories. Persistence 0742 needs no labels at all and is the best purchases-only bar (0.0056); LightGBM-all 0741 is 0.0058, and Haiku-all 0743 is level with persistence (+0.0000). Paired with the LightGBM node at the same (n, draw). The calibrator's pull to the pooled fit and the own-rate mix need few labels, so I expect about +0.0001 against 0743 (holds), about -0.0004 against LightGBM at the same n, and about +0.0001 against persistence 0742.",
+ "hypothesis": {
+  "text": "Brier is no more than 0.001 worse than 2026-12-03-0743 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": -0.001
+ },
+ "setup": {
+  "data": "rees46",
+  "cutoff": "2019-11-01",
+  "constraints": {},
+  "sample": "test-all",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate",
+  "batch": true,
+  "usd_limit": 1,
+  "persona": "store_counts",
+  "labelled": {
+   "n": 500,
+   "draw": 0
+  }
+ },
+ "cost_usd": 0,
+ "hypothesis_vs_lightgbm_same_n": {
+  "text": "Beats LightGBM trained on the same 500 labelled people: gap.py this node - 1411 Brier, 95% interval below 0",
+  "against": "2026-12-03-1411-rees46-lightgbm-labelled500-draw0",
+  "metric": "brier",
+  "direction": "lower",
+  "expected": -0.0004
+ },
+ "hypothesis_vs_persistence": {
+  "text": "Level with persistence 0742: gap.py this node - 0742 Brier, interval contains 0",
+  "against": "2026-12-03-0742-rees46-persistence",
+  "metric": "brier",
+  "expected": 0.0001
+ }
+}
