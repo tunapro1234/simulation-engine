@@ -23,7 +23,8 @@ from model.predictor.constant.predict import predict as constant_predict
 MODEL = "claude-haiku-5-5"  # default; data["model"] (set by run.py from the plan) overrides it
 # USD per million input / output / cache-read tokens (claude-api skill, 2 Dec 2026; Haiku: prompts under 100K tokens);
 # a cache write costs 1.25x input. Prompts here set no cache_control, so cache tokens should stay 0.
-PRICE = {"claude-haiku-5-5": (0.10, 0.50, 0.01), "claude-sonnet-5-5": (2.00, 10.00, 0.10)}
+PRICE = {"claude-haiku-5-5": (0.10, 0.50, 0.01), "claude-sonnet-5-5": (2.00, 10.00, 0.10),
+         "claude-opus-5-5": (4.00, 20.00, 0.20)}  # USD per million input, output, cache-read tokens (claude-api skill, cached 2026-11-03)
 KEY_FILE = "/etc/omega/anthropic_api_key"  # omega's own key, readable by omega-model only
 LEDGER = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")  # one line per paid call, for the monthly total
 PARALLEL = 8  # API calls do not load this server (CONTRACT, LLM access)
