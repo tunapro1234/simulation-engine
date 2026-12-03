@@ -25,3 +25,4 @@
 - 3 Dec omega-main: 585deec d15fda6 (phone header in two rows, ask placeholder on one line, World canvas, progress row adds up, plain change lines) approved after the fact; looked at Home at 390 px and desktop myself. Remark: the last tab (World) ends exactly at the right edge at 390 px; one more tab and it scrolls, which is fine.
 - 3 Dec omega-main: a6b2923 (Latest list drops childless roots) and d439ef2 (audit corrections, 21 missed papers; 207 entries) approved after the fact; papers.json scanned clean of private terms.
 - 3 Dec omega-main: 207512d (research batch: 384 papers, 112 unverified; 7 shortlisted datasets) approved after the fact; papers.json and candidates.json scanned clean of private terms, page 200.
+- 3 Dec omega-main: ae316cb (new-spend label, dated short ids, ask rules) approved; read the ask diff, restarted talp-ask with the day-cap drop-in in place.
