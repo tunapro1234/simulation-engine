@@ -267,6 +267,24 @@ def home(experiments, tree):
 USED_SHOWN = 8  # "Used in" links per method or dataset
 
 
+def used_on_planes(experiments):
+    """For plane methods and guards (no setup key names them): the runs in "tried" plus the plans whose "method" names them."""
+    names = {d["name"] for d in experiments}
+
+    def where_used(item):
+        tried = []
+        for value in (item.get("tried") or {}).values() if isinstance(item.get("tried"), dict) else []:
+            for x in value if isinstance(value, list) else [value]:
+                tried.append(x.get("experiment") if isinstance(x, dict) else x)
+        named = [d["name"] for d in experiments if d["plan"].get("method") == item["name"]]
+        found = sorted({x for x in tried + named if x in names}, reverse=True)  # newest first, as used()
+        links = [f'<a href="{x}.html">{escape(x[16:])}</a>' for x in found]
+        if len(links) > USED_SHOWN:
+            return ", ".join(links[:USED_SHOWN]) + f', <a href="planes.html">and {len(links) - USED_SHOWN} more</a>'
+        return ", ".join(links) or "no experiment yet"
+    return where_used
+
+
 def used(experiments, keys):
     """For the Methods and Data lists: a function item -> links to the experiments whose setup uses that item."""
     def where_used(item):
@@ -285,9 +303,11 @@ def methods_page(experiments):
     methods = json.loads((ROOT / "model/methods.json").read_text())
     page = ('<section class="head"><h1>Methods</h1>'
             '<p class="sub">Ways to write a persona and ways to make the prediction.</p></section>')
-    for kind in dict.fromkeys(x["kind"] for x in methods):  # kinds in file order
+    for kind in dict.fromkeys(x["kind"] for x in methods if x["kind"] != "reasons"):  # kinds in file order; the
+        # "reasons" entry is the not-possible reason texts for planes.html, not a method
         of_kind = [x for x in methods if x["kind"] == kind]
-        listing = pages.flat_list(of_kind, used(experiments, [kind]))
+        listing = pages.flat_list(of_kind, used_on_planes(experiments) if kind in ("method", "guard")
+                                  else used(experiments, [kind]))
         title = {"method": 'Across planes <a class="note" href="planes.html">methods x planes</a>',
                  "guard": "Guards before a plane's first paid run"}.get(kind, kind.title())
         page += f'<section class="panel"><h2>{title}</h2>{listing}</section>'

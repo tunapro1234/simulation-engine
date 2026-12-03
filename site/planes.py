@@ -6,7 +6,7 @@ plane), the plans' "method" field. Out: strip(), page()."""
 from parts import escape
 
 STEPS = [("Data", "data_text"), ("Truth", "truth"), ("Metric", "metric_text"), ("Base", "base")]
-STATUS = {"active": "running", "proposed": "proposed", "later": "later"}
+STATUS = {"active": "active", "proposed": "proposed", "later": "later"}  # not "running": runs can be stopped
 ORDER = {"held": 0, "inconclusive": 1, "failed": 2}  # the best verdict colours a tried cell
 COLOUR = {"held": "good", "failed": "bad", "inconclusive": "warn"}
 
@@ -31,11 +31,13 @@ def per_plane(value, key):
 
 
 def tried_cell(found, by_name):
-    """found: a verdict, an experiment name, or a list of either. -> (css colour, word, link or None)."""
+    """found: a verdict, an experiment name, {experiment, vs}, or a list of these.
+    -> (css colour, word, link or None, vs note or None)."""
     items = found if isinstance(found, list) else [found]
-    verdicts, link = [], None
+    verdicts, link, vs = [], None, None
     for item in items:
         if isinstance(item, dict):
+            vs = vs or item.get("vs")
             item = item.get("experiment") or item.get("name") or item.get("verdict")
         item = str(item)
         if item in by_name:
@@ -45,14 +47,32 @@ def tried_cell(found, by_name):
             verdicts.append(item)
     known = sorted((v for v in verdicts if v in ORDER), key=ORDER.get)
     best = known[0] if known else None
-    return COLOUR.get(best, "accent"), best or "tried", link
+    return COLOUR.get(best, "accent"), best or "tried", link, vs
+
+
+def reason_of(value, reasons):
+    """A not_possible / after_base entry -> (key, text). Shapes: "text", "reason-key" (looked up in the reasons
+    entries of methods.json), {"reason": key, "text"/"why": ...}."""
+    if isinstance(value, dict):
+        key = value.get("reason") or value.get("key") or value.get("why") or value.get("text") or ""
+        return key, reasons.get(key) or value.get("text") or value.get("why") or key
+    value = value if isinstance(value, str) else ""
+    return value, reasons.get(value, value)
 
 
 def table(methods, planes, experiments, by_name, tree_of):
-    """Rows = methods (kind "method"), then the guards (kind "guard"), columns = planes. tried (verdict colour) / planned (a plan names the method) /
-    not possible (reason as a numbered note under the table, readable on a phone) / blank."""
+    """A to-do grid (Tuna: every method on every plane). Rows = methods (kind "method"), then the guards (kind "guard");
+    columns = planes. A cell is tried (verdict colour, the "vs" note, link to the run) / planned (link to the plan) /
+    after the base (after_base, its why in the cell) / not possible (not_possible: a reason key, numbered once per
+    reason in one short list under the table) / open: no plan yet."""
     rows = [m for m in methods if m.get("kind") == "method"]
     guards = [m for m in methods if m.get("kind") == "guard"]  # under the methods, after a heading row
+    reasons = {}
+    for m in methods:  # a reason key's text: entries of kind "reason", or a "reasons" map on any entry
+        if m.get("kind") in ("reason", "reasons") and m.get("name") and m.get("text"):
+            reasons[m["name"]] = m.get("text") or m.get("title") or m["name"]
+        if isinstance(m.get("reasons"), dict):
+            reasons.update(m["reasons"])
     if not rows:
         return '<p class="empty">The method list for the planes is not in yet.</p>'
     plans = {}
@@ -60,41 +80,52 @@ def table(methods, planes, experiments, by_name, tree_of):
         method = d["plan"].get("method")
         if method:
             plans.setdefault((method, tree_of(d, by_name)), []).append(d)
-    notes, body = [], ""
+    notes, body = [], []
+
+    def ref(key, text, kind):
+        if (key, text) not in notes:  # the same reason in two cells: one note
+            notes.append((key, text))
+        n = notes.index((key, text)) + 1
+        return (f'<td class="{kind}" title="{escape(text)}">not possible '
+                f'<a href="#why-{n}" class="ref">{n}</a></td>')
+
     for m in rows + guards:
         if guards and m is guards[0]:
-            body += f'<tr class="sep"><th colspan="{len(planes) + 1}">Guards before a plane\'s first paid run</th></tr>'
+            body.append(f'<tr class="sep"><th colspan="{len(planes) + 1}">Guards before a plane\'s first paid run</th></tr>')
         cells = ""
         for key in planes:
             found = per_plane(m.get("tried"), key)
-            run = [d for d in plans.get((m["name"], key), []) if d["result"]]
-            waiting = [d for d in plans.get((m["name"], key), []) if not d["result"]]
-            reason = per_plane(m.get("not_possible"), key)
+            mine = plans.get((m["name"], key), [])
+            run = [d for d in mine if d["result"]]
+            waiting = [d for d in mine if not d["result"]]
             if found or run:
-                colour, word, link = tried_cell((found if isinstance(found, list) else [found] if found else [])
-                                                + [d["name"] for d in run], by_name)
+                colour, word, link, vs = tried_cell((found if isinstance(found, list) else [found] if found else [])
+                                                    + [d["name"] for d in run], by_name)
+                vs = vs or per_plane(m.get("vs"), key)
+                vs = f'<small class="vs">{escape(vs)}</small>' if isinstance(vs, str) and vs else ""
                 text = f'<span class="dot {colour}"></span> {word}'
-                cells += f'<td><a href="{link}">{text}</a></td>' if link else f"<td>{text}</td>"
+                cells += (f'<td class="tried"><a href="{link}">{text}</a>{vs}</td>' if link
+                          else f'<td class="tried">{text}{vs}</td>')
             elif waiting:
                 cells += f'<td><a href="{waiting[0]["name"]}.html"><span class="dot plan"></span> planned</a></td>'
-            elif reason:
-                reason = reason if isinstance(reason, str) else ""
-                if reason not in notes:  # the same reason in two cells: one note
-                    notes.append(reason)
-                n = notes.index(reason) + 1
-                cells += (f'<td class="no" title="{escape(reason)}">not possible '
-                          f'<a href="#why-{n}" class="ref">{n}</a></td>')
+            elif per_plane(m.get("after_base"), key):  # one why per cell: it sits in the cell, not in the numbered list
+                why_here = reason_of(per_plane(m.get("after_base"), key), reasons)[1]
+                cells += f'<td class="after">after the base<small class="vs">{escape(why_here)}</small></td>'
+
+            elif per_plane(m.get("not_possible"), key):
+                cells += ref(*reason_of(per_plane(m.get("not_possible"), key), reasons), "no")
             else:
-                cells += '<td class="none">-</td>'
+                cells += '<td class="none">open</td>'
         idea = escape(m.get("idea", ""))
-        body += f'<tr><th title="{idea}">{escape(m.get("title") or m["name"])}</th>{cells}</tr>'
+        body.append(f'<tr><th title="{idea}">{escape(m.get("title") or m["name"])}</th>{cells}</tr>')
     head = "".join(f"<th>{escape(p['name'])}</th>" for p in planes.values())
-    why = "".join(f'<li id="why-{i}">{escape(text) or "no reason given"}</li>' for i, text in enumerate(notes, 1))
+    why = "".join(f'<li id="why-{i}">{escape(text) or "no reason given"}</li>' for i, (_, text) in enumerate(notes, 1))
     why = f'<ol class="why">{why}</ol>' if why else ""
-    return (f'<div class="mxp"><table><thead><tr><th>Method</th>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+    return (f'<div class="mxp"><table><thead><tr><th>Method</th>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
             f'<p class="note legend"><span><span class="dot good"></span> tried, held</span>'
             f'<span><span class="dot bad"></span> tried, failed</span><span><span class="dot warn"></span> inconclusive</span>'
-            f'<span><span class="dot plan"></span> planned</span><span>not possible: the numbered reason below</span></p>'
+            f'<span><span class="dot plan"></span> planned</span><span>after the base: once the plane\'s base has run (why in the cell)</span>'
+            f'<span>not possible: the numbered reason below</span><span>open: no plan yet</span></p>'
             f"{why}")
 
 
@@ -117,7 +148,7 @@ def page(trees, members_of, methods, experiments, by_name, tree_of):
     return (
         '<section class="head"><h1>Planes</h1>'
         '<p class="sub">Each objective is its own tree: its own data, truth, metric and base. '
-        'A method is tried on every plane where the data allows.</p>'
+        'The table below is a to-do grid: every method on every plane, until it is tried or cannot be.</p>'
         '<p class="note">A proposed cut: no run starts in a proposed plane until it is agreed.</p></section>'
         f'<section class="planes">{cards}</section>'
         '<section class="panel"><h2>Methods x planes</h2>'
