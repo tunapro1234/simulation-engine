@@ -1,0 +1,39 @@
+{
+ "parent": "2026-12-02-1536-llm-history-counts-calibrated",
+ "question": "Does the prompt the search loop found (best on VALID through gen 4) beat 1536's history_counts prompt on the test people, with the same model and calibration?",
+ "reasoning": "The single test confirmation of the prompt search (search/loop.py; every trial in search/trials.jsonl). Gens 1-4 tried 157 variants on SEARCH (1,149 open people, fake cutoff 2022-04-08) and the top 5 per gen on VALID (the other 1,149 open people); test people were never used. The winner by the loop's VALID key (AUC per category + DSC) is gen4_29_wide_title_words (+0.01348), but it writes the most frequent item-title words into the prompt and prompts.json is public, so it is excluded. The next is gen3_06_recency_wide_links_others (+0.01310, a loop candidate): days since the last purchase per category, 15 fixed household/life-stage themes matched on item titles (theme name, count and date only, no title text) with their linked categories, and the 12 most bought other categories in the last year. On VALID against v00 (= 1536's prompt): AUC per category +0.0127 [+0.0076, +0.0178], DSC +0.00042, Brier -0.00028 [-0.00079, +0.00024], log loss -0.0022. One change against 1536: persona history_counts -> search_winner (VARIANT = gen3_06; its write() returns the whole prompt and llm write_prompt passes it through as written; prompts match run_gen's 1,149 of 1,149 on VALID). Model, calibrator, fit people and fake cutoff are 1536's. Cost: the 2,298 open people's answers are cached from the search; 2,223 new test calls at about 0.00017 USD in batch = about 0.4 USD; usd_limit 3. Verdict by run.py: Brier vs 1536 at bar 0.001 (personal-persona nodes on test-all). Expectation, written before the run: Brier about -0.0003, so the verdict likely FAILS the bar; the gain the search optimised is ranking, tested in hypothesis_auc_per_category (pre-registered, checked by omega-verification with gap.py; run.py unchanged). A VALID winner picked from 157 tries carries selection bias, so the test gain should be below VALID's.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 1536 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "search_winner",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate",
+  "batch": true,
+  "usd_limit": 3
+ },
+ "cost_usd": 0.4,
+ "hypothesis_auc_per_category": {
+  "text": "AUC mean per category above 1536 on all test people: gap.py this node - 1536 > 0 with the 95% interval above 0",
+  "against": "2026-12-02-1536-llm-history-counts-calibrated",
+  "metric": "AUC mean per category",
+  "direction": "higher",
+  "expected": 0.010
+ },
+ "hypothesis_vs_lightgbm": {
+  "text": "Against LightGBM 1110 on the same test people, gap.py this node - 1110 for AUC mean per category and Brier; expected level (1536 - 1110 is AUC -0.0080 [-0.0126, -0.0040], Brier +0.0003 [-0.0002, +0.0007]).",
+  "against": "2026-12-02-1110-lightgbm-fixed",
+  "metric": ["AUC mean per category", "brier"],
+  "expected": {"AUC mean per category": 0.002, "brier": 0.0}
+ }
+}

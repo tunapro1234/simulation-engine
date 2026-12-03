@@ -1,0 +1,63 @@
+"""gen3_06 with themes found over the whole history, shown as items ever and in the last year (life stage persists); parent gen3_06."""
+import pandas as pd
+from search.seedlib import by_category, overall, prompt
+
+FORMAT = "probs-json"
+YEAR = pd.Timedelta(days=365)
+THEMES = {"baby": ["baby", "infant", "newborn", "toddler", "diaper", "pacifier"],
+          "kids": ["kids", "children", "boys", "girls", "lego", "crayon"],
+          "pets": ["dog", "puppy", " cat ", "kitten", " pet ", "litter"],
+          "new home": ["furniture", "curtain", "mattress", "shelf", " rug", "bed frame"],
+          "fitness": ["workout", "yoga", " gym", "dumbbell", "protein", "running"],
+          "school or office": ["notebook", "pencil", "office", " desk", "binder", "printer"],
+          "health": ["vitamin", "supplement", "pain relief", "thermometer", " mask", "allergy"],
+          "beauty": ["makeup", "lipstick", "serum", "moisturizer", " nail", "shampoo"],
+          "phone and tablet": ["iphone", "galaxy", "ipad", "kindle", "airpods", " pixel"],
+          "gaming": ["nintendo", "xbox", "playstation", " ps5", " ps4", "gaming"],
+          "kitchen": ["kitchen", "coffee", " mug", "tumbler", "cooking", "water bottle"],
+          "travel and outdoor": ["travel", "camping", "hiking", "outdoor", "luggage", "backpack"],
+          "women's clothing": [" women", " dress", " bra ", "leggings", "blouse"],
+          "men's clothing": [" men's", " mens ", " men "],
+          "gifts and holidays": [" gift", "christmas", "birthday", "halloween", " party"]}
+LINKS = {"baby": "TOYS_AND_GAMES, HEALTH_PERSONAL_CARE, HOME", "kids": "TOYS_AND_GAMES, SHIRT, PANTS, SHOES, SOCKS",
+         "pets": "HOME", "new home": "HOME, BATTERY, ELECTRONIC_CABLE, DRINKING_CUP",
+         "fitness": "NUTRITIONAL_SUPPLEMENT, SHOES, SOCKS, HEADPHONES, DRINKING_CUP",
+         "school or office": "ELECTRONIC_CABLE, CHARGING_ADAPTER, ABIS_BOOK, HEADPHONES",
+         "health": "HEALTH_PERSONAL_CARE, NUTRITIONAL_SUPPLEMENT", "beauty": "BEAUTY, SKIN_MOISTURIZER, HEALTH_PERSONAL_CARE",
+         "phone and tablet": "CELLULAR_PHONE_CASE, SCREEN_PROTECTOR, CHARGING_ADAPTER, ELECTRONIC_CABLE, "
+                             "PORTABLE_ELECTRONIC_DEVICE_COVER",
+         "gaming": "HEADPHONES, TOYS_AND_GAMES, ELECTRONIC_CABLE, BATTERY", "kitchen": "DRINKING_CUP, HOME",
+         "travel and outdoor": "DRINKING_CUP, BATTERY, CHARGING_ADAPTER, SOCKS, SHOES",
+         "women's clothing": "SHIRT, PANTS, SHOES, SOCKS, BEAUTY", "men's clothing": "SHIRT, PANTS, SHOES, SOCKS",
+         "gifts and holidays": "GIFT_CARD, TOYS_AND_GAMES"}
+
+
+def hints(history, cutoff) -> list:
+    if len(history) == 0:
+        return []
+    title = " " + history["title"].fillna("").astype(str).str.lower() + " "
+    out = []
+    for theme, words in THEMES.items():
+        hit = history[title.apply(lambda t: any(w in t for w in words))]
+        recent = hit[hit["date"] >= cutoff - YEAR]
+        if len(hit) >= 2:
+            out.append(f"- {theme}: {len(hit)} items ever, {len(recent)} in the last year, last {hit['date'].max():%Y-%m-%d}; "
+                       f"often goes with {LINKS[theme]}")
+    return ["Household, device and life-stage hints from all item titles:"] + out if out else []
+
+
+def others(history, categories, cutoff) -> list:
+    h = history[(history["date"] >= cutoff - YEAR) & ~history["category"].isin(categories)]
+    if len(h) == 0:
+        return []
+    g = h.groupby("category")["date"].agg(["size", "max"]).sort_values(["size", "max"], ascending=False).head(12)
+    items = [f"{c} ({int(r['size'])}, last {r['max']:%Y-%m-%d})" for c, r in g.iterrows()]
+    return ["Other product categories bought in the last year (items, last date): " + "; ".join(items)]
+
+
+def write(history, categories, cutoff, context=None):
+    rows = ["Days since the last purchase per category:"]
+    for c, h in by_category(history, categories).items():
+        rows.append(f"- {c}: " + ("never bought" if len(h) == 0 else f"last bought {(cutoff - h['date'].max()).days} days ago"))
+    lines = overall(history) + rows + hints(history, cutoff) + others(history, categories, cutoff)
+    return prompt("\n".join(lines), categories, cutoff)

@@ -7,7 +7,7 @@ Input: person (unused), history (that person's purchases before the cutoff), dat
 Output: the prompt text. A variant's prepare() runs once per history table (fit at the fake cutoff, test at the real one)."""
 import importlib
 
-VARIANT = "search.variants.gen2.gen2_38_recency_others_life"  # set in the same commit as the confirmation plan
+VARIANT = "search.variants.gen3.gen3_06_recency_wide_links_others"  # set in the same commit as the confirmation plan
 CONTEXT = {}
 
 
