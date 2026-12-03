@@ -1,0 +1,25 @@
+{
+ "parent": "2026-12-02-1110-lightgbm-fixed",
+ "question": "With labels from only 25 open people (draw 2), how much worse is LightGBM than with all 2,298?",
+ "reasoning": "M2 (omega-talp, Tuna's push of 3 Dec): below how many labelled people does the calibrated LLM beat the trained model? One change: setup labelled {n: 25, draw: 2} (model/predictor/labelled.py, 2a7ddf5): the LightGBM (1110's setup) learns labels (what they bought after the fake cutoff 2022-04-08) from 25 open people drawn with seed 2; history-only inputs still use all 2,298 open people. The same (n, draw) gives the same people to the LightGBM node and the LLM node, so the two are paired. Sizes 25, 50, 100 (5 draws each, for the mean and spread), 250 and 500 (one draw; draw 0 of 500 is 1552's platt-500 people). All answers are cached: 0 USD. The M2 answer itself is the paired Brier difference LLM minus LightGBM at each n on the same test people (mean and spread over draws), read beside these verdicts; each verdict says how much one predictor loses with n labelled people against all. I expect Brier +0.006 to +0.012 against 1110: 200 trees of 15 leaves on 500 rows overfit, so the hypothesis fails. Bar: no more than 0.001 worse (omega-main's 0.001 floor on test-all; both predictors are deterministic here, run noise about 0).",
+ "hypothesis": {
+  "text": "Brier is no more than 0.001 worse than 1110 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": -0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "lightgbm",
+  "model": null,
+  "repeats": 1,
+  "labelled": {
+   "n": 25,
+   "draw": 2
+  }
+ }
+}
