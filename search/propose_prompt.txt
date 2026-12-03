@@ -8,6 +8,8 @@ that is where v00 is weakest, so gains there are welcome.
 
 Rules for a variant file:
 - FORMAT = "probs-json", "rank" or "days-until" (seedlib.ANSWER says what the model replies; seedlib.question builds it).
+  A variant only writes the prompt and picks a FORMAT. Reading the answer and turning it into probabilities is done by
+  the runner, one fixed monotone conversion per FORMAT; do not write parsers, answer handling or probability maths.
 - write(history, categories, cutoff, context=None) -> str, the full prompt for one person. `history` is a pandas frame of
   that person's rows, all before `cutoff`: {schema}. `categories` is the list of 20 names, `cutoff` a pandas Timestamp.
 - Optional prepare(history_all, categories, cutoff) -> context: computed once from all open people's history (same
