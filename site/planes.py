@@ -49,9 +49,10 @@ def tried_cell(found, by_name):
 
 
 def table(methods, planes, experiments, by_name, tree_of):
-    """Rows = methods (kind "method"), columns = planes. tried (verdict colour) / planned (a plan names the method) /
+    """Rows = methods (kind "method"), then the guards (kind "guard"), columns = planes. tried (verdict colour) / planned (a plan names the method) /
     not possible (reason as a numbered note under the table, readable on a phone) / blank."""
     rows = [m for m in methods if m.get("kind") == "method"]
+    guards = [m for m in methods if m.get("kind") == "guard"]  # under the methods, after a heading row
     if not rows:
         return '<p class="empty">The method list for the planes is not in yet.</p>'
     plans = {}
@@ -60,7 +61,9 @@ def table(methods, planes, experiments, by_name, tree_of):
         if method:
             plans.setdefault((method, tree_of(d, by_name)), []).append(d)
     notes, body = [], ""
-    for m in rows:
+    for m in rows + guards:
+        if guards and m is guards[0]:
+            body += f'<tr class="sep"><th colspan="{len(planes) + 1}">Guards before a plane\'s first paid run</th></tr>'
         cells = ""
         for key in planes:
             found = per_plane(m.get("tried"), key)
