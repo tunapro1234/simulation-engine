@@ -1,7 +1,8 @@
 """M2 (omega-talp, 3 Dec): data efficiency. For each number of labelled open people n (25, 50, 100 x draws 0-4, 250, 500,
 all), the paired gap of the calibrated LLM minus LightGBM fitted on the same labelled people, on all test people (gap.py).
-Pairs: an llm_calibrated node and a lightgbm node whose setup "labelled" is the same {n, draw}; "all" = 1536 vs 1110.
-Each pair's gap is saved once as DETAILS/<llm node>/gap-vs-<lightgbm 4 digits>.json and reused.
+Three predictors per {n, draw}: llm_calibrated, lightgbm and simple_logit (omega-data's small-data bar, 6652573); the nodes
+whose setup "labelled" is the same {n, draw}; "all" = 1536, 1110 and 0635 (simple_logit without "labelled").
+Comparisons: LLM - LightGBM, LLM - simple, LightGBM - simple. Each gap is saved once as DETAILS/<a>/gap-vs-<b 4 digits>.json.
 Diagnostic only: it picks nothing.
 Command line: .venv/bin/python -m verification.labelled [--wait]   (prints the table; --wait: score pairs as they land, until all are in)"""
 import importlib, json, pathlib, sys, time
@@ -10,24 +11,30 @@ import pandas as pd
 from run import DETAILS, EXPERIMENTS, detail
 from verification.gap import gap
 
-ALL = ("2026-12-02-1536-llm-history-counts-calibrated", "2026-12-02-1110-lightgbm-fixed")
+ALL = {"llm_calibrated": "2026-12-02-1536-llm-history-counts-calibrated", "lightgbm": "2026-12-02-1110-lightgbm-fixed",
+       "simple_logit": "2026-12-03-0635-simple-logit-all"}
+PREDICTORS = list(ALL)
+COMPARISONS = [("LLM - LightGBM", "llm_calibrated", "lightgbm"), ("LLM - simple", "llm_calibrated", "simple_logit"),
+               ("LightGBM - simple", "lightgbm", "simple_logit")]
 KEYS = ["brier", "DSC (discrimination)", "AUC mean per category"]
 
 
 def pairs():
-    """{(n, draw): (llm folder, lightgbm folder)} for the labelled nodes, plus ("all", 0): (1536, 1110)."""
+    """{(n, draw): {predictor: folder}} for the labelled nodes, plus ("all", 0): 1536, 1110, 0635."""
     found = {}
     for f in sorted(EXPERIMENTS.glob("2026-12-03-*")):
+        if not (f / "plan.json").exists():
+            continue
         s = json.loads((f / "plan.json").read_text())["setup"]
-        if s.get("labelled") and s["predictor"] in ("lightgbm", "llm_calibrated"):
+        if s.get("labelled") and s["predictor"] in PREDICTORS:
             key = (s["labelled"]["n"], s["labelled"]["draw"])
             found.setdefault(key, {})[s["predictor"]] = f.name
-    out = {k: (v["llm_calibrated"], v["lightgbm"]) for k, v in found.items() if len(v) == 2}
-    out[("all", 0)] = ALL
-    return out
+    found[("all", 0)] = dict(ALL)
+    return found
 
 
 def scored(llm, lgb, target):
+    """Paired gap a - b (names kept from M2's first version: llm = a, lgb = b)."""
     path = DETAILS / llm / f"gap-vs-{lgb[11:15]}.json"
     if path.exists():
         return json.loads(path.read_text())
@@ -37,6 +44,22 @@ def scored(llm, lgb, target):
     path.write_text(json.dumps({"against": lgb, **g}, indent=1))
     print("scored", llm[11:15], "vs", lgb[11:15], flush=True)
     return g
+
+
+def all_scored(P, target):
+    """{comparison: {(n, draw): gap or None}} for every key that has both nodes planned."""
+    return {name: {k: scored(v[a], v[b], target) for k, v in P.items() if a in v and b in v} for name, a, b in COMPARISONS}
+
+
+def beats(rows):
+    """'below n = X labelled people a beats b' (Brier): a beats b at n when the mean diff over draws is below 0 and more
+    draws have their interval below 0 than not. X = the first n, from the smallest, where it stops; 'never' if not at
+    the smallest; 'at every n' if never stops."""
+    for n, k, cell, one in rows:
+        m, sd, below, above = cell["brier"]
+        if not (m < 0 and below > k / 2):
+            return "never" if n == rows[0][0] else f"below n = {n}"
+    return "at every n"
 
 
 def table(results):
@@ -70,8 +93,14 @@ if __name__ == "__main__":
     target = importlib.import_module("data.open-ecommerce.load").load("2022-07-01")["target"]
     while True:
         P = pairs()
-        results = {k: scored(*v, target) for k, v in P.items()}
-        if "--wait" not in sys.argv or (len(P) >= 18 and all(results.values())):
+        results = all_scored(P, target)
+        done = all(len(r) >= 18 and all(r.values()) for r in results.values())
+        if "--wait" not in sys.argv or done:
             break
         time.sleep(120)
-    show(table(results))
+    for name, a, b in COMPARISONS:
+        rows = table({k: g for k, g in results[name].items() if g})
+        print(f"\n{name}  (Brier, DSC, AUC per category: {name} on all test people; mean over draws)")
+        show(rows)
+        if rows:
+            print(f"{name.split(' - ')[0]} beats {name.split(' - ')[1]}: {beats(rows)}")
