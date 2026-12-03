@@ -1,0 +1,25 @@
+{
+ "parent": "2026-12-03-0742-rees46-persistence",
+ "question": "On REES46, does Haiku with the purchases-only counts persona, calibrated as 1536, beat the persistence counts table?",
+ "reasoning": "First LLM node of the 'behaviour' tree and the purchases-only side of the browsing pair (0744 adds browsing; one change between them). Persona store_counts (61d4f01): 1536's history_counts lines without Amazon or dollars; predictor llm_calibrated with 1536's calibrator percategory-own-rate, fitted on the 2,514 open people's answers at the fake cutoff 18 Oct; Haiku 5.5 through the Message Batches path. Several setup keys change against the persistence parent (persona, predictor, model, calibrator, batch) because together they are the calibrated LLM predictor of 1536; the persistence table is the parent because it is the best purchases-only bar so far (0.0056). NEEDS the store-wording patch in model/predictor/llm/predict.py and run.py first (question about data['store'], system prompt without Amazon; Amazon prompts unchanged): without it the question says Amazon.com. Cost about 0.6 USD (about 5,000 calls; 1536's tokens per call scaled to this prompt), usd_limit 5. Bar 0.0002 as in 0741/0742 (base rate 0.0064). Watch: per-category Platt has few positives outside smartphones. Expectation, written before any test score: about level with persistence (inconclusive), as Haiku + counts only tied LightGBM on open-ecommerce.",
+ "hypothesis": {
+  "text": "Brier is at least 0.0002 lower than the persistence table on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0002
+ },
+ "setup": {
+  "data": "rees46",
+  "cutoff": "2019-11-01",
+  "constraints": {},
+  "sample": "test-all",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate",
+  "batch": true,
+  "usd_limit": 5,
+  "persona": "store_counts"
+ }
+}

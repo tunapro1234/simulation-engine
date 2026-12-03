@@ -1,0 +1,25 @@
+{
+ "parent": "2026-12-03-0743-rees46-llm-store-counts-calibrated",
+ "question": "On REES46, does adding what the person browsed (views, carts, sessions, time on an item, viewed-not-bought, last view) to the counts persona lower Haiku's calibrated Brier?",
+ "reasoning": "The browsing pair (omega-talp, 3 Dec). One change against 0743: persona store_counts -> store_behaviour (61d4f01), which is store_counts' text followed by browsing lines: overall and per asked category, the views, distinct items viewed, sessions, cart adds, items viewed but not bought, median seconds from a view to the next event in the same session (pauses over 30 min left out) and the last view with its distance to the cutoff. Same predictor, calibrator, model, batch path and people, so the gap is paired. The persona cuts data['behaviour'] at data['cutoff'] itself, so the fake-cutoff fit sees no browsing after 18 Oct. Same store-wording patch needed as 0743. Cost about 0.8 USD (prompt about 2.4k characters against 1.1k), usd_limit 5. Bar 0.0002 (base rate 0.0064). Expectation, written before any test score: lower by about 0.0003, mostly smartphones and the larger categories, where people view many items before buying; the rare categories gain little.",
+ "hypothesis": {
+  "text": "Brier is at least 0.0002 lower than 0743 (counts persona) on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0002
+ },
+ "setup": {
+  "data": "rees46",
+  "cutoff": "2019-11-01",
+  "constraints": {},
+  "sample": "test-all",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "percategory-own-rate",
+  "batch": true,
+  "usd_limit": 5,
+  "persona": "store_behaviour"
+ }
+}
