@@ -1,0 +1,21 @@
+{
+ "parent": "2026-12-03-0741-rees46-lightgbm",
+ "question": "Do views and cart adds help a trained model on REES46, apart from how an LLM reads them (0744 failed)?",
+ "reasoning": "One change against 0741: predictor lightgbm -> lightgbm_behaviour, the same code, parameters and training (fake cutoff 18 Oct, labels = purchases 18 Oct - 1 Nov, all 2,514 open people), plus 7 columns per person x category from data['behaviour'] cut at the cutoff: views and cart adds in the last 14 days and in all history, distinct items viewed, days since the last view, and the person's views over the 20 categories in the last 14 days. 0744 showed that adding browsing to Haiku's persona made it worse (+0.00018); this node asks whether the signal is there for a model that learns how much a view is worth. Bar 0.0002 as in the tree (the constant's whole Brier is about 0.0062). No API, 0 USD, about a minute, 1 thread. Expectation, written before any test score: lower than 0741 by 0.0002 to 0.0006, mostly in smartphones, where recent views and cart adds should mark people shopping now; in the rare categories it may overfit (about 250 positive labels for 14 columns).",
+ "hypothesis": {
+  "text": "Brier is at least 0.0002 lower than 0741 (LightGBM on purchases only) on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0002
+ },
+ "setup": {
+  "data": "rees46",
+  "cutoff": "2019-11-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "model": null,
+  "repeats": 1,
+  "predictor": "lightgbm_behaviour"
+ }
+}
