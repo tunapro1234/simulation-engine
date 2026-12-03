@@ -105,59 +105,146 @@ def tooltip(d):
     return f'{question}\n{spent["time"]} · {spent["compute"]} · {spent["money"]}'
 
 
+DESIGN = {"persona", "predictor", "data", "model"}  # changing one of these is a new method: its own box, never folded
+FOLD_MIN = 3  # siblings in a sweep before they fold into one box
+
+
+def sweeps(children):
+    """Sweeps (Tuna, 3 Dec: the tree was unreadable at 128 boxes): FOLD_MIN or more siblings with the same parent that
+    changed the same variables, none of them in DESIGN, e.g. labelled n x draw. -> {parent name: [(keys, members)]}."""
+    out = {}
+    for parent, kids in children.items():
+        groups = {}
+        for d in kids:
+            keys = tuple(sorted(d["changed"] or {}))
+            if parent and keys and not set(keys) & DESIGN:
+                groups.setdefault(keys, []).append(d)
+        out[parent] = [(keys, members) for keys, members in groups.items() if len(members) >= FOLD_MIN]
+    return out
+
+
+def state_of(d):
+    """The verdict colour key of a box: None for an unrun plan or a parent from another tree (grey)."""
+    if d.get("other_tree") or not d["result"]:
+        return None
+    return "root" if d["plan"]["parent"] is None else d["verdict"]
+
+
+def fold_list(fid, parent, keys, members, children, main_number):
+    """The list a folded box opens: each member, its descendants indented under it (tree.js shows it on click)."""
+    rows = ""
+
+    def add(d, depth):
+        nonlocal rows
+        number = main_number(d)
+        rows += (f'<li style="--depth:{depth}"><span class="dot {COLOUR[state_of(d)]}"></span>'
+                 f'<a href="{d["name"]}.html">{escape(d["name"][16:])}</a>'
+                 f'{f"<small>{escape(number)}</small>" if number else ""}</li>')
+        for child in children.get(d["name"], []):
+            add(child, depth + 1)
+
+    for d in members:
+        add(d, 0)
+    about = f'{len(members)} experiments after {parent[16:]} that changed {", ".join(keys)}'
+    return f'<div class="fold-list" id="{fid}"><p class="note">{escape(about)}</p><ul>{rows}</ul></div>'
+
+
 def tree(experiments, main_number):
-    """experiments: dicts with name, plan, result, verdict, changed. main_number(d) -> short text shown in the box."""
+    """experiments: dicts with name, plan, result, verdict, changed. main_number(d) -> short text shown in the box.
+    Sweeps fold into one stacked box with a count, whose list (with the sweep's descendants) opens on click."""
     names = {d["name"] for d in experiments}
     children = {}  # parent name (None for a root) -> child experiments, oldest first
     for d in sorted(experiments, key=lambda d: d["name"]):
         parent = d["plan"]["parent"] if d["plan"]["parent"] in names else None
         children.setdefault(parent, []).append(d)
 
-    position = {}  # name -> (depth, row)
+    folds, fold_of = {}, {}  # fold id -> (parent, keys, members); member name -> fold id
+    for parent, groups in sweeps(children).items():
+        for keys, members in groups:
+            fid = f"fold-{len(folds)}"
+            folds[fid] = (parent, keys, members)
+            fold_of.update({d["name"]: fid for d in members})
+    shown = {}  # parent name -> what is drawn under it: experiments, and a fold id where its first member was
+    for parent, kids in children.items():
+        items = []
+        for d in kids:
+            item = fold_of.get(d["name"], d)
+            if not any(x is item for x in items):
+                items.append(item)
+        shown[parent] = items
+
+    position = {}  # name or fold id -> (depth, row)
     next_free_row = 0
 
-    def place(d, depth):
-        """Leaves take the next free row; a parent sits in the middle of its children. Returns the row."""
+    def place(item, depth):
+        """Leaves (and folds) take the next free row; a parent sits in the middle of its children. Returns the row."""
         nonlocal next_free_row
-        child_rows = [place(child, depth + 1) for child in children.get(d["name"], [])]
+        key = item if isinstance(item, str) else item["name"]
+        child_rows = [] if isinstance(item, str) else [place(c, depth + 1) for c in shown.get(item["name"], [])]
         if child_rows:
             row = (child_rows[0] + child_rows[-1]) / 2
         else:
             row = next_free_row
             next_free_row += 1
-        position[d["name"]] = (depth, row)
+        position[key] = (depth, row)
         return row
 
-    for root in children.get(None, []):
+    for root in shown.get(None, []):
         place(root, 0)
+    ran = [d["name"] for d in experiments if d["result"] and d["name"] in position]
+    start = max(ran, default=None)  # the newest run experiment drawn: tree.js opens the canvas there
 
     BOX_W, BOX_H, COLUMN, ROW = 230, 58, 300, 92
-    xy = {name: (16 + depth * COLUMN, 34 + row * ROW) for name, (depth, row) in position.items()}
-    body = ""
-    for d in experiments:
-        parent = d["plan"]["parent"]
-        if parent in xy:
-            parent_x, parent_y = xy[parent]
-            x, y = xy[d["name"]]
+    xy = {key: (16 + depth * COLUMN, 34 + row * ROW) for key, (depth, row) in position.items()}
+    body, lists = "", ""
+    for parent, items in shown.items():
+        if parent not in xy:
+            continue
+        parent_x, parent_y = xy[parent]
+        for item in items:
+            x, y = xy[item if isinstance(item, str) else item["name"]]
             body += curve(parent_x + BOX_W, parent_y + BOX_H / 2, x, y + BOX_H / 2)
             # the change sits on top of the box it led to
-            body += f'<text x="{x + 2}" y="{y - 8}" class="label">{escape(edge_label(d["changed"]))}</text>'
+            label = f"{', '.join(folds[item][1])}: sweep" if isinstance(item, str) else edge_label(item["changed"])
+            body += f'<text x="{x + 2}" y="{y - 8}" class="label">{escape(label[:30])}</text>'
     for d in experiments:
+        if d["name"] not in xy:
+            continue  # inside a fold
         x, y = xy[d["name"]]
-        if d.get("other_tree") or not d["result"]:  # other_tree: a parent from another tree, grey
-            state = None
-        elif d["plan"]["parent"] is None:
-            state = "root"
-        else:
-            state = d["verdict"]
         lines = [d["name"][16:][:30], main_number(d)]
-        css = COLOUR[state] + (" other" if d.get("other_tree") else "")
+        css = COLOUR[state_of(d)] + (" other" if d.get("other_tree") else "") + (" start" if d["name"] == start else "")
         body += box(x, y, BOX_W, BOX_H, css, lines, href=f'{d["name"]}.html', dashed=not d["result"],
                     tip=tooltip(d), tail=change_vs_parent(d))
+    for fid, (parent, keys, members) in folds.items():
+        x, y = xy[fid]
+        inside = []
+
+        def walk(d):
+            inside.append(d)
+            for child in children.get(d["name"], []):
+                walk(child)
+
+        for d in members:
+            walk(d)
+        verdicts = {}
+        for d in inside:
+            key = state_of(d) or "not run"
+            verdicts[key] = verdicts.get(key, 0) + 1
+        counts = ", ".join(f"{n} {'inconcl.' if k == 'inconclusive' else k}" for k, n in
+                           sorted(verdicts.items(), key=lambda kv: -kv[1]))
+        title = f"{len(inside)} experiments" + (f" ({len(members)} + below)" if len(inside) > len(members) else "")
+        tip = f"{len(members)} siblings that changed {', '.join(keys)}; click to list them"
+        stack = "".join(f'<rect x="{x + k * 5}" y="{y + k * 5}" width="{BOX_W}" height="{BOX_H}" rx="7" class="under"/>'
+                        for k in (2, 1))
+        body += (f'<a href="#{fid}" data-fold="{fid}"><g class="node fold"><title>{escape(tip)}</title>{stack}'
+                 f'<rect x="{x}" y="{y}" width="{BOX_W}" height="{BOX_H}" rx="7"/>'
+                 f'<text x="{x + 12}" y="{y + BOX_H / 2 - 4:.0f}" class="b">{escape(title[:30])}</text>'
+                 f'<text x="{x + 12}" y="{y + BOX_H / 2 + 14:.0f}" class="m">{escape(counts[:34])}</text></g></a>')
+        lists += fold_list(fid, parent, keys, members, children, main_number)
     deepest = max((depth for depth, _ in position.values()), default=0)
-    width = 32 + deepest * COLUMN + BOX_W
-    height = 50 + next_free_row * ROW - (ROW - BOX_H)
-    return svg(width, height, body, "Experiment tree")
+    width = 32 + deepest * COLUMN + BOX_W + 10
+    height = 50 + next_free_row * ROW - (ROW - BOX_H) + 10
+    return svg(width, height, body, "Experiment tree") + lists
 
 
 def order(nodes, edges):

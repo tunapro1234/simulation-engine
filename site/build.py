@@ -212,7 +212,7 @@ def home(experiments, tree):
         picture = (f'<div class="canvas">{graphs.tree(members, main_number)}</div>'  # tree.js: pan and zoom
                    f'<p class="note legend">{tree_legend}</p>'
                    '<p class="note swipe">Swipe the tree sideways to see all of it.</p>'
-                   '<p class="note hint">Drag to move, wheel or pinch to zoom, fit to see it all.</p>'
+                   '<p class="note hint">Drag to move, wheel or pinch to zoom, fit to see it all. A stacked box is a sweep: click it for the list.</p>'
                    '<script src="tree.js"></script>')
     else:
         picture = ('<p class="empty">No experiments in this tree yet. The parts of the world model are on the '

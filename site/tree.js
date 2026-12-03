@@ -1,5 +1,5 @@
 // Home tree as a canvas (Tuna, 2 Dec; CONTRACT, Home): drag to pan, wheel or pinch to zoom around the pointer,
-// + / − / fit buttons, a dot grid that moves with the tree. Only the SVG viewBox changes; nodes stay links.
+// + / − / fit buttons, a dot grid that moves with the tree. Opens at a readable zoom; a folded sweep opens its list. Only the SVG viewBox changes; nodes stay links.
 // Without this file the static tree shows as before (sideways scroll on narrow screens).
 (function () {
   var box = document.querySelector(".canvas");
@@ -22,7 +22,32 @@
     while (g < 12) g *= 2;  // zoomed far out: fewer dots, not a grey haze
     box.style.backgroundSize = g + "px " + g + "px";
     box.style.backgroundPosition = -view.x * view.s + "px " + -view.y * view.s + "px";
+    place();
   }
+
+  // Folded sweeps: a click on the stacked box opens its list next to it; a click elsewhere or Escape closes it.
+  var open = null;  // [link, list]
+  function place() {
+    if (!open) return;
+    var r = rect(), b = open[0].querySelector("rect:not(.under)").getBoundingClientRect(), list = open[1];
+    var left = Math.min(b.left - r.left, r.width - list.offsetWidth - 8);
+    var top = b.bottom - r.top + 8;
+    if (top + list.offsetHeight > r.height - 8) top = Math.max(8, r.height - 8 - list.offsetHeight);
+    list.style.left = Math.max(8, left) + "px";
+    list.style.top = top + "px";
+  }
+  function close() { if (open) open[1].classList.remove("on"); open = null; }
+  box.querySelectorAll(".fold-list").forEach(function (list) { box.appendChild(list); });  // over the canvas
+  box.addEventListener("click", function (e) {
+    var link = e.target.closest("a[data-fold]");
+    if (link) {
+      e.preventDefault();
+      var list = document.getElementById(link.dataset.fold), same = open && open[1] === list;
+      close();
+      if (!same) { open = [link, list]; list.classList.add("on"); place(); }
+    } else if (!e.target.closest(".fold-list")) close();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
   function fit() {
     var r = rect();
     view.s = Math.min((r.width - 2 * PAD) / tree.w, (r.height - 2 * PAD) / tree.h, 1.2);
@@ -31,13 +56,13 @@
     view.y = tree.y - (r.height / view.s - tree.h) / 2;
     draw();
   }
-  function opening() {  // phones (narrow canvas): a readable 0.7 with the root in view, not a fit at ~0.2; desktop: fit
+  function opening() {  // readable, not fit-all (Tuna, 3 Dec): the newest run box near the right, its parents to the left
     fit();
-    var r = rect(), root = svg.querySelector(".node.accent rect");
-    if (r.width >= 640 || view.s >= 0.6 || !root) return;
-    var b = root.getBBox();
-    view.s = 0.7;
-    view.x = b.x - PAD / view.s;
+    var r = rect(), last = svg.querySelector(".node.start rect"), readable = r.width >= 640 ? 0.85 : 0.7;
+    if (view.s >= readable || !last) return;
+    var b = last.getBBox();
+    view.s = readable;
+    view.x = Math.max(tree.x - PAD / view.s, b.x + b.width - (r.width - 2 * PAD) / view.s);
     view.y = b.y + b.height / 2 - r.height / 2 / view.s;
     draw();
   }
@@ -78,7 +103,7 @@
     return { x: x, y: y, d: d };
   }
   box.addEventListener("pointerdown", function (e) {
-    if (e.button !== 0 || e.target.closest(".zoom")) return;
+    if (e.button !== 0 || e.target.closest(".zoom, .fold-list")) return;
     pointers[e.pointerId] = local(e);
     last = start = state();
     if (Object.keys(pointers).length > 1) moved = true;  // a pinch is never a click
@@ -113,6 +138,7 @@
   }, true);
   box.addEventListener("dragstart", function (e) { e.preventDefault(); });
   box.addEventListener("wheel", function (e) {
+    if (e.target.closest(".fold-list")) return;  // the list scrolls
     e.preventDefault();
     var p = local(e), step = e.deltaMode ? e.deltaY * 33 : e.deltaY;
     zoom(Math.exp(-step * (e.ctrlKey ? 0.01 : 0.002)), p.x, p.y);  // ctrlKey: a trackpad pinch
