@@ -443,5 +443,192 @@
    "a check, not a method"
   ],
   "code": "model/predictor/persona_text_calibrated"
+ },
+ {
+  "name": "llm_features",
+  "title": "LLM-written features into trees",
+  "kind": "method",
+  "idea": "The LLM reads a person's history (or an item's text) and writes named features (e.g. 'buys for a household', 'skips long videos'); the trees train on them beside the usual columns.",
+  "paper": "Large Language Models for Automated Data Science: Introducing CAAFE for Context-Aware Automated Feature Engineering",
+  "link": "https://arxiv.org/abs/2305.03403",
+  "advantages": [
+   "the trees, not the LLM, decide how much each feature counts",
+   "features are readable and can be checked one by one"
+  ],
+  "disadvantages": [
+   "one LLM pass per person (or item) for every feature set",
+   "a feature that only restates history adds nothing to the trees"
+  ],
+  "code": null,
+  "tried": {},
+  "not_possible": {
+   "insight": "insight scores claims, not a number per row: there is no tree to feed",
+   "sharing": "402 shares in 1.19 M random rows are too few positives to train trees on (until the count pilot opens the plane)"
+  },
+  "note": "Not tried yet anywhere. Stacking the LLM's own answer as one LightGBM column (1534, 1544, 0723 on Sales) is a different method: the LLM gives a score, not features."
+ },
+ {
+  "name": "llm_init_score",
+  "title": "LLM score as the trees' starting point",
+  "kind": "method",
+  "idea": "LightGBM starts from the LLM's calibrated answer (init_score = its log-odds) and the trees learn only the correction.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "reuses stored LLM answers: no new calls",
+   "with few labels the trees only have to learn a small correction"
+  ],
+  "disadvantages": [
+   "a badly calibrated start has to be undone by the trees",
+   "needs the LLM's answers on the training people at the fake cutoff too"
+  ],
+  "code": null,
+  "tried": {},
+  "not_possible": {
+   "insight": "insight scores claims, not a number per row: there is no tree to start",
+   "sharing": "too few shares to train trees (until the count pilot opens the plane)"
+  }
+ },
+ {
+  "name": "rank_level_calibration",
+  "title": "Rank x level calibration",
+  "kind": "method",
+  "idea": "Take only the ranking from the model and the level from something simpler (each category's own rate, or persistence), then map rank to probability on labelled people.",
+  "paper": null,
+  "link": null,
+  "advantages": [
+   "cheap: a fit on the stored answers, no new calls",
+   "keeps the LLM's ranking, which is where its gain is"
+  ],
+  "disadvantages": [
+   "needs labelled people at a fake cutoff",
+   "the level can be wrong when the window's rate moves (REES46 at 15 Nov)"
+  ],
+  "code": "model/predictor/calibration.py",
+  "tried": {
+   "persona": "2026-12-03-0722-llm-counts-calibrated-opus"
+  },
+  "not_possible": {
+   "insight": "a claim is true or false of a person; there is no probability to calibrate until claims carry one",
+   "sharing": "too few shares to fit a calibrator (until the count pilot opens the plane)"
+  },
+  "note": "Sales headline 0722 (Opus, each category's own rate); the persistence-level variant ran on REES46 (0747, 0751), which is not one of the planes."
+ },
+ {
+  "name": "tabular_foundation_model",
+  "title": "Tabular foundation model (control)",
+  "kind": "method",
+  "idea": "A model pretrained on many synthetic tables (TabPFN) predicts from the same columns LightGBM uses, with no training of its own: a control for what small data alone allows.",
+  "paper": "Accurate predictions on small data with a tabular foundation model",
+  "link": "https://www.nature.com/articles/s41586-024-08328-6",
+  "advantages": [
+   "no tuning; strong on small tables",
+   "no LLM calls: a fair control for the few-label curve"
+  ],
+  "disadvantages": [
+   "limited to about 10,000 training rows",
+   "weights are a download with their own licence; slow on CPU above a few thousand rows"
+  ],
+  "code": null,
+  "tried": {},
+  "not_possible": {
+   "insight": "insight scores claims, not a number per row",
+   "sharing": "too few shares to give it positives (until the count pilot opens the plane)"
+  }
+ },
+ {
+  "name": "few_label_curve",
+  "title": "Few-label curve",
+  "kind": "method",
+  "idea": "Fit the last step (calibrator or model) on n labelled people only, n = 25 to 1,000, several draws each: how few labels does a method need to match the base fitted on all?",
+  "paper": "TabLLM: Few-shot Classification of Tabular Data with Large Language Models",
+  "link": "https://arxiv.org/abs/2210.10723",
+  "advantages": [
+   "answers the company question: how many labelled customers do I need",
+   "reuses stored answers: no new calls"
+  ],
+  "disadvantages": [
+   "one draw is not a result: draws spread more than the people interval at small n",
+   "many nodes per method"
+  ],
+  "code": "model/predictor/labelled.py",
+  "tried": {
+   "persona": "2026-12-03-1406-llm-counts-calibrated-opus-labelled250-draw0"
+  },
+  "not_possible": {
+   "sharing": "too few shares for small labelled samples to hold any (until the count pilot opens the plane)"
+  },
+  "note": "Sales: M2 (0601-0654, Haiku vs LightGBM and logistic on the same few people) and M3 (1400-1408, Opus); 1406 is one draw and needs 5 draws."
+ },
+ {
+  "name": "behaviour_encoder",
+  "title": "Behaviour-encoder vectors",
+  "kind": "method",
+  "idea": "A small network trained on the event sequence turns a person into vectors; a head or a frozen LLM (by cross-attention) reads them instead of, or beside, text.",
+  "paper": "User-LLM: Efficient LLM Contextualization with User Embeddings",
+  "link": "https://arxiv.org/abs/2402.13598",
+  "advantages": [
+   "keeps order, timing and price that a text summary loses",
+   "no API calls: runs on a GPU"
+  ],
+  "disadvantages": [
+   "needs a GPU and training",
+   "learns from few people here (2,298 open on Sales)"
+  ],
+  "code": "model/predictor/event_encoder",
+  "tried": {
+   "persona": "2026-12-03-0703-event-encoder-head-calibrated"
+  },
+  "not_possible": {
+   "sharing": "too few shares to train on (until the count pilot opens the plane)"
+  },
+  "note": "Sales: 0703 (encoder + small head, no LLM) ran; 0702 (encoder read by frozen Qwen3-8B, User-LLM) is planned and never ran."
+ },
+ {
+  "name": "lora_open_model",
+  "title": "LoRA on an open model",
+  "kind": "method",
+  "idea": "Fine-tune small adapters of an open-weights model (Qwen3-8B) on the yes/no question for open people, then calibrate as usual.",
+  "paper": "TALLRec: An Effective and Efficient Tuning Framework to Align Large Language Model with Recommendation",
+  "link": "https://arxiv.org/abs/2305.00447",
+  "advantages": [
+   "the model learns this data's behaviour, not only its words",
+   "no API calls once trained"
+  ],
+  "disadvantages": [
+   "GPU hours on AWS",
+   "a new run for each plane and each change of question"
+  ],
+  "code": "model/predictor/lora_yesno",
+  "tried": {
+   "persona": "2026-12-03-0701-lora-counts-calibrated-qwen8b"
+  },
+  "not_possible": {
+   "sharing": "too few shares to train on (until the count pilot opens the plane)"
+  }
+ },
+ {
+  "name": "memory_split",
+  "title": "Short vs long history (memory split)",
+  "kind": "method",
+  "idea": "The same method given only recent history (e.g. the last year) against the whole history: does older behaviour still help? A split inside each plane, not a plane of its own.",
+  "paper": "ReLLa: Retrieval-enhanced Large Language Models for Lifelong Sequential Behavior Comprehension in Recommendation",
+  "link": "https://arxiv.org/abs/2308.11131",
+  "advantages": [
+   "one changed variable, no new method",
+   "tells a company how much history to keep and send"
+  ],
+  "disadvantages": [
+   "short histories leave some people with nothing to read",
+   "on KuaiRand the whole log is one month, so 'long' is short"
+  ],
+  "code": "model/persona/history_lastyear",
+  "tried": {
+   "persona": "2026-12-02-1545-llm-history-lastyear-calibrated"
+  },
+  "not_possible": {
+   "sharing": "too few shares to compare two history lengths (until the count pilot opens the plane)"
+  },
+  "note": "Sales 1545: Haiku with the last year only against all history (1536): -0.0002, failed the bar."
  }
 ]
