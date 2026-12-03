@@ -37,7 +37,8 @@ up to 200, 5 notes/hour per hashed IP, 200/day in all, then appends one line to 
 
 The service's sandbox hides /srv/server-main, so it cannot run bp. ask/notify.py does that outside it: each new line of
 notes.jsonl becomes one `bp msg omega-main` (first 600 characters, marked as untrusted visitor text), once; notes.sent
-keeps the byte offset. It is started by talp-ask-notes.path when notes.jsonl changes. Install (root):
-`cp ask/talp-ask-notes.* /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now talp-ask-notes.path`,
-then restart talp-ask. `python ask/notify.py --dry-run` prints what it would send.
+keeps the byte offset. It is started by talp-ask-notes.path when notes.jsonl changes. Installed by omega-main
+(3 Dec): it runs as root from a root-owned copy, /usr/local/lib/talp-ask-notify.py, because the omega user cannot
+use bp and root must not run the repo copy (boxed agents can write it). A change to notify.py or the unit files goes
+live only when omega-main reviews and copies or installs it. `python ask/notify.py --dry-run` prints what it would send.
 Tested on port 3131 with ASK_HOME in the scratchpad: limits, HTML refusal, bad JSON, the notifier's offset with a fake bp.

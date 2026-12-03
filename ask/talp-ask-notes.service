@@ -1,11 +1,12 @@
-# Sends new lines of notes.jsonl to omega-main by bp msg (ask/notify.py). Started by talp-ask-notes.path.
-# Runs as a user that can use bp; ExecStart's bp path is the host's /usr/local/bin/bp.
+# The installed /etc/systemd/system/talp-ask-notes.service, mirrored here (omega-main installed it, 3 Dec 2026).
+# Sends new lines of notes.jsonl to omega-main by bp msg. Started by talp-ask-notes.path.
+# Runs as root from a root-owned copy of ask/notify.py (the omega user cannot use bp; the repo copy is writable by boxed agents,
+# so root must not execute it). A change to ask/notify.py goes live only after omega-main reviews it and copies it to
+# /usr/local/lib/talp-ask-notify.py; a change to this file only after omega-main installs it.
 [Unit]
 Description=talp.tunapro.xyz visitor notes -> bp msg omega-main
 [Service]
 Type=oneshot
-User=omega
-Group=omega
-Environment=HOME=/home/omega BP=/usr/local/bin/bp NOTES_TO=omega-main
-ExecStart=/srv/omega/sim/.venv/bin/python /srv/omega/sim/ask/notify.py
+Environment=BP=/usr/local/bin/bp NOTES_TO=omega-main
+ExecStart=/usr/bin/python3 /usr/local/lib/talp-ask-notify.py
 TimeoutStartSec=300
