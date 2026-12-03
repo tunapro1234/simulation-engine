@@ -17,7 +17,8 @@ from run import DETAILS, detail
 from verification.score import RESAMPLES, _matrix
 
 NAMES = ["brier", "MCB (calibration)", "DSC (discrimination)", "brier after isotonic", "top-10% hit rate",
-         "AUC pooled", "AUC mean per category", "UNC"]
+         "AUC pooled", "AUC mean per category", "UNC", "log loss"]
+CLIP = 0.001  # log loss: probabilities clipped to [0.001, 0.999] on both sides (T4, omega-main 3 Dec)
 
 
 def isotonic_brier(p, y):
@@ -46,7 +47,9 @@ def measures(P, Y, tie, M=None):
     top = np.lexsort((tie[M], -p))[: p.size // 10]
     cols = [(P[M[:, j], j], Y[M[:, j], j]) for j in range(Y.shape[1])]
     per_category = np.mean([auc(pc, yc) for pc, yc in cols if 0 < yc.sum() < len(yc)])
-    return np.array([brier, brier - after, unc - after, after, float(y[top].mean()), auc(p, y), per_category, unc])
+    q = np.clip(p, CLIP, 1 - CLIP)
+    log_loss = float(-(y * np.log(q) + (1 - y) * np.log(1 - q)).mean())
+    return np.array([brier, brier - after, unc - after, after, float(y[top].mean()), auc(p, y), per_category, unc, log_loss])
 
 
 def gap(a, b, target, only_people=None, cells=None, resamples=RESAMPLES):
