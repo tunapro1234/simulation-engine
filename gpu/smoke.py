@@ -1,6 +1,7 @@
 """Smoke test before a GPU job's long run: loads the plan's model, takes the open person with the most purchases (the longest
 persona), reads the 20 answers as local_yesno does and, for the lora_yesno predictor, runs one LoRA training step on that
-persona (labels all 0: no label is read). Catches a bad environment or an out-of-memory before hours of machine time.
+persona (labels all 0: no label is read); for user_llm it checks that the untrained gates leave P(yes) unchanged, then runs
+20 pretraining steps and one training step. Catches a bad environment or an out-of-memory before hours of machine time.
 Input: python gpu/smoke.py experiments/<name>. Output: one line with persona tokens, seconds and peak GPU memory."""
 import importlib, json, pathlib, sys, tempfile, time
 import torch
@@ -25,4 +26,16 @@ if setup["predictor"] == "lora_yesno":
     start = time.time()
     lora.train(model, tok, yesno, [(persona, questions, [0.0] * len(questions))] * lora.ACCUMULATE, pathlib.Path(tempfile.mkdtemp()) / "smoke.pt")
     line += f", {lora.ACCUMULATE} training examples {time.time() - start:.1f} s"
+if setup["predictor"] == "user_llm":  # gate 0 must read exactly as the frozen model; then 20 pretraining steps and one training step
+    ul = importlib.import_module("model.predictor.user_llm.predict")
+    start, events, user = time.time(), ul.Events(history, {c: i + 3 for i, c in enumerate(data["categories"])}), ul.UserLLM(model)
+    user.set(*events.cut(top, data["cutoff"]))
+    same = max(abs(a - b) for a, b in zip(p, person_yes(model, tok, yesno, persona, questions)))
+    assert same < 1e-6, f"gate 0 changed P(yes) by {same}"
+    ul.PRE_STEPS = 20
+    ul.pretrain(user, events, list(people.index[:200]), data["cutoff"])
+    ul.train(user, model, yesno, events, [(top, data["cutoff"], persona, questions, [0.0] * len(questions))] * ul.ACCUMULATE)
+    user.set(*events.cut(top, data["cutoff"]))
+    q = person_yes(model, tok, yesno, persona, questions)
+    line += f", gate-0 identity ok, pretrain 20 steps + {ul.ACCUMULATE} training examples {time.time() - start:.1f} s, P(yes) after {q[0]:.3f}"
 print(line + f", peak {torch.cuda.max_memory_allocated() / 2**30:.1f} GiB of {torch.cuda.get_device_properties(0).total_memory / 2**30:.1f}")
