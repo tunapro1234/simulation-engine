@@ -27,7 +27,7 @@ omega-gpu, 3 Dec. Built from existing records only, with no new runs and no API 
 | LightGBM + Opus answer | 0723 | 0.0823 | 0.779 | 5.95 | 375 s* | 13.67 USD | 2,298 open people |
 | Qwen3-1.7B frozen, calibrated (local RTX 3060) | 1549 | 0.0851 | 0.748 | 0 (own GPU) | 421 GPU s | ~16 GPU min | 2,298 open people |
 | Qwen3-8B frozen, calibrated (AWS L4) | 0700 | 0.0847 | 0.748 | 0.18 | 759 GPU s | 0.42 USD (~29 GPU min) + ~10 min setup | 2,298 open people |
-| **Qwen3-8B + LoRA, calibrated (AWS L4)** | 0701 | **0.0824** | 0.776 | 0.19 | 806 GPU s | 2.95 USD (2.9 L4 h of LoRA training + the open answers) + ~10 min setup | 2,298 open people at 3 fake cutoffs (2 for training, 1 for the calibrator) |
+| **Qwen3-8B + LoRA, calibrated (AWS L4)** | 0701 | **0.0824** | 0.776 | 0.19 | 806 GPU s | 2.95 USD (2.9 L4 h of LoRA training + the open answers); whole run 3.38 USD incl. scoring the 2,223 test people | 2,298 open people at 3 fake cutoffs (2 for training, 1 for the calibrator) |
 
 \* Batch rows: the whole run's wall time spread over its 4,519 calls. Batch turnaround is roughly fixed (tens of minutes per batch), so it does not scale linearly.
 

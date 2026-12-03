@@ -195,7 +195,7 @@
    "usd_per_1000": 0.192,
    "wall_s_per_1000": 806,
    "one_off_usd": 2.95,
-   "one_off": "LoRA training 2.9 L4 h on 4,596 open examples + open answers; plus setup and download",
+   "one_off": "LoRA training 2.9 L4 h on 4,596 open examples + open answers; whole run 3.38 USD incl. scoring the 2,223 test people",
    "labels_needed": "2,298 open people at 3 fake cutoffs (2 for training, 1 for the calibrator)",
    "note": "GPU seconds incl. model load"
   }
