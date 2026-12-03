@@ -43,6 +43,7 @@ def load(cutoff=None):
     people["split"] = ["test" if hashlib.md5(str(p).encode()).digest()[0] % 2 else "open" for p in persons]
 
     history = e[before].sort_values(["person", "time"]).reset_index(drop=True)
+    history["date"] = history["time"].dt.normalize()  # the day, as open-ecommerce's history["date"] (predictors read it)
     buys = history[history["event"] == "buy"]
     categories = sorted(buys.groupby("category")["person"].nunique().nlargest(N_CATEGORIES).index)
 
