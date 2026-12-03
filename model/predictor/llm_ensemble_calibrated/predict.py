@@ -30,7 +30,7 @@ def cached_only():
         api.client = real
 
 
-def ensemble(data, write_persona, models) -> pd.DataFrame:
+def ensemble(data, write_persona, models, step) -> pd.DataFrame:
     """Each model's answers, mean of their logits, back to a probability; costs summed, calls of every model kept."""
     with cached_only():
         tables = [api.predict({**data, "model": m}, write_persona) for m in models]
@@ -41,7 +41,9 @@ def ensemble(data, write_persona, models) -> pd.DataFrame:
     out.attrs["cost"] = {"model": "+".join(models), **{k: sum(t.attrs["cost"][k] for t in tables)
                                                       for k in ["cached_calls", "calls", "input_tokens", "output_tokens", "usd"]}}
     out.attrs["fallback_people"] = sum(t.attrs["fallback_people"] for t in tables)
-    out.attrs["calls"] = {m: t.attrs.get("calls") for m, t in zip(models, tables)}
+    # site/download.py's list shape (person, file, step): every member's cache file per person (the site's raw-answer
+    # view then shows the members' plain mean, not the logit mean)
+    out.attrs["calls"] = [{"person": p, "file": f, "step": step} for t in tables for p, f in (t.attrs.get("calls") or {}).items()]
     return out
 
 
@@ -57,9 +59,9 @@ def predict(data, write_persona) -> pd.DataFrame:
     fit_people = fit_people.drop(columns="split", errors="ignore")
     fake_data = {**data, "people": fit_people, "history": data["history"][data["history"]["date"] < fake], "cutoff": fake}
 
-    asked = ensemble(fake_data, write_persona, models)  # answers as of the fake cutoff
+    asked = ensemble(fake_data, write_persona, models, "calibration fit")  # answers as of the fake cutoff
     apply, info = calibrator(kind, asked.set_index(["person", "category"])["probability"], data, list(fit_people["person"]), fake)
-    test = ensemble(data, write_persona, models)
+    test = ensemble(data, write_persona, models, "predict")
     out = test.assign(probability=np.clip(apply(test), 0, 1))
     out.attrs["cost"] = {k: v if isinstance(v, str) else v + asked.attrs["cost"][k] for k, v in test.attrs["cost"].items()}
     out.attrs["fallback_people"] = test.attrs["fallback_people"] + asked.attrs["fallback_people"]
