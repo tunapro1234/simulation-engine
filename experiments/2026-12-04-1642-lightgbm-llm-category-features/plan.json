@@ -1,0 +1,41 @@
+{
+ "tree": "persona",
+ "method": "llm_category_features",
+ "parent": "2026-12-04-2201-sales-fresh-lightgbm",
+ "question": "Do three numbers per category from Opus (typical repurchase gap, seasonal peak months, durable or consumable) help LightGBM?",
+ "reasoning": "Addendum item 3 (BEAST-GB pattern: theory features from the model, the fit from the trees). One change against LightGBM at 23 Sep: predictor lightgbm -> lightgbm_llm_category_features. Opus is asked once per category (20 calls), with the category name only and no person data, for JSON: typical days between repeat purchases, the months of its seasonal peak, durable or consumable. They become three columns: log repurchase gap, share of the 84-day window's days in peak months, consumable (0/1); LightGBM's other seven columns, PARAMS and rounds stay. A category column is the same for everyone in the category, so it can change ranking inside a category only through interactions with the person's own columns (a short gap with days since the last purchase). Why it could help: the ders gap list suggests most of Opus's ranking gain (0722 against 1110, AUC per category +0.0097) is knowledge about categories, which 20 calls can carry. Why it may not: category_buyer_share and same_period_last_year already give each category's level and season. Split (omega-verification's rule for the addendum): scored once at the fresh cutoff 2022-09-23 (window 23 Sep - 16 Dec 2022, Prime Early Access Sale and Black Friday inside; 1,321 test people, 0 looks so far; verification/LOOKS.json), against LightGBM at the same cutoff (2201-sales-fresh-lightgbm). The pilot runs on open people only at the fake cutoff 2022-07-01 (window 1 Jul - 23 Sep 2022), so it adds no test look. Cost: 20 Opus calls of about 400 input and 300 output tokens, twice (the repeat for the stability check), Batches API: about 0.15 USD (0.30 at list price); prompts hold no person data, so prompts.json can show them. I expect about -0.0004 against LightGBM (fails the 0.001 bar) and AUC per category about +0.002.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against LightGBM at 23 Sep on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "hypothesis_auc": {
+  "text": "AUC mean per category (gap.py, this node - parent) with its 95% interval; above zero means the category numbers help ranking inside categories.",
+  "against": "2026-12-04-2201-sales-fresh-lightgbm",
+  "metric": "auc_per_category",
+  "direction": "higher",
+  "expected": 0.002
+ },
+ "expectation": {
+  "vs_parent_brier": -0.0004,
+  "vs_parent_auc_per_category": 0.002
+ },
+ "pilot": {
+  "sample": "the 20 category calls, Opus batch, asked twice (about 0.15 USD); then open people at the fake cutoff 2022-07-01, 0 looks",
+  "go": "All 20 answers parse; on the repeat the durable/consumable label agrees for at least 18 of 20, the gap is within 25% for at least 16 of 20, and the peak months overlap by at least half for at least 16 of 20; and on open people at the fake cutoff LightGBM with the three columns is not worse than without them: run on the 23 Sep test people with the first answers.",
+  "stop": "Unstable or unparsed answers: fix the prompt and ask again (cents); worse on open people: record it, no test look."
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-09-23",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "lightgbm_llm_category_features",
+  "model": "claude-opus-5-5",
+  "access": "api",
+  "repeats": 1
+ },
+ "cost_usd": 0.15
+}

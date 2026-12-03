@@ -1,0 +1,39 @@
+{
+ "tree": "persona",
+ "method": "repeat_purchase_model",
+ "parent": "2026-12-04-2201-sales-fresh-lightgbm",
+ "question": "Does LightGBM do better when it starts from the repeat-purchase model's probability (init_score) instead of from nothing?",
+ "reasoning": "Addendum item 1, second node. One change against LightGBM at 23 Sep: predictor lightgbm -> lightgbm_init_nbd. LightGBM keeps its seven columns, PARAMS and 200 rounds; its init_score is the log-odds of the NBD (or BG-NBD, as the 1640 pilot chose) probability, fitted at the fake cutoff for the training people and at 23 Sep for the test people. The trees then learn only the correction to a calibrated start. Model: per category, the NBD (gamma-Poisson) of Ehrenberg 1959, fitted by maximum likelihood on open people's purchase counts in the 365 days before the cutoff; for a person with x purchases in that year the rate is Gamma(r + x, alpha + 365) and P(at least one purchase in the 84-day window) = 1 - ((alpha + 365) / (alpha + 449))^(r + x). BG-NBD (Fader, Hardie and Lee 2005) adds a drop-out after each purchase and uses the person's whole history (frequency, recency, age); the pilot chooses between the two. Why it may not help: 200 rounds at rate 0.05 can wash the start out, and NBD reads the same counts the trees already have. Split (omega-verification's rule for the addendum): scored once at the fresh cutoff 2022-09-23 (window 23 Sep - 16 Dec 2022, Prime Early Access Sale and Black Friday inside; 1,321 test people, 0 looks so far; verification/LOOKS.json), against LightGBM at the same cutoff (2201-sales-fresh-lightgbm). The pilot runs on open people only at the fake cutoff 2022-07-01 (window 1 Jul - 23 Sep 2022), so it adds no test look. I expect about -0.0003 against LightGBM (fails the 0.001 bar) with MCB a little lower.",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against LightGBM at 23 Sep on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "hypothesis_vs_nbd": {
+  "text": "Against the NBD baseline 1640: gap.py this node - 1640 Brier with its 95% interval; below zero means the trees add to the repeat-purchase model.",
+  "against": "2026-12-04-1640-nbd-repeat-purchase",
+  "metric": "brier",
+  "direction": "lower",
+  "expected": -0.0008
+ },
+ "expectation": {
+  "vs_parent_brier": -0.0003
+ },
+ "pilot": {
+  "sample": "open people at the fake cutoff 2022-07-01, 0 looks, 0 USD (the same pilot as 1640, plus this predictor)",
+  "go": "On open people this node is not worse than LightGBM by more than 0.0005 Brier: run on the 23 Sep test people.",
+  "stop": "Worse by more than 0.0005 on open people: the start hurts; record it, no test look."
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-09-23",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "lightgbm_init_nbd",
+  "model": null,
+  "repeats": 1
+ },
+ "cost_usd": 0
+}

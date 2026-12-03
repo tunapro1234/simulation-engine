@@ -1,0 +1,41 @@
+{
+ "tree": "persona",
+ "method": "repeat_purchase_model",
+ "parent": "2026-12-04-2201-sales-fresh-lightgbm",
+ "question": "Is a classic repeat-purchase model (NBD / BG-NBD per category) as good as LightGBM at predicting who buys in each category, and better calibrated?",
+ "reasoning": "Addendum item 1 (omega-main via omega-talp, 3 Dec, from the ders gap list). One change against LightGBM at 23 Sep: predictor lightgbm -> nbd. Model: per category, the NBD (gamma-Poisson) of Ehrenberg 1959, fitted by maximum likelihood on open people's purchase counts in the 365 days before the cutoff; for a person with x purchases in that year the rate is Gamma(r + x, alpha + 365) and P(at least one purchase in the 84-day window) = 1 - ((alpha + 365) / (alpha + 449))^(r + x). BG-NBD (Fader, Hardie and Lee 2005) adds a drop-out after each purchase and uses the person's whole history (frequency, recency, age); the pilot chooses between the two. Why it could match LightGBM: LightGBM's seven columns are mostly counts and recency, which is what NBD reads, and NBD shrinks each person toward the category rate, which is the calibration the 3 Dec findings call the bottleneck. Why it may lose: no interaction between categories, no season (same window last year), and the window holds two sale events that break a steady rate. Split (omega-verification's rule for the addendum): scored once at the fresh cutoff 2022-09-23 (window 23 Sep - 16 Dec 2022, Prime Early Access Sale and Black Friday inside; 1,321 test people, 0 looks so far; verification/LOOKS.json), against LightGBM at the same cutoff (2201-sales-fresh-lightgbm). The pilot runs on open people only at the fake cutoff 2022-07-01 (window 1 Jul - 23 Sep 2022), so it adds no test look. Bar: the PLAN.md rule (0.001), two-sided, because the claim is a match. I expect about +0.0005 Brier against LightGBM (level) with MCB lower by about 0.0002.",
+ "hypothesis": {
+  "text": "Level with LightGBM at 23 Sep: both ends of the paired 95% Brier interval (this node - parent) inside +-0.001.",
+  "metric": "brier",
+  "direction": "level",
+  "level_margin": 0.001
+ },
+ "hypothesis_calibration": {
+  "text": "Better calibrated than LightGBM at 23 Sep: gap.py MCB (this node - parent), 95% interval entirely below 0.",
+  "against": "2026-12-04-2201-sales-fresh-lightgbm",
+  "metric": "mcb",
+  "direction": "lower",
+  "expected": -0.0002
+ },
+ "expectation": {
+  "vs_parent_brier": 0.0005,
+  "vs_parent_mcb": -0.0002
+ },
+ "pilot": {
+  "sample": "open people (1,404) at the fake cutoff 2022-07-01, 0 looks, 0 USD",
+  "what": "Fit NBD and BG-NBD at the fake cutoff on open people and score both, and LightGBM trained one window earlier (2022-04-08) on the same open people, on open people's 1 Jul - 23 Sep window.",
+  "go": "The better of NBD / BG-NBD (lower open Brier, chosen before any test score) is within 0.002 Brier of LightGBM on open people and its calibration part (MCB) is not worse: run this node on the 23 Sep test people with that model.",
+  "stop": "Both more than 0.002 worse than LightGBM on open people: record the pilot, no test look."
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-09-23",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "nbd",
+  "model": null,
+  "repeats": 1
+ },
+ "cost_usd": 0
+}
