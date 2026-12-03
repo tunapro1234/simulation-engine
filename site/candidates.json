@@ -101,5 +101,75 @@
   "content": "audio embeddings",
   "licence": "Apache 2.0",
   "url": "https://huggingface.co/datasets/yandex/yambda"
+ },
+ {
+  "name": "Dunnhumby The Complete Journey",
+  "status": "not obtained",
+  "row": "one product line in a household's basket: household, basket, product, quantity, sales value, retail and coupon discount, timestamp",
+  "size": "2,469 households, 1,469,307 transactions, 20,940,529 promotion rows, 1 year (CRAN copy; original release says 2,500 households over 2 years)",
+  "ground_truth": "revealed purchases per household and product",
+  "content": "product department, brand and description; in-store display and mailer per product, store and week; campaigns, coupons and redemptions; demographics for part of the households",
+  "licence": "unknown (direct download with no form; terms page not read)",
+  "url": "https://www.dunnhumby.com/source-files/"
+ },
+ {
+  "name": "H&M Personalized Fashion Recommendations (Kaggle)",
+  "status": "not obtained",
+  "row": "one purchase: customer, article, price (scaled), channel, day",
+  "size": "about 31M transactions, 1.4M customers, 2 years (unverified)",
+  "ground_truth": "revealed purchases",
+  "content": "article descriptions and images",
+  "licence": "Kaggle competition rules; RelBench lists non-commercial purposes and academic research",
+  "url": "https://relbench.stanford.edu/datasets/rel-hm"
+ },
+ {
+  "name": "MOOCCubeX (user-video watch logs)",
+  "status": "not obtained",
+  "row": "a student's playback of a lecture video: position over time (heartbeat every 5 s), speed, jumps",
+  "size": "user-video.json 3.0 GB; 3,330,294 students and 230,263 videos in the whole set; 154M raw watch logs",
+  "ground_truth": "playback position over time, so real per-second drop-off",
+  "content": "course and video titles, concepts, comments (Chinese)",
+  "licence": "repository says GPL-3.0 (a code licence); no data terms seen",
+  "url": "https://github.com/THU-KEG/MOOCCubeX"
+ },
+ {
+  "name": "Gym megastudy (Milkman et al. 2021)",
+  "status": "not obtained",
+  "row": "one gym member under one of 54 randomised programmes",
+  "size": "54 programmes, 61,293 members",
+  "ground_truth": "person-level outcomes of randomised programmes",
+  "content": "the paper describes each programme",
+  "licence": "deidentified data shared with permission (view-only OSF link)",
+  "url": "https://osf.io/9av87"
+ },
+ {
+  "name": "Pharmacy flu-shot text megastudy (Milkman et al. 2022)",
+  "status": "not obtained",
+  "row": "arm-level aggregate per text message (individual data not public)",
+  "size": "22 text messages plus control, 689,693 patients",
+  "ground_truth": "vaccination, randomised by message",
+  "content": "text of each message",
+  "licence": "only aggregated data on OSF",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8833156"
+ },
+ {
+  "name": "Democracy megastudy",
+  "status": "not obtained",
+  "row": "arm-level outcomes per intervention",
+  "size": "25 interventions, n = 32,059",
+  "ground_truth": "randomised intervention outcomes (measure unknown)",
+  "content": "the paper describes each intervention",
+  "licence": "unknown (files not checked)",
+  "url": "https://osf.io/jzbnt"
+ },
+ {
+  "name": "WeChat Big Data Challenge 2021",
+  "status": "not obtained",
+  "row": "one user-video feed row: read_comment, like, click_avatar, forward, favorite, comment, follow; play and stay time in ms; day index only",
+  "size": "about 7.3M rows, 20,000 users, 96,418 videos",
+  "ground_truth": "logged actions, including forward (share)",
+  "content": "anonymised: description, OCR and ASR as word-id lists; 512-d feed embedding",
+  "licence": "none stated; competition-only download, no mirror found",
+  "url": "https://cloud.tencent.com/developer/competition/introduction/10010"
  }
 ]

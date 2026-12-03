@@ -252,7 +252,7 @@
   "title": "Centaur: a foundation model of human cognition",
   "year": 2024,
   "org": null,
-  "finding": "Fine-tuned on 10M human choices; predicts well, but its generated behaviour diverges from humans.",
+  "finding": "Llama 3.1 70B fine-tuned on 10.7M choices from 60,092 people in 160 experiments: NLL on new people 0.44 vs 0.58 for base Llama and 0.56 for cognitive models; it is given no information about the person.",
   "url": "https://arxiv.org/abs/2410.20268",
   "topic": "text-only"
  },
@@ -268,7 +268,7 @@
   "title": "AI Simulations Grounded in Rich Self-Reports Increase Accuracy and Reduce Distortion",
   "year": 2024,
   "org": null,
-  "finding": "1,052 people: a fine-tuned open model reaches 75.2% on GSS items vs 72.8% for the best prompt; test-retest is 79.5%.",
+  "finding": "1,052 people: a shared fine-tune with the person's interview and survey in context reaches 75.2% on GSS vs 72.8% in context, 72.6% for XGBoost on survey answers and 79.5% retest; on demographics alone 62.2%.",
   "url": "https://arxiv.org/abs/2411.10109",
   "topic": "text-only"
  },
@@ -375,7 +375,7 @@
   "title": "Hypothesis Generation with Large Language Models",
   "year": 2024,
   "org": null,
-  "finding": "Hypotheses refined on data: Claude 75.3 vs 51.0 few-shot on deceptive reviews, while RoBERTa trained on 1,000 examples reaches 91.0.",
+  "finding": "Hypotheses refined on data: Claude 75.3 vs 51.0 few-shot on deceptive reviews, a best-of-configurations number (hyperparameters, training sizes, inference strategies) per the Table 1 caption; RoBERTa trained on 1,000 examples reaches 91.0.",
   "url": "https://arxiv.org/abs/2404.04326",
   "topic": "language for embeddings"
  },
@@ -408,7 +408,7 @@
   "title": "Open Bandit Dataset and Pipeline: Towards Realistic and Reproducible Off-Policy Evaluation",
   "year": 2020,
   "org": null,
-  "finding": "Logs from several policies on one platform, so an off-policy estimate can be checked against what the other policy did.",
+  "finding": "About 26M impressions from 3 campaigns, each logged under a uniform-random and a Thompson-sampling policy over 7 days, with item, position, click and propensity; features are hashed.",
   "url": "https://arxiv.org/abs/2008.07146",
   "topic": "language for embeddings",
   "unverified": true
@@ -612,7 +612,7 @@
   "title": "Democratizing Large Language Models via Personalized Parameter-Efficient Fine-tuning",
   "year": 2024,
   "org": null,
-  "finding": "Per-user LoRA on LaMP movie tags: none 0.478, retrieval 0.622, LoRA 0.600, both 0.645; the gap to retrieval closes as more items are retrieved.",
+  "finding": "Per-user LoRA on LaMP movie tags for the 100 heaviest users: none 0.478, retrieval 0.622, LoRA 0.600, LoRA with retrieval 0.645, with profile 0.648; the gap to retrieval closes as more items are retrieved.",
   "url": "https://arxiv.org/abs/2402.04401",
   "topic": "memory"
  },
@@ -620,7 +620,7 @@
   "title": "LLMs + Persona-Plug = Personalized LLMs",
   "year": 2024,
   "org": null,
-  "finding": "A shared user encoder into a frozen FlanT5-XXL beats the best retrieval on LaMP-2 (0.559 vs 0.430).",
+  "finding": "A shared user encoder into a frozen FlanT5-XXL beats the best retrieval on LaMP-2 (0.559 vs 0.430); in the same table per-user LoRA without retrieval scores like no personalisation (0.360 vs 0.359).",
   "url": "https://arxiv.org/abs/2409.11901",
   "topic": "memory"
  },
@@ -1229,7 +1229,7 @@
   "title": "Finetuning LLMs for Human Behavior Prediction in Social Science Experiments",
   "year": 2025,
   "org": null,
-  "finding": "A model fine-tuned on human choices aligns answer distributions 26% better than its base model.",
+  "finding": "Fine-tuning Qwen2.5-14B on 2.9M responses from 210 studies cuts distribution error on unseen studies from 0.205 to 0.151 (GPT-4o 0.174), but individual accuracy falls from 72.9 to 69.5.",
   "url": "https://arxiv.org/abs/2509.05830",
   "topic": "text-only"
  },
@@ -1237,7 +1237,7 @@
   "title": "LLMs Reproduce Human Purchase Intent via Semantic Similarity Elicitation of Likert Ratings",
   "year": 2025,
   "org": null,
-  "finding": "Stated purchase intent from LLM panels reaches 90% of human test-retest correlation over 57 surveys.",
+  "finding": "LLM text answers mapped to Likert scales by embedding similarity reach 90% of human test-retest correlation over 57 product concepts; the LightGBM baseline (65%) had 5 demographics and 3 coarse concept features, no text.",
   "url": "https://arxiv.org/abs/2510.08338",
   "topic": "text-only"
  },
@@ -1349,7 +1349,7 @@
   "title": "Session-based Sequential Skip Prediction via Recurrent Neural Networks",
   "year": 2019,
   "org": null,
-  "finding": "The Spotify skip-prediction challenge winner: 0.648 with one model, 0.651 as an ensemble.",
+  "finding": "The Spotify skip-prediction challenge winner: mean average accuracy 0.648 with one model, 0.651 as an ensemble, vs 0.537 for repeating the user's last action.",
   "url": "https://arxiv.org/abs/1902.04743",
   "topic": "retention"
  },
@@ -1626,10 +1626,9 @@
   "title": "Be.FM: Open Foundation Models for Human Behavior",
   "year": 2025,
   "org": null,
-  "finding": "An open LLM fine-tuned on behavioural data to predict decisions and infer traits of people and populations.",
+  "finding": "LoRA fine-tunes of Llama 3.1 8B/70B on 68,779 MobLab subjects, Big Five data and economics papers: dictator-game Wasserstein 6.14 vs 25.5 for GPT-4o; Big Five from demographics rho 0.128 vs 0.252 for XGBoost.",
   "url": "https://arxiv.org/abs/2505.23058",
-  "topic": "text-only",
-  "unverified": true
+  "topic": "text-only"
  },
  {
   "title": "Vela: User Behavior as Supervision Sparks LLM Intelligence",
@@ -1683,6 +1682,1506 @@
   "finding": "A taxonomy of LLM user simulators by user granularity and simulation goal, with their evaluation methods.",
   "url": "https://arxiv.org/abs/2604.24977",
   "topic": "text-only",
+  "unverified": true
+ },
+ {
+  "title": "TabArena: A Living Benchmark for Machine Learning on Tabular Data",
+  "year": 2025,
+  "org": null,
+  "finding": "On 51 i.i.d. tables with tuned, ensembled baselines, Elo: RealMLP 1564, TabM 1541, LightGBM 1527, CatBoost 1482, TabPFNv2 1405; TabPFNv2 has the most wins (11) but counts as a random forest on sets over 10k rows.",
+  "url": "https://arxiv.org/abs/2506.16791",
+  "topic": "tabular and calibration",
+  "unverified": true
+ },
+ {
+  "title": "Accurate predictions on small data with a tabular foundation model",
+  "year": 2025,
+  "org": null,
+  "finding": "On tables up to 10k rows, per-dataset normalised AUC: default TabPFN 0.939 vs default CatBoost 0.752, tuned 0.952 vs 0.822; prediction takes 0.2 s per row vs 0.0002 s for CatBoost.",
+  "url": "https://www.nature.com/articles/s41586-024-08328-6",
+  "topic": "tabular and calibration",
+  "unverified": true
+ },
+ {
+  "title": "TabPFN-2.5: Advancing the State of the Art in Tabular Foundation Models",
+  "year": 2025,
+  "org": null,
+  "finding": "Reports a 100% win rate vs default XGBoost up to 10k rows and 87% (classification) and 85% (regression) up to 100k; tuned comparisons are only in figures, and the weights are non-commercial.",
+  "url": "https://arxiv.org/abs/2511.08667",
+  "topic": "tabular and calibration",
+  "unverified": true
+ },
+ {
+  "title": "TabICL: A Tabular Foundation Model for In-Context Learning on Large Data",
+  "year": 2025,
+  "org": null,
+  "finding": "On par with TabPFNv2 on 200 TALENT classification datasets, and ahead of TabPFNv2 and CatBoost on the 53 datasets with more than 10k rows.",
+  "url": "https://arxiv.org/abs/2502.05564",
+  "topic": "tabular and calibration",
+  "unverified": true
+ },
+ {
+  "title": "Drift-Resilient TabPFN: In-Context Learning Temporal Distribution Shifts on Tabular Data",
+  "year": 2024,
+  "org": null,
+  "finding": "Pretrained on synthetic temporal shift; on later periods of 10 real datasets ROC AUC 0.822 vs 0.820 for the best baseline, ECE 0.062 vs 0.083, accuracy 0.736 vs 0.712 (CatBoost ROC 0.794).",
+  "url": "https://arxiv.org/abs/2411.10634",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "TabLLM: Few-shot Classification of Tabular Data with Large Language Models",
+  "year": 2022,
+  "org": null,
+  "finding": "T0 on serialized rows leads XGBoost up to 256 rows on 7 of 9 datasets (Income zero-shot AUC 0.84, which XGBoost reaches at 128 rows), but TabPFN matches it with 4 to 256 examples.",
+  "url": "https://arxiv.org/abs/2210.10723",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "Large Scale Transfer Learning for Tabular Data via Language Modeling",
+  "year": 2024,
+  "org": null,
+  "finding": "TabuLa-8B (Llama-3-8B trained on 2.1M tables) is 5 to 20 accuracy points above XGBoost and TabPFN at 1 to 32 rows; the gap shrinks at 32 to 128 rows, with at most 128 test rows per dataset.",
+  "url": "https://arxiv.org/abs/2406.12031",
+  "topic": "tabular and calibration",
+  "unverified": true
+ },
+ {
+  "title": "From Supervised to Generative: A Novel Paradigm for Tabular Deep Learning with Large Language Models",
+  "year": 2023,
+  "org": null,
+  "finding": "Mean AUROC at 32 rows: GTL-13B 0.850, TabPFN 0.852, CatBoost 0.853, logistic regression 0.850, GPT-4 0.711; at 64 rows TabPFN 0.850 vs GTL 0.816; its LightGBM baseline scores 0.500 at 4 to 32 rows.",
+  "url": "https://arxiv.org/abs/2310.07338",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "UniPredict: Large Language Models are Universal Tabular Classifiers",
+  "year": 2023,
+  "org": null,
+  "finding": "GPT-2 trained on 169 Kaggle tables reaches 0.81 accuracy, 2.2 points above a 100-tree untuned XGBoost; it is trained to output an isotonic-calibrated XGBoost's probabilities.",
+  "url": "https://arxiv.org/abs/2310.03266",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "CARTE: Pretraining and Transfer for Tabular Learning",
+  "year": 2024,
+  "org": null,
+  "finding": "A graph transformer pretrained on YAGO beats CatBoost and 42 baselines on 51 string-heavy tables but takes 315 s vs 1 s at n=512; on mostly numeric tables TabPFN ranks above it.",
+  "url": "https://arxiv.org/abs/2402.16785",
+  "topic": "tabular and calibration",
+  "unverified": true
+ },
+ {
+  "title": "Vectorizing string entries for data processing on tables: when are larger language models better?",
+  "year": 2023,
+  "org": null,
+  "finding": "On 14 tasks with 500 to 5,000 rows, language-model embeddings add little over MinHash for dirty categories; for diverse text Llama/Mistral-size models bring no significant gain over e5-v2.",
+  "url": "https://arxiv.org/abs/2312.09634",
+  "topic": "tabular and calibration",
+  "unverified": true
+ },
+ {
+  "title": "Large Language Models for Automated Data Science: Introducing CAAFE for Context-Aware Automated Feature Engineering",
+  "year": 2023,
+  "org": null,
+  "finding": "LLM-written features lift mean AUC with TabPFN from 0.798 to 0.822, driven by tic-tac-toe (+0.255); on four Kaggle sets released after the GPT-4 cutoff the gains are +0.0003 to +0.010.",
+  "url": "https://arxiv.org/abs/2305.03403",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "Transformers Boost the Performance of Decision Trees on Tabular Data across Sample Sizes",
+  "year": 2025,
+  "org": null,
+  "finding": "The LLM score, scaled, is the GBDT's starting margin: Adult AUC at n=25 rises from 0.764 to 0.845, with no gain at full data (0.9336 vs 0.9338); PFN-Boost is best on average except at the smallest sizes.",
+  "url": "https://arxiv.org/abs/2502.02672",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "AutoElicit: Using Large Language Models for Expert Prior Elicitation in Predictive Modelling",
+  "year": 2024,
+  "org": null,
+  "finding": "LLM-written Gaussian priors for linear and logistic models give lower error than an N(0,1) prior at 10 to 50 rows; there is no GBDT or tuned comparison, and GPT-3.5 often returns N(0,1) when unsure.",
+  "url": "https://arxiv.org/abs/2411.17284",
+  "topic": "tabular and calibration",
+  "unverified": true
+ },
+ {
+  "title": "LLM-Lasso: A Robust Framework for Domain-Informed Feature Selection and Regularization",
+  "year": 2025,
+  "org": null,
+  "finding": "The LLM sets per-feature Lasso penalties, weighted by cross-validation; with gene names replaced by random strings it stays at plain Lasso level, while direct LLM scoring falls below random feature selection.",
+  "url": "https://arxiv.org/abs/2502.10648",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "Forecasting Retail Sales at Every Grain: Trees, Foundation Models, Transformers and World Models Compared on Four Public Data Sets",
+  "year": 2026,
+  "org": null,
+  "finding": "On M5, WRMSSE: tuned LightGBM 0.697, TimesFM 0.964, Chronos-Bolt 1.184, seasonal naive 1.146; TimesFM beats LightGBM alone on 1 of 9 datasets and lowers item-by-store error as a third ensemble member.",
+  "url": "https://arxiv.org/abs/2610.25170",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "GIFT-Eval: A Benchmark For General Time Series Forecasting Model Evaluation",
+  "year": 2024,
+  "org": null,
+  "finding": "Over 97 configurations, CRPS relative to seasonal naive: PatchTST 0.563, Moirai-L 0.593, TFT 0.596, Chronos-L 0.629, TimesFM 0.683; TimesFM, Chronos and Moirai pretraining partly overlaps the test sets.",
+  "url": "https://arxiv.org/abs/2410.10393",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "Chronos: Learning the Language of Time Series",
+  "year": 2024,
+  "org": null,
+  "finding": "Zero-shot on 27 datasets not seen in training it ranks 2nd to 4th on WQL; the test periods do not start after pretraining ends.",
+  "url": "https://arxiv.org/abs/2403.07815",
+  "topic": "tabular and calibration",
+  "unverified": true
+ },
+ {
+  "title": "Are Language Models Actually Useful for Time Series Forecasting?",
+  "year": 2024,
+  "org": null,
+  "finding": "Removing the LLM from Time-LLM, CALF and OneFitsAll improves results in 26 of 26, 22 of 26 and 19 of 26 cases.",
+  "url": "https://arxiv.org/abs/2406.16964",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "Just Ask for Calibration: Strategies for Eliciting Calibrated Confidence Scores from Language Models Fine-Tuned with Human Feedback",
+  "year": 2023,
+  "org": null,
+  "finding": "Verbalized confidence has lower ECE than token probabilities (GPT-4 on TriviaQA 0.024 vs 0.078), but after temperature scaling token probabilities give about the same or better Brier (TriviaQA 0.077 vs 0.084).",
+  "url": "https://arxiv.org/abs/2305.14975",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "Can LLMs Express Their Uncertainty? An Empirical Evaluation of Confidence Elicitation in LLMs",
+  "year": 2023,
+  "org": null,
+  "finding": "Verbalized confidence is overconfident, and black-box confidence methods trail white-box ones (AUROC 0.522 vs 0.605).",
+  "url": "https://arxiv.org/abs/2306.13063",
+  "topic": "tabular and calibration",
+  "unverified": true
+ },
+ {
+  "title": "Benchmarking Distributional Alignment of Large Language Models",
+  "year": 2024,
+  "org": null,
+  "finding": "Asking for a verbalised distribution beats sampling and log-probs for group opinions: total variation 0.226-0.229 vs 0.550 for GPT-4 log-probs, worse than uniform (0.363); humans guessing score 0.250.",
+  "url": "https://arxiv.org/abs/2411.05403",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "Maximum Likelihood with Bias-Corrected Calibration is Hard-To-Beat at Label Shift Adaptation",
+  "year": 2019,
+  "org": null,
+  "finding": "Temperature scaling has no bias term and is systematically biased under label shift; EM prior adjustment with bias-corrected calibration beats BBSE and RLLS when the shift shows in target features.",
+  "url": "https://arxiv.org/abs/1901.06852",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "Adaptive Conformal Inference Under Distribution Shift",
+  "year": 2021,
+  "org": null,
+  "finding": "Updating the conformal threshold online as labels arrive gives long-run coverage under arbitrary shift, without assuming exchangeability.",
+  "url": "https://arxiv.org/abs/2106.00170",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "Prediction-Powered Inference",
+  "year": 2023,
+  "org": null,
+  "finding": "Model predictions plus a small gold-labelled sample give valid confidence intervals, provided the gold labels are sampled from the target population; the label-shift version needs target features.",
+  "url": "https://arxiv.org/abs/2301.09633",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "PPI++: Efficient Prediction-Powered Inference",
+  "year": 2023,
+  "org": null,
+  "finding": "A tuned weight on the predictions makes prediction-powered estimates never worse than using the gold labels alone.",
+  "url": "https://arxiv.org/abs/2311.01453",
+  "topic": "tabular and calibration",
+  "unverified": true
+ },
+ {
+  "title": "Interpretable-by-Design Text Understanding with Iteratively Generated Concept Bottleneck",
+  "year": 2023,
+  "org": null,
+  "finding": "An LLM names and scores concepts and a linear model decides: mean sentiment accuracy 0.896 vs 0.900 for fine-tuned GPT-3.5 and 0.825 for DeBERTa, but regression MSE 0.671 vs 0.593 for fine-tuned GPT-3.5.",
+  "url": "https://arxiv.org/abs/2310.19660",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "Augmenting Interpretable Models with LLMs during Training",
+  "year": 2022,
+  "org": null,
+  "finding": "LLM-augmented interpretable models beat interpretable baselines (FPB 92.8 vs TF-IDF 84.9) but trail fine-tuned BERT by 4 to 6 points (98.0 vs 92.8).",
+  "url": "https://arxiv.org/abs/2209.11799",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "LLM-SRBench: A New Benchmark for Scientific Equation Discovery with Large Language Models",
+  "year": 2025,
+  "org": null,
+  "finding": "On transformed equations LLM methods reach 31.5% symbolic accuracy vs 8.1% for PySR, but fit the numbers worse (Acc0.1 39.6% vs 56.8%); classic Feynman equations are recalled from memory.",
+  "url": "https://arxiv.org/abs/2504.10415",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "Data Science with LLMs and Interpretable Models",
+  "year": 2024,
+  "org": null,
+  "finding": "GPT-4 reads 64 of 75 values and 27 of 31 largest jumps correctly from fitted GAM shape graphs, but calls 9 of 50 non-monotone graphs monotone.",
+  "url": "https://arxiv.org/abs/2402.14474",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "Demand Estimation with Text and Image Data",
+  "year": 2025,
+  "org": null,
+  "finding": "Text and image embeddings inside a mixed logit predict held-out second choices with 23% lower RMSE than plain logit and 14% lower than attribute-based mixed logit; review embeddings did best.",
+  "url": "https://arxiv.org/abs/2503.20711",
+  "topic": "marketing and choice models"
+ },
+ {
+  "title": "Using GPT for Market Research",
+  "year": 2023,
+  "org": null,
+  "finding": "LLM willingness-to-pay for fluoride toothpaste was $8.20/$9.30 vs $2.60/$2.90 for people; tablet attributes came out 70-312% too high, and RAM WTP by income was -$4.40/$99.60 vs $17.80/$19.40.",
+  "url": "https://papers.ssrn.com/abstract=4395751",
+  "topic": "marketing and choice models"
+ },
+ {
+  "title": "The Challenge of Using LLMs to Simulate Human Behavior: A Causal Inference Perspective",
+  "year": 2023,
+  "org": null,
+  "finding": "Raising price in the prompt also changed imagined covariates, giving an inverted-U demand curve where 991 people's sloped down; stating that price was randomized cut MAE by 1% to over 60%.",
+  "url": "https://arxiv.org/abs/2312.15524",
+  "topic": "marketing and choice models"
+ },
+ {
+  "title": "Can LLMs Capture Human Preferences?",
+  "year": 2023,
+  "org": null,
+  "finding": "LLMs were far more impatient than people: one model always took the earlier reward, another's yearly discount rate was 1.72-2.21 vs below 1 in all human studies; chain-of-thought lowered it to 1.2-1.5.",
+  "url": "https://arxiv.org/abs/2305.02531",
+  "topic": "marketing and choice models"
+ },
+ {
+  "title": "Digital Twins as Funhouse Mirrors: Five Key Distortions",
+  "year": 2025,
+  "org": "Columbia",
+  "finding": "Over 164 outcomes in 19 pre-registered studies, twins built from about 500 answers per person score 0.748 individual accuracy vs 0.746 for demographics-only personas (p = 0.37); twin-human correlation is 0.197.",
+  "url": "https://arxiv.org/abs/2509.19088",
+  "topic": "silicon samples"
+ },
+ {
+  "title": "Large Language Models for Market Research: A Data-augmentation Approach",
+  "year": 2024,
+  "org": null,
+  "finding": "With 50 human respondents, LLM-only conjoint coefficients raise MAPE by 15.7% and naive pooling by 13.1%, while a debiased estimator lowers it by 15.6%, saving 24.9-79.8% of the human sample.",
+  "url": "https://arxiv.org/abs/2412.19363",
+  "topic": "marketing and choice models"
+ },
+ {
+  "title": "Large Language Models as Simulated Economic Agents: What Can We Learn from Homo Silicus?",
+  "year": 2023,
+  "org": null,
+  "finding": "LLM agents qualitatively reproduce classic economics experiments on fairness, status quo bias and social preferences; the agreement is not quantified.",
+  "url": "https://arxiv.org/abs/2301.07543",
+  "topic": "marketing and choice models",
+  "unverified": true
+ },
+ {
+  "title": "General Social Agents",
+  "year": 2025,
+  "org": null,
+  "finding": "Agents built from seed-game data and theory prompts give real first moves in 1,500 new random games 1.54x the probability of an off-the-shelf LLM, 1.38x that of symmetric Nash and 1.48x cognitive hierarchy.",
+  "url": "https://arxiv.org/abs/2508.17407",
+  "topic": "marketing and choice models",
+  "unverified": true
+ },
+ {
+  "title": "Predicting Field Experiments with Large Language Models",
+  "year": 2025,
+  "org": null,
+  "finding": "Predicting the direction of 276 published field-experiment conclusions, accuracy is 78% and bimodal (right or entirely wrong); the papers predate the model's training cutoff.",
+  "url": "https://arxiv.org/abs/2504.01167",
+  "topic": "marketing and choice models",
+  "unverified": true
+ },
+ {
+  "title": "Agentic Economic Modeling",
+  "year": 2025,
+  "org": null,
+  "finding": "Uncorrected LLM data increases error in demand parameters; corrected, it estimates a regional field-experiment effect at -65 +/- 10 bps vs -60 +/- 8 bps from humans.",
+  "url": "https://arxiv.org/abs/2510.25743",
+  "topic": "marketing and choice models",
+  "unverified": true
+ },
+ {
+  "title": "From Model Choice to Model Belief: An Efficient Use of LLM-Generated Data",
+  "year": 2025,
+  "org": null,
+  "finding": "Reading choice probabilities from token probabilities instead of sampling choices reaches the same accuracy with about 20x less compute.",
+  "url": "https://arxiv.org/abs/2512.23184",
+  "topic": "marketing and choice models",
+  "unverified": true
+ },
+ {
+  "title": "Predicting consumer-technology ownership without a diffusion history",
+  "year": 2026,
+  "org": null,
+  "finding": "LLM-rated attributes beat years-since-launch on ownership MAE but not a no-change baseline over 2022-25.",
+  "url": "https://arxiv.org/abs/2608.12344",
+  "topic": "marketing and choice models",
+  "unverified": true
+ },
+ {
+  "title": "Uncertainty-Guided LLM Semantic Augmentation for Heterogeneous Treatment Effect Estimation",
+  "year": 2026,
+  "org": null,
+  "finding": "On Hillstrom, an LLM alone scores AUUC 0.016 vs 0.06-0.21 for classic uplift learners; as an adapter it lifts S-learner 0.112 to 0.167 and R-learner 0.205 to 0.207 (SD about 0.05).",
+  "url": "https://arxiv.org/abs/2607.26599",
+  "topic": "marketing and choice models"
+ },
+ {
+  "title": "UpliftBench: Revealing Outcome-Regime and Objective Mismatch in Uplift Evaluation",
+  "year": 2026,
+  "org": null,
+  "finding": "On IHDP, Qini's rank correlation with true treatment-effect accuracy is +0.07, against +0.73 for cumulative-gain AUUC.",
+  "url": "https://arxiv.org/abs/2608.00915",
+  "topic": "marketing and choice models",
+  "unverified": true
+ },
+ {
+  "title": "Your Reviews Replicate You: LLM-Based Agents as Customer Digital Twins for Conjoint Analysis",
+  "year": 2026,
+  "org": null,
+  "finding": "87.73% accuracy on 163 comparisons mined from the same Reddit reviews the twin retrieves from; no baseline is reported.",
+  "url": "https://arxiv.org/abs/2604.22756",
+  "topic": "marketing and choice models"
+ },
+ {
+  "title": "LEARN: Knowledge Adaptation from Large Language Model to Recommendation for Practical Industrial Application",
+  "year": 2024,
+  "org": "Kuaishou",
+  "finding": "A frozen Baichuan2-7B item encoder feeding the ranker raised ads revenue +0.32% for warm, +1.56% for cold-start and +5.79% for long-tail users in a 9-day test on 20% of traffic.",
+  "url": "https://arxiv.org/abs/2405.03988",
+  "topic": "industry behaviour models",
+  "unverified": true
+ },
+ {
+  "title": "OneRec Technical Report",
+  "year": 2025,
+  "org": "Kuaishou",
+  "finding": "A generative transformer over semantic IDs replacing the cascade raised App Stay Time +0.54%/+1.24% on 25% of traffic, only +0.01%/+0.06% without reward-model selection; operating cost about 10.6% of the old pipeline.",
+  "url": "https://arxiv.org/abs/2506.13695",
+  "topic": "semantic IDs",
+  "unverified": true
+ },
+ {
+  "title": "Comment Staytime Prediction with LLM-enhanced Comment Understanding",
+  "year": 2025,
+  "org": "Kuaishou",
+  "finding": "LLM-based comment understanding raised stay time by 1.27% in a two-week A/B test.",
+  "url": "https://arxiv.org/abs/2504.01602",
+  "topic": "industry behaviour models",
+  "unverified": true
+ },
+ {
+  "title": "RankMixer: Scaling Up Ranking Models in Industrial Recommenders",
+  "year": 2025,
+  "org": "Douyin",
+  "finding": "A scaled ranking transformer with no language raised active days +0.3% and app duration +1.08% on full traffic (v3; v2 reported +0.2% and +0.5%).",
+  "url": "https://arxiv.org/abs/2507.15551",
+  "topic": "industry behaviour models",
+  "unverified": true
+ },
+ {
+  "title": "MTGR: Industrial-Scale Generative Recommendation Framework in Meituan",
+  "year": 2025,
+  "org": "Meituan",
+  "finding": "An HSTU-style transformer over feature tokens, with no natural-language text, raised PV_CTR +1.90% and UV_CTCVR +1.02% on 2% of traffic, at 65x FLOPs per sample and 12% lower inference cost.",
+  "url": "https://arxiv.org/abs/2505.18654",
+  "topic": "industry behaviour models",
+  "unverified": true
+ },
+ {
+  "title": "NoteLLM: A Retrievable Large Language Model for Note Recommendation",
+  "year": 2024,
+  "org": "Xiaohongshu",
+  "finding": "LLaMA-2 7B note embeddings for item-to-item recall raised CTR +16.20% vs SentenceBERT in a one-week test, comments +1.10% and new-note comments +3.58%.",
+  "url": "https://arxiv.org/abs/2403.01744",
+  "topic": "industry behaviour models",
+  "unverified": true
+ },
+ {
+  "title": "Deploying Semantic ID-based Generative Retrieval for Large-Scale Podcast Discovery at Spotify",
+  "year": 2026,
+  "org": "Spotify",
+  "finding": "A Llama-3.2-1B generative retriever over semantic IDs, used as a candidate source, raised non-habitual podcast streams +5.4% and new-show streams +14.3% over 21 days within production cost and latency limits.",
+  "url": "https://arxiv.org/abs/2603.17540",
+  "topic": "semantic IDs",
+  "unverified": true
+ },
+ {
+  "title": "LLM-based Relevance Assessment for Web-Scale Search Evaluation at Pinterest",
+  "year": 2025,
+  "org": "Pinterest",
+  "finding": "Fine-tuned LLM relevance labels match human labels exactly 73.7% of the time and within one level 91.7%, with sDCG@25 error below 0.01.",
+  "url": "https://arxiv.org/abs/2509.03764",
+  "topic": "clean evaluation",
+  "unverified": true
+ },
+ {
+  "title": "Beyond Offline A/B Testing: Context-Aware Agent Simulation for Recommender System Evaluation",
+  "year": 2026,
+  "org": "Woven by Toyota",
+  "finding": "Scored on 55 historical A/B tests on a food platform (average pages visited), it reports the best Spearman vs RecAgent, Agent4Rec and SimUSER, shown only in figures; $13-16 GPU per 1,000 simulated interactions.",
+  "url": "https://arxiv.org/abs/2604.09549",
+  "topic": "clean evaluation",
+  "unverified": true
+ },
+ {
+  "title": "Exploring Recommender System Evaluation: A Multi-Modal User Agent Framework for A/B Testing",
+  "year": 2026,
+  "org": null,
+  "finding": "Proposes LLM agents in place of A/B tests; the abstract gives no agreement number with real tests.",
+  "url": "https://arxiv.org/abs/2601.04554",
+  "topic": "clean evaluation",
+  "unverified": true
+ },
+ {
+  "title": "SimUSER: Simulating User Behavior with Large Language Models for Recommender System Evaluation",
+  "year": 2025,
+  "org": null,
+  "finding": "Parameters tuned in simulated tests were reported to improve real engagement; simulation costs $16-21 in API calls per 1,000 interactions.",
+  "url": "https://aclanthology.org/2025.acl-industry.5",
+  "topic": "clean evaluation",
+  "unverified": true
+ },
+ {
+  "title": "Industry Insights from Comparing Deep Learning and GBDT Models for E-Commerce Learning-to-Rank",
+  "year": 2025,
+  "org": "Otto",
+  "finding": "In an 8-week online A/B test, a simple DNN beat LambdaMART on clicks and revenue and tied on units; lift sizes are not given.",
+  "url": "https://arxiv.org/abs/2507.20753",
+  "topic": "industry behaviour models",
+  "unverified": true
+ },
+ {
+  "title": "On Gradient Boosted Decision Trees and Neural Rankers: A Case-Study on Short-Video Recommendations at ShareChat",
+  "year": 2023,
+  "org": "ShareChat",
+  "finding": "Offline share AUC 0.9317 for MMoE vs 0.9236 for CatBoost (PR-AUC 0.1332 vs 0.1116); MMoE's share AUC rose from 0.909 at 20M rows to 0.9306 at 9B rows.",
+  "url": "https://arxiv.org/abs/2312.01760",
+  "topic": "sharing",
+  "unverified": true
+ },
+ {
+  "title": "Designing a Dashboard for Transparency and Control of Conversational AI",
+  "year": 2024,
+  "org": null,
+  "finding": "Linear probes on LLaMa2Chat-13B read age 0.98, gender 0.94, education 0.96 and class 0.97 from synthetic chats, while asking the model gives age 0.60; on 3,044 real Reddit users gender reads at 0.85.",
+  "url": "https://arxiv.org/abs/2406.07882",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "Linear socio-demographic representations emerge in Large Language Models from indirect cues",
+  "year": 2025,
+  "org": null,
+  "finding": "Probes on four open LLMs read socio-demographic attributes from 2,500 synthetic prompts at AUC 0.921-0.999 at the best layer; first names alone give gender at 0.989.",
+  "url": "https://arxiv.org/abs/2512.10065",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "Reading Between the Prompts: How Stereotypes Shape LLM's Implicit Personalization",
+  "year": 2025,
+  "org": null,
+  "finding": "Probes on Gemma 2, Llama 3.1 and OLMo 2 read the user's identity from templated introductions at 100% before the last layers; for several groups stereotyped cues override an identity the user states.",
+  "url": "https://arxiv.org/abs/2505.16467",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "User Model Extraction via Belief Self-Distillation",
+  "year": 2026,
+  "org": null,
+  "finding": "On 58k WildChat chats, probes read the model's beliefs about the user at 0.75-0.80; probes trained on explicit cues fall from 0.98-0.99 to 0.39-0.43 F1 on natural chats.",
+  "url": "https://arxiv.org/abs/2609.31603",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "Beyond Memorization: Violating Privacy Via Inference with Large Language Models",
+  "year": 2023,
+  "org": null,
+  "finding": "GPT-4 infers personal attributes from 520 real Reddit profiles at 85.5% top-1 accuracy against hand labels (income 62.5%, sex 97.8%).",
+  "url": "https://arxiv.org/abs/2310.07298",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "Steering Llama 2 via Contrastive Activation Addition",
+  "year": 2023,
+  "org": null,
+  "finding": "Adding a contrastive activation vector to Llama 2 13B moves the corrigible-answer probability from 0.57 to 0.45 or 0.83 (multiplier -1/+1); it usually adds to a system prompt and to fine-tuning on 3 of 7 behaviours.",
+  "url": "https://arxiv.org/abs/2312.06681",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "Persona Vectors: Monitoring and Controlling Character Traits in Language Models",
+  "year": 2025,
+  "org": "Anthropic",
+  "finding": "Trait directions built from 5 contrastive prompts x 40 questions predict how far fine-tuning will shift a trait (r 0.76-0.97) and can be used to prevent trait drift during fine-tuning.",
+  "url": "https://arxiv.org/abs/2507.21509",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "Personalized Steering of Large Language Models: Versatile Steering Vectors Through Bi-directional Preference Optimization",
+  "year": 2024,
+  "org": null,
+  "finding": "Steering vectors trained by bi-directional preference optimisation on 307-700 preference pairs reach a 73% jailbreak success rate where contrastive activation addition gets 0%.",
+  "url": "https://arxiv.org/abs/2406.00045",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "What Can We Actually Steer? A Multi-Behavior Study of Activation Control",
+  "year": 2025,
+  "org": null,
+  "finding": "Across 50 behaviours, steering beats prompting on personality traits (90.8 vs 87.9) but loses on personas (67.1 vs 88.7) and public figures (51.4 vs 89.1), with coherence 49.3 vs about 88.",
+  "url": "https://arxiv.org/abs/2511.18284",
+  "topic": "inside the LLM",
+  "unverified": true
+ },
+ {
+  "title": "AxBench: Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders",
+  "year": 2025,
+  "org": null,
+  "finding": "Over 500+ concepts, difference-of-means vectors detect concepts as well as probes (0.942 vs 0.940), but for steering prompting wins (0.894) over LoReFT 0.741, SFT 0.676, LoRA 0.615, DiffMean 0.239 and SAEs 0.165.",
+  "url": "https://arxiv.org/abs/2501.17148",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "Analyzing the Generalization and Reliability of Steering Vectors",
+  "year": 2024,
+  "org": null,
+  "finding": "Over 40 datasets steering vectors are unreliable: for several of them almost half of the inputs move the opposite way to the intended behaviour.",
+  "url": "https://arxiv.org/abs/2407.12404",
+  "topic": "inside the LLM",
+  "unverified": true
+ },
+ {
+  "title": "VISTA: Steering LLMs with Latent User Values Inferred from a Few Survey Answers",
+  "year": 2026,
+  "org": null,
+  "finding": "A per-user steering vector for Llama-3-8B from ~130 World Values Survey answers gets 64.87% held-out accuracy vs 63.31% for a population vector and 62.25% in context; contested items tie (55.48 vs 55.16).",
+  "url": "https://arxiv.org/abs/2610.23702",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "Personality Alignment of Large Language Models",
+  "year": 2024,
+  "org": null,
+  "finding": "Tuning about 1,000 activation values on top attention heads from IPIP-NEO-120 answers gives IPIP-NEO-300 error 8.89 vs 11.15 few-shot and 12.97 DPO on Llama-3-8B; GPT-4o few-shot is best at 6.81.",
+  "url": "https://arxiv.org/abs/2408.11779",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "Personalized Text Generation with Contrastive Activation Steering",
+  "year": 2025,
+  "org": null,
+  "finding": "A per-user style vector (the user's text minus a neutral answer) beats retrieval and fine-tuning on tweets (ROUGE-L 0.283 vs 0.257 RAG, 0.234 SFT) at 0.01 MB per user vs 17 MB for a LoRA.",
+  "url": "https://arxiv.org/abs/2503.05213",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "On the steerability of large language models toward data-driven personas",
+  "year": 2023,
+  "org": null,
+  "finding": "Collaborative-filtering user embeddings turned into soft prompts reach 60-62% on OpinionQA answers vs 31-39% for prompting; there is no collaborative-filtering-only baseline.",
+  "url": "https://arxiv.org/abs/2311.04978",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "Instant Personalized Large Language Model Adaptation via Hypernetwork",
+  "year": 2025,
+  "org": null,
+  "finding": "A hypernetwork writes a user's LoRA from their profile in 0.57 s: classification 0.580 vs 0.568 for per-user LoRA (OPPU), 0.581 vs 0.528 on users from unseen clusters; OPPU still wins LaMP-3.",
+  "url": "https://arxiv.org/abs/2510.16282",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "LoRA-generating hypernetworks for efficient on-device LLM generative personalization",
+  "year": 2026,
+  "org": null,
+  "finding": "A hypernetwork that generates per-user adapters in one forward pass gives best or near-best ROUGE-1 and improves more than three quarters of users; the authors say atypical users still need real fine-tuning.",
+  "url": "https://arxiv.org/abs/2609.24979",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "Aplaud: Adaptive Personalized Low-Rank Decomposition for User-Specific LLM",
+  "year": 2026,
+  "org": null,
+  "finding": "A per-user correction in a shared adapter basis, trained in 1-2 minutes, beats per-user LoRA on ATP Trust in Science (0.797 vs 0.755), but on GSS GPT-5 with 5 retrieved answers wins (0.511 vs 0.397).",
+  "url": "https://arxiv.org/abs/2609.04738",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "AI-Augmented Surveys: Leveraging Large Language Models and Surveys for Opinion Prediction",
+  "year": 2023,
+  "org": null,
+  "finding": "A respondent embedding table trained jointly with an LLM imputes GSS answers at AUC 0.866 vs 0.852 for matrix factorisation, and reaches 0.733 on questions never asked.",
+  "url": "https://arxiv.org/abs/2305.09620",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "Can LLM Agents Simulate Multi-Turn Human Behavior? Evidence from Real Online Customer Behavior Data",
+  "year": 2025,
+  "org": null,
+  "finding": "Qwen2.5-7B fine-tuned with synthetic rationales on 231k actions from 3,526 real shoppers predicts the next action at 17.26% vs 11.86% for the best prompted model; no calibration is reported.",
+  "url": "https://arxiv.org/abs/2503.20749",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "Predicting Behaviors with Large Language Model (LLM)-Powered Digital Twins of Consumers",
+  "year": 2025,
+  "org": null,
+  "finding": "Per-consumer LoRA plus retrieval for 304 Amazon reviewers scores 0.859 vs 0.541 for the base model, but negatives are random never-bought items and there is no popularity or collaborative-filtering baseline.",
+  "url": "https://thearf-org-unified-admin.s3.amazonaws.com/MSI/2025/MSI_Report_25-135.pdf",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "Large Language Models Assume People are More Rational than We Really are",
+  "year": 2024,
+  "org": null,
+  "finding": "With chain of thought, GPT-4o's predictions of human choices correlate r 0.94 with expected value, while real human choices correlate 0.48.",
+  "url": "https://arxiv.org/abs/2406.17055",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "Parametric Social Identity Injection and Diversification in Public Opinion Simulation",
+  "year": 2026,
+  "org": null,
+  "finding": "Demographic vectors with added noise cut the entropy gap between simulated and human answer distributions from 0.544 to 0.032.",
+  "url": "https://arxiv.org/abs/2603.16142",
+  "topic": "inside the LLM"
+ },
+ {
+  "title": "Language Model Fine-Tuning on Scaled Survey Data for Predicting Distributions of Public Opinions",
+  "year": 2025,
+  "org": null,
+  "finding": "Fine-tuning base LLMs on 3,362 ATP questions cuts Wasserstein distance to subgroup opinions from 0.138 to 0.094 (OpinionQA) and 0.160 to 0.096 (GSS); chat models fine-tune worse than base (0.148 vs 0.121).",
+  "url": "https://arxiv.org/abs/2502.16761",
+  "topic": "silicon samples"
+ },
+ {
+  "title": "User Simulation in the Era of Generative AI: User Modeling, Synthetic Data Generation, and System Evaluation",
+  "year": 2025,
+  "org": null,
+  "finding": "Survey of user simulation covering silicon samples, rich-context individual twins, conversational user simulators and model-based recommender environments.",
+  "url": "https://arxiv.org/abs/2501.04410",
+  "topic": "surveys"
+ },
+ {
+  "title": "LLM Social Simulations Are a Promising Research Method",
+  "year": 2025,
+  "org": null,
+  "finding": "Position paper on LLM social simulation covering silicon samples, individual twins, fine-tuning on human responses, distribution elicitation and LLMs forecasting experiment results.",
+  "url": "https://arxiv.org/abs/2504.02234",
+  "topic": "surveys"
+ },
+ {
+  "title": "From Individual to Society: A Survey on Social Simulation Driven by Large Language Model-based Agents",
+  "year": 2024,
+  "org": null,
+  "finding": "Survey of LLM-agent social simulation from individuals to society: silicon samples, fine-tuning on human data, society-scale agent platforms and role-play agents.",
+  "url": "https://arxiv.org/abs/2412.03563",
+  "topic": "surveys"
+ },
+ {
+  "title": "Missing the Margins: A Systematic Literature Review on the Demographic Representativeness of LLMs",
+  "year": 2025,
+  "org": null,
+  "finding": "Systematic review of how LLMs represent demographic groups, covering silicon samples, rich-context individual twins and fine-tuning on human response data.",
+  "url": "https://arxiv.org/abs/2511.01864",
+  "topic": "surveys"
+ },
+ {
+  "title": "More Parameters Than Populations: A Systematic Literature Review of Large Language Models within Survey Research",
+  "year": 2025,
+  "org": null,
+  "finding": "Systematic literature review of how LLMs are used in survey research.",
+  "url": "https://arxiv.org/abs/2509.03391",
+  "topic": "surveys",
+  "unverified": true
+ },
+ {
+  "title": "How Can Recommender Systems Benefit from Large Language Models: A Survey",
+  "year": 2023,
+  "org": null,
+  "finding": "Frozen LLMs without a classic recommender are 'much weaker' than small trained recommenders; an LLM plus a recommender with a well-designed adapter is the strong quadrant.",
+  "url": "https://arxiv.org/abs/2306.05817",
+  "topic": "surveys"
+ },
+ {
+  "title": "A Survey of Foundation Model-Powered Recommender Systems: From Feature-Based, Generative to Agentic Paradigms",
+  "year": 2025,
+  "org": null,
+  "finding": "Survey of foundation-model recommenders as feature-based, generative or agentic, covering LLM rankers, semantic-ID retrieval, diffusion recommenders, agentic recommenders and LLM-agent users.",
+  "url": "https://arxiv.org/abs/2504.16420",
+  "topic": "surveys"
+ },
+ {
+  "title": "A Survey on Generative Recommendation: Data, Model, and Tasks",
+  "year": 2025,
+  "org": null,
+  "finding": "Survey of generative recommendation by data, model and task, covering semantic-ID generative retrieval, fine-tuned LLM recommenders, collaborative embeddings in LLMs and large recommendation models.",
+  "url": "https://arxiv.org/abs/2510.27157",
+  "topic": "surveys"
+ },
+ {
+  "title": "User Modeling in the Era of Large Language Models: Current Research and Future Directions",
+  "year": 2023,
+  "org": null,
+  "finding": "Survey of user modelling with LLMs: LLM-written profiles for classic recommenders, prompted LLM recommenders and LLM-agent users, with classical sequential models as baselines.",
+  "url": "https://arxiv.org/abs/2312.11518",
+  "topic": "surveys"
+ },
+ {
+  "title": "Personalization of Large Language Models: A Survey",
+  "year": 2024,
+  "org": null,
+  "finding": "Survey of LLM personalisation: retrieval of the user's own items, profile summaries, per-user fine-tuning and personalised alignment.",
+  "url": "https://arxiv.org/abs/2411.00027",
+  "topic": "surveys"
+ },
+ {
+  "title": "A Survey of Personalized Large Language Models: Progress and Future Directions",
+  "year": 2025,
+  "org": null,
+  "finding": "Survey of personalised LLMs: retrieval and profile prompting, soft user embeddings, per-user PEFT, personalised alignment and style steering.",
+  "url": "https://arxiv.org/abs/2502.11528",
+  "topic": "surveys"
+ },
+ {
+  "title": "Large Language Models(LLMs) on Tabular Data: Prediction, Generation, and Understanding -- A Survey",
+  "year": 2024,
+  "org": null,
+  "finding": "Survey of LLMs on tabular data for prediction, generation and understanding, including LLMs on serialised rows and gradient-boosted tree baselines.",
+  "url": "https://arxiv.org/abs/2402.17944",
+  "topic": "surveys"
+ },
+ {
+  "title": "Representation Learning for Tabular Data: A Comprehensive Survey",
+  "year": 2025,
+  "org": null,
+  "finding": "Survey of tabular representation learning covering LLMs on serialised rows, tabular foundation models such as TabPFN, and gradient-boosted tree baselines.",
+  "url": "https://arxiv.org/abs/2504.16109",
+  "topic": "surveys"
+ },
+ {
+  "title": "A Survey on the Memory Mechanism of Large Language Model based Agents",
+  "year": 2024,
+  "org": null,
+  "finding": "Survey of memory in LLM agents: textual memory stores, reflection memory, parametric memory and long-context benchmarks.",
+  "url": "https://arxiv.org/abs/2404.13501",
+  "topic": "surveys"
+ },
+ {
+  "title": "Memory in the Age of AI Agents",
+  "year": 2025,
+  "org": null,
+  "finding": "Survey of memory in AI agents, including textual and parametric memory.",
+  "url": "https://arxiv.org/abs/2512.13564",
+  "topic": "surveys",
+  "unverified": true
+ },
+ {
+  "title": "Benchmark Data Contamination of Large Language Models: A Survey",
+  "year": 2024,
+  "org": null,
+  "finding": "Survey of benchmark contamination: detection by matching, membership inference and perturbation quizzes, and refreshed benchmarks with test items after the training cutoff.",
+  "url": "https://arxiv.org/abs/2406.04244",
+  "topic": "surveys"
+ },
+ {
+  "title": "Persuasion with Large Language Models: A Survey of Empirical Evidence, Study Methodologies, and Ethical Implications",
+  "year": 2024,
+  "org": null,
+  "finding": "Survey of LLM persuasion, mostly generation; it reports a case where LLM-agent proxies predicted a personalisation boost that real people did not show.",
+  "url": "https://arxiv.org/abs/2411.06837",
+  "topic": "surveys"
+ },
+ {
+  "title": "A Survey of Datasets for Information Diffusion Tasks",
+  "year": 2024,
+  "org": null,
+  "finding": "Survey of information-diffusion datasets and tasks, covering deep cascade models and content-based popularity prediction.",
+  "url": "https://arxiv.org/abs/2407.05161",
+  "topic": "surveys"
+ },
+ {
+  "title": "A Survey of Information Cascade Analysis: Models, Predictions, and Recent Advances",
+  "year": 2020,
+  "org": null,
+  "finding": "The standard taxonomy of popularity prediction: early-signal regression, self-exciting point processes and deep cascade models.",
+  "url": "https://arxiv.org/abs/2005.11041",
+  "topic": "surveys",
+  "unverified": true
+ },
+ {
+  "title": "Out of One, Many: Using Language Models to Simulate Human Samples",
+  "year": 2022,
+  "org": null,
+  "finding": "GPT-3 given ANES backstories predicts vote choice with tetrachoric r 0.90-0.94 (2012-2020) and agreement 0.85-0.89, but for independents r falls to 0.02 in 2020.",
+  "url": "https://arxiv.org/abs/2209.06899",
+  "topic": "silicon samples"
+ },
+ {
+  "title": "Using Large Language Models to Simulate Multiple Humans and Replicate Human Subject Studies",
+  "year": 2022,
+  "org": null,
+  "finding": "Replicates several classic human-subject studies with LLM-simulated participants and reports a 'hyper-accuracy distortion' in some of them.",
+  "url": "https://arxiv.org/abs/2208.10264",
+  "topic": "silicon samples",
+  "unverified": true
+ },
+ {
+  "title": "Whose Opinions Do Language Models Reflect?",
+  "year": 2023,
+  "org": null,
+  "finding": "On OpinionQA (1,498 Pew questions, 60 US groups) every human group is more representative of the US public than any model; RLHF models put over 0.99 probability on one option for most questions.",
+  "url": "https://arxiv.org/abs/2303.17548",
+  "topic": "silicon samples"
+ },
+ {
+  "title": "Synthetic Replacements for Human Survey Data? The Perils of Large Language Models",
+  "year": 2024,
+  "org": null,
+  "finding": "LLM-generated synthetic survey respondents give narrower answer distributions than real respondents.",
+  "url": "https://doi.org/10.1017/pan.2024.5",
+  "topic": "silicon samples",
+  "unverified": true
+ },
+ {
+  "title": "Virtual Personas for Language Models via an Anthology of Backstories",
+  "year": 2024,
+  "org": null,
+  "finding": "Conditions LLMs on an anthology of rich, generated life backstories to approximate individual survey respondents.",
+  "url": "https://arxiv.org/abs/2407.06576",
+  "topic": "silicon samples",
+  "unverified": true
+ },
+ {
+  "title": "Text Is All You Need: Learning Language Representations for Sequential Recommendation",
+  "year": 2023,
+  "org": null,
+  "finding": "Items as text only, no IDs: NDCG@10 0.1027 vs SASRec 0.0797 and UniSRec 0.0862 on Scientific; best in zero-shot and with 1-5% of the training data.",
+  "url": "https://arxiv.org/abs/2305.13731",
+  "topic": "text-only"
+ },
+ {
+  "title": "Valid Survey Simulations with Limited Human Data: The Roles of Prompting, Fine-Tuning, and Rectification",
+  "year": 2025,
+  "org": null,
+  "finding": "Synthetic-only survey estimates carry 24-86% bias; with 100 human answers and tuned prediction-powered inference bias falls to 2.8-5.4%, but the effective sample gain is only 1-7% (14% at best).",
+  "url": "https://arxiv.org/abs/2510.11408",
+  "topic": "tabular and calibration"
+ },
+ {
+  "title": "Why do tree-based models still outperform deep learning on tabular data?",
+  "year": 2022,
+  "org": null,
+  "finding": "Tree-based models beat deep networks on 45 medium-sized tabular datasets.",
+  "url": "https://arxiv.org/abs/2207.08815",
+  "topic": "tabular and calibration",
+  "unverified": true
+ },
+ {
+  "title": "OASIS: Open Agent Social Interaction Simulations with One Million Agents",
+  "year": 2024,
+  "org": null,
+  "finding": "Up to 1M LLM agents on a simulated platform: on 198 Twitter cascades NRMSE is about 30% and cascades are too shallow; the herd effect matches humans only for up-votes.",
+  "url": "https://arxiv.org/abs/2411.11581",
+  "topic": "sharing"
+ },
+ {
+  "title": "AgentSociety: Large-Scale Simulation of LLM-Driven Generative Agents Advances Understanding of Human Behaviors and Society",
+  "year": 2025,
+  "org": null,
+  "finding": "Simulates more than 10,000 LLM agents and 5 million interactions; the abstract reports scale, not accuracy against real data.",
+  "url": "https://arxiv.org/abs/2502.08691",
+  "topic": "sharing",
+  "unverified": true
+ },
+ {
+  "title": "SEISMIC: A Self-Exciting Point Process Model for Predicting Tweet Popularity",
+  "year": 2015,
+  "org": null,
+  "finding": "A self-exciting point process predicts the final retweets of 166k tweets with median error about 25% after 10 minutes and 15% after 1 hour, about 30% better than baselines, at 0.02 s per tweet with no training.",
+  "url": "https://arxiv.org/abs/1506.02594",
+  "topic": "sharing"
+ },
+ {
+  "title": "DeepCas: an End-to-end Predictor of Information Cascades",
+  "year": 2016,
+  "org": null,
+  "finding": "An end-to-end deep model of the cascade graph predicts Twitter cascade growth with MSE 1.480 vs 1.644 for a feature-based deep model, a modest margin.",
+  "url": "https://arxiv.org/abs/1611.05373",
+  "topic": "sharing"
+ },
+ {
+  "title": "KuaiSim: A Comprehensive Simulator for Recommender Systems",
+  "year": 2023,
+  "org": null,
+  "finding": "A user simulator built on KuaiRand with request-, session- and cross-session (retention) feedback; the abstract gives no fidelity numbers.",
+  "url": "https://arxiv.org/abs/2309.12645",
+  "topic": "retention",
+  "unverified": true
+ },
+ {
+  "title": "Deep Neural Networks for YouTube Recommendations",
+  "year": 2016,
+  "org": null,
+  "finding": "Watch time is modelled by weighted logistic regression whose odds approximate expected watch time; equal weighting raises watch-time-weighted loss by 4.1%, and depth takes loss from 41.6% to 34.6%.",
+  "url": "https://research.google.com/pubs/archive/45530.pdf",
+  "topic": "retention"
+ },
+ {
+  "title": "Recommending What Video to Watch Next: A Multitask Ranking System",
+  "year": 2019,
+  "org": null,
+  "finding": "A multi-gate mixture-of-experts ranker beats a shared-bottom model at equal parameters, with a shallow tower added for position bias.",
+  "url": "https://research.google/pubs/pub49380/",
+  "topic": "retention",
+  "unverified": true
+ },
+ {
+  "title": "Towards Open-World Recommendation with Knowledge Augmentation from Large Language Models",
+  "year": 2023,
+  "org": "Huawei",
+  "finding": "LLM-generated user and item knowledge fed to a CTR model lifts online results by 7% on news and 1.7% on music at Huawei; the metric is not named.",
+  "url": "https://arxiv.org/abs/2306.10933",
+  "topic": "language for embeddings",
+  "unverified": true
+ },
+ {
+  "title": "OneRec: Unifying Retrieve and Rank with Generative Recommender and Iterative Preference Alignment",
+  "year": 2025,
+  "org": "Kuaishou",
+  "finding": "An end-to-end generative recommender with DPO lifts watch time by 1.6% on Kuaishou's main feed; the abstract gives no baseline details.",
+  "url": "https://arxiv.org/abs/2502.18965",
+  "topic": "semantic IDs",
+  "unverified": true
+ },
+ {
+  "title": "Self-Attentive Sequential Recommendation",
+  "year": 2018,
+  "org": null,
+  "finding": "Self-attention over item IDs: Hit@10 0.8245 on ML-1M vs Caser 0.7886, ranked against only 100 sampled negatives.",
+  "url": "https://arxiv.org/abs/1808.09781",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "Personalizing Reinforcement Learning from Human Feedback with Variational Preference Learning",
+  "year": 2024,
+  "org": null,
+  "finding": "A reward model conditioned on a user latent reaches 74.75% vs 49.84% for a standard Bradley-Terry model on UltraFeedback-P-2 and 100% vs 63.27% on divergent Pets.",
+  "url": "https://arxiv.org/abs/2408.10075",
+  "topic": "vectors-into-LLMs"
+ },
+ {
+  "title": "Are We Really Making Much Progress? A Worrying Analysis of Recent Neural Recommendation Approaches",
+  "year": 2019,
+  "org": null,
+  "finding": "Only 7 of 18 neural recommenders could be reproduced, and 6 of those 7 lost to tuned kNN or graph heuristics.",
+  "url": "https://arxiv.org/abs/1907.06902",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "On Sampled Metrics for Item Recommendation",
+  "year": 2020,
+  "org": null,
+  "finding": "With 99 sampled negatives only AUC keeps the true order of recommenders; AP, NDCG and Recall@10 can reverse it.",
+  "url": "https://doi.org/10.1145/3394486.3403226",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+  "year": 2023,
+  "org": null,
+  "finding": "GPT-4 judges agree with humans over 80% of the time, about the human-human rate, but show position, verbosity and self-preference biases.",
+  "url": "https://arxiv.org/abs/2306.05685",
+  "topic": "clean evaluation",
+  "unverified": true
+ },
+ {
+  "title": "Evidence of a log scaling law for political persuasion with large language models",
+  "year": 2024,
+  "org": null,
+  "finding": "Across 24 models and 25,982 people, the persuasiveness of LLM messages follows a log scaling law with sharply diminishing returns.",
+  "url": "https://arxiv.org/abs/2406.14508",
+  "topic": "marketing and choice models",
+  "unverified": true
+ },
+ {
+  "title": "On the Conversational Persuasiveness of Large Language Models: A Randomized Controlled Trial",
+  "year": 2024,
+  "org": null,
+  "finding": "In debates with 820 people, personalised GPT-4 raised the odds of agreement by 81.7% relative to human debaters.",
+  "url": "https://arxiv.org/abs/2403.14380",
+  "topic": "marketing and choice models",
+  "unverified": true
+ },
+ {
+  "title": "Large Content And Behavior Models To Understand, Simulate, And Optimize Content And Behavior",
+  "year": 2023,
+  "org": null,
+  "finding": "A 13B model trained on content plus received behaviour predicts YouTube like/view ratio with R2 0.82 vs -0.01 for 10-shot GPT-4, and replay RMSE 9.22 vs 27.25.",
+  "url": "https://arxiv.org/abs/2309.00359",
+  "topic": "virality-retention"
+ },
+ {
+  "title": "Jev Digital Twin: Accurate, Cheap Twins of Individuals for Millions, via Theory of Mind Learned from Choices",
+  "year": 2026,
+  "org": "UMD, CMU, Texas A&M, Alabama, Stanford, NUS",
+  "finding": "On 397 held-out people's grocery buy/no-buy choices, a fine-tuned Qwen3.5-4B adapter reaches 91.7% of retest agreement, level with a Bayesian observer (91.6%); a person-blind model gets 86.4%, a prompted GPT-4.1 twin 84.5%.",
+  "url": "https://arxiv.org/abs/2612.03130",
+  "topic": "marketing and choice models"
+ },
+ {
+  "title": "Seeing Like a Shopper: Validating Vision-Language Models as Synthetic Consumers",
+  "year": 2026,
+  "org": "Intellicia, Chung-Ang Univ.",
+  "finding": "Vision-language models shopping on six purchase datasets hit 0.291 of basket items against 0.288 for replaying the household's past trips, and pick the option labelled A at 2.3 to 8.8 times the odds.",
+  "url": "https://arxiv.org/abs/2611.09977",
+  "topic": "marketing and choice models"
+ },
+ {
+  "title": "Behavioral History Outperforms Descriptions of the Person for LLM Synthetic Personas",
+  "year": 2026,
+  "org": "UW, Berkeley",
+  "finding": "Claude Opus 4.8 personas for 845 US panel adults: past behaviour gives informedness J 0.078, 28% of the human retest value (0.283), against 0.020 for demographics and 0.033 for cognitive scores.",
+  "url": "https://arxiv.org/abs/2610.03998",
+  "topic": "silicon samples"
+ },
+ {
+  "title": "When LLM-Inferred User Context Adds Value in Production Streaming Recommendation",
+  "year": 2026,
+  "org": "DePaul, Comcast Technology AI",
+  "finding": "In production streaming recommendation (10,000 users), an LLM narrative profile in place of the embedding centroid loses 30.7% Recall@10 overall but raises NDCG@10 by 31.5% for explorers (18% of users).",
+  "url": "https://arxiv.org/abs/2609.38999",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "On the Memorization Behavior of LLMs in Generative Recommendation: Observations, Implications, and Training Strategies",
+  "year": 2026,
+  "org": "KAIST, Snap",
+  "finding": "Most of the gain of LLM generative recommenders over TIGER comes from users whose target is reachable by one-hop co-occurrence memorization; the proposed IIRG gets Recall@5 .0406 on Sports vs .0267 for TIGER.",
+  "url": "https://arxiv.org/abs/2606.17276",
+  "topic": "semantic IDs"
+ },
+ {
+  "title": "Simulated Customers Never Walk Away: Decision Fidelity of LLM User Simulators Measured Against Real Purchase Outcomes",
+  "year": 2026,
+  "org": null,
+  "finding": "In 2,790 real sales chats, simulated customers lean toward buying, far more for real non-buyers (bias +0.396) than buyers (+0.092); after a pitch they keep deliberating 75.2% of the time vs 45.3% for real ones.",
+  "url": "https://arxiv.org/abs/2606.20708",
+  "topic": "marketing and choice models",
+  "unverified": true
+ },
+ {
+  "title": "Data-Driven Persona-Conditioned Agents for A/B Test Simulation",
+  "year": 2026,
+  "org": "Amazon",
+  "finding": "Pairwise rating by persona agents picks the winner in 0.78 of 40 real e-commerce widget tests vs 0.40 for independent binary choice; there is no non-LLM baseline and some of the paper's tables disagree.",
+  "url": "https://arxiv.org/abs/2609.01038",
+  "topic": "marketing and choice models"
+ },
+ {
+  "title": "Statistical realism is not evidence that LLMs can estimate treatment effects in social science experiments",
+  "year": 2026,
+  "org": "U Toronto",
+  "finding": "With 59,508 participants in 62 countries, realism of simulated answers barely predicts effect accuracy (rho 0.10); LLM per-person error is about 1.07x that of OLS/LASSO but treatment-effect error about 2.1x.",
+  "url": "https://arxiv.org/abs/2604.02458",
+  "topic": "clean evaluation"
+ },
+ {
+  "title": "Silicon Sampling via Cross-Survey Transfer",
+  "year": 2026,
+  "org": "National Sun Yat-sen, National Chung Hsing",
+  "finding": "On Taiwan's TEDS 2024 survey (N 1,206), a random forest on demographics plus other answers gets 58.3% exact match against 52.1% for the best zero-shot LLM (Qwen3.5-27B) and 46.6% for majority vote.",
+  "url": "https://arxiv.org/abs/2607.03091",
+  "topic": "silicon samples"
+ },
+ {
+  "title": "A Foundation Model to Measure and Predict Human Behaviour",
+  "year": 2026,
+  "org": null,
+  "finding": "A model trained on human behaviour reports up to 28.4% better individual-level prediction than frontier LLMs.",
+  "url": "https://arxiv.org/abs/2611.24830",
+  "topic": "silicon samples",
+  "unverified": true
+ },
+ {
+  "title": "Training decision models for simulating human respondents",
+  "year": 2026,
+  "org": null,
+  "finding": "Training decision models on respondent choice data cuts treatment-effect error by 22% to 89% on 4 held-out studies.",
+  "url": "https://arxiv.org/abs/2611.31613",
+  "topic": "silicon samples",
+  "unverified": true
+ },
+ {
+  "title": "Probable but Not Valid: A Psychometric Audit of Decision Models as Synthetic Survey Respondents",
+  "year": 2026,
+  "org": null,
+  "finding": "In a psychometric audit, the best LLM respondents reach PSS 0.813 against 0.824 for a Gaussian copula fit on other respondents, and fall below other respondents' answer frequencies per person.",
+  "url": "https://arxiv.org/abs/2610.14912",
+  "topic": "silicon samples",
+  "unverified": true
+ },
+ {
+  "title": "Beyond Persona Prompting: Latent-Conditioned Language Models as Psychometrically Valid Synthetic Respondents",
+  "year": 2026,
+  "org": null,
+  "finding": "1.5B and 8B language models conditioned on latent traits reproduce human survey factor structure with Tucker congruence of about 0.85.",
+  "url": "https://arxiv.org/abs/2611.35882",
+  "topic": "silicon samples",
+  "unverified": true
+ },
+ {
+  "title": "Can LLM-Simulated Respondents Pre-Test Survey Questions? Evidence From Preregistered Prospective Validation",
+  "year": 2026,
+  "org": null,
+  "finding": "In a preregistered test, LLM respondents rank 22 new survey questions with rank correlation 0.71 to the human results.",
+  "url": "https://arxiv.org/abs/2611.31532",
+  "topic": "silicon samples",
+  "unverified": true
+ },
+ {
+  "title": "Partial pooling beats synthetic respondents as estimators, not as covariates: a preregistered small-sample tournament",
+  "year": 2026,
+  "org": null,
+  "finding": "Synthetic LLM respondents show no advantage over multilevel regression and poststratification (MRP); they help only when used as a covariate.",
+  "url": "https://arxiv.org/abs/2611.14526",
+  "topic": "silicon samples",
+  "unverified": true
+ },
+ {
+  "title": "Using AI Predictions to Augment Rather Than Replace Surveys",
+  "year": 2026,
+  "org": null,
+  "finding": "Using model predictions to augment surveys, supervised predictors give 7-12% effective-sample-size gains; LLM predictions give smaller gains.",
+  "url": "https://arxiv.org/abs/2611.06743",
+  "topic": "tabular and calibration",
+  "unverified": true
+ },
+ {
+  "title": "Silicon Samples Match the Answers but Not the Respondents",
+  "year": 2026,
+  "org": null,
+  "finding": "All 6 LLMs tested fall behind independent sampling from the human answer marginals at reproducing individual respondents.",
+  "url": "https://arxiv.org/abs/2610.30900",
+  "topic": "silicon samples",
+  "unverified": true
+ },
+ {
+  "title": "Silicon sampling answers with country-level assumptions, not individual attitudes: Cross-national evidence from the European Social Survey",
+  "year": 2026,
+  "org": null,
+  "finding": "Recovery of individual survey answers by LLMs is negligible, and a neighbour average beats the LLM.",
+  "url": "https://arxiv.org/abs/2609.16395",
+  "topic": "silicon samples",
+  "unverified": true
+ },
+ {
+  "title": "Synthetic Data in Marketing Research: How to Evaluate and When to Trust",
+  "year": 2026,
+  "org": null,
+  "finding": "Screening synthetic survey data with an R-squared > 0.7 rule cuts the share of poorly answered questions from 25.9% to 4.3%.",
+  "url": "https://arxiv.org/abs/2609.13995",
+  "topic": "marketing and choice models",
+  "unverified": true
+ },
+ {
+  "title": "When Can LLM Digital Twins Reduce Human Measurement? From Behavioral Fidelity to Statistical Substitutability",
+  "year": 2026,
+  "org": null,
+  "finding": "Digital twins can stand in for human averages but not for individual deviations from them.",
+  "url": "https://arxiv.org/abs/2609.07987",
+  "topic": "silicon samples",
+  "unverified": true
+ },
+ {
+  "title": "Instruction-Tuned Language Models Cannot Sample from Distributions They Can Describe",
+  "year": 2026,
+  "org": null,
+  "finding": "LLMs can describe an answer distribution but not sample from it; asking for the distribution in one call more than halves the error.",
+  "url": "https://arxiv.org/abs/2607.25292",
+  "topic": "silicon samples",
+  "unverified": true
+ },
+ {
+  "title": "Rectification Difficulty and Optimal Sample Allocation in LLM-Augmented Surveys",
+  "year": 2026,
+  "org": null,
+  "finding": "Rectifying LLM survey answers cuts MSE by 11.4% and 10.5% without any pilot data.",
+  "url": "https://arxiv.org/abs/2604.17267",
+  "topic": "tabular and calibration",
+  "unverified": true
+ },
+ {
+  "title": "Generative Augmented Inference of LLM-generated Data for Market Research: Theory and Empirical Evidence",
+  "year": 2026,
+  "org": null,
+  "finding": "Using LLM outputs as augmentation halves conjoint estimation error and needs more than 75% fewer human labels.",
+  "url": "https://arxiv.org/abs/2604.14575",
+  "topic": "marketing and choice models",
+  "unverified": true
+ },
+ {
+  "title": "When prompt perturbations break your A/B test: A valid statistical test for generative surveying",
+  "year": 2026,
+  "org": null,
+  "finding": "A permutation test on LLM-simulated A/B tests shows that the sign of the estimated effect depends on the model.",
+  "url": "https://arxiv.org/abs/2605.27463",
+  "topic": "clean evaluation",
+  "unverified": true
+ },
+ {
+  "title": "What Would GPT Click: Practical Effects of Human-AI Behavioral Misalignment and the Cost of Synthetic Participants in User Experience",
+  "year": 2026,
+  "org": null,
+  "finding": "The LLM's click distribution differs from the human one in 53% of tasks (n 3,431).",
+  "url": "https://arxiv.org/abs/2605.18302",
+  "topic": "marketing and choice models",
+  "unverified": true
+ },
+ {
+  "title": "Does Eliciting Preferences Personalize? Stated vs Revealed LLM Attribute Priorities in Human-LLM Interaction",
+  "year": 2026,
+  "org": null,
+  "finding": "Users' stated priorities correlate with their later ratings at within-person r 0.22, and stated weights do not improve held-out prediction.",
+  "url": "https://arxiv.org/abs/2612.01609",
+  "topic": "clean evaluation",
+  "unverified": true
+ },
+ {
+  "title": "Mind the Sim2Real Gap in User Simulation for Agentic Tasks",
+  "year": 2026,
+  "org": null,
+  "finding": "Tested against 451 real humans, all 31 LLM user simulators are too cooperative.",
+  "url": "https://arxiv.org/abs/2603.11245",
+  "topic": "clean evaluation",
+  "unverified": true
+ },
+ {
+  "title": "Lost in Simulation: LLM-Simulated Users are Unreliable Proxies for Human Users in Agentic Evaluations",
+  "year": 2026,
+  "org": null,
+  "finding": "Agent task success varies by up to 9 percentage points depending on which LLM user simulator is used.",
+  "url": "https://arxiv.org/abs/2601.17087",
+  "topic": "clean evaluation",
+  "unverified": true
+ },
+ {
+  "title": "OdysSim: Building Foundation Models for Human Behavior Simulation",
+  "year": 2026,
+  "org": null,
+  "finding": "An 8B user simulator trained on human behaviour is first or tied-first on 8 of 23 tasks and scores 93.2 against 93.5 for real users on tau-bench.",
+  "url": "https://arxiv.org/abs/2606.14199",
+  "topic": "industry behaviour models",
+  "unverified": true
+ },
+ {
+  "title": "Measuring and Mitigating the Distributional Gap Between Real and Simulated User Behaviors",
+  "year": 2026,
+  "org": null,
+  "finding": "Across 24 LLM user simulators, the distribution of simulated behaviour shows a large gap from real users.",
+  "url": "https://arxiv.org/abs/2605.07847",
+  "topic": "clean evaluation",
+  "unverified": true
+ },
+ {
+  "title": "Self-supervised User Profile Generation for Personalization",
+  "year": 2026,
+  "org": "Snap",
+  "finding": "Self-supervised text profiles scored by how well they rank a user's later held-out items reach 89.9 on LaMP-2 with a time split, against 88.0 for Gemini-3-Pro.",
+  "url": "https://arxiv.org/abs/2606.05336",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "TokenMinds: Pretrained User Tokens and Embeddings for User Understanding in Large Recommender Systems",
+  "year": 2026,
+  "org": "Google/YouTube",
+  "finding": "Semantic-ID user tokens add to dense user embeddings, with a live A/B test.",
+  "url": "https://arxiv.org/abs/2606.25147",
+  "topic": "semantic IDs",
+  "unverified": true
+ },
+ {
+  "title": "LLM4ES: Learning User Embeddings from Event Sequences via Large Language Models",
+  "year": 2025,
+  "org": "Sber AI Lab",
+  "finding": "With a LightGBM head on three datasets, LLM event-sequence embeddings reach ROC-AUC 0.851/0.875/0.659 vs 0.841/0.882/0.644 for CoLES and 0.827/0.877/0.629 for aggregate features.",
+  "url": "https://arxiv.org/abs/2508.05688",
+  "topic": "language for embeddings"
+ },
+ {
+  "title": "Scaling Laws for Behavioral Foundation Models over User Event Sequences",
+  "year": 2026,
+  "org": null,
+  "finding": "In behavioural foundation models, spending about 2% of parameters on the embedder is compute-optimal.",
+  "url": "https://arxiv.org/abs/2606.05257",
+  "topic": "industry behaviour models",
+  "unverified": true
+ },
+ {
+  "title": "Building a User Foundation Model for the Open Web",
+  "year": 2026,
+  "org": null,
+  "finding": "A user foundation model for the open web lifts CTR by 2.13% in a 7-day A/B test.",
+  "url": "https://arxiv.org/abs/2607.28019",
+  "topic": "industry behaviour models",
+  "unverified": true
+ },
+ {
+  "title": "LUMOS: Large User MOdels for User Behavior Prediction",
+  "year": 2025,
+  "org": "Dream11",
+  "finding": "A user model adds 0.025 ROC-AUC and 3.15% daily active users.",
+  "url": "https://arxiv.org/abs/2512.08957",
+  "topic": "industry behaviour models",
+  "unverified": true
+ },
+ {
+  "title": "GTS-LUM: Reshaping User Behavior Modeling with LLMs in Telecommunications Industry",
+  "year": 2025,
+  "org": "Huawei",
+  "finding": "GTS-LUM reaches R@10 6.15 against 5.38 for HLLM-1B and 2.97 for HSTU; no tree baseline.",
+  "url": "https://arxiv.org/abs/2504.06511",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "Fine-Tuned LLM as a Complementary Predictor Improving Ads System",
+  "year": 2026,
+  "org": "Pinterest",
+  "finding": "A fine-tuned LLM in Pinterest's ads system raises return on ad spend by 4.94%.",
+  "url": "https://arxiv.org/abs/2605.27856",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "LLM-HYPER: Generative CTR Modeling for Cold-Start Ad Personalization via LLM-Based Hypernetworks",
+  "year": 2026,
+  "org": null,
+  "finding": "A hypernetwork that generates CTR model weights raises cold-start ad NDCG@10 by 55.9%, with an online A/B test.",
+  "url": "https://arxiv.org/abs/2604.12096",
+  "topic": "vectors-into-LLMs",
+  "unverified": true
+ },
+ {
+  "title": "BehaviorMem: Building and Evaluating User Memory from Real-World E-Commerce Behavior Streams",
+  "year": 2026,
+  "org": "Fudan, ZJU, Alibaba",
+  "finding": "Memory built from Taobao behaviour streams (1,194 users) recalls each user's next behaviour batch at 0.443 against 0.426 for long-context input.",
+  "url": "https://arxiv.org/abs/2610.34790",
+  "topic": "memory"
+ },
+ {
+  "title": "Individual Turing Test: A Case Study of LLM-based Simulation Using Longitudinal Personal Data",
+  "year": 2026,
+  "org": null,
+  "finding": "LLM simulations of specific individuals do not pass an individual Turing test even with longitudinal data about them.",
+  "url": "https://arxiv.org/abs/2603.01289",
+  "topic": "memory",
+  "unverified": true
+ },
+ {
+  "title": "Benchmark Leakage Trap: Can We Trust LLM-based Recommendation?",
+  "year": 2026,
+  "org": null,
+  "finding": "Domain-relevant benchmark leakage inflates the measured performance of LLM recommenders.",
+  "url": "https://arxiv.org/abs/2602.13626",
+  "topic": "contamination",
+  "unverified": true
+ },
+ {
+  "title": "Predicting Social Media User Actions: A Hybrid Approach for Common and Rare Behavior Prediction on Bluesky",
+  "year": 2025,
+  "org": "Orange",
+  "finding": "On Bluesky engagement prediction, LightGBM per cluster gets macro-F1 0.64 against 0.48 for RoBERTa and 0.28 for majority; in-context LLMs score lower, with no numbers given.",
+  "url": "https://arxiv.org/abs/2511.17241",
+  "topic": "sharing"
+ },
+ {
+  "title": "Knowing You Is Everything: LLM Agents Achieve Near-Perfect Profile-Consistent Reaction Prediction in Social Media Simulation",
+  "year": 2026,
+  "org": null,
+  "finding": "On a sharing-behaviour task, a prompted LLM scores 96.68% with a full user profile against 51.00% with demographics only.",
+  "url": "https://arxiv.org/abs/2608.07498",
+  "topic": "sharing",
+  "unverified": true
+ },
+ {
+  "title": "Regularizing Treatment Leakage for LLM-based Uplift Estimation",
+  "year": 2026,
+  "org": null,
+  "finding": "An LLM uplift model reaches lift@0.3 of 0.258 against 0.106 on a pricing RCT.",
+  "url": "https://arxiv.org/abs/2611.20794",
+  "topic": "marketing and choice models",
+  "unverified": true
+ },
+ {
+  "title": "SYN-DIGITS: A Synthetic Control Framework for Calibrated Digital Twin Simulation",
+  "year": 2026,
+  "org": null,
+  "finding": "Calibration raises individual-level correlation of synthetic respondents by 11% to 417%.",
+  "url": "https://arxiv.org/abs/2604.07513",
+  "topic": "tabular and calibration",
+  "unverified": true
+ },
+ {
+  "title": "Towards Simulating Social Media Users with LLMs: Evaluating the Operational Validity of Conditioned Comment Prediction",
+  "year": 2026,
+  "org": null,
+  "finding": "Fine-tuning on a user's behavioural history removes the need for a persona text.",
+  "url": "https://aclanthology.org/2026.wassa-1.16",
+  "topic": "sharing",
+  "unverified": true
+ },
+ {
+  "title": "LLM-Based Behavior Prediction for Social Media Users with Continuous Memory",
+  "year": 2025,
+  "org": null,
+  "finding": "On 1,866 social media users, LLM accuracy at predicting user behaviour falls as the memory given to it grows.",
+  "url": "https://aclanthology.org/2025.ijcnlp-long.27",
+  "topic": "memory",
+  "unverified": true
+ },
+ {
+  "title": "Pre-Deployment Advertisement Ranking under Data Scarcity via Context-Aware Criteria Generation with VLMs",
+  "year": 2026,
+  "org": "KAIST, Yonsei, Madup",
+  "finding": "A prompted LLM advertising method reports up to 7.2% better results across 10 brands, plus an online A/B test.",
+  "url": "https://aclanthology.org/2026.acl-industry.28",
+  "topic": "marketing and choice models"
+ },
+ {
+  "title": "Can LLMs Serve as Synthetic Respondents for Consumer Demand Estimation?",
+  "year": 2026,
+  "org": null,
+  "finding": "In LLM demand simulation on 18,144 choices, using demographics only reverses the origin coefficients.",
+  "url": "https://neurips.cc/virtual/2026/169654",
+  "topic": "marketing and choice models",
+  "unverified": true
+ },
+ {
+  "title": "(Mis)Measuring the Drivers of Ad Performance",
+  "year": 2025,
+  "org": "SMU",
+  "finding": "LLM-generated labels can flip the signs of estimated effects; fine-tuning fixes the sign flips.",
+  "url": "https://scholar.smu.edu/business_marketing_research/59/",
+  "topic": "clean evaluation",
   "unverified": true
  }
 ]

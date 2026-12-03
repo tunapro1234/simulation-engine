@@ -13,8 +13,8 @@ from parts import escape
 
 HERE = pathlib.Path(__file__).parent
 TOPICS = ["vectors-into-LLMs", "semantic IDs", "industry behaviour models", "text-only", "language for embeddings",
-          "steering", "memory", "virality-retention", "retention", "sharing", "contamination",
-          "clean evaluation"]  # the filter's order; others sort after
+          "steering", "inside the LLM", "memory", "tabular and calibration", "marketing and choice models", "silicon samples",
+          "virality-retention", "retention", "sharing", "contamination", "clean evaluation", "surveys"]  # the filter's order; others sort after
 DOT = {"downloaded": "good", "not obtained": "warn"}  # candidate status -> dot colour; "candidate" stays grey
 TAGS = {"unverified": "unverified", "withdrawn": "withdrawn from arXiv"}  # optional true fields -> a pill after the meta
 
