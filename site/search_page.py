@@ -61,8 +61,10 @@ def fmt(x):
             f'<small> [{x["low"]:+.4f}, {x["high"]:+.4f}]</small></td>')
 
 
-def best(rows, key, set_, lower=False):
-    xs = [measure(scores(t)[set_], key) for t in rows]
+def best(rows, key, set_, lower=False, block=None):
+    """block "once": search/score.py's bought-once cells inside that set's score."""
+    pick = lambda s: (s or {}).get(block) if block else s
+    xs = [measure(pick(scores(t)[set_]), key) for t in rows]
     xs = [x for x in xs if x]
     return (min if lower else max)(xs, key=lambda x: x["diff"]) if xs else None
 
@@ -78,11 +80,13 @@ def body(trials):
     for g in gens:
         r = [t for t in trials if gen(t) == g]
         rows += (f"<tr><td>{escape(str(g))}</td><td class='n'>{len(r)}</td>{fmt(best(r, AUC, 'search'))}"
-                 f"{fmt(best(r, AUC, 'valid'))}{fmt(best(r, BRIER, 'search', lower=True))}"
+                 f"{fmt(best(r, AUC, 'valid'))}{fmt(best(r, AUC, 'search', block='once'))}"
+                 f"{fmt(best(r, BRIER, 'search', lower=True))}"
                  f"<td class='n'>{sum(usd(t) for t in r):.2f}</td></tr>")
     total = sum(usd(t) for t in trials)
     table = ('<div class="table-wrap"><table><thead><tr><th>generation</th><th class="n">variants</th>'
              '<th class="n">best AUC per category gain, SEARCH</th><th class="n">best AUC gain, VALID</th>'
+             '<th class="n">best AUC gain on cells bought once, SEARCH</th>'
              '<th class="n">best Brier change, SEARCH</th><th class="n">USD</th></tr></thead>'
              f"<tbody>{rows}</tbody></table></div>"
              f'<p class="note">{len(trials)} trials, {total:.2f} USD. Changes are this variant minus the counts persona, '
@@ -100,6 +104,8 @@ def body(trials):
         if not isinstance(code, str):
             code = json.dumps(code, indent=1)
         line = " · ".join(f"{k.upper()} AUC {measure(s[k], AUC)['diff']:+.4f}" for k in ("search", "valid") if measure(s[k], AUC))
+        o = measure((s["search"] or {}).get("once"), AUC)
+        line += f" · bought once AUC {o['diff']:+.4f}" if o else ""
         who = t.get("who") or t.get("proposed_by") or ""
         cards += (f'<details class="trial"><summary><b>{escape(name(t))}</b> <small>gen {escape(str(gen(t)))} · {line}'
                   f'{" · " + escape(str(who)) if who else ""}</small></summary>'

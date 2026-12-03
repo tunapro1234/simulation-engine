@@ -6,10 +6,14 @@ Labels: bought in [fake cutoff, real cutoff), from the history (everything befor
 the history before the fake cutoff only. Test people and the scored window are never read.
 Then paired, variant minus counts, with verification/gap.py: per-category AUC, DSC (the ranking part of Brier), Brier,
 top-10% hit rate, each with a 95% people-bootstrap interval.
+Second block "once" (omega-main, from M1): the same paired measures on the cells bought on exactly one distinct day in that
+category before the fake cutoff (verification/subsets.py's (c), here at the fake cutoff). The calibration is the same
+cross-fit on all cells; only the scored cells differ.
 
     from search.score import score
     s = score(variant, counts, data)   # data = load(real cutoff) minus target (reads history, categories, cutoff, period_days)
     s["diff"]["AUC mean per category"]  -> {"a", "b", "diff", "low", "high", "se"}   (a = variant, b = counts)
+    s["once"]["main"]["AUC mean per category"]  -> the same on the bought-once cells
 """
 import numpy as np
 import pandas as pd
@@ -50,7 +54,8 @@ def cross_fit(raw, y, rate, folds, seed=0):
 def score(variant, counts, data, folds=FOLDS, resamples=RESAMPLES, seed=0):
     """variant, counts: raw answers (person, category, probability) for the same open people, asked at the fake cutoff
     (data["cutoff"] - data["period_days"]). Returns {"n_people", "n_cells", "base_rate", "fake_cutoff", "folds",
-    "calibration": {"variant", "counts"}, "diff": gap.py's dict (variant minus counts), "main": the four main diffs}."""
+    "calibration": {"variant", "counts"}, "diff": gap.py's dict (variant minus counts), "main": the four main diffs,
+    "once": {"n_cells", "base_rate", "diff", "main"} on the cells bought on exactly one day before the fake cutoff}."""
     assert "target" not in data and "target_orders" not in data, "search trials never get the scored window"
     cutoff, days = pd.Timestamp(data["cutoff"]), int(data["period_days"])
     fake, categories = cutoff - pd.Timedelta(days=days), list(data["categories"])
@@ -65,7 +70,14 @@ def score(variant, counts, data, folds=FOLDS, resamples=RESAMPLES, seed=0):
     cv, iv = cross_fit(v, y, rate, folds, seed)
     cc, ic = cross_fit(c, y, rate, folds, seed)
     table = lambda s: s.rename("probability").reset_index()
-    g = gap(table(cv), table(cc), y.rename("bought").reset_index(), resamples=resamples)
+    target = y.rename("bought").reset_index()
+    g = gap(table(cv), table(cc), target, resamples=resamples)
+    before = history[(history["date"] < fake) & history["person"].isin(people)]
+    days_bought = before.groupby(["person", "category"])["date"].nunique().reindex(v.index, fill_value=0)
+    once = (days_bought == 1).rename("keep")
+    o = gap(table(cv), table(cc), target, cells=once.reset_index(), resamples=resamples)
     return {"n_people": g["n_people"], "n_cells": g["n_cells"], "base_rate": float(y.mean()), "fake_cutoff": f"{fake:%Y-%m-%d}",
             "folds": folds, "resamples": resamples, "calibration": {"variant": iv, "counts": ic},
-            "diff": {k: v for k, v in g.items() if isinstance(v, dict)}, "main": {k: g[k] for k in MAIN}}
+            "diff": {k: v for k, v in g.items() if isinstance(v, dict)}, "main": {k: g[k] for k in MAIN},
+            "once": {"n_cells": o["n_cells"], "base_rate": float(y[once].mean()),
+                     "diff": {k: v for k, v in o.items() if isinstance(v, dict)}, "main": {k: o[k] for k in MAIN}}}
