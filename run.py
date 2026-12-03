@@ -56,10 +56,13 @@ def example_person(data, target, table, person):
     the question, the probability per category and what really happened."""
     h = data["history"][data["history"]["person"] == person].tail(5)
     t = table[table["person"] == person].merge(target, on=["person", "category"])
-    return {"last_purchases": [{"date": f"{s.date:%Y-%m-%d}", "category": s.category, "price": float(s.price)} for s in h.itertuples()],
+    out = {"last_purchases": [{"date": f"{s.date:%Y-%m-%d}", "category": s.category, "price": float(s.price)} for s in h.itertuples()],
             "question": f"Will they buy at least one item from this category in the {data['period_days']} days after {data['cutoff']:%d %b %Y}?",
             "categories": [{"category": s.category, "probability": float(s.probability), "bought": int(s.bought)}
                            for s in t.sort_values("probability", ascending=False).itertuples()]}
+    if not data.get("publish_rows", True):  # the licence does not allow republishing rows (CONTRACT, raw rows off the repo and site)
+        del out["last_purchases"]
+    return out
 
 
 def prompt_writer(predict, predictor, model=None):
@@ -203,7 +206,8 @@ def run(folder):
     write_prompt = prompt_writer(predict, s["predictor"], s.get("model"))
     if write_prompt:
         examples = prompts(data, mean, test[:3], write_persona, write_prompt)
-        (folder / "prompts.json").write_text(json.dumps(examples, ensure_ascii=False, indent=1))
+        where = folder if data.get("publish_rows", True) else details  # rows that may not be republished stay on depo1
+        (where / "prompts.json").write_text(json.dumps(examples, ensure_ascii=False, indent=1))
     for name in ["calls", "fit_calls"]:  # index for the site's download: per repeat, person -> cache file (gitignored, like the cache)
         if any(extra[name]):
             (details / f"{name}.json.gz").write_bytes(gzip.compress(json.dumps(extra[name]).encode()))
