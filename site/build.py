@@ -202,6 +202,7 @@ def home(experiments, tree):
     personas = sum(x["kind"] == "persona" for x in methods)
     predictors = sum(x["kind"] == "predictor" for x in methods)
     plane_methods = sum(x["kind"] == "method" for x in methods)
+    guards = sum(x["kind"] == "guard" for x in methods)
     on_disk = sum(x.get("on_disk") is True for x in datasets)
     members = tree_members(experiments, tree)
     entries = [("accent", "root"), ("good", "held"), ("bad", "failed"), ("warn", "inconclusive"), ("", "not run yet")]
@@ -250,7 +251,7 @@ def home(experiments, tree):
     cards = (
         '<section class="cards">'
         f'<a href="methods.html"><b>{len(methods)} methods</b>'
-        f'<small>{personas} persona, {predictors} predictor{f", {plane_methods} across planes" if plane_methods else ""}</small></a>'
+        f'<small>{personas} persona, {predictors} predictor{f", {plane_methods} across planes" if plane_methods else ""}{f", {guards} guards" if guards else ""}</small></a>'
         f'<a href="data.html"><b>{len(datasets)} datasets</b><small>{on_disk} on disk</small></a>'
         '<a href="world.html"><b>World model</b>'
         f'<small>{implemented} of {len(world_nodes)} parts implemented</small></a>'
@@ -278,7 +279,8 @@ def methods_page(experiments):
     for kind in dict.fromkeys(x["kind"] for x in methods):  # kinds in file order
         of_kind = [x for x in methods if x["kind"] == kind]
         listing = pages.flat_list(of_kind, used(experiments, [kind]))
-        title = 'Across planes <a class="note" href="planes.html">methods x planes</a>' if kind == "method" else kind.title()
+        title = {"method": 'Across planes <a class="note" href="planes.html">methods x planes</a>',
+                 "guard": "Guards before a plane's first paid run"}.get(kind, kind.title())
         page += f'<section class="panel"><h2>{title}</h2>{listing}</section>'
     return page
 
