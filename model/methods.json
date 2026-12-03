@@ -667,5 +667,95 @@
   "tried": {},
   "not_possible": {},
   "note": "Planned by omega-verification (2156, 2158)."
+ },
+ {
+  "name": "repeat_purchase_model",
+  "title": "Repeat-purchase model (NBD / BG-NBD)",
+  "kind": "method",
+  "idea": "Per category, a Poisson-gamma (NBD) model of purchase counts, or BG-NBD with drop-out, fitted on open people; a person's chance of at least one purchase in the window follows from their own count and recency, shrunk toward the category's rate.",
+  "paper": "The pattern of consumer purchases (Ehrenberg, Applied Statistics, 1959)",
+  "link": "https://econpapers.repec.org/RePEc:bla:jorssc:v:8:y:1959:i:1:p:26-41",
+  "advantages": [
+   "closed form, no LLM, fits in minutes",
+   "shrinkage toward the category rate is built in, so it should be well calibrated"
+  ],
+  "disadvantages": [
+   "sees only counts and timing, nothing about the person beyond them",
+   "assumes a steady buying rate; sales events (Prime Day, Black Friday) break it"
+  ],
+  "code": null,
+  "tried": {},
+  "not_possible": {
+   "retention": "watch ratio is a share of one video, not a count of repeat events",
+   "insight": "insight scores claims, not counts",
+   "sharing": "too few shares to fit a rate per person (the count pilot keeps the plane closed)"
+  },
+  "note": "Planned on Sales only: as a baseline and as LightGBM's starting point (init_score)."
+ },
+ {
+  "name": "llm_category_features",
+  "title": "LLM category features",
+  "kind": "method",
+  "idea": "One LLM call per category (not per person) turns what the model knows about the category into numbers, e.g. typical repurchase gap, seasonal peak months, durable or consumable; the trees use them as columns.",
+  "paper": "Predicting human decisions with behavioral theories and machine learning (BEAST-GB; Plonsky et al., Nature Human Behaviour 2025)",
+  "link": "https://arxiv.org/abs/1904.06866",
+  "advantages": [
+   "20 calls instead of one per person: about a thousandth of the per-person cost",
+   "the prompts hold no person data, so they can be shown"
+  ],
+  "disadvantages": [
+   "a number per category is the same for everyone in it; it helps only through interactions with the person's own columns",
+   "the LLM's numbers can be wrong and are not checked against the data"
+  ],
+  "code": null,
+  "tried": {},
+  "not_possible": {
+   "insight": "insight scores claims, not a number per row",
+   "sharing": "too few shares to train trees on (the count pilot keeps the plane closed)"
+  },
+  "note": "Different from llm_features (per person). Planned on Sales only."
+ },
+ {
+  "name": "prediction_powered_inference",
+  "title": "Prediction-powered inference",
+  "kind": "method",
+  "idea": "For a population number (a category's purchase share, a lift), combine the LLM's predictions for everyone with real labels for a small random sample; the labels correct the predictions' bias and the interval stays valid whatever the model.",
+  "paper": "Prediction-powered inference (Angelopoulos, Bates, Fannjiang, Jordan, Zrnic; Science 382, 669-674, 2023)",
+  "link": "https://doi.org/10.1126/science.adi6000",
+  "advantages": [
+   "valid intervals with few labels, narrower than the labels alone when predictions are good",
+   "uses stored answers: no new calls"
+  ],
+  "disadvantages": [
+   "answers population questions, not who buys",
+   "the labelled sample must be random from the same population"
+  ],
+  "code": null,
+  "tried": {},
+  "not_possible": {
+   "insight": "insight scores claims per person, not a population number",
+   "sharing": "too few shares for a share estimate to be worth correcting (the count pilot keeps the plane closed)"
+  },
+  "note": "Not planned yet. Link checked: Science 2023, DOI 10.1126/science.adi6000; preprint arXiv 2301.09633."
+ },
+ {
+  "name": "completeness",
+  "title": "Completeness (share of the reachable gain)",
+  "kind": "method",
+  "idea": "A scoring view, not a predictor: each node's score is reported as the share of the distance from a naive baseline (the constant) to a ceiling (the best flexible model with every feature) that it covers, so a gain of 0.001 can be read against what is left.",
+  "paper": "Measuring the Completeness of Economic Models (Fudenberg, Kleinberg, Liang, Mullainathan; Journal of Political Economy 130(4), 2022)",
+  "link": "https://doi.org/10.1086/718371",
+  "advantages": [
+   "uses existing predictions: no new runs",
+   "says how much room any method still has"
+  ],
+  "disadvantages": [
+   "the ceiling is only as good as the best model we fit, so completeness is an upper estimate",
+   "needs a ceiling per plane and per split"
+  ],
+  "code": null,
+  "tried": {},
+  "not_possible": {},
+  "note": "Not planned yet; applies to every plane once it has a constant and a ceiling."
  }
 ]
