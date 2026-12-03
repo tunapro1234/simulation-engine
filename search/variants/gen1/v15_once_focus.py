@@ -1,6 +1,7 @@
 """Focus on cells bought exactly once: for such a category, the single item (title, price), days since, how often open
 shoppers re-buy that category after a single purchase (consumable vs durable, measured), and whether this person tends
 to re-buy categories they bought only once before (own track record)."""
+import pandas as pd
 from search.seedlib import DAYS, by_category, category_rates, counts_line, overall, prompt, short
 
 FORMAT = "probs-json"
@@ -13,7 +14,7 @@ def prepare(history_all, categories, cutoff):
 def own_repeat(history):
     """Among this person's categories (any) whose first purchase was over 180 days ago, the share bought again later."""
     first = history.groupby("category")["date"].agg(["min", "size"])
-    old = first[first["min"] < history["date"].max() - __import__("pandas").Timedelta(days=180)]
+    old = first[first["min"] < history["date"].max() - pd.Timedelta(days=180)]
     return (old["size"] > 1).mean() if len(old) else None
 
 
