@@ -366,7 +366,8 @@
   "input_tokens": 8000,
   "output_tokens": 6920,
   "usd": 0.004260000000000001,
-  "seconds": 59.0
+  "seconds": 59.0,
+  "usd_new": null
  },
  "commit": "12177da",
  "uncommitted": [],

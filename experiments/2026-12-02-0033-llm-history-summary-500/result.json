@@ -283,7 +283,8 @@
   "input_tokens": 699027,
   "output_tokens": 426908,
   "usd": 0.3531594,
-  "seconds": 816.7
+  "seconds": 816.7,
+  "usd_new": null
  },
  "commit": "a2246fc",
  "uncommitted": [

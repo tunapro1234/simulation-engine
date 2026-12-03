@@ -247,7 +247,8 @@
   "input_tokens": 1103,
   "output_tokens": 346,
   "usd": 0.0003934,
-  "seconds": 0.6
+  "seconds": 0.6,
+  "usd_new": 0
  },
  "commit": "19dccaa",
  "uncommitted": [],

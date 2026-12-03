@@ -272,7 +272,8 @@
   "input_tokens": 695973,
   "output_tokens": 326389,
   "usd": 4.655836,
-  "seconds": 152.7
+  "seconds": 152.7,
+  "usd_new": null
  },
  "commit": "b403d4b",
  "uncommitted": [],
