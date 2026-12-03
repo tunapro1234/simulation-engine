@@ -1,0 +1,25 @@
+{
+  "parent": "2026-12-03-0614-lightgbm-labelled100-draw3",
+  "question": "With labels from 100 open people (draw 3), does a simple per-category logistic beat LightGBM on the same people, now that the logistic's fit converges?",
+  "reasoning": "Rerun of 2026-12-03-0649-simple-logit-labelled100-draw3 after a8c60cd. That node's Newton fit diverged for NUTRITIONAL_SUPPLEMENT (full steps overshot; probability 1 for every person), so its score measured the bug, not the model. a8c60cd halves a step until the objective does not drop; on the training labels (open people) the weights now match a 100-iteration safe fit in all 18 M2 configs, and only this config and its n = 50 sibling changed. Same parent, same setup, same labelled people; only the predictor code differs. No API, 0 USD, seconds. Expectation, written before any test score: as on the other draws at this n, the logistic wins by more than 0.001.",
+  "hypothesis": {
+    "text": "Brier is at least 0.001 lower than the LightGBM parent on the same test people.",
+    "metric": "brier",
+    "direction": "lower",
+    "min_change": 0.001
+  },
+  "setup": {
+    "data": "open-ecommerce",
+    "cutoff": "2022-07-01",
+    "constraints": {},
+    "sample": "test-all",
+    "persona": "empty",
+    "predictor": "simple_logit",
+    "model": null,
+    "repeats": 1,
+    "labelled": {
+      "n": 100,
+      "draw": 3
+    }
+  }
+}
