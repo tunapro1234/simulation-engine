@@ -153,6 +153,25 @@ Brier difference on all test people (below 0 = the first is better). n = 25, 50,
 
 The calibrated LLM beats both fitted models at every n up to 500, on every draw. Only LightGBM on all 2,298 labelled people catches it (level on Brier, slightly better on AUC per category). simple_logit never catches it. LightGBM is worse than simple_logit up to n = 100 and better only with all labelled people. The LLM's calibration learns labels from the same n people (same draw as the fitted models, so each pair is matched); history-only inputs use all 2,298 open people.
 
+### M3: how few labelled people the calibrated LLM needs to match LightGBM trained on all of them (the company question)
+
+Grid fixed from the M2 table before any run (plans 1ab5dab); all answers cached, 0 USD. Only the calibration's labels come from n open people. Pre-registered checks (verification/m3.py, saved gaps): Amazon, this node - LightGBM 1110 with all 2,298 labelled people, "match" = upper end of the Brier interval at most +0.0005. REES46: the LLM against LightGBM fitted on the same n (interval below 0) and against persistence 0742 (interval contains 0).
+
+| Node | Data, model | n labelled (draw) | vs parent (all labels), bar 0.001 worse | Check | Brier | DSC | AUC per category | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| 1401-1405 | Amazon, Opus | 100 (draws 0-4) | 4 held, 1 inconclusive (draw 3: +0.0011) | vs LightGBM-all 1110 | -0.0006, -0.0005, -0.0007, +0.0002, -0.0001 (upper ends -0.0002 to +0.0007) | +0.0005 to +0.0008, all above 0 | +0.007 to +0.009, all above 0 | **4 of 5 draws match** (draw 3 fails: +0.0002 [-0.0003, +0.0007]) |
+| 1406 | Amazon, Opus | 250 | held, +0.0003 | vs 1110 | -0.0006 [-0.0010, -0.0002] | +0.0008 [+0.0004, +0.0013] | +0.0093 [+0.0057, +0.0129] | **held, beats** |
+| 1407 | Amazon, Opus | 500 | held, +0.0003 | vs 1110 | -0.0009 [-0.0013, -0.0004] | +0.0009 [+0.0005, +0.0013] | +0.0097 [+0.0061, +0.0135] | **held, beats** |
+| 1408 | Amazon, Opus | 1000 | held, +0.0000 | vs 1110 | -0.0009 [-0.0013, -0.0005] | +0.0010 [+0.0006, +0.0015] | +0.0096 [+0.0060, +0.0134] | **held, beats** |
+| 1400 | Amazon, Haiku | 1000 | held, +0.0000 | vs 1110 | +0.0003 [-0.0001, +0.0007] | -0.0003 [-0.0008, +0.0001] | -0.0082 [-0.0127, -0.0041] | failed (upper end +0.0007; Haiku with all labels is the same, 1536) |
+| 1412 | REES46, Haiku | 250 | held, -0.0001 | vs LightGBM same n 1410 | -0.0004 [-0.0007, -0.0001] | +0.0005 [+0.0003, +0.0007] | +0.309 [+0.223, +0.403] | **held** |
+| 1412 | | | | vs persistence 0742 | -0.0001 [-0.0003, +0.0001] | +0.0003 [+0.0002, +0.0004] | +0.179 [+0.128, +0.229] | held (level) |
+| 1413 | REES46, Haiku | 500 | held, -0.0000 | vs LightGBM same n 1411 | -0.0002 [-0.0005, +0.0001] | +0.0003 [+0.0001, +0.0004] | +0.240 [+0.156, +0.329] | failed (level) |
+| 1413 | | | | vs persistence 0742 | -0.0000 [-0.0002, +0.0002] | +0.0003 [+0.0002, +0.0005] | +0.179 [+0.128, +0.229] | held (level) |
+| 1410 / 1411 | REES46, LightGBM | 250 / 500 | held | vs persistence 0742 | +0.0003 [+0.0001, +0.0005] / +0.0002 [-0.0000, +0.0004] | -0.0002 / +0.0000 | -0.130 / -0.061 | reported (LightGBM on few labels is worse than persistence) |
+
+**The company answer: Opus calibrated on 250 labelled customers beats LightGBM trained on all 2,298** (-0.0006 [-0.0010, -0.0002]); on 100 it matches on 4 of 5 draws. Haiku needs all the labels just to draw level, so the gain comes from the bigger model. On REES46, with 250 labels the LLM beats LightGBM fitted on the same 250 people; with 500 it is level; persistence (no labels) stays level with both.
+
 ## E. REES46: a second store (open e-commerce events, cutoff 1 Nov 2019, 2,486 test people, base rate 0.0064)
 
 Bar 0.0002 (base rate 0.0064). Item rows are not republished (CONTRACT): no persona examples or API calls on the site.
