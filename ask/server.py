@@ -20,6 +20,7 @@ PRICE = {"input": 2.0, "output": 10.0, "cache_read": 0.10, "cache_write": 2.50} 
 LEDGER = "/mnt/depo1/omega/sim/api-cost.jsonl"
 HOME = "/mnt/depo1/omega/sim/ask"          # log.jsonl, salt, system/<sha>.txt (each system prompt version, once)
 DAY_USD, PER_HOUR, MAX_CHARS, MAX_HISTORY = 5.0, 20, 1000, 6
+MAX_TOKENS = 800   # about 100 words plus the page links (a 100-word answer with links was 378 tokens)
 
 lock = threading.Lock()
 recent = {}                                # hashed ip -> question times in the last hour
@@ -94,7 +95,7 @@ def ask(question, history, who, name=None):
     while turns and turns[0]["role"] != "user":
         turns = turns[1:]
     system, sha = system_prompt(name)
-    request = dict(model=MODEL, max_tokens=4000, output_config={"effort": "medium"},
+    request = dict(model=MODEL, max_tokens=MAX_TOKENS, output_config={"effort": "medium"},
                    system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
                    messages=turns + [{"role": "user", "content": question}])
     record = {"date": datetime.datetime.now().isoformat(timespec="seconds"), "ip_hash": who, "experiment": name,
