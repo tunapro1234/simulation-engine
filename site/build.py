@@ -24,9 +24,9 @@ import graphs
 import listing
 import pages
 import pipeline
+import planned
 import search_page
-from md import convert
-from parts import LOCAL_GPU, badge, escape, experiment_list, kpi, shell, show, tabs, views
+from parts import LOCAL_GPU, badge, escape, experiment_list, kpi, shell, show, tabs
 from run import DETAILS, changed
 
 LEDGER = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")  # every paid API call of omega, one JSON per line
@@ -278,15 +278,6 @@ def data_page(experiments):
     )
 
 
-def plan_page():
-    """PLAN.md as it is; its first '# ' line becomes the page title."""
-    title, _, rest = read_text(PLAN).partition("\n")
-    if not title.startswith("# "):
-        title, rest = "# Plan", read_text(PLAN)
-    return (f'<section class="head">{views("plan.html")}<h1>{escape(title[2:])}</h1></section>'
-            f'<section class="panel md plan">{convert(rest)}</section>')
-
-
 def world_page():
     graph = json.loads((ROOT / "model/world/graph.json").read_text())
     about = graph.get("about", "").removeprefix("World model: ")  # the page title already says it
@@ -381,8 +372,9 @@ def main():
     write("methods.html", "Methods", "methods.html", methods_page(experiments))
     write("data.html", "Data", "data.html", data_page(experiments))
     write("world.html", "World model", "world.html", world_page())
-    if PLAN.exists():
-        write("plan.html", "Plan", "experiments.html", plan_page())
+    planned_rows = planned.entries(experiments, by_name)  # plan.json without result.json (site/planned.py)
+    write("plan.html", "Planned", "experiments.html", planned.page(planned_rows, read_text(PLAN) if PLAN.exists() else ""))
+    (OUT / "planned.json").write_text(planned.json_text(planned_rows))
     write("search.html", "Search", "experiments.html", search_page.body(search_page.read()))  # also refreshed alone on new trials
     (OUT / "search.json").write_text(search_index(experiments))
     pages_written = len(list(OUT.glob("*.html")))
