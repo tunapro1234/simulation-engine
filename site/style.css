@@ -252,3 +252,4 @@ td { padding: 10px 16px 10px 0; border-top: 1px solid var(--border); }
 .columns .ticks { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 0 4px; font-size: 13px; color: var(--text-2); }
 .columns .ticks label { white-space: nowrap; cursor: pointer; }
 .rows li.b { align-items: center; } /* Latest experiments: the number and the badge centred on one line */
+details.trial { margin: 12px 0; } details.trial summary { color: var(--text); } details.trial pre { margin-top: 10px; }

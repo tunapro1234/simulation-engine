@@ -24,6 +24,7 @@ import graphs
 import listing
 import pages
 import pipeline
+import search_page
 from md import convert
 from parts import LOCAL_GPU, badge, escape, experiment_list, kpi, shell, show, tabs
 from run import DETAILS, changed
@@ -56,6 +57,15 @@ def read_text(path):
     if not path.exists():
         return ""
     return path.read_text()
+
+
+def ask_box(name):
+    """ask/box.html for one experiment page: the service answers from that experiment, its parent chain and the rules."""
+    box = read_text(ROOT / "ask/box.html")
+    return (box.replace('data-experiment=""', f'data-experiment="{escape(name)}"')
+            .replace("<h2>Ask about the experiments</h2>", "<h2>Ask about this experiment</h2>")
+            .replace("from this repo only (plans, results, code)",
+                     "from this experiment only (plan, result, abstract, prompts, its parents, the rules)"))
 
 
 def load(folder):
@@ -211,6 +221,7 @@ def home(experiments, tree):
         "the colour is its verdict; the arrow is how Brier moved against the parent (red: worse, green: better)."
         "</p>"
         + ('<p class="note"><a href="plan.html">The plan: what we test next →</a></p>' if PLAN.exists() else "")
+        + '<p class="note"><a href="search.html">The search: trials on open people →</a></p>'
         + "</section>"
     )
     hero = (
@@ -360,8 +371,9 @@ def main():
             bodies.append(("-pipeline", pipeline.page(d, pipeline.cached(ROOT, OUT, LIVE, d), ideas)))
         commit = (d["result"] or {}).get("commit", head)
         bodies.append(("-code", browser.page(ROOT, OUT, LIVE, d, commit, head)))
+        box = ask_box(d["name"])
         for suffix, body in bodies:
-            page = pages.header(d) + tabs(d, suffix) + body
+            page = pages.header(d) + tabs(d, suffix) + body + box
             write(f'{d["name"]}{suffix}.html', d["name"][16:], "experiments.html", page, side)
 
     for tree, (page, name, _) in TREES.items():
@@ -372,6 +384,7 @@ def main():
     write("world.html", "World model", "world.html", world_page())
     if PLAN.exists():
         write("plan.html", "Plan", "index.html", plan_page())
+    write("search.html", "Search", "index.html", search_page.body(search_page.read()))  # also refreshed alone on new trials
     (OUT / "search.json").write_text(search_index(experiments))
     pages_written = len(list(OUT.glob("*.html")))
     swap(OUT, LIVE)
