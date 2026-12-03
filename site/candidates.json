@@ -1,26 +1,5 @@
 [
  {
-  "name": "KuaiRand (Pure)",
-  "status": "downloaded",
-  "row": "one exposure of a short video to a user",
-  "size": "Pure: 27,285 users, 7,551 videos, 1.44M rows (194 MB); a 46 GB version exists",
-  "ground_truth": "click, like, follow, comment, forward (share), hate; play time and video duration; 1,186,059 rows randomly exposed, holding only 402 shares",
-  "content": "captions, cover text, categories; no video",
-  "licence": "CC BY-SA 4.0 (inside the archive)",
-  "url": "https://kuairand.com/"
- },
- {
-  "name": "KuaiRec",
-  "status": "downloaded",
-  "row": "one user-video view",
-  "size": "small: 1,411 users x 3,327 videos, 4.68M rows, 99.6% dense; big: 7,176 x 10,728, 12.5M rows",
-  "ground_truth": "play duration, video duration, watch ratio; no per-row share column; the dense small-matrix cells were forced exposures",
-  "content": "captions, cover text, tags, categories",
-  "licence": "CC BY-SA 4.0 (inside the archive)",
-  "url": "https://kuairec.com/",
-  "unverified": "whether a watch ratio above 1 means replays"
- },
- {
   "name": "Upworthy Research Archive",
   "status": "downloaded",
   "row": "one package (headline + image) in a randomised headline test",

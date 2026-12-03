@@ -48,8 +48,8 @@ def needs(d, by_name):
     return out
 
 
-def entries(experiments, by_name):
-    """One dict per planned experiment, oldest first."""
+def entries(experiments, by_name, plane_of=lambda d: None):
+    """One dict per planned experiment, oldest first. plane_of(d): its plane key (build.tree_of), shown as a group."""
     out = []
     for d in sorted(experiments, key=lambda d: d["name"]):
         if d["result"]:
@@ -63,6 +63,7 @@ def entries(experiments, by_name):
             "cost_usd": cost(d),
             "needs": needs(d, by_name),
             "data": d["setup"].get("data"),
+            "plane": plane_of(d) or "persona",
         })
     return out
 
@@ -96,12 +97,18 @@ def price(usd, needs):
     return f"about {usd:g} USD"
 
 
-def page(rows, plan_text):
+def page(rows, plan_text, plane_names=None):
     head = (f'<section class="head">{views("plan.html")}<h1>Planned</h1>'
             '<p class="sub">Experiments with a plan and no result yet. Each changes one thing against its parent; the '
             "hypothesis was written before any test score.</p></section>")
-    items = ""
+    plane_names = plane_names or {}
+    order = list(plane_names)
+    rows = sorted(rows, key=lambda r: order.index(r["plane"]) if r["plane"] in order else len(order))  # stable: oldest first
+    items, plane = "", None
     for r in rows:
+        if len(plane_names) > 1 and r["plane"] != plane:
+            plane = r["plane"]
+            items += f'<li class="group"><h3>{escape(plane_names.get(plane, plane))}</h3></li>'
         change = change_line(r["changed"])
         parent = (f'after <a href="{r["parent"]}.html">{escape(r["parent"][16:])}</a>' if r["parent"] else "a root")
         chips = "".join(f'<span class="need">{escape(n)}</span>' for n in r["needs"])

@@ -390,8 +390,9 @@ def main():
     write("data.html", "Data", "data.html", data_page(experiments))
     write("research.html", "Research", "research.html", research.page())
     write("world.html", "World model", "world.html", world_page())
-    planned_rows = planned.entries(experiments, by_name)  # plan.json without result.json (site/planned.py)
-    write("plan.html", "Planned", "experiments.html", planned.page(planned_rows, read_text(PLAN) if PLAN.exists() else ""))
+    planned_rows = planned.entries(experiments, by_name, lambda d: tree_of(d, by_name))  # plan.json without result.json (site/planned.py)
+    write("plan.html", "Planned", "experiments.html", planned.page(planned_rows, read_text(PLAN) if PLAN.exists() else "",
+                                                             {k: t["name"] for k, t in TREES.items() if t["page"]}))
     (OUT / "planned.json").write_text(planned.json_text(planned_rows))
     write("search.html", "Search", "experiments.html", search_page.body(search_page.read()))  # also refreshed alone on new trials
     (OUT / "search.json").write_text(search_index(experiments))

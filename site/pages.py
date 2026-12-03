@@ -303,6 +303,11 @@ def paper_link(item):
     return "no paper"
 
 
+def licence(item):
+    """Data cards: the licence line as the data owner states it (omega-data), when there is one."""
+    return f'<p class="note">Licence: {escape(item["licence"])}</p>' if item.get("licence") else ""
+
+
 def flat_list(items, used):
     """Methods and Data pages: one row per item, no paragraphs. used(item) -> HTML for 'where it is used'."""
     rows = ""
@@ -313,7 +318,7 @@ def flat_list(items, used):
         idea = item.get("idea") or item.get("description", "")
         rows += (
             f'<li><div class="name"><b>{escape(item["name"])}</b><small>{escape(kind)}</small>{disk(item)}</div>'
-            f'<div class="what"><p>{escape(idea)}</p><p class="note">{paper_link(item)}</p>'
+            f'<div class="what"><p>{escape(idea)}</p><p class="note">{paper_link(item)}</p>{licence(item)}'
             f'<div class="pm"><ul class="plus">{plus}</ul><ul class="minus">{minus}</ul></div>'
             f'<p class="note">Used in: {used(item)}</p></div></li>'
         )
