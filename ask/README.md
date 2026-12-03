@@ -18,3 +18,7 @@ After the test the rules gained "plain text, no markdown" (answers used `**bold*
 ## Test per experiment (3 Dec, 4 calls through a second instance on port 3131, about 0.35 USD; prompt 22-35k tokens)
 
 Held 1536 ("really better than LightGBM?"): no, 0.0832 vs 0.0829, a tie; held against its parent by -0.0047 [-0.0053, -0.0041]. Failed 1538 ("why did this fail?"): real gain of -0.0010, a quarter of the 0.004 bar, all calibration (DSC flat). Not run 0611 (Turkish question): answered in Turkish, said it is not run yet. Unknown name: "Unknown experiment.". First answers ran about 300 words, so the rule now asks for about 100. Checked on desktop and phone width.
+
+## Home prompt slimmed (3 Dec)
+
+With 113 experiments the Home prompt had grown to 186k tokens (0.46 USD per question when the cache is cold). Each experiment is now a few lines (question, hypothesis, setup on one line, verdict, Brier and the hypothesis metric, top-10%, cost, abstract; no reasoning), and the code is run.py, personas, predictors' predict.py and verification score.py and gap.py. About 280k characters, roughly 120k tokens (estimated from the old characters-per-token ratio; the key is not readable in omega-site's box, so not counted). The live service uses it after a restart.

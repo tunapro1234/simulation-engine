@@ -1,6 +1,7 @@
-"""Builds the ask box's system prompt from the repo: the rules for answering, then every experiment (plan, main numbers,
-verdict, abstract), methods.json, datasets.json, the experiment rules of CONTRACT.md and the code of personas, predictors,
-run.py and verification. In: nothing (reads /srv/omega/sim). Out: build() -> str; stamp() changes when a result.json appears or changes.
+"""Builds the ask box's system prompt from the repo: the rules for answering, then every experiment in a few
+lines (question, hypothesis, setup, verdict, Brier and the hypothesis metric, abstract), methods.json, datasets.json, the
+experiment rules of CONTRACT.md and the code of run.py, personas, predictors and verification score.py and gap.py.
+In: nothing (reads /srv/omega/sim). Out: build() -> str; stamp() changes when a result.json appears or changes.
 """
 import glob
 import json
@@ -29,27 +30,42 @@ def _num(d, key):
     return f"{m['value']:.4f} [{m['low']:.4f}, {m['high']:.4f}]" if "value" in m else ""
 
 
+def _setup_line(setup):
+    """'persona=history_counts, predictor=llm, ...' from the plan's setup."""
+    return ", ".join(f"{k}={json.dumps(v) if isinstance(v, (dict, list)) else v}" for k, v in setup.items())
+
+
+def _metric(r, key):
+    """One metric with the constant and the paired differences, or the raw value when it has another shape."""
+    if "value" not in (r.get(key) or {}):
+        return f"{key}: {json.dumps(r.get(key))[:300]}" if key in r else ""
+    return (f"{key}: {_num(r, key)}; constant {_num(r.get('constant') or {}, key)}; "
+            f"vs constant {_num(r.get('vs_constant') or {}, key)}; vs parent {_num(r.get('vs_parent') or {}, key)}")
+
+
 def _experiment(folder):
+    """A short entry: the plan in a few lines, main numbers, abstract. No reasoning: the experiment page's box has it."""
     name = os.path.basename(folder.rstrip("/"))
-    out = [f"### Experiment {name}", "plan.json:", _read(f"{folder}/plan.json").strip()]
+    plan = json.load(open(f"{folder}/plan.json"))
+    hypothesis = plan.get("hypothesis") or {}
+    out = [f"### Experiment {name} (parent {plan.get('parent')}, tree {plan.get('tree', 'from parent')})",
+           f"question: {plan.get('question', '')}", f"hypothesis: {hypothesis.get('text', 'none (root)')}",
+           f"setup: {_setup_line(plan.get('setup') or {})}"]
     if os.path.exists(f"{folder}/result.json"):
         r = json.load(open(f"{folder}/result.json"))
+        out.append(f"verdict: {r.get('verdict')}; people: {r.get('n_people')}, categories: {r.get('n_categories')}")
+        keys = dict.fromkeys(["brier", hypothesis.get("metric") or "brier"])
+        out += [line for line in (_metric(r, key) for key in keys) if line]
         top = (r.get("charts") or {}).get("top_tenth") or {}
-        lines = [f"verdict: {r.get('verdict')}", f"people: {r.get('n_people')}, categories: {r.get('n_categories')}"]
-        for key in ("brier", "accuracy", "share_error"):
-            lines.append(f"{key}: {_num(r, key)}; constant {_num(r.get('constant') or {}, key)}; "
-                         f"vs constant {_num(r.get('vs_constant') or {}, key)}; vs parent {_num(r.get('vs_parent') or {}, key)}")
-        if top:
-            lines.append(f"top-10% hit rate: {top.get('model')} (base rate {top.get('base')})")
+        if isinstance(top.get("model"), float) and isinstance(top.get("base"), float):
+            out.append(f"top-10% hit rate: {top['model']:.3f} (base rate {top['base']:.3f})")
         cost = r.get("cost") or {}
         if cost:
-            lines.append(f"cost: {cost.get('usd')} USD, model {cost.get('model')}, calls {cost.get('calls')}")
-        lines.append(f"repeats spread (brier): {(r.get('repeat_spread') or {}).get('brier')}; commit {r.get('commit')}")
-        out += ["result (main numbers):"] + lines
+            out.append(f"cost: {cost.get('usd') or 0:.2f} USD, model {cost.get('model')}, calls {cost.get('calls')}")
     else:
         out.append("result: not run yet")
     if os.path.exists(f"{folder}/ABSTRACT.md"):
-        out += ["ABSTRACT.md:", _read(f"{folder}/ABSTRACT.md").strip()]
+        out += ["abstract: " + _read(f"{folder}/ABSTRACT.md").strip()]
     return "\n".join(out)
 
 
@@ -61,7 +77,8 @@ def _contract_rules():
 
 def _code_files():
     paths = ["run.py"] + sorted(glob.glob("model/persona/*/*.py", root_dir=ROOT)) \
-        + sorted(glob.glob("model/predictor/*/*.py", root_dir=ROOT)) + sorted(glob.glob("verification/*.py", root_dir=ROOT))
+        + sorted(glob.glob("model/predictor/*/predict.py", root_dir=ROOT)) \
+        + ["verification/score.py", "verification/gap.py"]
     return [(p, _read(f"{ROOT}/{p}")) for p in paths]
 
 
