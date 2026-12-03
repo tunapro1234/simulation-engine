@@ -1,9 +1,11 @@
-"""REES46 "eCommerce behavior data from multi category store" (Open CDP / REES46, on Kaggle by mkechinov): every view, cart,
-cart removal and purchase of a large multi-category online store, October and November 2019 (UTC, to the second).
+"""REES46 "eCommerce behavior data from multi category store" (Open CDP / REES46, on Kaggle by mkechinov): every view, cart
+and purchase of a large multi-category online store, October and November 2019 (UTC, to the second).
 Input: RAW/<FILE>, with a header: event_time, event_type, product_id, category_id, category_code, brand, price, user_id,
 user_session (download: README.md). Output: load(cutoff=None) -> {people, history, target, target_orders, events, categories,
-cutoff, period_days}, the same keys as open-ecommerce. history has every event before the cutoff with its type and time;
-target asks: did the person buy in this category in the period_days days after the cutoff? people["split"]: open or test."""
+cutoff, period_days, behaviour}: the keys of open-ecommerce plus behaviour. history = the purchases before the cutoff (every
+existing predictor and persona reads history rows as purchases); behaviour = every event before the cutoff (view, cart,
+purchase; this file has no cart removals) with its time and session. target asks: did the person buy in this category in the period_days
+days after the cutoff? people["split"]: open or test."""
 import hashlib
 from pathlib import Path
 
@@ -14,8 +16,9 @@ FILE = "ecommerce-behavior-data-from-multi-category-store_oct-nov_2019.csv"
 CACHE = RAW.parent / "cache" / "events.parquet"     # the CSV parsed once; derived, safe to delete
 CUTOFF = "2019-11-01"               # default cutoff (omega-main): all of October is history
 PERIOD_DAYS = 14                    # target window 1-14 Nov; search trials use the fake cutoff 18 Oct (cutoff - period)
-MIN_EVENTS = 10                     # a person needs this many events (any type) before the cutoff, and one purchase
+MIN_EVENTS = 10                     # a person needs this many events (any type) before the fake cutoff, and one purchase
 SAMPLE = 5_000                      # then a fixed sample of that many people (by ID hash), so runs and prompts stay small
+STORE = "this store's website"          # where the LLM question says the purchase happens (open-ecommerce: Amazon.com)
 N_CATEGORIES = 20                   # the categories bought by the most distinct people in the history
 COLUMNS = ["event_time", "event_type", "product_id", "category_id", "category_code", "brand", "price", "user_id",
            "user_session"]
@@ -53,11 +56,14 @@ def load(cutoff=None):
     cutoff = pd.Timestamp(cutoff or CUTOFF)
     end = cutoff + pd.Timedelta(days=PERIOD_DAYS)
     light = events_table(["person", "time", "event", "category"])  # everyone, for choosing people and categories
-    before = light["time"] < cutoff
+    # People and categories are chosen from events before the FAKE cutoff (cutoff - period): choosing on "a purchase before the
+    # cutoff" forced purchases into the fake window, where trained and calibrated predictors learn (open buy rate there was
+    # 0.020 per cell against 0.0065 after the cutoff). Now neither window takes part in the choice.
+    before = light["time"] < cutoff - pd.Timedelta(days=PERIOD_DAYS)
     buys_before = light[before & (light["event"] == "purchase")]
 
-    # People: at least MIN_EVENTS events and one purchase before the cutoff (most visitors only browse), then SAMPLE of them,
-    # chosen by an ID hash (bytes 1-8 of md5; byte 0 decides the split), so the same cutoff always gives the same people.
+    # People: at least MIN_EVENTS events and one purchase before the fake cutoff (most visitors only browse), then SAMPLE of
+    # them, chosen by an ID hash (bytes 1-8 of md5; byte 0 decides the split), so the same cutoff always gives the same people.
     counts = light.loc[before, "person"].value_counts()
     eligible = sorted(set(buys_before["person"]) & set(counts.index[counts >= MIN_EVENTS]))
     rank = lambda p: hashlib.md5(str(p).encode()).digest()[1:9]
@@ -73,8 +79,10 @@ def load(cutoff=None):
     e = events_table(persons=persons)  # every column, session included, for the chosen people only
     e = e[e["time"] < end]
     before = e["time"] < cutoff
-    history = e[before].sort_values(["person", "time"]).reset_index(drop=True)
-    history["date"] = history["time"].dt.normalize()  # the day, as open-ecommerce's history["date"] (predictors read it)
+    behaviour = e[before].sort_values(["person", "time"]).reset_index(drop=True)
+    behaviour["date"] = behaviour["time"].dt.normalize()  # the day, as open-ecommerce's history["date"] (predictors read it)
+    behaviour["category"] = behaviour["category"].astype(str)
+    history = behaviour[behaviour["event"] == "purchase"].drop(columns=["event"]).reset_index(drop=True)
     window = e[~before & (e["event"] == "purchase")]
     target = pd.MultiIndex.from_product([persons, categories], names=["person", "category"]).to_frame(index=False)
     bought = window[window["category"].isin(categories)][["person", "category"]].drop_duplicates().astype({"category": str})
@@ -90,7 +98,8 @@ def load(cutoff=None):
     events = pd.DataFrame({"date": pd.to_datetime(["2019-11-29"]), "event": ["Black Friday"],
                            "source": ["calendar: the day after US Thanksgiving, 28 Nov 2019"]})
     return {"people": people, "history": history, "target": target, "target_orders": target_orders, "events": events,
-            "categories": categories, "cutoff": cutoff, "period_days": PERIOD_DAYS}
+            "categories": categories, "cutoff": cutoff, "period_days": PERIOD_DAYS, "behaviour": behaviour,
+            "store": STORE}
 
 
 if __name__ == "__main__":

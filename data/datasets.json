@@ -37,9 +37,9 @@
    "url": "https://ieeexplore.ieee.org/document/9238344"
   },
   "data_url": "https://www.kaggle.com/datasets/mkechinov/ecommerce-behavior-data-from-multi-category-store",
-  "size": "about 110 million events in Oct-Nov 2019 (285 million over Oct 2019 - Apr 2020); we keep a sample of 5,000 buyers",
+  "size": "110 million events in Oct-Nov 2019 (5.3 million users; 285 million over Oct 2019 - Apr 2020); we keep a sample of 5,000 buyers (302,490 events, 15,594 purchases)",
   "licence": "Kaggle: 'Data files © Original Authors'. The dataset page: 'You can use this dataset for free. Just mention the source of it: link to this page and link to REES46 Marketing Platform (https://rees46.com).' We use it for research only; the site shows derived numbers, never raw rows or user IDs, with that attribution.",
-  "on_disk": "downloading (Hugging Face mirror, no account; the same files are on data.rees46.com, also no account)",
+  "on_disk": true,
   "advantages": [
    "views, carts and purchases, not just purchases",
    "category names (electronics.smartphone), brands and prices",
