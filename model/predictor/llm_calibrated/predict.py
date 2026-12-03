@@ -8,6 +8,7 @@ data["calibrator"] (setup "calibrator"; default "platt-500", the method of 1021/
                      (grid 0..1) minimises the open people's Brier
   percategory-own-rate-500  the same, fitted on the platt-500 draw of N_FIT open people (C1: fewer paid fit answers)
   isotonic           a monotone step function of p (pool adjacent violators) fitted on the fit people (back for 0746)
+  isotonic-persistence-level  isotonic, then one logit shift to the persistence predictor's mean at the same cutoff (0747)
 The answers come from the API (model/predictor/llm) or, when data["model"] is a local base model, from
 model/predictor/local_yesno (P(yes) on the GPU, 0 USD), so a node can change only the model.
 data["labelled"] (setup "labelled", M2): fit the calibrator on n open people (model/predictor/labelled.py) instead.
@@ -22,9 +23,11 @@ import pandas as pd
 from model.predictor import calibration as cal
 from model.predictor.lightgbm.predict import bought_in
 from model.predictor.labelled import labelled
+from model.predictor.persistence.predict import predict as persistence
 
 N_FIT = 500  # open people the platt-500 fit is made on
-CALIBRATORS = ["platt-500", "platt-percategory", "percategory-own-rate", "percategory-own-rate-500", "isotonic"]  # platt-allopen (1530) removed after group A; git keeps it
+CALIBRATORS = ["platt-500", "platt-percategory", "percategory-own-rate", "percategory-own-rate-500", "isotonic",
+               "isotonic-persistence-level"]  # platt-allopen (1530) removed after group A; git keeps it
 ALPHAS = np.round(np.arange(0, 1.0001, 0.05), 2)
 LOCAL = {"Qwen/Qwen3-1.7B-Base", "Qwen/Qwen3-8B-Base"}  # local base models, read by model/predictor/local_yesno on the GPU (8B: AWS L4)
 
@@ -83,12 +86,28 @@ def calibrator(kind, train, data, fit_people, fake) -> tuple:
             r = cal.own_rate(data["history"], list(t["person"].unique()), categories, data["cutoff"], days)
             return (1 - alpha) * by_category(t) + alpha * r.reindex(pd.MultiIndex.from_frame(t[["person", "category"]])).to_numpy()
         return mix, info
-    if kind == "isotonic":
+    if kind in ("isotonic", "isotonic-persistence-level"):
         knots, values = cal.isotonic(p, yv)
         info.update(knots=len(knots))
-        return (lambda t: np.interp(t["probability"].to_numpy(), knots, values)), info
+        shape = lambda t: np.interp(t["probability"].to_numpy(), knots, values)
+        return (shape if kind == "isotonic" else persistence_level(shape, data, info)), info
     raise ValueError(f"llm_calibrated: unknown calibrator {kind!r}, choose one of {CALIBRATORS}")
 
+
+def persistence_level(shape, data, info):
+    """isotonic-persistence-level (0747): the isotonic shape moved by one logit shift, so that its mean on the asked cells
+    equals the persistence predictor's mean on the same cells at the same cutoff. The level then follows the people's recent
+    purchases, which move with the shift between windows, instead of the fake window's buy rate (REES46: 0.0100 vs 0.0065)."""
+    def apply(t):
+        cells = pd.MultiIndex.from_frame(t[["person", "category"]])
+        target = persistence(data).set_index(["person", "category"])["probability"].reindex(cells).mean()
+        z, lo, hi = cal.logit(np.clip(shape(t), 1e-4, 1 - 1e-4)), -10.0, 10.0
+        for _ in range(60):  # bisection on c: the mean of sigmoid(z + c) grows with c
+            c = (lo + hi) / 2
+            lo, hi = (c, hi) if cal.sigmoid(z + c).mean() < target else (lo, c)
+        info.update(level_target=float(target), level_shift=float(c))
+        return cal.sigmoid(z + c)
+    return apply
 
 def predict(data, write_persona) -> pd.DataFrame:
     kind = data.get("calibrator") or "platt-500"
