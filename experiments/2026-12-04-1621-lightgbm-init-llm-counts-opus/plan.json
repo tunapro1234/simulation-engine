@@ -1,0 +1,54 @@
+{
+ "tree": "persona",
+ "method": "llm_init_score",
+ "parent": "2026-12-03-0723-lightgbm-plus-llm-counts-opus",
+ "question": "Does LightGBM do better when it starts from Opus's answer (init_score) instead of taking it as one more column?",
+ "reasoning": "Sales pilot, zero API: every Opus answer it needs is stored (0723 asked Opus for all open people at the fake cutoff 2022-04-08 and all test people at 2022-07-01, persona history_counts). One change against 0723: predictor lightgbm_plus_llm -> lightgbm_init_llm, that is how the LLM enters the trees. 0723 gives the trees the answer as an eighth column and they use it weakly (0723 - 1544 Haiku stacking -0.0005; 0723 is still 0.0003 worse than the calibrated Opus alone, 0722). Here the trees get the seven LightGBM columns only and start from the LLM: init_score = log-odds of Opus's raw P(yes), clipped to [0.001, 0.999], fake-cutoff answers for training on open people, real-cutoff answers for test people; the same PARAMS and 200 rounds as 1110; nothing else changes. The trees then learn only a correction to the LLM (its level per category, recency the persona misses). Why it may not help: 200 rounds at rate 0.05 can wash out the start; raw Opus answers are badly calibrated (0722 needs a steep fit), so most rounds go to fixing the level. Scores on the old split (open-ecommerce x 2022-07-01, 134 looks in verification/LOOKS.json) and adds one look there. Allowed for a zero-API pilot (omega-talp, 3 Dec); the next PAID Sales node uses a fresh split or a later cutoff. Run with OMEGA_ANTHROPIC_KEY_FILE=/nonexistent so a missing answer fails instead of paying. I expect about 0.0821: -0.0002 against 0723 (fails the 0.001 bar), level with 0722 and better than LightGBM 1110 (-0.0008).",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 0723 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "hypothesis_vs_llm_alone": {
+  "text": "Level or better than the calibrated Opus alone (0722): gap.py this node - 0722 Brier, upper end of the 95% interval at most +0.0005; AUC mean per category and DSC beside it",
+  "against": "2026-12-03-0722-llm-counts-calibrated-opus",
+  "metric": "brier",
+  "direction": "lower or level",
+  "margin": 0.0005,
+  "expected": 0.0001
+ },
+ "hypothesis_win": {
+  "text": "Win = beats both 0722 (the best Sales node) and LightGBM 1110, each paired 95% interval (gap.py, Brier) entirely below 0. Expected: no win (beats 1110, level with 0722).",
+  "against_all": [
+   "2026-12-03-0722-llm-counts-calibrated-opus",
+   "2026-12-02-1110-lightgbm-fixed"
+  ],
+  "metric": "brier",
+  "direction": "lower"
+ },
+ "expectation": {
+  "brier": 0.0821,
+  "vs_parent": -0.0002,
+  "vs_0722": 0.0001,
+  "vs_1110": -0.0008
+ },
+ "pilot": {
+  "what": "This node is the pilot: stored answers, 0 USD.",
+  "go": "Level or better than 0722 (upper end at most +0.0005): next the few-label version (n = 250, 5 draws, stored answers, 0 USD), where a start from the LLM should matter most.",
+  "stop": "Worse than 0722 beyond the margin: the trees undo the LLM's ranking; record it, no more init-score nodes on Sales."
+ },
+ "looks": "Scores on the old split (open-ecommerce x 2022-07-01, 134 looks in verification/LOOKS.json) and adds one look there. Allowed for a zero-API pilot (omega-talp, 3 Dec); the next PAID Sales node uses a fresh split or a later cutoff.",
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "history_counts",
+  "model": "claude-opus-5-5",
+  "access": "api",
+  "repeats": 1,
+  "predictor": "lightgbm_init_llm"
+ },
+ "cost_usd": 0
+}

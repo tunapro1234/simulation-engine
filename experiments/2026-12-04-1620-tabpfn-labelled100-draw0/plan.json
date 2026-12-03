@@ -1,0 +1,45 @@
+{
+ "tree": "persona",
+ "method": "tabular_foundation_model",
+ "parent": "2026-12-03-0611-lightgbm-labelled100-draw0",
+ "question": "With labels from the same 100 open people (draw 0), does a tabular foundation model (TabPFN) beat LightGBM on the same seven columns?",
+ "reasoning": "Sales pilot, zero API. The few-label curve (M2, M3) says the calibrated LLM needs few labels; the fair control is a model built for small tables, not LightGBM, which is weak at 100 people (0611: Brier 0.0902 against 0.0829 with all 2,298). One change against 0611: predictor lightgbm -> tabpfn. Same seven LightGBM features per person x category (model/predictor/lightgbm features()), same labels (bought in the 84 days after the fake cutoff 2022-04-08, from the 100 open people of draw 0: 2,000 rows), test people scored once at 2022-07-01. TabPFN classifier with default settings, fixed seed, no tuning; its weights are a download (licence and version checked and written into the result before the run; Nature 2025, s41586-024-08328-6). Runs on CPU or the shared RTX 3060 (a small model, allowed by the GPU rule); 2,000 training rows and 44,460 test rows. Why it could help: on tables up to 10,000 rows TabPFN beat default gradient boosting in its paper. Why it may not: seven count columns with a 3% base rate leave little for any learner; simple logistic at n = 100 (0646) gets 0.0866. Scores on the old split (open-ecommerce x 2022-07-01, 134 looks in verification/LOOKS.json) and adds one look there. Allowed for a zero-API pilot (omega-talp, 3 Dec); the next PAID Sales node uses a fresh split or a later cutoff. I expect about 0.0860: -0.004 against 0611 (holds), worse than calibrated Haiku at the same n (0628, 0.0836) and Opus (1401, 0.0823).",
+ "hypothesis": {
+  "text": "Brier drops by at least 0.001 against 0611 on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.001
+ },
+ "hypothesis_vs_llm_same_n": {
+  "text": "Against calibrated Opus with the same 100 labels (1401): gap.py this node - 1401 Brier with its 95% interval; above zero means the LLM's few-label lead survives a small-table model",
+  "against": "2026-12-03-1401-llm-counts-calibrated-opus-labelled100-draw0",
+  "metric": "brier",
+  "direction": "lower",
+  "expected": 0.0037
+ },
+ "expectation": {
+  "brier": 0.086,
+  "vs_parent": -0.004
+ },
+ "pilot": {
+  "what": "This node is the pilot: one draw at n = 100, 0 USD.",
+  "go": "Held (at least 0.001 better than LightGBM at n = 100): plan the full TabPFN curve as the control on the few-label chart, n = 25, 50, 100 x 5 draws, 250 and 500 (10,000 rows, its limit), all 0 USD.",
+  "stop": "Not held: TabPFN adds nothing over LightGBM and simple logistic as few-label controls; record it and plan no more TabPFN nodes on Sales."
+ },
+ "looks": "Scores on the old split (open-ecommerce x 2022-07-01, 134 looks in verification/LOOKS.json) and adds one look there. Allowed for a zero-API pilot (omega-talp, 3 Dec); the next PAID Sales node uses a fresh split or a later cutoff.",
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "tabpfn",
+  "model": null,
+  "repeats": 1,
+  "labelled": {
+   "n": 100,
+   "draw": 0
+  }
+ },
+ "cost_usd": 0
+}
