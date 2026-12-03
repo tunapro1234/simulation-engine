@@ -73,7 +73,11 @@ def shell(title, active, body, side=""):
         '<link rel="stylesheet" href="style.css">'
     )
     brand = '<a class="brand" href="index.html">simulation-engine</a>'
-    top = f'<header class="top">{brand}{search}<nav class="menu">{menu}</nav></header>'
+    find = ('<button class="find" type="button" aria-label="Search experiments" aria-expanded="false">'  # phones only
+            '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" '
+            'fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.6 12.6 17 17" stroke="currentColor" '
+            'stroke-width="1.7" stroke-linecap="round"/></svg></button>')
+    top = f'<header class="top">{brand}{find}{search}<nav class="menu">{menu}</nav></header>'
     body_html = f'<body>{top}<main>{inner}</main><script src="search.js"></script></body>'
     return f'<!doctype html><html lang="en"><head>{head}</head>{body_html}</html>'
 

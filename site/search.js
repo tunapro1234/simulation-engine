@@ -19,6 +19,15 @@
     if (a) location.href = a.href;
   });
   document.addEventListener("click", function (ev) { if (!box.form.contains(ev.target)) hits.hidden = true; });
+  var find = document.querySelector(".find"), top = box.closest(".top");  // phones: the icon opens the field
+  if (find) find.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    var on = top.classList.toggle("finding");
+    find.setAttribute("aria-expanded", on);
+    if (on) box.focus(); else hits.hidden = true;
+  });
+  var menu = document.querySelector(".menu"), here = menu && menu.querySelector("a.on");  // the current tab in view
+  if (here && menu.scrollWidth > menu.clientWidth) menu.scrollLeft += here.getBoundingClientRect().left - menu.getBoundingClientRect().left - menu.clientWidth / 2 + here.offsetWidth / 2;
 })();
 
 // Experiment pages: the list on the left scrolls inside itself (style.css); open it at the current experiment.

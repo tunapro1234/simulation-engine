@@ -29,6 +29,9 @@ pre { margin: 0; padding: 16px 18px; overflow-x: auto; font: 12.5px/1.5 var(--mo
 .menu a, .tabs a { text-decoration: none; color: var(--muted); white-space: nowrap; font-size: 14.5px; }
 .menu a.on { color: var(--text); font-weight: 600; }
 .search { position: relative; flex: 0 1 280px; }
+.find { display: none; align-items: center; justify-content: center; width: 40px; height: 40px; margin-right: -10px;
+        border: 0; background: none; color: var(--text-2); cursor: pointer; border-radius: 50%; }
+.find[aria-expanded="true"] { color: var(--accent); }
 .search input { width: 100%; font: inherit; font-size: 14px; padding: 7px 12px; border: 1px solid var(--border-strong); border-radius: 18px; background: var(--bg); color: var(--text); }
 .search input:focus { outline: none; border-color: var(--accent); }
 .hits { position: absolute; z-index: 5; top: 42px; left: 0; width: min(360px, 92vw); background: var(--bg); border: 1px solid var(--border-strong);
@@ -200,9 +203,16 @@ td { padding: 10px 16px 10px 0; border-top: 1px solid var(--border); }
   :root { --gutter: 16px; }
   main { padding-top: 32px; }
   .page { gap: 48px; }
-  .top { flex-wrap: wrap; gap: 10px 18px; padding-top: 12px; padding-bottom: 12px; }
-  .search { order: 3; flex: 1 1 100%; }
-  .menu { margin-left: 0; gap: 16px; flex-wrap: wrap; }
+  /* Phones (Tuna, 3 Dec): brand and a search icon on one row, the menu as one row that scrolls sideways under it;
+     the search field opens under the menu from the icon. 16px fields: iOS does not zoom into them. */
+  .top { flex-wrap: wrap; gap: 0 12px; min-height: 0; padding-top: 8px; padding-bottom: 0; }
+  .find { display: flex; margin-left: auto; }
+  .menu { order: 3; flex: 1 1 100%; margin: 0 calc(-1 * var(--gutter)); padding: 6px var(--gutter) 12px; gap: 13px;
+          overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .menu::-webkit-scrollbar { display: none; } .menu a { font-size: 14px; }
+  .search { order: 4; flex: 1 1 100%; display: none; padding-bottom: 12px; }
+  .top.finding .search { display: block; }
+  .search input, #ask-q { font-size: 16px; }
   .head h1 { font-size: 26px; }
   .kpi .v { font-size: 24px; }
   .pm { grid-template-columns: minmax(0, 1fr); }
