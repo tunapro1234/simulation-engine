@@ -1,0 +1,382 @@
+{
+ "n_people": 2486,
+ "n_categories": 20,
+ "purchase_rate": 0.006214802896218825,
+ "weighted": false,
+ "brier": {
+  "value": 0.005405390573154709,
+  "low": 0.004757890471116666,
+  "high": 0.006007650747218211
+ },
+ "accuracy": {
+  "value": 0.9938656476267097,
+  "low": 0.9931617055510861,
+  "high": 0.9946299275945293
+ },
+ "share_error": {
+  "value": 0.0015462268224877844,
+  "low": 0.0012916835257411787,
+  "high": 0.002366863624212246
+ },
+ "constant": {
+  "brier": {
+   "value": 0.006190237103401171,
+   "low": 0.005441188013221739,
+   "high": 0.0069200671708720875
+  },
+  "accuracy": {
+   "value": 0.993785197103781,
+   "low": 0.9930405269509252,
+   "high": 0.9945494770716008
+  },
+  "share_error": {
+   "value": 0.009993524596931421,
+   "low": 0.009399357163840712,
+   "high": 0.010657241411090713
+  }
+ },
+ "charts": {
+  "top_tenth": {
+   "model": 0.04605792437650845,
+   "base": 0.006214802896218825
+  },
+  "category": [
+   {
+    "category": "appliances.environment.vacuum",
+    "predicted": 0.003150356483292925,
+    "actual": 0.0012067578439259854
+   },
+   {
+    "category": "appliances.environment.water_heater",
+    "predicted": 0.0012163397142739962,
+    "actual": 0.0012067578439259854
+   },
+   {
+    "category": "appliances.iron",
+    "predicted": 0.0014016318817370377,
+    "actual": 0.0008045052292839903
+   },
+   {
+    "category": "appliances.kitchen.blender",
+    "predicted": 0.0012430074723054007,
+    "actual": 0.002011263073209976
+   },
+   {
+    "category": "appliances.kitchen.kettle",
+    "predicted": 0.00152798887325358,
+    "actual": 0.0016090104585679806
+   },
+   {
+    "category": "appliances.kitchen.microwave",
+    "predicted": 0.0013778096590761014,
+    "actual": 0.0008045052292839903
+   },
+   {
+    "category": "appliances.kitchen.refrigerators",
+    "predicted": 0.0021064290019221317,
+    "actual": 0.002413515687851971
+   },
+   {
+    "category": "appliances.kitchen.washer",
+    "predicted": 0.0022989395582011635,
+    "actual": 0.0028157683024939663
+   },
+   {
+    "category": "auto.accessories.alarm",
+    "predicted": 0.0012402006226109063,
+    "actual": 0.0012067578439259854
+   },
+   {
+    "category": "auto.accessories.player",
+    "predicted": 0.0017336327779899942,
+    "actual": 0.002011263073209976
+   },
+   {
+    "category": "auto.accessories.videoregister",
+    "predicted": 0.0010612682060690214,
+    "actual": 0.0012067578439259854
+   },
+   {
+    "category": "computers.desktop",
+    "predicted": 0.0020712362123638263,
+    "actual": 0.002011263073209976
+   },
+   {
+    "category": "computers.notebook",
+    "predicted": 0.006377875849648149,
+    "actual": 0.004022526146419952
+   },
+   {
+    "category": "electronics.audio.headphone",
+    "predicted": 0.011963730655236952,
+    "actual": 0.008849557522123894
+   },
+   {
+    "category": "electronics.audio.subwoofer",
+    "predicted": 0.0012922196925445179,
+    "actual": 0.0028157683024939663
+   },
+   {
+    "category": "electronics.clocks",
+    "predicted": 0.003995359368243502,
+    "actual": 0.008447304907481898
+   },
+   {
+    "category": "electronics.smartphone",
+    "predicted": 0.06467715779877539,
+    "actual": 0.07240547063555913
+   },
+   {
+    "category": "electronics.tablet",
+    "predicted": 0.005183155523480107,
+    "actual": 0.0016090104585679806
+   },
+   {
+    "category": "electronics.telephone",
+    "predicted": 0.00331951082570254,
+    "actual": 0.0016090104585679806
+   },
+   {
+    "category": "electronics.video.tv",
+    "predicted": 0.004076062854266625,
+    "actual": 0.005229283990345938
+   }
+  ],
+  "calibration": [
+   {
+    "predicted": 0.0033833960656839616,
+    "actual": 0.0033834739717092657,
+    "n": 49062
+   },
+   {
+    "predicted": 0.12704142995267204,
+    "actual": 0.1593625498007968,
+    "n": 502
+   },
+   {
+    "predicted": 0.26610215709421725,
+    "actual": 0.29411764705882354,
+    "n": 34
+   },
+   {
+    "predicted": 0.33277347479557995,
+    "actual": 0.29545454545454547,
+    "n": 44
+   },
+   {
+    "predicted": 0.46152002984656454,
+    "actual": 0.47058823529411764,
+    "n": 34
+   },
+   {
+    "predicted": 0.5552917267382647,
+    "actual": 0.46153846153846156,
+    "n": 26
+   },
+   {
+    "predicted": 0.9998133356686915,
+    "actual": 0.6666666666666666,
+    "n": 18
+   }
+  ]
+ },
+ "scored": "mean of 1 repeat(s)' probabilities",
+ "repeats": [
+  {
+   "brier": 0.005405390573154709,
+   "accuracy": 0.9938656476267097,
+   "share_error": 0.0015462268224877844
+  }
+ ],
+ "repeat_mean": {
+  "brier": 0.005405390573154709,
+  "accuracy": 0.9938656476267097,
+  "share_error": 0.0015462268224877844
+ },
+ "repeat_spread": {
+  "brier": 0.0,
+  "accuracy": 0.0,
+  "share_error": 0.0
+ },
+ "fallback_people": [
+  0
+ ],
+ "vs_constant": {
+  "n_people": 2486,
+  "brier": {
+   "value": -0.0007848465302464618,
+   "low": -0.00104053827816685,
+   "high": -0.0005185272667543319,
+   "se": 0.00013946781235031896
+  },
+  "accuracy": {
+   "value": 8.045052292871002e-05,
+   "low": -0.00018101367658885091,
+   "high": 0.0003419147224457131,
+   "se": 0.0001326671887979103
+  },
+  "share_error": {
+   "value": -0.008447297774443637,
+   "low": -0.008855871126127976,
+   "high": -0.007596999989979355,
+   "se": 0.0003284613522475489
+  }
+ },
+ "vs_parent": {
+  "n_people": 2486,
+  "brier": {
+   "value": -0.00021951196472766096,
+   "low": -0.0003658532855162818,
+   "high": -8.929096243392595e-05,
+   "se": 7.168111404695129e-05
+  },
+  "accuracy": {
+   "value": 0.0004424778761062953,
+   "low": 0.00012067578439256543,
+   "high": 0.0008050080450526155,
+   "se": 0.00017903947319212237
+  },
+  "share_error": {
+   "value": -0.0030070795867054487,
+   "low": -0.0038012495916965473,
+   "high": -0.0017540747618822279,
+   "se": 0.0005378223023884518
+  }
+ },
+ "changed": {
+  "calibrator": [
+   "percategory-own-rate",
+   "isotonic-persistence-level"
+  ]
+ },
+ "verdict": "held",
+ "cost": {
+  "model": "claude-haiku-5-5",
+  "cached_calls": 4856,
+  "calls": 4856,
+  "input_tokens": 3955339,
+  "output_tokens": 1747046,
+  "usd": 0.6345284499999999,
+  "seconds": 58.7
+ },
+ "commit": "3bcc248",
+ "uncommitted": [],
+ "date": "2026-12-03T09:13:13",
+ "example_person": {
+  "question": "Will they buy at least one item from this category in the 14 days after 01 Nov 2019?",
+  "categories": [
+   {
+    "category": "electronics.smartphone",
+    "probability": 0.02508956802828446,
+    "bought": 0
+   },
+   {
+    "category": "electronics.video.tv",
+    "probability": 0.00884542798931453,
+    "bought": 0
+   },
+   {
+    "category": "electronics.audio.headphone",
+    "probability": 0.00884542798931453,
+    "bought": 0
+   },
+   {
+    "category": "computers.notebook",
+    "probability": 0.00884542798931453,
+    "bought": 0
+   },
+   {
+    "category": "computers.desktop",
+    "probability": 0.002380544313494671,
+    "bought": 0
+   },
+   {
+    "category": "electronics.tablet",
+    "probability": 0.002380544313494671,
+    "bought": 0
+   },
+   {
+    "category": "appliances.environment.vacuum",
+    "probability": 0.002380544313494671,
+    "bought": 0
+   },
+   {
+    "category": "appliances.environment.water_heater",
+    "probability": 0.001295178709059393,
+    "bought": 0
+   },
+   {
+    "category": "appliances.kitchen.blender",
+    "probability": 0.001295178709059393,
+    "bought": 0
+   },
+   {
+    "category": "appliances.iron",
+    "probability": 0.001295178709059393,
+    "bought": 0
+   },
+   {
+    "category": "appliances.kitchen.refrigerators",
+    "probability": 0.001295178709059393,
+    "bought": 0
+   },
+   {
+    "category": "appliances.kitchen.kettle",
+    "probability": 0.001295178709059393,
+    "bought": 0
+   },
+   {
+    "category": "appliances.kitchen.microwave",
+    "probability": 0.001295178709059393,
+    "bought": 0
+   },
+   {
+    "category": "electronics.audio.subwoofer",
+    "probability": 0.001295178709059393,
+    "bought": 0
+   },
+   {
+    "category": "auto.accessories.player",
+    "probability": 0.001295178709059393,
+    "bought": 0
+   },
+   {
+    "category": "appliances.kitchen.washer",
+    "probability": 0.001295178709059393,
+    "bought": 0
+   },
+   {
+    "category": "electronics.clocks",
+    "probability": 0.001295178709059393,
+    "bought": 0
+   },
+   {
+    "category": "electronics.telephone",
+    "probability": 0.001295178709059393,
+    "bought": 0
+   },
+   {
+    "category": "auto.accessories.videoregister",
+    "probability": 0.0006888835043880194,
+    "bought": 0
+   },
+   {
+    "category": "auto.accessories.alarm",
+    "probability": 0.0006888835043880194,
+    "bought": 0
+   }
+  ]
+ },
+ "calibration": [
+  {
+   "a": 1.1151831713218492,
+   "b": -0.9380190911085238,
+   "knots": 33,
+   "level_target": 0.006065695651549705,
+   "level_shift": -0.6242284749019831,
+   "calibrator": "isotonic-persistence-level",
+   "n_fit": 2514,
+   "fake_cutoff": "2019-10-18"
+  }
+ ]
+}
