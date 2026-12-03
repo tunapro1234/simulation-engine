@@ -1,0 +1,34 @@
+{
+ "parent": "2026-12-03-0743-rees46-llm-store-counts-calibrated",
+ "question": "On REES46, does an isotonic calibration of 0743's Haiku answers beat the persistence table (0742)?",
+ "reasoning": "NOT A BLIND NODE: the idea comes from a diagnostic on TEST people (0743 against 0742 after an isotonic map: -0.0003), so the test set has already suggested this change, and a held verdict here is weaker evidence than a blind one; read it as a confirmation to repeat on a fresh cutoff or dataset, not as a finding. One change against 0743: calibrator percategory-own-rate -> isotonic. Isotonic = pool adjacent violators, a monotone step map from Haiku's raw probability to the bought rate, POOLED over the 20 categories and fitted on all 2,514 open people's answers at the fake cutoff 18 Oct, labels from 18 Oct - 1 Nov (the option removed in d77c333; omega-model restores it). Pooled, not per category: outside smartphones the categories have about 1 to 25 buyers each, too few for a step function, and 0743's per-category Platt fits were pulled almost to the pooled one anyway (strength 100, slopes 1.16-1.24). Persona, model, prompts and answers are 0743's: cached, 0 USD. Two risks against it: the fake window is busier than the real one (open rate 0.0100 vs 0.0065, data/rees46/README.md), so a map fitted there predicts too high after the cutoff, more so for isotonic, which has no shrinkage; and the step function is flat between knots, so ties lose ranking. Bar 0.0002 as in the tree. run.py judges against the parent 0743; the claim that matters is against persistence, judged with gap.py (hypothesis_vs_persistence). Since 0743 - 0742 is +0.00003, the two bars are about the same. Expectation, written before the run: the fake-cutoff fit keeps less than the diagnostic's gain; about -0.0001 against 0742, inconclusive, and failed is possible from the window shift.",
+ "hypothesis": {
+  "text": "Brier is at least 0.0002 lower than 0743 (same answers, percategory-own-rate) on the same test people.",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0002
+ },
+ "hypothesis_vs_persistence": {
+  "text": "Brier at least 0.0002 below the persistence table 0742 on the same test people: gap.py 0746 - 0742 <= -0.0002 with the 95% interval below 0",
+  "against": "2026-12-03-0742-rees46-persistence",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": 0.0002,
+  "expected": -0.0001,
+  "diagnostic_on_test": -0.0003
+ },
+ "setup": {
+  "data": "rees46",
+  "cutoff": "2019-11-01",
+  "constraints": {},
+  "sample": "test-all",
+  "predictor": "llm_calibrated",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1,
+  "calibrator": "isotonic",
+  "batch": true,
+  "usd_limit": 5,
+  "persona": "store_counts"
+ }
+}
