@@ -67,13 +67,17 @@ def all_scored(P, target):
 
 def beats(rows):
     """'below n = X labelled people a beats b' (Brier): a beats b at n when the mean diff over draws is below 0 and more
-    draws have their interval below 0 than not. X = the first n, from the smallest, where it stops; 'never' if not at
-    the smallest; 'at every n' if never stops."""
-    for n, k, cell, one in rows:
-        m, sd, below, above = cell["brier"]
-        if not (m < 0 and below > k / 2):
-            return "never" if n == rows[0][0] else f"below n = {n}"
-    return "at every n"
+    draws have their interval below 0 than not. X = the first n, from the smallest, where it stops; 'at every n' or
+    'never'; 'at n = ...' (listed) when the wins are not the smallest n's (e.g. LightGBM over simple only at all people)."""
+    wins = [n for n, k, cell, one in rows if cell["brier"][0] < 0 and cell["brier"][2] > k / 2]
+    ns = [n for n, *_ in rows]
+    if wins == ns:
+        return "at every n"
+    if not wins:
+        return "never"
+    if wins == ns[:len(wins)]:
+        return f"below n = {ns[len(wins)]}"
+    return "at n = " + ", ".join(map(str, wins))
 
 
 def table(results):

@@ -118,7 +118,23 @@ Each row: verdict by the plan's own bar, Brier vs parent with gap.py's split (pa
 | D6 | [0720](2026-12-03-0720-llm-counts-calibrated500-test500-sonnet-effort-medium.html) | 1553 | Sonnet at effort medium instead of low (test-500) | 0.0021 | failed: +0.0002 [-0.0000, +0.0005]; AUC per category -0.0017 n.s.: more thinking does not help |
 | D7 | [0721](2026-12-03-0721-llm-counts-calibrated500-test500-sonnet-effort-high.html) | 1553 | Sonnet at effort high | 0.0021 | failed: +0.0001 [-0.0001, +0.0004]; AUC per category +0.0002 n.s. |
 | D8 | [0724](2026-12-03-0724-llm-anthology-calibrated.html) | 1536 | Anthology backstory persona with 1536's calibration | 0.001 | failed: +0.0014 [+0.0010, +0.0018] worse; DSC -0.0012, though AUC per category +0.0047 [+0.0015, +0.0081] |
-| M2 | 0601-0654 | 1110 / 1536 | With n labelled open people, does the calibrated LLM beat a model fitted on the same n (the better of LightGBM and simple_logit at each n)? | - | the calibrated Haiku LLM wins at every n from 25 to 500 on every draw; LLM - better bar: n=25 -0.0060 (sd 0.0024, vs simple), n=100 -0.0030 (sd 0.0006, vs simple), n=500 -0.0018 [-0.0025, -0.0012] (vs LightGBM); at all 2,298 labelled people level (1536 - 1110 +0.0003 [-0.0002, +0.0007]). **Below n = 2,298 labelled people the calibrated LLM beats both.** Full table below when all pairs are scored |
+| M2 | 0601-0654 | 1110 / 1536 | With n labelled open people, does the calibrated LLM beat a model fitted on the same n (the better of LightGBM and simple_logit at each n)? | - | the calibrated Haiku LLM wins at every n from 25 to 500 on every draw; LLM - better bar: n=25 -0.0060 (sd 0.0024, vs simple), n=100 -0.0030 (sd 0.0006, vs simple), n=500 -0.0018 [-0.0025, -0.0012] (vs LightGBM); at all 2,298 labelled people level (1536 - 1110 +0.0003 [-0.0002, +0.0007]). **Below n = 2,298 labelled people the calibrated LLM beats both.** Full table below |
+
+
+### M2: how many labelled people a fitted model needs to catch the calibrated LLM
+
+Brier difference on all test people (below 0 = the first is better). n = 25, 50, 100: mean over 5 draws of n people (sd over draws; every draw has the same sign). n = 250, 500, all: one draw, 95% people-bootstrap interval. simple = simple_logit. The last three columns: LLM minus the better of LightGBM and simple at that n.
+
+| n labelled | LLM - LightGBM | LLM - simple | LightGBM - simple | better bar | LLM - better bar | DSC | AUC per category |
+|---|---|---|---|---|---|---|---|
+| 25 | -0.0200 (sd 0.0041) | -0.0060 (sd 0.0024) | +0.0140 (sd 0.0044) | simple | **-0.0060** | +0.0057 | +0.086 |
+| 50 | -0.0133 (sd 0.0024) | -0.0044 (sd 0.0017) | +0.0089 (sd 0.0019) | simple | **-0.0044** | +0.0041 | +0.078 |
+| 100 | -0.0087 (sd 0.0016) | -0.0030 (sd 0.0006) | +0.0057 (sd 0.0018) | simple | **-0.0030** | +0.0028 | +0.064 |
+| 250 | -0.0032 [-0.0039, -0.0026] | -0.0025 [-0.0032, -0.0019] | +0.0007 [-0.0001, +0.0015] | simple | **-0.0025** | +0.0023 [+0.0018, +0.0030] | +0.069 [+0.062, +0.077] |
+| 500 | -0.0018 [-0.0025, -0.0012] | -0.0019 [-0.0025, -0.0014] | -0.0001 [-0.0008, +0.0006] | LightGBM | **-0.0018** | +0.0014 [+0.0009, +0.0019] | +0.003 [-0.002, +0.008] |
+| all 2,298 | +0.0003 [-0.0002, +0.0007] | -0.0015 [-0.0021, -0.0011] | -0.0018 [-0.0024, -0.0013] | LightGBM | +0.0003 (level) | -0.0003 [-0.0007, +0.0001] | -0.008 [-0.013, -0.004] |
+
+The calibrated LLM beats both fitted models at every n up to 500, on every draw. Only LightGBM on all 2,298 labelled people catches it (level on Brier, slightly better on AUC per category). simple_logit never catches it. LightGBM is worse than simple_logit up to n = 100 and better only with all labelled people. The LLM's calibration learns labels from the same n people (same draw as the fitted models, so each pair is matched); history-only inputs use all 2,298 open people.
 
 ## E. REES46: a second store (open e-commerce events, cutoff 1 Nov 2019, 2,486 test people, base rate 0.0064)
 
