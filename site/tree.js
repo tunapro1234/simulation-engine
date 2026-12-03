@@ -56,7 +56,7 @@
     view.y = tree.y - (r.height / view.s - tree.h) / 2;
     draw();
   }
-  function opening() {  // readable, not fit-all (Tuna, 3 Dec): the newest run box near the right, its parents to the left
+  function opening() {  // readable, not fit-all (Tuna, 3 Dec): the best held box (graphs.opening_node) near the right, parents to the left
     fit();
     var r = rect(), last = svg.querySelector(".node.start rect"), readable = r.width >= 640 ? 0.85 : 0.7;
     if (view.s >= readable || !last) return;

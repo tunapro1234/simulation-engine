@@ -26,7 +26,7 @@ import pages
 import pipeline
 import planned
 import search_page
-from parts import LOCAL_GPU, badge, escape, experiment_list, kpi, shell, show, tabs
+from parts import LOCAL_GPU, badge, escape, experiment_list, kpi, shell, show, sig3, tabs
 from run import DETAILS, changed
 
 LEDGER = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")  # every paid API call of omega, one JSON per line
@@ -107,7 +107,7 @@ def main_number(d):
         return "not run yet"
     metric = graphs.main_metric(d)
     name = {"brier": "Brier", "share_error": "share error", "weekly_error": "weekly error", "pd_mix_error": "Prime Day mix error"}[metric]
-    return f'{name} {d["result"][metric]["value"]:.3f}'
+    return f'{name} {sig3(d["result"][metric]["value"])}'
 
 
 def state(d):

@@ -6,7 +6,7 @@ world(graph): model/world/graph.json in layers (causes left, effects right); sol
 colour = source."""
 from html import escape
 
-from parts import run_cost
+from parts import run_cost, sig3
 
 # verdict -> css class
 COLOUR = {"root": "accent", "held": "good", "failed": "bad", "inconclusive": "warn", None: "idle"}
@@ -90,9 +90,9 @@ def change_vs_parent(d):
         return ""
     change = result["vs_parent"][main_metric(d)]["value"]  # this minus parent
     if change > 0:
-        return f'<tspan class="worse"> ↑ {change:.3f}</tspan>'
+        return f'<tspan class="worse"> ↑ {sig3(change)}</tspan>'
     if change < 0:
-        return f'<tspan class="better"> ↓ {-change:.3f}</tspan>'
+        return f'<tspan class="better"> ↓ {sig3(-change)}</tspan>'
     return ' <tspan>= parent</tspan>'
 
 
@@ -149,6 +149,19 @@ def fold_list(fid, parent, keys, members, children, main_number):
     return f'<div class="fold-list" id="{fid}"><p class="note">{escape(about)}</p><ul>{rows}</ul></div>'
 
 
+def opening_node(experiments, drawn):
+    """Where the canvas opens (omega-talp, 3 Dec): the held box with the lowest main metric on the main dataset and
+    sample (the pair most run experiments use, so the scores compare), else the newest run box."""
+    ran = [d for d in experiments if d["result"] and d["name"] in drawn]
+    scope = [(d["setup"].get("data"), d["setup"].get("sample", "test-all")) for d in ran]  # same people: comparable
+    main = max(set(scope), key=scope.count, default=None)
+    held = [d for d, where in zip(ran, scope) if d["verdict"] == "held" and where == main
+            and isinstance((d["result"].get(main_metric(d)) or {}).get("value"), (int, float))]
+    if held:
+        return min(held, key=lambda d: d["result"][main_metric(d)]["value"])["name"]
+    return max((d["name"] for d in ran), default=None)
+
+
 def tree(experiments, main_number):
     """experiments: dicts with name, plan, result, verdict, changed. main_number(d) -> short text shown in the box.
     Sweeps fold into one stacked box with a count, whose list (with the sweep's descendants) opens on click."""
@@ -191,8 +204,7 @@ def tree(experiments, main_number):
 
     for root in shown.get(None, []):
         place(root, 0)
-    ran = [d["name"] for d in experiments if d["result"] and d["name"] in position]
-    start = max(ran, default=None)  # the newest run experiment drawn: tree.js opens the canvas there
+    start = opening_node(experiments, position)  # tree.js opens the canvas there
 
     BOX_W, BOX_H, COLUMN, ROW = 230, 58, 300, 92
     xy = {key: (16 + depth * COLUMN, 34 + row * ROW) for key, (depth, row) in position.items()}

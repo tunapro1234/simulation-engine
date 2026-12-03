@@ -22,6 +22,14 @@ def escape(text):
     return html.escape(text)
 
 
+def sig3(value):
+    """A small score with 3 significant digits, at least 3 decimals: 0.0832, 0.100, 0.00641 (REES46), 0.000183."""
+    import math
+    if not value:
+        return "0.000"
+    return f"{value:.{max(3, 2 - math.floor(math.log10(abs(value))))}f}"
+
+
 def number(value, digits=3):
     return f"{value:.{digits}f}"
 
