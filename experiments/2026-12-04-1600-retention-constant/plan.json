@@ -1,0 +1,34 @@
+{
+ "tree": "retention",
+ "method": "constant",
+ "parent": null,
+ "question": "How well does one number, the mean watch ratio of the training days, predict how much of a video a person watches after the cutoff (KuaiRand-Pure, random exposures)?",
+ "reasoning": "Root of the retention plane (Tuna, 3 Dec; CONTRACT 'Planes'). Data: KuaiRand-Pure, only the rows where the video was shown at random (no recommender choice behind them), so the truth is not shaped by what the old system picked. Truth: each test person's real watch ratio and watched-to-end on random rows after the cutoff. Every row gets the mean watch ratio and the watched-to-end rate of the rows before the cutoff (the standard log, where the recommender chose the videos, so its level may differ from random rows; that is part of what later nodes must fix). Metric: mean absolute error of the predicted watch ratio (play time / video duration, capped as the loader sets it) on test people's random-exposure rows after the cutoff, and AUC for watched-to-end (watch ratio >= 1) inside each video-length bucket (deciles of duration on training days), averaged over buckets. Inside a length bucket a constant has AUC 0.5 by construction. Clean data: people split open/test by a hash of the user id (omega-data's loader); time split at the cutoff; every statistic a predictor uses (means, buckets, rates) comes from rows before the cutoff only. Cutoffs as in omega-verification's guard plans (2155-2158), to be confirmed by omega-data's loader before any run: KuaiRand-Pure 2022-04-22, window 17 days: history = the standard log of 8-21 Apr, truth = the random log of 22 Apr - 8 May 2022 (dates from the file names); KuaiRec 2020-08-01, window 35 days to the log's end (its dates are not yet checked against the file). No run before Tuna agrees to the plane cut, and before the guards of CONTRACT 'Planes' (memorization probe, ID-renaming check, fresh test split with its own line in verification/LOOKS.json; omega-verification's plans). run.py has no scorer for this plane's metric yet; omega-verification adds it before the first run. Expectation, written before any data is read: the constant is the floor; its MAE is the spread of watch ratios, and the next node (length only) should cut it clearly.",
+ "hypothesis": {
+  "text": "Root node: no parent to beat; recorded for the tree.",
+  "metric": "watch_ratio_mae",
+  "direction": "lower",
+  "min_change": 0.0
+ },
+ "expectation": {
+  "auc_in_length_buckets": 0.5
+ },
+ "pilot": {
+  "what": "No LLM, 0 USD: this root and the length-only node together are the zero-API pilot of the plane.",
+  "go": "Both nodes run and the length-bucket AUC is computable (every bucket has test rows of both outcomes): method nodes may be planned against length-only.",
+  "stop": "A bucket without both outcomes or a watch ratio the data card cannot explain: fix the data card (omega-data) before any method node."
+ },
+ "setup": {
+  "data": "kuairand-pure",
+  "cutoff": "2022-04-22",
+  "period_days": 17,
+  "rows": "random",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "constant",
+  "model": null,
+  "repeats": 1
+ },
+ "cost_usd": 0
+}

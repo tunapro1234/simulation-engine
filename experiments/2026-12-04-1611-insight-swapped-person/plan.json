@@ -1,0 +1,34 @@
+{
+ "tree": "insight",
+ "method": "base",
+ "parent": "2026-12-04-1610-insight-constant",
+ "question": "LLM claims written from another person's history: how often are they true of this person? (the bar every own-history claim must beat)",
+ "reasoning": "Base of the insight plane. One change against 1610: predictor population_claims -> llm_claims_swapped. Haiku reads a person's history before the cutoff as counts and watch ratios per category (no captions, no video text) and writes 5 claims in the grammar below; each claim is then scored on the swapped partner, not its author. This control catches claims that are true of almost anyone ('watches short videos to the end'): the later method node (the same claims scored on their own person) must beat this node, not the population. Metric: claim lift = the share of a person's claims that come true for that person after the cutoff, minus the share that come true for (a) a swapped person (a fixed random pairing of test people) and (b) the whole test population (the share of test people for whom the claim holds). A claim is checked by code on the rows after the cutoff, never by an LLM. Claims follow one checkable grammar: a category (KuaiRec's own category ids and names, never a caption or any video text), a measure (views, mean watch ratio, share watched to end), a comparison and a number, over the window after the cutoff; e.g. 'watches at least half of most videos in category 12'. A claim that cannot be checked (too few rows in the window) is dropped and counted. Claims never quote captions: prompts carry category ids, names and numbers only, and a check refuses any claim containing a run of 8+ characters from a caption. Clean data: people split open/test by a hash of the user id (omega-data's loader); time split at the cutoff; every statistic a predictor uses (means, buckets, rates) comes from rows before the cutoff only. Cutoffs as in omega-verification's guard plans (2155-2158), to be confirmed by omega-data's loader before any run: KuaiRand-Pure 2022-04-22, window 17 days: history = the standard log of 8-21 Apr, truth = the random log of 22 Apr - 8 May 2022 (dates from the file names); KuaiRec 2020-08-01, window 35 days to the log's end (its dates are not yet checked against the file). No run before Tuna agrees to the plane cut, and before the guards of CONTRACT 'Planes' (memorization probe, ID-renaming check, fresh test split with its own line in verification/LOOKS.json; omega-verification's plans). run.py has no scorer for this plane's metric yet; omega-verification adds it before the first run. Cost: one Haiku call per test person (about 700, half of the small matrix's 1,411 users), about 2,400 input and 400 output tokens each, Batches API: about 0.16 USD (0.31 at list price); the same answers are reused by the own-person node, so that node costs 0. Prompt caching: the fixed instructions are under the 512-token minimum, so no caching gain is counted. I expect the swapped claims to hit at about the population rate (lift vs population within 0.02 of 0).",
+ "hypothesis": {
+  "text": "Swapped-person claims are level with the population: lift vs population within 0.02 of 1610.",
+  "metric": "claim_lift_vs_population",
+  "direction": "level",
+  "min_change": 0.02
+ },
+ "expectation": {
+  "claim_lift_vs_population": 0.0
+ },
+ "pilot": {
+  "what": "Haiku batch on 50 open people, about 0.01 USD (claims written and checked at a fake cutoff one window earlier, never on test people).",
+  "go": "At least 90% of claims parse into the grammar, at least 80% are checkable in the window, none fails the caption check, and the cost per person is within 2x of the estimate: run on all test people.",
+  "stop": "Otherwise fix the prompt or the grammar on open people and pilot again; no test-people run."
+ },
+ "setup": {
+  "data": "kuairec",
+  "cutoff": "2020-08-01",
+  "period_days": 35,
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "category_counts",
+  "predictor": "llm_claims_swapped",
+  "model": "claude-haiku-5-5",
+  "access": "api",
+  "repeats": 1
+ },
+ "cost_usd": 0.16
+}

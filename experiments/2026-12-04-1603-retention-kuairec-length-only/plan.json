@@ -1,0 +1,34 @@
+{
+ "tree": "retention",
+ "method": "base",
+ "parent": "2026-12-04-1602-retention-kuairec-constant",
+ "question": "Does video length alone predict the watch ratio on KuaiRec as it should on KuaiRand?",
+ "reasoning": "One change against 1602: predictor constant -> length_only (as 1601). Length-only is the bar: on short-video data the video's duration carries most of the watch-time signal (DVR, arXiv 2208.05190: ranking by length alone gives WatchTime@k 202.9 against 206.1 for the best personalised model and 117.4 random), and none of the 12 watch-time methods compared in FlowTime (arXiv 2606.01352) reports a duration-only baseline. Any method on this plane that does not beat length-only is nothing. A second dataset tells us whether the length bar is a property of short video or of one log. Clean data: people split open/test by a hash of the user id (omega-data's loader); time split at the cutoff; every statistic a predictor uses (means, buckets, rates) comes from rows before the cutoff only. Cutoffs as in omega-verification's guard plans (2155-2158), to be confirmed by omega-data's loader before any run: KuaiRand-Pure 2022-04-22, window 17 days: history = the standard log of 8-21 Apr, truth = the random log of 22 Apr - 8 May 2022 (dates from the file names); KuaiRec 2020-08-01, window 35 days to the log's end (its dates are not yet checked against the file). No run before Tuna agrees to the plane cut, and before the guards of CONTRACT 'Planes' (memorization probe, ID-renaming check, fresh test split with its own line in verification/LOOKS.json; omega-verification's plans). run.py has no scorer for this plane's metric yet; omega-verification adds it before the first run. Same bar and expectation as 1601.",
+ "hypothesis": {
+  "text": "Watch-ratio MAE drops by at least 0.01 against the constant 1602 on the same test rows.",
+  "metric": "watch_ratio_mae",
+  "direction": "lower",
+  "min_change": 0.01
+ },
+ "expectation": {
+  "vs_parent": "well below -0.01",
+  "auc_in_length_buckets": 0.5
+ },
+ "pilot": {
+  "what": "This node is the pilot for KuaiRec: no LLM, 0 USD.",
+  "go": "As 1601.",
+  "stop": "As 1601."
+ },
+ "setup": {
+  "data": "kuairec",
+  "cutoff": "2020-08-01",
+  "period_days": 35,
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "length_only",
+  "model": null,
+  "repeats": 1
+ },
+ "cost_usd": 0
+}
