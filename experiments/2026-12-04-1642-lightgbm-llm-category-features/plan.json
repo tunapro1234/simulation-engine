@@ -37,5 +37,10 @@
   "access": "api",
   "repeats": 1
  },
- "cost_usd": 0.15
+ "cost_usd": 0.15,
+ "looks": {
+  "test_set": "open-ecommerce x 2022-09-23",
+  "before": "2 (2200, 2201) + 2203 and the other addendum nodes that run first",
+  "adds": 1
+ }
 }
