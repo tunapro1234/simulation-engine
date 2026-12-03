@@ -60,11 +60,11 @@
   "name": "Sharing",
   "status": "proposed",
   "question": "Who shares?",
-  "goal": "Who shares? Pilot only: KuaiRand-Pure has 402 shares in 1,186,059 random rows. The pilot counts the usable events, then we decide.",
+  "goal": "Who shares? Pilot only: KuaiRand-Pure has 402 shares in 1,186,049 random rows. The pilot counts the usable events, then we decide.",
   "data": [
    "kuairand-pure"
   ],
-  "data_text": "KuaiRand-Pure: 402 shares in 1,186,059 random rows",
+  "data_text": "KuaiRand-Pure: 402 shares in 1,186,049 random rows",
   "ground_truth": "real shares after the cutoff",
   "truth": "Real shares after the cutoff",
   "metric": null,

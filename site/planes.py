@@ -96,7 +96,7 @@ def table(methods, planes, experiments, by_name, tree_of):
 
 
 def card(plane, members):
-    run = sum(1 for d in members if d["result"] and d["plan"]["parent"] and not d.get("other_tree"))
+    run = sum(1 for d in members if d["result"] and not d.get("other_tree"))  # as Home's "Experiments run"
     waiting = sum(1 for d in members if not d["result"] and not d.get("other_tree"))
     status = plane.get("status", "active")
     count = f"{run} run, {waiting} planned" if run or waiting else "no plans yet"

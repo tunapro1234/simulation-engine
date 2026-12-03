@@ -162,7 +162,7 @@ def own_latest(members):
     tree (roots stay drawn on the canvas, CONTRACT; omega-talp 3 Dec)."""
     own = [d for d in members if not d.get("other_tree")]
     parents = {d["plan"]["parent"] for d in own}
-    return [d for d in own if d["plan"]["parent"] or d["name"] in parents]
+    return [d for d in own if d["plan"]["parent"] or d["name"] in parents or d["plan"].get("tree")]  # a plane's own root stays
 
 
 def tree_of(d, by_name):
@@ -182,6 +182,12 @@ def fits(root, tree):
     data = TREES[tree].get("data") or "open-ecommerce"
     data = data if isinstance(data, list) else [data]
     return "open-ecommerce" in data or root["setup"].get("data", "open-ecommerce") in data
+
+
+def plane_name(d, by_name):
+    """The plane's shown name (Sales, Retention, ...) for the Experiments filter; None for a root in every tree."""
+    key = tree_of(d, by_name)
+    return TREES[key]["name"] if key in TREES else key
 
 
 def tree_members(experiments, tree):
@@ -244,10 +250,8 @@ def home(experiments, tree):
                                                    f'placeholder="{escape(this.get("ask_hint") or "Is it better than LightGBM?")}"')
         + (progress.row(members, this.get("bar"), bar_label) if this.get("status", "active") == "active" else "")
     )
-    latest = (
-        '<section class="panel"><h2>Latest experiments</h2>'
-        f'<ul class="rows">{latest_rows(own_latest(members))}</ul></section>'
-    )
+    rows = latest_rows(own_latest(members))
+    latest = f'<section class="panel"><h2>Latest experiments</h2><ul class="rows">{rows}</ul></section>' if rows else ""
     cards = (
         '<section class="cards">'
         f'<a href="methods.html"><b>{len(methods)} methods</b>'
@@ -391,7 +395,7 @@ def main():
         if not this["page"]:  # a closed plane: one line on planes.html, no tree
             continue
         write(this["page"], f"Experiment tree: {this['name']}", "index.html", home(experiments, tree))
-    write("experiments.html", "Experiments", "experiments.html", listing.page(experiments, tree_of, words))  # the menu's list
+    write("experiments.html", "Experiments", "experiments.html", listing.page(experiments, plane_name, words))  # the menu's list
     write("methods.html", "Methods", "methods.html", methods_page(experiments))
     write("planes.html", "Planes", "index.html", planes.page(TREES, lambda key: tree_members(experiments, key), methods,
                                                               experiments, by_name, tree_of))
