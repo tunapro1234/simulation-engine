@@ -49,10 +49,10 @@ def measures(P, Y, tie, M=None):
     return np.array([brier, brier - after, unc - after, after, float(y[top].mean()), auc(p, y), per_category, unc])
 
 
-def gap(a, b, target, only_people=None, cells=None):
+def gap(a, b, target, only_people=None, cells=None, resamples=RESAMPLES):
     """a, b: prediction tables (person, category, probability); target (person, category, bought).
     only_people: optional set of people to keep; cells: optional table (person, category, keep) of the cells to score
-    (verification/subsets.py). Returns {measure: {a, b, diff, low, high, se}} with diff = a - b."""
+    (verification/subsets.py); resamples: bootstrap draws (search/score.py may use fewer). Returns {measure: {a, b, diff, low, high, se}} with diff = a - b."""
     people = set(a["person"]) & set(b["person"]) & set(target["person"])
     if only_people is not None:
         people &= set(only_people)
@@ -68,7 +68,7 @@ def gap(a, b, target, only_people=None, cells=None):
     r = np.random.default_rng(0)
     draws = np.array([measures(A[i], Y[i], tie[i], None if M is None else M[i])
                       - measures(B[i], Y[i], tie[i], None if M is None else M[i])
-                      for i in (r.integers(0, len(Y), len(Y)) for _ in range(RESAMPLES))])
+                      for i in (r.integers(0, len(Y), len(Y)) for _ in range(resamples))])
     low, high = np.percentile(draws, [2.5, 97.5], axis=0)
     return {"n_people": len(Y), "n_cells": int(Y.size if M is None else M.sum()), **{
         n: {"a": float(x), "b": float(z), "diff": float(x - z), "low": float(lo), "high": float(hi), "se": float(se)}
