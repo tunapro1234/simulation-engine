@@ -14,7 +14,7 @@ VARIANTS = ROOT / "search" / "variants"
 LOG = pathlib.Path("/mnt/depo1/omega/sim/search/propose")  # every proposer call in full
 MODEL, EFFORT, MAX_TOKENS = "claude-opus-5-5", "high", 128000
 N, TOP, ROWS = 40, 5, 40  # files asked for; variants whose code is shown; trial rows shown
-MAIN = ["AUC mean per category", "DSC (discrimination)", "brier", "top-10% hit rate"]
+MAIN = ["AUC mean per category", "DSC (discrimination)", "brier", "top-10% hit rate", "log loss"]  # score.py
 SYSTEM = "You write small, correct Python files for a prompt search. Follow the output format exactly; no other text."
 TASK = (ROOT / "search" / "propose_prompt.txt").read_text()  # the user message; {fields} filled by request()
 
@@ -56,14 +56,17 @@ def fmt(t) -> str:  # the trial's FORMAT, else the one written in its code
 
 
 def table(ts) -> str:
-    head = ["variant", "format", "SEARCH AUC", "SEARCH DSC", "VALID AUC", "VALID DSC", "SEARCH brier",
-            "SEARCH once AUC", "VALID once AUC", "USD"]
+    """S = SEARCH, V = VALID; once / first (never bought) / stop (bought in the last period, label: not bought again)."""
+    cols = [("S AUC", "search", MAIN[0], None), ("S DSC", "search", MAIN[1], None), ("V AUC", "valid", MAIN[0], None),
+            ("V DSC", "valid", MAIN[1], None), ("S brier", "search", "brier", None), ("S once AUC", "search", MAIN[0], "once"),
+            ("S first AUC", "search", MAIN[0], "first"), ("S first logloss", "search", "log loss", "first"),
+            ("V first AUC", "valid", MAIN[0], "first"), ("S stop AUC", "search", MAIN[0], "stop"),
+            ("S stop logloss", "search", "log loss", "stop"), ("V stop AUC", "valid", MAIN[0], "stop")]
+    head = ["variant", "format"] + [c[0] for c in cols] + ["USD"]
     lines = [" | ".join(head), " | ".join("---" for _ in head)]
     for t in ts:
-        lines.append(" | ".join([str(t["variant"]), fmt(t), cell(diff(t, "search", MAIN[0])),
-                                 cell(diff(t, "search", MAIN[1])), cell(diff(t, "valid", MAIN[0])), cell(diff(t, "valid", MAIN[1])),
-                                 cell(diff(t, "search", "brier")), cell(diff(t, "search", MAIN[0], "once")),
-                                 cell(diff(t, "valid", MAIN[0], "once")), f"{t['usd']:.2f}"]))
+        lines.append(" | ".join([str(t["variant"]), fmt(t)] + [cell(diff(t, b, m, part)) for _, b, m, part in cols]
+                                + [f"{t['usd']:.2f}"]))
     return "\n".join(lines)
 
 

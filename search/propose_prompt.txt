@@ -30,6 +30,12 @@ Trial log (best first by SEARCH AUC + DSC, {shown} of {total} variants; diff = v
 SEARCH and VALID are the two halves of the open people (about 1,150 each): the search selects on SEARCH, and
 VALID checks that a gain is real and not luck on SEARCH. A gain on SEARCH that VALID does not repeat is noise.
 The once columns are wide (few cells): read them as a hint, not a verdict.
+"first" = cells the person never bought before the cutoff (a first purchase in a new category); "stop" = cells bought in
+the period before the cutoff, scored on "not bought again" (higher AUC = better at saying who stops). Lower log loss is better.
+What we know on open people: the summary persona (overall lines with the most bought categories of all kinds) ranks first
+purchases better than counts (AUC +0.041 [+0.011, +0.074]), while counts wins on stops. So a good variant may keep the
+counts lines (they carry repeat and stop) and add what predicts a first purchase in a new category: cross-category
+interests, related categories, life-stage hints from what the person buys.
 {table}
 
 All variant ids tried so far: {ids}
