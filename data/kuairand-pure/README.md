@@ -19,12 +19,13 @@ How much of a randomly shown video does this person watch (`watch_ratio` = play 
 | Watch ratio, random rows (p10 / median / p90) | 0.007 / 0.037 / 0.54; above 1 in 3.5% (play time longer than the video: replays, not verified) |
 | Rows without a video length | 65,779 (36,920 random), 239 videos with no length in the video table either: no watch ratio, not scored |
 
-## Split (omega-verification's cutoff, LOOKS.json; statistics from training days only)
+## Split (omega-talp decision, 3 Dec; statistics from training days only)
 
-- **Cutoff 22 Apr 2022 00:00 Beijing time, period 17 days** (22 Apr - 8 May): history = the standard feed 9-21 Apr (1,124,728 rows, no random rows), target = every random exposure 22 Apr - 8 May (1,186,049 rows, 402 shares). Test people: 584,646 target rows (13,635 people), 190 shares; 13,118 test people also have history (26,211 people on both sides).
+- **Cutoff 1 May 2022 00:00 Beijing time, period 8 days** (1-8 May). Target: every random exposure in the window, 784,995 rows, 261 shares. Test people: 385,961 rows, 13,316 people, 132 shares; 373,970 of those rows have a video length (retention scores those, sharing all).
+- **Fake cutoff 23 Apr** (cutoff - period) for fitting and trials: random exposures of **open** people, 23-30 Apr: 189,833 rows (183,863 with a length), 11,380 people, 79 shares.
 - **People:** open / test by byte 0 of md5(user ID), as open-ecommerce and rees46: 13,650 open, 13,635 test.
-- **No fake cutoff inside the data:** cutoff - period (5 Apr) is before the first row, and there are no random rows before 22 Apr. Fitting and trials therefore use **open people's target rows** (a split by person in the same days), and anything learned per video comes from open people only.
-- Retention scoring skips the 36,920 random rows with no video length (watch ratio unknown); sharing keeps them.
+- Anything learned (per-video means, length bins, calibrators) comes from rows before the cutoff, and for trials from rows before the fake cutoff. Videos are shared between open and test people; that is allowed only from training days.
+- Not used: cutoff 22 Apr (the start of the random log) leaves no random rows before it, so no fake cutoff one period earlier.
 
 ## What is in it
 
@@ -38,8 +39,8 @@ How much of a randomly shown video does this person watch (`watch_ratio` = play 
 
 ## Watch out
 
-- **Shares are rare:** 402 in 1.19 M random rows (about 1 in 3,000), 190 among test people in the target window. Too few for anything but a pilot.
-- **Random rows per day more than double from 2 May:** the target window is not uniform; per-day results differ in size.
+- **Shares are rare:** 402 in 1.19 M random rows (about 1 in 3,000), 132 among test people in the window. Too few for anything but a pilot.
+- **The scored window is busier:** random rows per day more than double from 2 May. A predictor fitted on 23-30 Apr sees a different mix of days.
 - **The archive's per-video statistics** (`video_features_statistic_pure.csv`) are daily averages "over one month" that the page does not name; they may include the scored window, so the loader leaves them out.
 - **Licence:** CC BY-SA 4.0 (the LICENSE file in the archive and the badge on kuairand.com). `publish_rows` is False until the licence is checked; the site shows derived counts only, never rows or user IDs.
 
@@ -49,8 +50,8 @@ How much of a randomly shown video does this person watch (`watch_ratio` = play 
 
 `load(cutoff=None)` returns:
 - `people` (person as str, split);
-- `history`: every exposure before the cutoff, all people (at the default cutoff: the standard feed only): person, video, time (Beijing, naive), date, duration_ms, play_time_ms, watch_ratio, is_rand, tab, click, like, follow, comment, share, hate, long_view.;
-- `target`: every random exposure in the `period_days` after the cutoff, same columns; watch_ratio is NaN for rows with no known length (all people; run.py scores test people);
-- `videos` (video, author, type, duration_ms, tag), `events` (empty), `categories` (empty), `cutoff`, `period_days` = 17, `publish_rows` = False.
+- `history`: every exposure before the cutoff, all people: person, video, time (Beijing, naive), date, duration_ms, play_time_ms, watch_ratio, is_rand, tab, click, like, follow, comment, share, hate, long_view. Code that fits at the fake cutoff cuts it itself (its scored rows are `is_rand == 1` in the last period);
+- `target`: every random exposure in the `period_days` after the cutoff, same columns; watch_ratio is NaN where no length is known (all people; run.py scores test people);
+- `videos` (video, author, type, duration_ms, tag), `events` (empty), `categories` (empty), `cutoff`, `period_days` = 8, `publish_rows` = False.
 
 A row without a length takes the video's length from the video table when it has one. Input: `/mnt/depo1/omega/research-datasets/kuairand-pure/KuaiRand-Pure/data/` (untrusted download, read-only: CSV through pandas, nothing from the archive is run; the archive's `load_data_pure.py` is not used). A load takes about 5 seconds.

@@ -20,11 +20,13 @@ The 1,411 small-matrix users are all in the big matrix, but on other videos: no 
 
 Content: `kuairec_caption_category.csv` has a caption for 9,377 of 10,732 videos and category names at three levels (41 at the first level, Chinese). The loader reads the category names only; **captions, cover text and topic tags never go on the site.** `user_features_raw.csv` (age range, gender, phone, city) is not loaded.
 
-## Split (omega-verification's cutoff, LOOKS.json; statistics from training days only)
+## Split (omega-talp decision, 3 Dec; statistics from training days only)
 
-- **Cutoff 1 Aug 2020 00:00 Beijing time, period 36 days** (1 Aug - 5 Sep): history = the 1,411 people's views 4-31 Jul (2,387,452 rows: 2,232,072 small-matrix, the rest big-matrix 5-12 Jul), median 1,694 views on 27 days per person; target = small-matrix views 1 Aug - 5 Sep (2,262,506 rows). Test people: 1,141,925 target rows, 712 people.
+- **Cutoff 22 Aug 2020 00:00 Beijing time, period 15 days** (22 Aug - 5 Sep). Scored rows: small-matrix views of **test** people in the window: 211,750 rows, 712 people (420,817 for everyone).
+- **Fake cutoff 7 Aug** (cutoff - period) for trials and fitting: small-matrix views of **open** people, 7-21 Aug: 579,064 rows.
 - **People:** the 1,411 small-matrix users, open / test by byte 0 of md5(user ID) as for the other datasets: 699 open, 712 test. The other 5,765 big-matrix users are not loaded (a possible extra pool for fitting, open only).
-- **No fake cutoff inside the data:** cutoff - period (26 Jun) is before the first row. Fitting and trials use **open people's target rows** (a split by person in the same days); anything learned per video comes from open people only.
+- Anything learned (per-video means, calibrators) comes from rows before the cutoff, and for trials before the fake cutoff.
+- Not used: cutoff 1 Aug with a window to the end leaves no room for a fake cutoff one period earlier.
 
 ## Watch out
 
@@ -39,8 +41,8 @@ Content: `kuairec_caption_category.csv` has a caption for 9,377 of 10,732 videos
 
 `load(cutoff=None)` returns:
 - `people` (person as str, split);
-- `history`: the 1,411 people's views before the cutoff, both matrices: person, video, time (Beijing, naive), date, duration_ms, play_time_ms, watch_ratio, is_rand (1 = small matrix, the fully observed rows; 0 = big matrix).;
+- `history`: the 1,411 people's views before the cutoff, both matrices: person, video, time (Beijing, naive), date, duration_ms, play_time_ms, watch_ratio, is_rand (1 = small matrix, the fully observed rows; 0 = big matrix). Code that fits at the fake cutoff cuts it itself;
 - `target`: small-matrix views in the `period_days` after the cutoff, same columns (all people; run.py scores test people);
-- `videos` (video, category_1, category_2, category_3), `events` (empty), `categories` (empty), `cutoff`, `period_days` = 36, `publish_rows` = False.
+- `videos` (video, category_1, category_2, category_3), `events` (empty), `categories` (empty), `cutoff`, `period_days` = 15, `publish_rows` = False.
 
 Input: `/mnt/depo1/omega/research-datasets/kuairec/` (untrusted download, read-only): `KuaiRec 2.0/data/small_matrix.csv`, and `big_matrix.csv` read from inside `KuaiRec.zip` without unpacking it. CSV through pandas only; the archive's `loaddata.py` and notebook are not used. A load takes about 30 seconds.

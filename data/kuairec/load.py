@@ -17,8 +17,8 @@ RAW = Path("/mnt/depo1/omega/research-datasets/kuairec")  # untrusted, read-only
 SMALL = RAW / "KuaiRec 2.0" / "data" / "small_matrix.csv"
 ZIP, BIG = RAW / "KuaiRec.zip", "KuaiRec 2.0/data/big_matrix.csv"
 CATEGORIES = RAW / "KuaiRec 2.0" / "data" / "kuairec_caption_category.csv"
-CUTOFF = "2020-08-01"   # omega-verification (LOOKS.json, 3 Dec): history 5-31 Jul, target = small-matrix views 1 Aug - 5 Sep
-PERIOD_DAYS = 36
+CUTOFF = "2020-08-22"   # omega-talp decision 3 Dec: scored window 22 Aug - 5 Sep; fake cutoff 7 Aug (cutoff - period) for fitting on open people
+PERIOD_DAYS = 15
 COLUMNS = ["user_id", "video_id", "play_duration", "video_duration", "timestamp", "watch_ratio"]
 
 

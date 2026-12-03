@@ -13,8 +13,8 @@ import pandas as pd
 
 RAW = Path("/mnt/depo1/omega/research-datasets/kuairand-pure/KuaiRand-Pure/data")  # untrusted, read-only (omega-main, 3 Dec)
 LOGS = ["log_standard_4_08_to_4_21_pure.csv", "log_standard_4_22_to_5_08_pure.csv", "log_random_4_22_to_5_08_pure.csv"]
-CUTOFF = "2022-04-22"   # omega-verification (LOOKS.json, 3 Dec): history = standard log 9-21 Apr, target = the random log 22 Apr - 8 May
-PERIOD_DAYS = 17
+CUTOFF = "2022-05-01"   # omega-talp decision 3 Dec: scored window 1-8 May; fake cutoff 23 Apr (cutoff - period) for fitting on open people
+PERIOD_DAYS = 8
 FLAGS = {"is_click": "click", "is_like": "like", "is_follow": "follow", "is_comment": "comment", "is_forward": "share",
          "is_hate": "hate", "long_view": "long_view"}
 
