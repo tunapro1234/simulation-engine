@@ -145,6 +145,15 @@ def predict_all(data, s, test, parent_setup):
     return tables, cost, fallback, write_persona, predict, loaded_uncommitted, extra
 
 
+def plain(x):
+    """x with numpy scalars as Python ones and dict keys as JSON allows (REES46 person IDs are numpy int64); str keys unchanged."""
+    if isinstance(x, dict):
+        return {(k.item() if hasattr(k, "item") else k): plain(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [plain(v) for v in x]
+    return x.item() if hasattr(x, "item") and not hasattr(x, "__len__") else x
+
+
 def run(folder):
     folder = pathlib.Path(folder)
     plan = json.loads((folder / "plan.json").read_text())
@@ -202,16 +211,17 @@ def run(folder):
         result["calibration"] = extra["calibration"]  # one {a, b, n_fit, fake_cutoff} per repeat
     details = DETAILS / folder.name
     details.mkdir(parents=True, exist_ok=True)
+    mean.attrs = {}  # attrs (calls, calibration, ...) are already in extra; parquet JSON-encodes attrs and numpy int keys break it
     mean.to_parquet(details / "predictions.parquet")
     write_prompt = prompt_writer(predict, s["predictor"], s.get("model"))
     if write_prompt:
         examples = prompts(data, mean, test[:3], write_persona, write_prompt)
         where = folder if data.get("publish_rows", True) else details  # rows that may not be republished stay on depo1
-        (where / "prompts.json").write_text(json.dumps(examples, ensure_ascii=False, indent=1))
+        (where / "prompts.json").write_text(json.dumps(plain(examples), ensure_ascii=False, indent=1))
     for name in ["calls", "fit_calls"]:  # index for the site's download: per repeat, person -> cache file (gitignored, like the cache)
         if any(extra[name]):
-            (details / f"{name}.json.gz").write_bytes(gzip.compress(json.dumps(extra[name]).encode()))
-    (folder / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=1))
+            (details / f"{name}.json.gz").write_bytes(gzip.compress(json.dumps(plain(extra[name])).encode()))
+    (folder / "result.json").write_text(json.dumps(plain(result), ensure_ascii=False, indent=1))
     return result
 
 
