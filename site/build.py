@@ -1,4 +1,4 @@
-"""Site generator: writes the static pages of talp.tunapro.xyz from the experiment folders and the JSON lists in the
+"""Site generator: writes the static pages of sim.tunapro.xyz from the experiment folders and the JSON lists in the
 repo.
 Input: experiments/*/plan.json (+ result.json, prompts.json, ABSTRACT.md, error.txt, calls.json.gz), model/methods.json,
 data/datasets.json, model/world/graph.json.

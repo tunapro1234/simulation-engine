@@ -19,7 +19,7 @@ from browser import carry, git, used_files
 from run import DETAILS, detail
 
 VERSION = "3"  # change when the download's shape changes: every download is then written again
-SITE = "https://talp.tunapro.xyz/"
+SITE = "https://sim.tunapro.xyz/"
 INPUTS = ["plan.json", "result.json", "ABSTRACT.md", "error.txt", "calibration.json"]  # in git
 DETAIL_INPUTS = ["calls.json.gz", "fit_calls.json.gz", "requests.json.gz"]  # on the HDD (run.detail)
 # True: nginx serves DETAILS as /download/. False (a fallback): the files are copied into the build (hard links to

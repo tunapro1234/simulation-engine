@@ -1,5 +1,5 @@
 <!-- Ask box for Home (under the experiment tree) and every experiment page. Posts {question, history, experiment}
-     to /ask/ and shows the answer as plain text; talp.tunapro.xyz links in it become links. site/build.py fills
+     to /ask/ and shows the answer as plain text; sim.tunapro.xyz links in it become links. site/build.py fills
      data-experiment and the texts on experiment pages. Uses the site's own classes and variables; no colours of its own. -->
 <section class="panel ask" id="ask" data-experiment="">
   <h2>Ask about the experiments</h2>
@@ -32,13 +32,13 @@
   const log = document.getElementById("ask-log"), q = document.getElementById("ask-q"), go = document.getElementById("ask-go");
   const form = document.getElementById("ask-form");
   const history = [], experiment = document.getElementById("ask").dataset.experiment || undefined;
-  const linked = (text) => {   // the answer as text nodes, with talp.tunapro.xyz links as <a> (no HTML from the answer)
+  const linked = (text) => {   // the answer as text nodes, with sim.tunapro.xyz links (and old talp ones) as <a> (no HTML from the answer)
     const out = document.createDocumentFragment();
-    text.split(/(https:\/\/talp\.tunapro\.xyz\/(?:[\w.\/#-]*[\w\/])?)/).forEach((part, i) => {
+    text.split(/(https:\/\/(?:sim|talp)\.tunapro\.xyz\/(?:[\w.\/#-]*[\w\/])?)/).forEach((part, i) => {
       if (i % 2 === 0) { out.appendChild(document.createTextNode(part)); return; }
       const a = document.createElement("a");
       a.href = part;
-      a.textContent = part.slice(25) || "home";   // the path without https://talp.tunapro.xyz/
+      a.textContent = part.replace(/^https:\/\/\w+\.tunapro\.xyz\//, "") || "home";   // the path only
       out.appendChild(a);
     });
     return out;

@@ -11,11 +11,11 @@ import re
 
 import context
 
-ROOT, SITE = context.ROOT, "https://talp.tunapro.xyz"
+ROOT, SITE = context.ROOT, "https://sim.tunapro.xyz"
 DETAILS = "/mnt/depo1/omega/sim/experiments"   # gap.json lives here (verification/gap.py --save)
 NAME = re.compile(r"^\d{4}-\d{2}-\d{2}-\d{4}-[a-z0-9-]+$")
 
-RULES = """You answer questions about one omega simulation experiment for visitors of its page on talp.tunapro.xyz.
+RULES = """You answer questions about one omega simulation experiment for visitors of its page on sim.tunapro.xyz.
 Your only knowledge is the material below: that experiment in full, its parent chain up to the root, the project rules.
 - Answer from this material alone. If it does not cover the question, say so plainly; do not fill gaps from general
   knowledge.

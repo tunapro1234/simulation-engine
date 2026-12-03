@@ -1,4 +1,4 @@
-/* talp.tunapro.xyz, site-yap style (feraset-case): white page; space separates sections, not boxes; size and weight carry the
+/* sim.tunapro.xyz, site-yap style (feraset-case): white page; space separates sections, not boxes; size and weight carry the
    hierarchy; one accent (--accent); colour only for meaning (good / bad / warning); status = dot + word; pictures over text. */
 @font-face { font-family: "Hanken Grotesk"; src: url("fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 :root {
