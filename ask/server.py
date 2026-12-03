@@ -3,7 +3,8 @@
 {"text", "contact" (optional), "page"} and returning {"ok": true} or {"error": str}: a visitor note, stored only. Sonnet answers from one cached
 system prompt: context.py for Home (rebuilt when a new result.json appears), experiment.py for an experiment page (that
 experiment, its parent chain, the rules).
-Limits: 5 USD/day from its own ledger lines, 20 questions/hour per visitor (X-Real-IP), 1,000 characters, last 6 messages.
+Limits: a daily USD guard from ASK_DAY_USD (set in a root-only systemd drop-in, never in the repo; unset = the box rests,
+no call), counted from its own ledger lines; 20 questions/hour per visitor (X-Real-IP), 1,000 characters, last 6 messages.
 Notes: 5/hour per visitor, 200/day in all, 2,000 characters, plain text, in notes.jsonl on depo1 (never on the site).
 Every call: a ledger line in api-cost.jsonl and the full request + response + hashed IP in ask/log.jsonl on depo1.
 Run: ASK_PORT=3130 .venv/bin/python ask/server.py  (binds 127.0.0.1)
@@ -21,7 +22,7 @@ MODEL = "claude-sonnet-5-5"
 PRICE = {"input": 2.0, "output": 10.0, "cache_read": 0.10, "cache_write": 2.50}  # USD per million tokens
 LEDGER = "/mnt/depo1/omega/sim/api-cost.jsonl"
 HOME = os.environ.get("ASK_HOME", "/mnt/depo1/omega/sim/ask")   # log.jsonl, salt, system/<sha>.txt (each system prompt version, once)
-DAY_USD, PER_HOUR, MAX_CHARS, MAX_HISTORY = 5.0, 20, 1000, 6
+PER_HOUR, MAX_CHARS, MAX_HISTORY = 20, 1000, 6
 MAX_TOKENS = 800   # about 100 words plus the page links (a 100-word answer with links was 378 tokens)
 NOTES_PER_HOUR, NOTES_PER_DAY, NOTE_CHARS, CONTACT_CHARS = 5, 200, 2000, 200   # POST /ask/note
 TAG = re.compile(r"<[a-zA-Z!/][^>]*>")                      # an HTML tag: notes are plain text only
@@ -59,6 +60,16 @@ def system_prompt(name=None):
         text = context.build()
         prompt.update(stamp=stamp, text=text, sha=keep(text))
     return prompt["text"], prompt["sha"]
+
+
+def day_usd():
+    """The daily USD guard from ASK_DAY_USD (omega-main's root-only drop-in; no figure in the repo or as a default).
+    None when unset or not a positive number: the box then rests (fail closed)."""
+    try:
+        value = float(os.environ.get("ASK_DAY_USD", ""))
+    except ValueError:
+        return None
+    return value if 0 < value < float("inf") else None
 
 
 def spent_today():
@@ -126,8 +137,9 @@ def ask(question, history, who, name=None):
     if not question or len(question) > MAX_CHARS:
         raise ValueError(f"Please ask a question of 1 to {MAX_CHARS} characters.")
     limit("ask", who, PER_HOUR, "You asked 20 questions in the last hour; please try again later.")
-    if spent_today() >= DAY_USD:
-        raise ValueError("The ask box has reached today's limit; please try again tomorrow.")
+    guard = day_usd()
+    if guard is None or spent_today() >= guard:
+        raise ValueError("The ask box is resting today; please try again tomorrow.")
     turns = [{"role": h["role"], "content": str(h["content"])[:8000]} for h in history or []
              if isinstance(h, dict) and h.get("role") in ("user", "assistant")][-MAX_HISTORY:]
     while turns and turns[0]["role"] != "user":

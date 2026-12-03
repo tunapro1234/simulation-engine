@@ -1,11 +1,17 @@
 # ask
 
 The ask box under the experiment tree on Home: a visitor asks about the experiments and Sonnet answers from one cached system prompt built from this repo (`context.py`), rebuilt when a new `result.json` appears.
-`server.py` is the whole service (standard library + `anthropic`): one `POST /ask/` with `{question, history}` returns `{answer}` or `{error}`, and the limits are 5 USD/day, 20 questions/hour per visitor, 1,000 characters, the last 6 messages and 800 output tokens (answers of about 100 words).
+`server.py` is the whole service (standard library + `anthropic`): one `POST /ask/` with `{question, history}` returns `{answer}` or `{error}`, and the limits are a daily USD guard (below), 20 questions/hour per visitor, 1,000 characters, the last 6 messages and 800 output tokens (answers of about 100 words).
 On experiment pages (`site/build.py` ask_box) the box sends `experiment`, and `experiment.py` builds a smaller prompt instead: that experiment in full (plan, result, abstract, prompts, gap.json), its parent chain to the root, CONTRACT.md and PLAN.md; item titles dropped; answers end with links to the pages used, which the box turns into links. Same limits, shared with Home.
 `box.html` is the snippet for Home and the experiment pages (text box, answer area, plain JS); every call writes a ledger line (`who: talp-ask`) and a full log line with a hashed IP on depo1.
 
 Run: `ASK_PORT=3130 .venv/bin/python ask/server.py` (binds 127.0.0.1; key from `OMEGA_ANTHROPIC_KEY_FILE`, default `/etc/omega/anthropic_api_key`). See the prompt: `.venv/bin/python ask/context.py`.
+
+## Daily guard (3 Dec)
+The box's daily USD guard comes from the env var `ASK_DAY_USD`, set by omega-main in a root-only systemd drop-in
+(`/etc/systemd/system/talp-ask.service.d/day-usd.conf`); the figure is never in the repo. Unset, empty or not a
+positive number: the box answers "The ask box is resting today" and makes no API call (fail closed). No Batches API
+here (a visitor waits for the answer); the system prompt uses prompt caching.
 
 ## Test (2 Dec, 3 calls, 0.185 USD; system prompt about 61k tokens, first call writes the cache, later ones read it)
 
