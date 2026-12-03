@@ -26,6 +26,32 @@
   ]
  },
  {
+  "name": "REES46 multi-category store",
+  "folder": "data/rees46",
+  "used_in": "behaviour tree (planned)",
+  "description": "Every view, cart, cart removal and purchase of a large multi-category online store, Oct-Nov 2019, timed to the second, with category names, brands and prices.",
+  "paper": {
+   "title": "Efficient Conversion Prediction in E-Commerce Applications with Unsupervised Learning (listed as built on these datasets on rees46.com/en/datasets; the IEEE page blocks scripts, so the title is as REES46 gives it)",
+   "authors": "",
+   "year": 2020,
+   "url": "https://ieeexplore.ieee.org/document/9238344"
+  },
+  "data_url": "https://www.kaggle.com/datasets/mkechinov/ecommerce-behavior-data-from-multi-category-store",
+  "size": "about 110 million events in Oct-Nov 2019 (285 million over Oct 2019 - Apr 2020); we keep a sample of 10,000 buyers",
+  "licence": "Kaggle: 'Data files © Original Authors'. The dataset page: 'You can use this dataset for free. Just mention the source of it: link to this page and link to REES46 Marketing Platform (https://rees46.com).' Until confirmed further: research use, derived numbers only on the site, with that attribution.",
+  "on_disk": "downloading (Hugging Face mirror, no account; the same files are on data.rees46.com, also no account)",
+  "advantages": [
+   "views, carts and purchases, not just purchases",
+   "category names (electronics.smartphone), brands and prices",
+   "time to the second over two months"
+  ],
+  "disadvantages": [
+   "one store, country not documented",
+   "no demographics; user IDs only",
+   "about 30% of events have no category name"
+  ]
+ },
+ {
   "name": "Taobao UserBehavior",
   "folder": "data/taobao",
   "used_in": "behaviour tree (planned)",
