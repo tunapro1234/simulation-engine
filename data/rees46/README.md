@@ -53,6 +53,7 @@ Buy rate per category, 1-14 Nov: smartphone 0.076, headphone 0.010, clocks 0.006
 - `behaviour` = **every event** before the cutoff (the same columns plus event = view / cart / purchase), for personas that use browsing (`model/persona/store_behaviour`). Code that asks at a fake cutoff must cut it itself: llm_calibrated's fake-cutoff copy cuts history, not behaviour;
 - `target` (person, category, bought), `target_orders` (person, date, category: purchases in the window), `events` (Black Friday as a calendar date), `categories`, `cutoff`, `period_days` = 14;
 - `store` = "this store's website": where the LLM question says the purchase happens (open-ecommerce asks about Amazon.com).
+- `publish_rows` = False: run.py keeps raw rows off the repo and site (no example purchases in result.json; prompts.json on depo1), CONTRACT "Raw rows off the repo and site".
 
 Times are UTC. The split is open/test by the same md5 rule as open-ecommerce; the sample uses other bytes of the same hash, so it does not depend on the split.
 

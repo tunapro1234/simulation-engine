@@ -99,7 +99,7 @@ def load(cutoff=None):
                            "source": ["calendar: the day after US Thanksgiving, 28 Nov 2019"]})
     return {"people": people, "history": history, "target": target, "target_orders": target_orders, "events": events,
             "categories": categories, "cutoff": cutoff, "period_days": PERIOD_DAYS, "behaviour": behaviour,
-            "store": STORE}
+            "store": STORE, "publish_rows": False}  # CONTRACT "Raw rows off the repo and site": research use only
 
 
 if __name__ == "__main__":
