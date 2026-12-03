@@ -1,7 +1,7 @@
 {
  "parent": "2026-12-03-0700-llm-counts-calibrated-qwen8b",
  "question": "Does a small event encoder read by the frozen Qwen3-8B through gated cross-attention (User-LLM, arXiv 2402.13598) rank people better than the frozen model alone, and how does it compare with the LoRA fine-tune 0701 and LightGBM 1110?",
- "reasoning": "GPU track, User-LLM first step (omega-talp, 3 Dec 14:00; design gpu/DESIGN-user-llm.md). One change against 0700 (the frozen 8B, the clean one-change parent; 0701 changes the LLM's own weights, this node does not): predictor llm_calibrated -> user_llm. The same Qwen3-8B-Base stays frozen and reads the same counts persona, prompt and questions, with the same yes - no reading and calibrator (percategory-own-rate). Added: a causal event encoder (6 layers, d 128, 8 heads, as the paper) over the person's last 199 Amazon purchases (category, log price, quantity, log days since the previous purchase, log days until the as-of date), and gated cross-attention after the top 8 of the 36 LLM layers (tanh(gate), gate starting at 0, so the untrained node reads exactly as 0700; checked by the smoke test). Step 1: next-event pretraining (category, price, gap) on open people's purchases before 2021-10-22, the earliest training cutoff, 3,000 steps of 64 windows. Step 2: encoder + cross-attention (about 36 M parameters) trained one epoch on the yes/no loss through the frozen model, on 0701's exact examples: the 2,298 open people at fake cutoffs 2022-01-14 and 2021-10-22 (4,596 examples x 20 categories), labels = bought in the next 84 days, every window ending by 2022-04-08; lr 1e-3, weight decay 0.1, cosine with 10% warmup (paper Table 7). The calibrator is then fitted on open people at 2022-04-08 as in 0700/0701; test people are scored once. Why it could help: the counts persona loses order, timing and price; the paper's frozen-LLM encoder ('Enc') nearly matched full fine-tuning and beat a LoRA-tuned text prompt at 200 events (Tables 3, 12). Why it may not: Amazon has purchases only, which the counts already summarise, and the encoder learns from 2,298 people where the paper had 5,756 to 82,977. I expect about 0.0835, -0.0012 against 0700 (just past the bar), worse than 0701 (+0.0011) and than LightGBM (+0.0005). AWS omega-gpu (L4): setup and download 0.2 h, pretraining 0.1 h (capped at 0.25 h in the code), step 2 about 1.4 h (capped at 2.0 h), open and test answers about 1.1 h: about 2.8 L4 hours, 2.4 USD at 0.86 USD/h; at most about 3.6 h, 3.1 USD with the caps. Bar 0.001 per the PLAN.md rule for test-all (seeded training, deterministic reading; one run). Local check on the RTX 3060 (Qwen3-1.7B, 40 open people): gate-0 identity exact, pretraining loss 2.86 -> 2.27, training 0.59 s per example, peak 6.3 GiB.",
+ "reasoning": "GPU track, User-LLM first step (omega-talp, 3 Dec 14:00; design gpu/DESIGN-user-llm.md). One change against 0700 (the frozen 8B, the clean one-change parent; 0701 changes the LLM's own weights, this node does not): + encoder (predictor llm_calibrated -> user_llm). The same Qwen3-8B-Base stays frozen and still reads the counts persona as text, with the same prompt, questions, yes - no reading and calibrator (percategory-own-rate): text and vectors together, the setting that won most often in E2P (2505.17051) and User-LLM Table 8 (omega-main's report 5). Added: a causal event encoder (6 layers, d 128, 8 heads, as the paper) over the person's last 199 Amazon purchases (category, log price, quantity, log days since the previous purchase, log days until the as-of date), and gated cross-attention after the top 8 of the 36 LLM layers (tanh(gate), gate starting at 0, so the untrained node reads exactly as 0700; checked by the smoke test). Step 1: next-event pretraining (category, price, gap) on open people's purchases before 2021-10-22, the earliest training cutoff, 3,000 steps of 64 windows. Step 2: encoder + cross-attention (about 36 M parameters) trained one epoch on the yes/no loss through the frozen model, on 0701's exact examples: the 2,298 open people at fake cutoffs 2022-01-14 and 2021-10-22 (4,596 examples x 20 categories), labels = bought in the next 84 days, every window ending by 2022-04-08; lr 1e-3, weight decay 0.1, cosine with 10% warmup (paper Table 7). The calibrator is then fitted on open people at 2022-04-08 as in 0700/0701; test people are scored once. Why it could help: the counts persona loses order, timing and price; the paper's frozen-LLM encoder ('Enc') nearly matched full fine-tuning and beat a LoRA-tuned text prompt at 200 events (Tables 3, 12). Why it may not: Amazon has purchases only, which the counts already summarise, and the encoder learns from 2,298 people where the paper had 5,756 to 82,977. Control: 0703 (the same encoder and pretraining with a small head and no LLM, same labels and calibrator); if 0703 matches LightGBM and 0702 does not beat 0703, the LLM adds language, not signal. Win bar (omega-main's report 5, pre-registered below): 0702 beats both 0701 (0.0824) and LightGBM 1110 with paired 95% intervals excluding zero. Next step only if this one is promising, not planned here: REES46, the same node with a views + carts + purchases encoder against a purchases-only encoder (the gain should vanish with purchases only). I expect about 0.0835, -0.0012 against 0700 (just past the bar), worse than 0701 (+0.0011) and than LightGBM (+0.0005). AWS omega-gpu (L4): setup and download 0.2 h, pretraining 0.1 h (capped at 0.25 h in the code), step 2 about 1.4 h (capped at 2.0 h), open and test answers about 1.1 h: about 2.8 L4 hours, 2.4 USD at 0.86 USD/h; at most about 3.6 h, 3.1 USD with the caps. Bar 0.001 per the PLAN.md rule for test-all (seeded training, deterministic reading; one run). Local check on the RTX 3060 (Qwen3-1.7B, 40 open people): gate-0 identity exact, pretraining loss 2.86 -> 2.27, training 0.59 s per example, peak 6.3 GiB.",
  "hypothesis": {
   "text": "Brier drops by at least 0.001 against 0700 on the same test people.",
   "metric": "brier",
@@ -28,19 +28,24 @@
   "usd_per_hour": 0.86
  },
  "hypothesis_vs_lora": {
-  "text": "Against the LoRA fine-tune 0701: gap.py this node - 0701 Brier, reported with its 95% interval; expected worse. Held if the upper end of the interval is at most +0.0005 (level or better); AUC mean per category and DSC reported beside it",
+  "text": "Win bar: beats LoRA 0701 (0.0824): gap.py this node - 0701 Brier, upper end of the paired 95% interval below 0 (interval excludes zero); AUC mean per category and DSC reported beside it",
   "against": "2026-12-03-0701-lora-counts-calibrated-qwen8b",
   "metric": "brier",
-  "direction": "lower or level",
-  "margin": 0.0005,
+  "direction": "lower",
   "expected": 0.0011
  },
  "hypothesis_vs_lightgbm": {
-  "text": "Against LightGBM 1110: gap.py this node - 1110 Brier, reported with its 95% interval; expected slightly worse. Held if the upper end of the interval is at most +0.0005 (level or better); AUC mean per category and DSC reported beside it",
+  "text": "Win bar: beats LightGBM 1110: gap.py this node - 1110 Brier, upper end of the paired 95% interval below 0 (interval excludes zero); AUC mean per category and DSC reported beside it",
   "against": "2026-12-02-1110-lightgbm-fixed",
   "metric": "brier",
-  "direction": "lower or level",
-  "margin": 0.0005,
+  "direction": "lower",
   "expected": 0.0005
+ },
+ "hypothesis_vs_control": {
+  "text": "Against the no-LLM control 0703 (same encoder, small head): gap.py this node - 0703 Brier, reported with its 95% interval; below zero means the LLM adds to the encoder's signal",
+  "against": "2026-12-03-0703-event-encoder-head-calibrated",
+  "metric": "brier",
+  "direction": "lower",
+  "expected": -0.0004
  }
 }

@@ -1,0 +1,36 @@
+{
+ "parent": "2026-12-02-1110-lightgbm-fixed",
+ "question": "Does the User-LLM event encoder alone, with a small head and no LLM, match LightGBM on the same purchases?",
+ "reasoning": "Control for 0702 (omega-main's report 5, section 5: if the encoder alone matches LightGBM, the LLM adds language, not signal). One change against LightGBM 1110: the model that turns the history into probabilities, LightGBM on count features -> user_llm's event encoder (6 layers, d 128, 8 heads, causal, the last 199 purchases: category, log price, quantity, log gap, log days to the as-of date) with a linear head on its last position (one logit per category). The same next-event pretraining as 0702 (open people's purchases before 2021-10-22, 3,000 steps), then encoder + head trained 3 epochs (batch 32, lr 1e-3, weight decay 0.1, cosine with 10% warmup) on 0701/0702's labels: the 2,298 open people at fake cutoffs 2022-01-14 and 2021-10-22 (4,596 examples x 20 categories), every label window ending by 2022-04-08. The raw sigmoid is calibrated as 0702 (percategory-own-rate on open people at 2022-04-08). Test people scored once. No LLM, no text. Local RTX 3060, about 10 minutes, 0 USD. I expect about 0.0840, +0.0010 against LightGBM (the encoder learns from 2,298 people what LightGBM gets from hand-made counts), so failing the 'level' bar; if it matches, 0702's gain over 0700 would come from the encoder's signal, not from the LLM.",
+ "hypothesis": {
+  "text": "Brier is no more than 0.001 worse than 2026-12-02-1110 on the same test people (level with LightGBM).",
+  "metric": "brier",
+  "direction": "lower",
+  "min_change": -0.001
+ },
+ "setup": {
+  "data": "open-ecommerce",
+  "cutoff": "2022-07-01",
+  "constraints": {},
+  "sample": "test-all",
+  "persona": "empty",
+  "predictor": "event_encoder",
+  "model": null,
+  "repeats": 1,
+  "calibrator": "percategory-own-rate"
+ },
+ "cost_usd": 0,
+ "gpu_hours": {
+  "expected": 0.2,
+  "machine": "local RTX 3060",
+  "usd_per_hour": 0
+ },
+ "hypothesis_vs_lightgbm_level": {
+  "text": "Matches LightGBM 1110: gap.py this node - 1110 Brier, upper end of the 95% interval at most +0.0005 (level or better); AUC mean per category and DSC reported beside it",
+  "against": "2026-12-02-1110-lightgbm-fixed",
+  "metric": "brier",
+  "direction": "lower or level",
+  "margin": 0.0005,
+  "expected": 0.001
+ }
+}
