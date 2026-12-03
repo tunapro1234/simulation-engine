@@ -1,5 +1,18 @@
 # Persona push: runnable experiments (2-3 Dec 2026)
 
+## 3 Dec: calibration, not the persona, is now the bottleneck
+
+All three wins of 3 Dec gain ranking and lose a little calibration against their comparison (saved gap.json files, 95% people-bootstrap intervals):
+
+| Win | Against | Brier | MCB (calibration, lower is better) | DSC (ranking) | AUC per category |
+|---|---|---|---|---|---|
+| Opus [0722](2026-12-03-0722-llm-counts-calibrated-opus.html) | LightGBM 1110 | -0.0009 [-0.0013, -0.0005] | +0.0002 [+0.0000, +0.0003] | +0.0011 [+0.0007, +0.0015] | +0.0097 [+0.0062, +0.0136] |
+| LoRA Qwen3-8B [0701](2026-12-03-0701-lora-counts-calibrated-qwen8b.html) | LightGBM 1110 | -0.0006 [-0.0010, -0.0002] | +0.0002 [+0.0000, +0.0004] | +0.0008 [+0.0004, +0.0012] | +0.0065 [+0.0027, +0.0101] |
+| Search winner [1200](2026-12-03-1200-llm-search-winner-calibrated.html) | Haiku 1536 | +0.0002 [-0.0001, +0.0006] | +0.0003 [+0.0001, +0.0004] | +0.0001 [-0.0003, +0.0004] | +0.0100 [+0.0071, +0.0134] |
+
+For 1200 the ranking gain is within categories (AUC per category) and does not show in DSC; the calibration loss takes the whole Brier gain.
+REES46: the calibrated LLM ranks far better than persistence at both cutoffs (AUC per category +0.179 [+0.128, +0.229] at 1 Nov, 0743; +0.117 [+0.052, +0.165] at 15 Nov, 0750) but is level on Brier. At 1 Nov the loss is in calibration (MCB +0.0003 [+0.0002, +0.0005]); at 15 Nov MCB is level (-0.0001 n.s.) and DSC is level, so the within-category gain does not reach Brier there either. The calibrator, not the persona, is where the next gain has to come from.
+
 ## Findings (2 Dec; every node of the push has its result)
 
 Brier change, this minus its parent, on all 2,223 test people, 95% interval from resampling people; n.s. = the interval crosses 0.
