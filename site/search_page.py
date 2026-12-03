@@ -9,6 +9,7 @@ import fcntl
 import json
 import os
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -62,7 +63,10 @@ def variants(trials):
     """One entry per (generation, variant): its SEARCH and VALID scores, summed spend, code, who proposed it."""
     merged = {}
     for t in trials:
-        generation = t.get("gen", t.get("generation", 0))
+        generation = t.get("gen", t.get("generation"))
+        if generation is None:  # else from the path, search/variants/gen<g>/<id>.py
+            found = re.search(r"/gen(\d+)/", str(t.get("path") or ""))
+            generation = int(found.group(1)) if found else 0
         name = str(t.get("variant") or t.get("name") or t.get("id") or "?")
         v = merged.setdefault((str(generation), name), {"gen": generation, "name": name, "search": None,
                                                          "valid": None, "usd": 0.0, "code": "", "who": "", "idea": ""})
