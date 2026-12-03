@@ -36,30 +36,41 @@ def auc(p, y):
     return float((r[y == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * (len(y) - n1)))
 
 
-def measures(P, Y, tie):
-    """P, Y: person x category arrays; tie: random numbers breaking ties in the top-10% cut (as verification/score.py)."""
-    p, y = P.ravel(), Y.ravel()
+def measures(P, Y, tie, M=None):
+    """P, Y: person x category arrays; tie: random numbers breaking ties in the top-10% cut (as verification/score.py);
+    M: optional boolean array of the cells to score (verification/subsets.py); None = every cell."""
+    M = np.ones(Y.shape, bool) if M is None else M
+    p, y = P[M], Y[M]  # row-major, the same order as ravel() when every cell is in
     brier, unc = float(((p - y) ** 2).mean()), y.mean() * (1 - y.mean())
     after = isotonic_brier(p, y)
-    top = np.lexsort((tie.ravel(), -p))[: p.size // 10]
-    per_category = np.mean([auc(P[:, j], Y[:, j]) for j in range(Y.shape[1]) if 0 < Y[:, j].sum() < len(Y)])
+    top = np.lexsort((tie[M], -p))[: p.size // 10]
+    cols = [(P[M[:, j], j], Y[M[:, j], j]) for j in range(Y.shape[1])]
+    per_category = np.mean([auc(pc, yc) for pc, yc in cols if 0 < yc.sum() < len(yc)])
     return np.array([brier, brier - after, unc - after, after, float(y[top].mean()), auc(p, y), per_category, unc])
 
 
-def gap(a, b, target):
+def gap(a, b, target, only_people=None, cells=None):
     """a, b: prediction tables (person, category, probability); target (person, category, bought).
-    Returns {measure: {a, b, diff, low, high, se}} with diff = a - b."""
+    only_people: optional set of people to keep; cells: optional table (person, category, keep) of the cells to score
+    (verification/subsets.py). Returns {measure: {a, b, diff, low, high, se}} with diff = a - b."""
     people = set(a["person"]) & set(b["person"]) & set(target["person"])
+    if only_people is not None:
+        people &= set(only_people)
     A, B, Y = (_matrix(t[t["person"].isin(people)], c) for t, c in [(a, "probability"), (b, "probability"), (target, "bought")])
     assert A.index.equals(Y.index) and B.index.equals(Y.index) and A.columns.equals(Y.columns) and B.columns.equals(Y.columns), "grids differ"
+    M = None
+    if cells is not None:
+        K = _matrix(cells[cells["person"].isin(people)], "keep").reindex(index=Y.index, columns=Y.columns)
+        M = K.fillna(False).to_numpy(bool)
     A, B, Y = (x.to_numpy(float) for x in (A, B, Y))
     tie = np.random.default_rng(1).random(Y.shape)
-    point_a, point_b = measures(A, Y, tie), measures(B, Y, tie)
+    point_a, point_b = measures(A, Y, tie, M), measures(B, Y, tie, M)
     r = np.random.default_rng(0)
-    draws = np.array([measures(A[i], Y[i], tie[i]) - measures(B[i], Y[i], tie[i])
+    draws = np.array([measures(A[i], Y[i], tie[i], None if M is None else M[i])
+                      - measures(B[i], Y[i], tie[i], None if M is None else M[i])
                       for i in (r.integers(0, len(Y), len(Y)) for _ in range(RESAMPLES))])
     low, high = np.percentile(draws, [2.5, 97.5], axis=0)
-    return {"n_people": len(Y), "n_cells": int(Y.size), **{
+    return {"n_people": len(Y), "n_cells": int(Y.size if M is None else M.sum()), **{
         n: {"a": float(x), "b": float(z), "diff": float(x - z), "low": float(lo), "high": float(hi), "se": float(se)}
         for n, x, z, lo, hi, se in zip(NAMES, point_a, point_b, low, high, draws.std(0, ddof=1))}}
 
