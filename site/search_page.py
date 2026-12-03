@@ -125,9 +125,19 @@ def generations_table(all_variants):
 
 
 def rank(v):
-    """VALID AUC gain where it exists, else SEARCH."""
-    x = measure(v, "valid", None, AUC) or measure(v, "search", None, AUC)
-    return x["diff"] if x else float("-inf")
+    """SEARCH AUC-per-category gain, ties broken by SEARCH DSC gain (omega-talp, 3 Dec)."""
+    auc, dsc = measure(v, "search", None, AUC), measure(v, "search", None, DSC)
+    return (auc["diff"] if auc else float("-inf"), dsc["diff"] if dsc else float("-inf"))
+
+
+def set_sizes(all_variants):
+    """'SEARCH n people, VALID m people' from the scores themselves (the largest n seen per set)."""
+    parts = []
+    for set_name in ("search", "valid"):
+        n = max([(v[set_name] or {}).get("n_people", 0) for v in all_variants] or [0])
+        if n:
+            parts.append(f"{set_name.upper()} {n:,} open people")
+    return ", ".join(parts)
 
 
 def top_cards(all_variants):
@@ -159,12 +169,13 @@ def body(trials):
         return head + '<section class="panel"><p class="empty">No trials yet.</p></section>'
     all_variants = variants(trials)
     total = sum(v["usd"] for v in all_variants)
-    note = (f'<p class="note">{len(all_variants)} variants, {total:.2f} USD. '
+    sizes = set_sizes(all_variants)
+    note = (f'<p class="note">{len(all_variants)} variants, {total:.2f} USD{"; " + sizes if sizes else ""}. '
             "Each number is this variant minus the counts persona, with a 95% interval from resampling people; "
             "bold = the interval excludes 0. Each column shows its own best variant. AUC and DSC up, Brier down are better.</p>")
     return (head + f'<section class="panel"><h2>By generation</h2>{generations_table(all_variants)}{note}</section>'
-            '<section class="panel"><h2>Top 5 variants</h2><p class="note">Ranked by AUC gain on VALID where it '
-            f"exists, else on SEARCH. Open one to see its code.</p>{top_cards(all_variants)}</section>")
+            '<section class="panel"><h2>Top 5 variants</h2><p class="note">Ranked by the AUC-per-category gain on SEARCH, '
+            f"ties broken by the DSC gain. Open one to see its code.</p>{top_cards(all_variants)}</section>")
 
 
 def page(trials=None):

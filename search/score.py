@@ -11,7 +11,8 @@ category before the fake cutoff (verification/subsets.py's (c), here at the fake
 cross-fit on all cells; only the scored cells differ.
 Blocks "first" and "stop" (T2, omega-main): verification/targets.py's first-purchase and stop targets, at the fake cutoff.
 
-    from search.score import score
+    from search.score import score, sets
+    S = sets(data["people"])            # {"search": ~1,149 open people, "valid": the other ~1,149}, fixed seed, disjoint
     s = score(variant, counts, data)   # data = load(real cutoff) minus target (reads history, categories, cutoff, period_days)
     s["diff"]["AUC mean per category"]  -> {"a", "b", "diff", "low", "high", "se"}   (a = variant, b = counts)
     s["once"]["main"]["AUC mean per category"]  -> the same on the bought-once cells
@@ -27,6 +28,18 @@ FOLDS = 5
 ALPHAS = np.round(np.arange(0, 1.0001, 0.05), 2)  # as model/predictor/llm_calibrated
 RESAMPLES = 1000
 MAIN = ["AUC mean per category", "DSC (discrimination)", "brier", "top-10% hit rate", "log loss"]
+
+
+SPLIT_SEED = 0  # SEARCH / VALID: two fixed, disjoint halves of the open people (omega-talp, 3 Dec)
+
+
+def sets(people, seed=SPLIT_SEED):
+    """{"search": [...], "valid": [...]}: the open people of `people` (load()["people"], split column) in two halves by a
+    fixed random permutation of the sorted IDs. Test people are never in either. The runner takes its sets from here."""
+    open_ids = np.array(sorted(people.loc[people["split"] == "open", "person"]))
+    order = np.random.default_rng(seed).permutation(len(open_ids))
+    half = (len(open_ids) + 1) // 2
+    return {"search": sorted(open_ids[order[:half]]), "valid": sorted(open_ids[order[half:]])}
 
 
 def calibrate(z, y, cat, person, rate, train):
