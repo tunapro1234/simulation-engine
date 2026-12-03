@@ -2,9 +2,11 @@
 The training label comes from the history itself: it moves the cutoff period_days days back, learns "bought in the next period_days days?", then predicts at the real cutoff.
 Input: data (the load() dict; reads only people, history, categories, cutoff, period_days; never target), write_persona (unused).
 Output: person × category grid, columns: person, category, probability.
-If people has a `split` column, the model is trained on `open` people only; the prediction goes to everyone (test included)."""
+If people has a `split` column, the model is trained on `open` people only; the prediction goes to everyone (test included).
+data["labelled"] (setup "labelled", M2): train on n open people only (model/predictor/labelled.py); None = all."""
 import lightgbm as lgb
 import pandas as pd
+from model.predictor.labelled import labelled
 
 YEAR = pd.Timedelta(days=365)
 # seed + deterministic + force_row_wise: bit-identical runs (row/col-wise is otherwise chosen by timing)
@@ -53,13 +55,15 @@ def predict(data, write_persona=None) -> pd.DataFrame:
 
     # 1) Training: features from the history up to the fake cutoff, labels from the next period_days days.
     p = data["people"]
-    train = list(p.loc[p["split"] == "open", "person"]) if "split" in p else people
-    X = features(history, train, categories, fake_cutoff, days, train)
+    open_people = p[p["split"] == "open"] if "split" in p else p
+    reference = list(open_people["person"])  # history-only features (category_buyer_share) use every open person
+    train = list(labelled(open_people, data.get("labelled"))["person"])  # setup "labelled": whose labels it learns from
+    X = features(history, train, categories, fake_cutoff, days, reference)
     y = bought_in(history, train, categories, fake_cutoff, cutoff)
     model = lgb.train(PARAMS, lgb.Dataset(X.to_numpy(), y.to_numpy()), num_boost_round=ROUNDS)
 
     # 2) Prediction: the same features, this time with all history up to the real cutoff.
-    X_now = features(history, people, categories, cutoff, days, train)
+    X_now = features(history, people, categories, cutoff, days, reference)
     result = X_now.index.to_frame(index=False)
     result["probability"] = model.predict(X_now.to_numpy())
     return result

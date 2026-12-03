@@ -118,6 +118,7 @@ def predict_all(data, s, test, parent_setup):
         data["calibrator"] = s.get("calibrator")  # llm_calibrated: which calibration (None = its default)
         data["batch"], data["usd_limit"] = s.get("batch"), s.get("usd_limit")  # llm: Message Batches path and its USD stop
         data["llm_repeats"] = s.get("llm_repeats")  # llm_calibrated: mean of that many answers per prompt, one calibrator
+        data["labelled"] = s.get("labelled")  # lightgbm, llm_calibrated: learn labels from n open people only (M2)
         raw = predict(data, write_persona)
         reported = raw.attrs.get("cost", {}).get("model")
         if reported is not None and reported != s.get("model"):

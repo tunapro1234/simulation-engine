@@ -9,6 +9,7 @@ data["calibrator"] (setup "calibrator"; default "platt-500", the method of 1021/
   percategory-own-rate-500  the same, fitted on the platt-500 draw of N_FIT open people (C1: fewer paid fit answers)
 The answers come from the API (model/predictor/llm) or, when data["model"] is a local base model, from
 model/predictor/local_yesno (P(yes) on the GPU, 0 USD), so a node can change only the model.
+data["labelled"] (setup "labelled", M2): fit the calibrator on n open people (model/predictor/labelled.py) instead.
 data["llm_repeats"] (setup "llm_repeats", default 1): ask each prompt that many times (cache repeats 0..n-1) and use the mean
 answer, for the fit and the test, so one calibrator is fitted on the means (unlike setup "repeats", which reruns the whole
 predictor, calibrator included, and averages the calibrated tables).
@@ -19,6 +20,7 @@ import numpy as np
 import pandas as pd
 from model.predictor import calibration as cal
 from model.predictor.lightgbm.predict import bought_in
+from model.predictor.labelled import labelled
 
 N_FIT = 500  # open people the platt-500 fit is made on
 CALIBRATORS = ["platt-500", "platt-percategory", "percategory-own-rate", "percategory-own-rate-500"]  # platt-allopen (1530) and isotonic removed after group A; git keeps them
@@ -89,7 +91,10 @@ def predict(data, write_persona) -> pd.DataFrame:
     people, cutoff = data["people"], data["cutoff"]
     fake = cutoff - pd.Timedelta(days=data["period_days"])
     open_people = people[people["split"] == "open"] if "split" in people else people
-    fit_people = open_people.sample(min(N_FIT, len(open_people)), random_state=0) if kind.endswith("-500") else open_people
+    if data.get("labelled"):  # setup "labelled" (M2): fit on n open people (model/predictor/labelled.py)
+        fit_people = labelled(open_people, data["labelled"])
+    else:
+        fit_people = open_people.sample(min(N_FIT, len(open_people)), random_state=0) if kind.endswith("-500") else open_people
     fit_people = fit_people.drop(columns="split", errors="ignore")
     fake_data = {**data, "people": fit_people, "history": data["history"][data["history"]["date"] < fake], "cutoff": fake}
 
