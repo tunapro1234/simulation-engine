@@ -1,6 +1,7 @@
 """The Research tab (research.html) and the candidate datasets on the Data tab (Tuna via omega-main, 3 Dec).
 research.html: one row per paper from site/papers.json (title, year, org, one-line finding, link, topic; "unverified"
-when the reading notes could not confirm it), newest first, filtered by topic and text (research.js). Links go to arXiv
+when the reading notes could not confirm it; "withdrawn" for a paper arXiv removed, linked
+to its ar5iv copy with no numbers), newest first, filtered by topic and text (research.js). Links go to arXiv
 or the paper's official page only; no PDF is hosted here. A new paper is one new entry in papers.json.
 candidates(): site/candidates.json, datasets not on disk yet (status "candidate"): what a row is, its ground truth,
 size, licence, link.
@@ -13,6 +14,7 @@ from parts import escape
 HERE = pathlib.Path(__file__).parent
 TOPICS = ["vectors-into-LLMs", "semantic IDs", "industry behaviour models", "text-only", "language for embeddings",
           "steering", "memory", "virality-retention", "contamination"]  # the filter's order; others sort after
+TAGS = {"unverified": "unverified", "withdrawn": "withdrawn from arXiv"}  # optional true fields -> a pill after the meta
 
 
 def papers():
@@ -25,7 +27,7 @@ def page():
     items = ""
     for p in rows:
         meta = " · ".join(escape(str(x)) for x in [p["year"], p.get("org"), p["topic"]] if x)
-        flag = ' <span class="tag">unverified</span>' if p.get("unverified") else ""
+        flag = "".join(f' <span class="tag">{t}</span>' for k, t in TAGS.items() if p.get(k))
         words = " ".join(str(p.get(k) or "") for k in ["title", "org", "finding", "topic", "year"]).lower()
         items += (f'<li data-topic="{escape(p["topic"])}" data-text="{escape(words)}">'
                   f'<a class="t" href="{escape(p["url"])}" rel="noopener">{escape(p["title"])}</a>'
@@ -40,7 +42,8 @@ def page():
         '<label>text<input type="search" data-key="text" placeholder="any word"></label>'
         '<small class="count"></small></div>'
         f'<ul class="papers">{items}</ul>'
-        '<p class="note">"unverified": a number or claim we could only see in a figure, an abstract or the press.</p>'
+        '<p class="note">"unverified": a number or claim we could only see in a figure, an abstract or the press, or not yet checked a second time. '
+        '"withdrawn from arXiv": linked to the ar5iv HTML copy, no numbers given.</p>'
         '</section><script src="research.js"></script>'
     )
 

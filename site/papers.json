@@ -3,7 +3,7 @@
   "title": "User-LLM: Efficient LLM Contextualization with User Embeddings",
   "year": 2024,
   "org": "Google",
-  "finding": "A small encoder pretrained on behaviour sequences feeds an LLM by cross-attention: 12-22x fewer FLOPs; wins on favourite category and review writing, loses 8.8% on next item.",
+  "finding": "A small pretrained encoder feeds an LLM by cross-attention: a frozen LLM does about as well as a tuned one (next-item R@1 0.050 vs 0.055); text beside the vectors is best (0.059); encoder pretraining pays on sparse data.",
   "url": "https://arxiv.org/abs/2402.13598",
   "topic": "vectors-into-LLMs"
  },
@@ -11,7 +11,7 @@
   "title": "CoLLM: Integrating Collaborative Embeddings into Large Language Models for Recommendation",
   "year": 2023,
   "org": "academic",
-  "finding": "Recommender embeddings mapped into token space close the gap text-only LLMs show on warm users.",
+  "finding": "Recommender embeddings as LLM tokens beat a tuned DIN by 0.008-0.019 AUC (ML-1M 0.7353 vs 0.7166); the MF variant loses on Amazon.",
   "url": "https://arxiv.org/abs/2310.19488",
   "topic": "vectors-into-LLMs"
  },
@@ -19,7 +19,7 @@
   "title": "LLaRA: Large Language-Recommendation Assistant",
   "year": 2023,
   "org": "academic",
-  "finding": "Behaviour as a modality: ID embeddings plus item text through a projector.",
+  "finding": "Behaviour as a modality: ID embeddings beside item titles through a projector; beats a barely tuned SASRec (0.4421 vs 0.3444), and text-only TALLRec already beats every classic model.",
   "url": "https://arxiv.org/abs/2312.02445",
   "topic": "vectors-into-LLMs"
  },
@@ -35,7 +35,7 @@
   "title": "PERSOMA: PERsonalized SOft ProMpt Adapter Architecture for Personalized Language Prompting",
   "year": 2024,
   "org": "Google",
-  "finding": "Close to text at 5-10 items (F1 0.278 vs 0.285); 50 items cost about 130 tokens instead of about 16,000 as text.",
+  "finding": "One soft token per item into PaLM-2: text still wins at 5-10 items with random sampling (F1 0.320 vs 0.265); a frozen LLM nearly matches fine-tuning (0.541 vs 0.569).",
   "url": "https://arxiv.org/abs/2408.00960",
   "topic": "vectors-into-LLMs"
  },
@@ -51,7 +51,7 @@
   "title": "UQABench: Evaluating User Embedding for Prompting LLMs in Personalized Question Answering",
   "year": 2025,
   "org": "Alibaba",
-  "finding": "Vectors about equal to text overall (53.9 vs 59.3); vectors win item prediction (68.7 vs 45.6), text wins interest questions (84.3 vs 68.7); 8-19x fewer tokens.",
+  "finding": "Text beats pooled user vectors overall (59.32 vs 53.88); only a 1.2B encoder passes text (64.86). Next-item: vectors 48.67 vs text 45.58.",
   "url": "https://arxiv.org/abs/2502.19178",
   "topic": "vectors-into-LLMs"
  },
@@ -59,7 +59,7 @@
   "title": "Embedding-to-Prefix: Parameter-Efficient Personalization for Pre-Trained Large Language Models",
   "year": 2025,
   "org": "Spotify",
-  "finding": "One soft token into a frozen LLM loses to text on podcast recommendations (+2.2% vs +10.3%); both together are best (+13.7%).",
+  "finding": "One soft token into a frozen LLM: +2.2% on podcasts vs +10.3% for text and +13.7% for both; a random user's prefix gives most of the Persona-Chat gain.",
   "url": "https://arxiv.org/abs/2505.17051",
   "topic": "vectors-into-LLMs"
  },
@@ -67,7 +67,7 @@
   "title": "SeqLLM: Augmenting LLMs with Behavioral-Sequence Modeling for High-Stakes Decisions at WeChat Pay",
   "year": 2026,
   "org": "WeChat Pay",
-  "finding": "Events as new tokens: production precision 92.0% to 97.5%; up to +32% Recall@5 over User-LLM.",
+  "finding": "Behaviour events as new tokens in a fully tuned Qwen3-8B; plain continued pretraining already reaches almost the full recipe's HR@10 (0.802 vs 0.806), the rest keeps language ability.",
   "url": "https://arxiv.org/abs/2608.03063",
   "topic": "vectors-into-LLMs"
  },
@@ -107,7 +107,7 @@
   "title": "PLUM: Adapting Pre-trained Language Models for Industrial-scale Generative Recommendations",
   "year": 2025,
   "org": "YouTube",
-  "finding": "Semantic IDs plus continued LLM pretraining beat a heavily tuned production retrieval model.",
+  "finding": "Semantic IDs plus continued Gemini pretraining, added to a heavily tuned production model: mixed offline ratios, live gains of +0.07% to +0.39%.",
   "url": "https://arxiv.org/abs/2510.07784",
   "topic": "semantic IDs"
  },
@@ -147,7 +147,7 @@
   "title": "HLLM: Enhancing Sequential Recommendations via Hierarchical Large Language Models for Item and User Modeling",
   "year": 2024,
   "org": "ByteDance",
-  "finding": "An item LLM feeds a user LLM (7B); beats ID-based models.",
+  "finding": "An item LLM feeds a user LLM; freezing either ruins it (R@5 0.588 or 1.619 vs 3.755), and text plus IDs is no better than text alone.",
   "url": "https://arxiv.org/abs/2409.12740",
   "topic": "industry behaviour models"
  },
@@ -155,7 +155,7 @@
   "title": "Unlocking Scaling Law in Industrial Recommendation Systems with a Three-step Paradigm based Large User Model",
   "year": 2025,
   "org": "Alibaba",
-  "finding": "Pretrain on behaviour, feed the outputs to the existing ranker: +2.9% CTR in Taobao search.",
+  "finding": "No language model: a behaviour transformer's outputs become features for the existing ranker, +0.0017 AUC over the production model offline.",
   "url": "https://arxiv.org/abs/2502.08309",
   "topic": "industry behaviour models"
  },
@@ -211,7 +211,7 @@
   "title": "Do LLMs Understand User Preferences? Evaluating LLMs On User Rating Prediction",
   "year": 2023,
   "org": "Google",
-  "finding": "Zero-shot LLMs lag collaborative filtering; fine-tuned, they match it with little data.",
+  "finding": "Fine-tuned Flan-T5-XXL beats a Vizier-tuned model on AUC (ML-1M 0.8042 vs 0.7979) but loses on RMSE (0.8979 vs 0.8848); zero-shot needs over 100B parameters to beat a global average.",
   "url": "https://arxiv.org/abs/2305.06474",
   "topic": "text-only"
  },
@@ -227,9 +227,10 @@
   "title": "360Brew: A Decoder-only Foundation Model for Personalized Ranking and Recommendation",
   "year": 2025,
   "org": "LinkedIn",
-  "finding": "A 150B decoder with behaviour as text matches or beats production on 30+ tasks offline.",
-  "url": "https://arxiv.org/abs/2501.16450",
-  "topic": "text-only"
+  "finding": "Withdrawn from arXiv by its administrators (licence). A large decoder reading member history as text, scored by answer-token logits; results only in figures, so no numbers here.",
+  "url": "https://ar5iv.labs.arxiv.org/html/2501.16450",
+  "topic": "text-only",
+  "withdrawn": true
  },
  {
   "title": "User Behavior Simulation with Large Language Model based Agents",
@@ -299,7 +300,7 @@
   "title": "Demystifying Embedding Spaces using Large Language Models",
   "year": 2024,
   "org": "Google",
-  "finding": "An adapter feeds MovieLens-25M embeddings into PaLM 2-XS; behavioural consistency (does the text rank the user's real ratings) Spearman 0.46-0.96 on 24 tasks.",
+  "finding": "An adapter feeds MovieLens-25M embeddings into PaLM 2-XS; behavioural consistency (does the text rank the user's ratings) Spearman 0.46-0.96 on 24 tasks, scored in-sample, not as a held-out prediction.",
   "url": "https://arxiv.org/abs/2310.04475",
   "topic": "language for embeddings"
  },
@@ -318,16 +319,16 @@
   "org": null,
   "finding": "An LLM summary is the user vector, aligned to a VAE: Recall@20 0.300 to 0.319 over RecVAE on ML-1M; text alone is considerably worse.",
   "url": "https://arxiv.org/abs/2410.19302",
-  "topic": "language for embeddings"
+  "topic": "language for embeddings",
+  "unverified": true
  },
  {
   "title": "Controllable and Content-Based Recommendations",
   "year": 2026,
   "org": null,
-  "finding": "Claims to beat TEARS; no numbers on the abstract page.",
+  "finding": "A text user profile alone scores below EASE (0.221 vs 0.262); it matches only when mixed with behaviour.",
   "url": "https://arxiv.org/abs/2607.20938",
-  "topic": "language for embeddings",
-  "unverified": true
+  "topic": "language for embeddings"
  },
  {
   "title": "FACE: A General Framework for Mapping Collaborative Filtering Embeddings into LLM Tokens",
@@ -344,7 +345,8 @@
   "org": null,
   "finding": "Recovers 92% of 32-token texts exactly from their embeddings, names in clinical notes included: speaking vectors can leak.",
   "url": "https://arxiv.org/abs/2310.06816",
-  "topic": "language for embeddings"
+  "topic": "language for embeddings",
+  "unverified": true
  },
  {
   "title": "How good is my story? Towards quantitative metrics for evaluating LLM-generated XAI narratives",
@@ -352,7 +354,8 @@
   "org": null,
   "finding": "On a random forest, LLM narratives agree with SHAP on sign and value (0.96-1.00); given flipped SHAP, models correct signs back to the plausible ones.",
   "url": "https://arxiv.org/abs/2412.10220",
-  "topic": "language for embeddings"
+  "topic": "language for embeddings",
+  "unverified": true
  },
  {
   "title": "On the Factual Consistency of Text-based Explainable Recommendation Models",
@@ -360,7 +363,8 @@
   "org": null,
   "finding": "Six explainers score BERTScore 0.81-0.90 but statement precision only 4-33%.",
   "url": "https://arxiv.org/abs/2512.24366",
-  "topic": "language for embeddings"
+  "topic": "language for embeddings",
+  "unverified": true
  },
  {
   "title": "Can Explanations Improve Recommendations? Evidence from Prediction-Informed Explanations",
@@ -368,7 +372,8 @@
   "org": "Google",
   "finding": "Rewards explanations that improve prediction: +1.7-3.6% accuracy on Google Maps data.",
   "url": "https://arxiv.org/abs/2502.16759",
-  "topic": "language for embeddings"
+  "topic": "language for embeddings",
+  "unverified": true
  },
  {
   "title": "Hypothesis Generation with Large Language Models",
@@ -376,7 +381,8 @@
   "org": null,
   "finding": "Hypotheses refined on data beat few-shot prompting by up to 31.7%.",
   "url": "https://arxiv.org/abs/2404.04326",
-  "topic": "language for embeddings"
+  "topic": "language for embeddings",
+  "unverified": true
  },
  {
   "title": "HypoBench: Towards Systematic and Principled Benchmarking for Hypothesis Generation",
@@ -384,7 +390,8 @@
   "org": null,
   "finding": "The best hypothesis-generation method recovers 38.8% of planted truths.",
   "url": "https://arxiv.org/abs/2504.11524",
-  "topic": "language for embeddings"
+  "topic": "language for embeddings",
+  "unverified": true
  },
  {
   "title": "AlignUSER: Human-Aligned LLM Agents via World Models for Recommender System Evaluation",
@@ -392,7 +399,8 @@
   "org": "Toyota",
   "finding": "Checks simulated users against held-out behaviour and against 55 real A/B tests.",
   "url": "https://arxiv.org/abs/2601.00930",
-  "topic": "language for embeddings"
+  "topic": "language for embeddings",
+  "unverified": true
  },
  {
   "title": "LLM-Powered User Simulator for Recommender System",
@@ -409,7 +417,8 @@
   "org": null,
   "finding": "Logs from several policies on one platform, so an off-policy estimate can be checked against what the other policy did.",
   "url": "https://arxiv.org/abs/2008.07146",
-  "topic": "language for embeddings"
+  "topic": "language for embeddings",
+  "unverified": true
  },
  {
   "title": "TalkToModel",
@@ -417,13 +426,14 @@
   "org": null,
   "finding": "Answers questions about a model by running real explanation operations; users preferred it.",
   "url": "https://www.nature.com/articles/s42256-023-00692-8",
-  "topic": "language for embeddings"
+  "topic": "language for embeddings",
+  "unverified": true
  },
  {
   "title": "Sparse Autoencoders for Sequential Recommendation Models: Interpretation and Flexible Control",
   "year": 2025,
   "org": "Sber",
-  "finding": "A sparse autoencoder on a transformer recommender: one feature steers genre share monotonically; NDCG@10 0.100 to 0.098.",
+  "finding": "A sparse autoencoder on a transformer recommender: features correlate with genre 0.44 on average over genres (raw neurons 0.20); one feature steers genre share monotonically; NDCG@10 0.100 to 0.098.",
   "url": "https://arxiv.org/abs/2507.12202",
   "topic": "steering"
  },
@@ -433,7 +443,8 @@
   "org": "Cornell",
   "finding": "Embedding similarity steers 'more of X' but goes the wrong way for 'less of X'; only LLM scoring worked both ways.",
   "url": "https://arxiv.org/abs/2601.21105",
-  "topic": "steering"
+  "topic": "steering",
+  "unverified": true
  },
  {
   "title": "CTRL-Rec: Controlling Recommender Systems With Natural Language",
@@ -449,7 +460,8 @@
   "org": "Alibaba",
   "finding": "An LLM parses commands, tools filter and penalise: 3-month A/B GMV +1.40%; 88.9% of commands fulfilled.",
   "url": "https://arxiv.org/abs/2509.21317",
-  "topic": "steering"
+  "topic": "steering",
+  "unverified": true
  },
  {
   "title": "Reranking partisan animosity in algorithmic social media feeds alters affective polarization",
@@ -457,7 +469,8 @@
   "org": null,
   "finding": "An LLM scores posts for partisan animosity and re-ranks X feeds: 1,256 people over 10 days, animosity moved 2 points on a 100-point scale.",
   "url": "https://arxiv.org/abs/2411.14652",
-  "topic": "steering"
+  "topic": "steering",
+  "unverified": true
  },
  {
   "title": "Engagement, User Satisfaction, and the Amplification of Divisive Content on Social Media",
@@ -465,7 +478,8 @@
   "org": null,
   "finding": "Ranking by stated rather than revealed preference shows less angry, partisan content than engagement ranking.",
   "url": "https://arxiv.org/abs/2305.16941",
-  "topic": "steering"
+  "topic": "steering",
+  "unverified": true
  },
  {
   "title": "Bridging systems",
@@ -473,7 +487,8 @@
   "org": "Knight First Amendment Institute",
   "finding": "Reward approval across divides, Community Notes style; the authors call the evidence limited.",
   "url": "https://knightcolumbia.org/research/bridging-systems",
-  "topic": "steering"
+  "topic": "steering",
+  "unverified": true
  },
  {
   "title": "Recommender AI Agent: Integrating Large Language Models for Interactive Recommendations",
@@ -481,7 +496,8 @@
   "org": null,
   "finding": "GPT-4 plans and calls recommenders as tools: Hit@5 0.54 vs 0.15 for GPT-4 alone, with a GPT-4-simulated user.",
   "url": "https://arxiv.org/abs/2308.16505",
-  "topic": "steering"
+  "topic": "steering",
+  "unverified": true
  },
  {
   "title": "AgenticRec: A Recommendation-Oriented Agentic Framework with Progressive Tool-Integrated Reasoning Optimization",
@@ -489,7 +505,8 @@
   "org": null,
   "finding": "An RL-trained Qwen3 agent calling SASRec beats SASRec on Amazon (CDs H@10 0.81 vs 0.47) at 16-21 s per request.",
   "url": "https://arxiv.org/abs/2603.21613",
-  "topic": "steering"
+  "topic": "steering",
+  "unverified": true
  },
  {
   "title": "The Future is Agentic: Definitions, Perspectives, and Open Challenges of Multi-Agent Recommender Systems",
@@ -497,7 +514,8 @@
   "org": null,
   "finding": "On typical users no multi-agent pipeline beats one LLM call (NDCG@10 0.720 vs 0.721); ensembles gain 2.5% on diverse histories at 5x cost.",
   "url": "https://arxiv.org/abs/2507.02097",
-  "topic": "steering"
+  "topic": "steering",
+  "unverified": true
  },
  {
   "title": "Lost in the Middle: How Language Models Use Long Contexts",
@@ -601,7 +619,8 @@
   "org": "Mem0",
   "finding": "On LoCoMo, full context 72.9 vs Mem0-graph 68.4, Zep 66.0, best RAG 61.0 (the vendor's paper): memory saves latency, not accuracy.",
   "url": "https://arxiv.org/abs/2504.19413",
-  "topic": "memory"
+  "topic": "memory",
+  "unverified": true
  },
  {
   "title": "Democratizing Large Language Models via Personalized Parameter-Efficient Fine-tuning",
@@ -705,7 +724,8 @@
   "org": null,
   "finding": "Shows leakage inflating user-simulator scores.",
   "url": "https://arxiv.org/abs/2403.16416",
-  "topic": "contamination"
+  "topic": "contamination",
+  "unverified": true
  },
  {
   "title": "Not Your Diary, Just Your Topic: Grading the Wrong-User Control",
@@ -714,5 +734,53 @@
   "finding": "Swap-user controls also swap topics: a check that a personalised gain comes from the person.",
   "url": "https://arxiv.org/abs/2611.09609",
   "topic": "contamination"
+ },
+ {
+  "title": "REPREC: Representation Driven Parameter-Efficient Recommendation System",
+  "year": 2026,
+  "org": null,
+  "finding": "A frozen SASRec vector as 6 soft tokens beside 50 titles in a frozen Llama-3.2-3B: Beauty HIT@10 0.450 vs 0.424 for LoRA on text; another user's vector costs 11-30%.",
+  "url": "https://arxiv.org/abs/2607.24845",
+  "topic": "vectors-into-LLMs"
+ },
+ {
+  "title": "Lost in Sequence: Do Large Language Models Understand Sequential Recommendation?",
+  "year": 2025,
+  "org": null,
+  "finding": "Distils a SASRec user representation into Llama-3.2-3B by training only MLPs: Movies NDCG@10 0.3560 vs SASRec 0.3459, while TALLRec and LLaRA fall far below SASRec.",
+  "url": "https://arxiv.org/abs/2502.13909",
+  "topic": "vectors-into-LLMs"
+ },
+ {
+  "title": "FLARE: Fusing Language Models and Collaborative Architectures for Recommender Enhancement",
+  "year": 2025,
+  "org": "Google",
+  "finding": "Item IDs plus frozen mT5 text through a Perceiver beat a re-tuned BERT4Rec by 5-26% Recall@10.",
+  "url": "https://arxiv.org/abs/2409.11699",
+  "topic": "vectors-into-LLMs"
+ },
+ {
+  "title": "Architecture is All You Need: Improving LLM Recommenders by Dropping the Text",
+  "year": 2025,
+  "org": "Comcast",
+  "finding": "A 2.2M Llama-style model on item tokens, no text and no pretrained weights, beats SASRec and a 7B LLM (HR@10 0.2748 vs 0.1288 vs 0.0456).",
+  "url": "https://arxiv.org/abs/2506.15833",
+  "topic": "industry behaviour models"
+ },
+ {
+  "title": "Query as Anchor: Scenario-Adaptive User Representation via Large Language Model",
+  "year": 2026,
+  "org": "Alipay",
+  "finding": "User embeddings from a 0.5B LLM read by a linear probe on 10 binary tasks; without pretraining average AUC falls from 0.8225 to 0.7781.",
+  "url": "https://arxiv.org/abs/2602.14492",
+  "topic": "vectors-into-LLMs"
+ },
+ {
+  "title": "Evaluating Token Probabilities as Confidence Estimators in Human Behavior Simulations: A Case Study in Luxembourgish Next Like Prediction",
+  "year": 2026,
+  "org": null,
+  "finding": "Zero-shot Ministral 8B is overconfident (Brier 0.2937, worse than each user's own like rate, 0.2476); after fine-tuning Brier 0.1618, ECE 0.0056; 8B is more accurate but worse calibrated than 3B.",
+  "url": "https://arxiv.org/abs/2611.07735",
+  "topic": "text-only"
  }
 ]
