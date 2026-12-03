@@ -1,0 +1,18 @@
+{
+ "name": "rees46",
+ "about": "REES46 multi-category store, every view, cart add and purchase, Oct-Nov 2019. Mapping of data/rees46/load.py; reads its Parquet cache (made by that loader from the raw CSV).",
+ "source": "/mnt/depo1/omega/sim/rees46/cache/events.parquet",
+ "format": "parquet",
+ "columns": {"person": "person", "time": "time", "event": "event", "item": "item", "category": "category",
+             "brand": "brand", "price": "price", "session": "session"},
+ "time": "time",
+ "cutoff": "2019-11-01",
+ "period_days": 14,
+ "n_categories": 20,
+ "who": {"rule": "active", "min_events": 10, "sample": 5000},
+ "categories": {"before": "fake_cutoff", "among": "everyone"},
+ "unscored_prefix": "id:",
+ "calendar": [["2019-11-29", "Black Friday", "calendar: the day after US Thanksgiving, 28 Nov 2019"]],
+ "store": "this store's website",
+ "publish_rows": false
+}

@@ -1,0 +1,17 @@
+{
+ "name": "open-ecommerce",
+ "about": "Amazon purchases of US survey respondents, 2018-2022 (Open E-Commerce 1.0). Mapping of data/open-ecommerce/load.py.",
+ "source": "data/open-ecommerce/ham/amazon-purchases.csv",
+ "format": "csv",
+ "columns": {"Survey ResponseID": "person", "Order Date": "date", "Category": "category", "Title": "title",
+             "Purchase Price Per Unit": "price", "Quantity": "quantity"},
+ "time": "date",
+ "people": {"source": "data/open-ecommerce/ham/survey.csv", "columns": {"Survey ResponseID": "person"}},
+ "cutoff": "2022-07-01",
+ "period_days": 84,
+ "n_categories": 20,
+ "who": {"rule": "observed"},
+ "categories": {"before": "cutoff", "among": "chosen"},
+ "calendar": "data.open-ecommerce.load:EVENTS",
+ "publish_rows": true
+}
