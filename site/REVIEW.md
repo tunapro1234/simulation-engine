@@ -13,3 +13,4 @@
 2026-12-03 | omega-main | approved | e021568 ask/experiment.py: prompts.json and error.txt skipped when publish_rows is False (read in my 88aadef review; live since the 07:28 restart).
 2026-12-03 | omega-main | approved | 7fa9010 Home ask prompt 51k tokens (was 150k; cold question 0.14 USD, was 0.38), experiment pages carry persona + predictor code. talp-ask restarted 07:43, Home test answered from the M2 nodes with intervals. Remark: Home answers run long (1,061 output tokens) against the "short" rule.
 2026-12-03 | omega-main | approved | edafddf ask: Home limited to about 100 words, max_tokens 800 for both boxes; talp-ask restarted.
+2026-12-03 | omega-main | approved | e748778 site/pipeline.py: person ids compared as str in the answers-before-calibration chart; Amazon unchanged.
