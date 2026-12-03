@@ -5,8 +5,9 @@ on SEARCH -> the TOP generation-g variants by SEARCH key (AUC per category + DSC
 Stops after STALL generations in a row whose best VALID key does not beat the best VALID key before them, when search spend
 in the ledger (lines "search ...", since SINCE) reaches the budget, or when a step fails. The per-generation guard is
 run_gen's --usd-limit (SEARCH and VALID together). A variant that beats v00 on VALID (95% interval above 0 for AUC per
-category or DSC, Brier diff not above 0) is a confirmation candidate: written to LOG and sent to omega-talp, never run on
-test here. Progress only in LOG (no prompts, no titles)."""
+category or DSC, Brier diff not above 0) is only logged. Test people are used at most once per loop run (omega-talp's
+review): no new generation starts after UNTIL; at the stop the single best VALID variant is logged, and omega-model writes
+ONE plan.json for it by hand and runs it once. Progress only in LOG (no prompts, no titles)."""
 import argparse, datetime, json, pathlib, subprocess, sys
 from search import propose
 
@@ -15,6 +16,7 @@ VARIANTS = ROOT / "search" / "variants"
 LEDGER = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")
 LOG = pathlib.Path("/mnt/depo1/omega/sim/search/logs/loop.log")
 SINCE, TOP, STALL = "2026-12-03T05:30", 5, 3
+UNTIL = "2026-12-03T12:30"  # no generation starts after this
 
 
 def say(*words):
@@ -56,10 +58,25 @@ def best_valid(gens) -> float:
     return max([valid_key(t) for g in gens for t in of_gen(g)] or [float("-inf")])
 
 
+def best_of_run(gens):
+    ts = [t for g in gens for t in of_gen(g) if t["variant"] != "v00_counts"]
+    t = max(ts, key=valid_key, default=None)
+    say(f"best VALID variant: {t['variant']} (key {valid_key(t):+.5f}, candidate {candidate(t)})" if t else "no VALID scores")
+
+
 def main(start, budget, guard):
+    try:
+        run(start, budget, guard)
+    finally:
+        best_of_run(range(1, 1000))
+
+
+def run(start, budget, guard):
     say(f"loop start at gen {start}; budget {budget} USD, guard {guard} USD per gen; search spend so far {spent():.2f} USD")
     stall, told = 0, set()
     for g in range(start, 1000):
+        if datetime.datetime.now().isoformat() >= UNTIL:
+            return say(f"stop: {UNTIL} reached")
         if spent() >= budget:
             return say(f"stop: search spend {spent():.2f} USD reached the budget {budget}")
         if g > 1 and not list((VARIANTS / f"gen{g}").glob("*.py")) and not step("search.propose", str(g)):
@@ -77,9 +94,7 @@ def main(start, budget, guard):
         for t in of_gen(g):
             if candidate(t) and t["variant"] not in told:
                 told.add(t["variant"])
-                say(f"CANDIDATE {t['variant']} (gen {g}): beats v00 on VALID; confirmation plan is omega-talp's call")
-                subprocess.run(["bp", "msg", "omega-talp", f"omega-model search loop: candidate {t['variant']} (gen {g}) beats "
-                                f"v00 on VALID (AUC or DSC interval above 0, Brier not worse). Log: {LOG}"])
+                say(f"VALID winner {t['variant']} (gen {g}): beats v00 on VALID (logged only; test once at the stop)")
         if stall >= STALL:
             return say(f"stop: {STALL} generations without VALID gain")
 
