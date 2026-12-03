@@ -14,7 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "site"))
-from parts import escape, shell  # noqa: E402
+from parts import escape, shell, views  # noqa: E402
 
 TRIALS = ROOT / "search" / "trials.jsonl"
 AUC, DSC, BRIER = "AUC mean per category", "DSC (discrimination)", "brier"
@@ -161,7 +161,7 @@ def top_cards(all_variants):
 
 
 def body(trials):
-    head = ('<section class="head"><h1>Search</h1>'
+    head = (f'<section class="head">{views("search.html")}<h1>Search</h1>'
             '<p class="sub">Cheap trials on open people at a fake cutoff, each scored '
             "against the counts persona with the same cross-fitted calibration. Only the winner is ever scored on test "
             "people.</p></section>")
@@ -179,7 +179,7 @@ def body(trials):
 
 
 def page(trials=None):
-    return shell("Search", "index.html", body(read() if trials is None else trials))
+    return shell("Search", "experiments.html", body(read() if trials is None else trials))
 
 
 if __name__ == "__main__":  # refresh search.html in the live site only, never during a full publish (same lock)

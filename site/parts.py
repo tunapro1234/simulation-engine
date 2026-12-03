@@ -11,6 +11,7 @@ MENU = [
     ("data.html", "Data"),
     ("world.html", "World"),
 ]
+VIEWS = [("experiments.html", "All"), ("plan.html", "Planned"), ("search.html", "Search")]  # the Experiments views
 VERDICT = {"held": "good", "failed": "bad", "inconclusive": "warn", "root": "accent"}  # verdict -> css colour class
 
 
@@ -21,6 +22,12 @@ def escape(text):
 
 def number(value, digits=3):
     return f"{value:.{digits}f}"
+
+
+def views(current):
+    """The quiet row of links on top of the Experiments, Plan and Search pages (Tuna, 3 Dec: not on Home)."""
+    links = "".join(f'<a href="{href}" class="{"on" if href == current else ""}">{label}</a>' for href, label in VIEWS)
+    return f'<nav class="views">{links}</nav>'
 
 
 def shell(title, active, body, side=""):

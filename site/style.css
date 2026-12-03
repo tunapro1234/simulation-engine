@@ -253,3 +253,5 @@ td { padding: 10px 16px 10px 0; border-top: 1px solid var(--border); }
 .columns .ticks label { white-space: nowrap; cursor: pointer; }
 .rows li.b { align-items: center; } /* Latest experiments: the number and the badge centred on one line */
 details.trial { margin: 12px 0; } details.trial summary { color: var(--text); } details.trial pre { margin-top: 10px; }
+.views { display: flex; gap: 20px; font-size: 14px; margin-bottom: 4px; }
+.views a { color: var(--muted); text-decoration: none; } .views a:hover, .views a.on { color: var(--accent); }

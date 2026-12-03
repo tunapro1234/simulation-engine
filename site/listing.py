@@ -3,7 +3,7 @@ columns. The number columns come from result.json generically: any top-level met
 vs_constant differences, the top-10% chart, the repeat spread, people and cost; a new metric shows up without code changes.
 list.js filters (a select per key feature plus a text box over the words of the header search), sorts by any header and
 shows or hides columns (key ones shown first). Without the script the whole table shows, newest first."""
-from parts import VERDICT, escape
+from parts import VERDICT, escape, views
 
 FILTERS = ["tree", "persona", "predictor", "model", "verdict", "sample"]  # the features with a select above the table
 FEATURES = ["date", "name", "tree", "parent", "persona", "predictor", "model", "sample", "repeats", "calibrator", "weights",
@@ -95,7 +95,8 @@ def page(experiments, tree_of, words):
                       + "".join(f"<option>{escape(v)}</option>" for v in sorted(choices[k])) + "</select></label>"
                       for k in FILTERS)
     return (
-        f'<section class="head"><h1>Experiments</h1><p class="sub">{len(experiments)} experiments, newest first. '
+        f'<section class="head">{views("experiments.html")}<h1>Experiments</h1>'
+        f'<p class="sub">{len(experiments)} experiments, newest first. '
         "Click a column to sort it.</p></section>"
         f'<section class="panel"><div class="filters">{selects}'
         '<label>text<input type="search" data-key="text" placeholder="any word"></label>'

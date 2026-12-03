@@ -26,7 +26,7 @@ import pages
 import pipeline
 import search_page
 from md import convert
-from parts import LOCAL_GPU, badge, escape, experiment_list, kpi, shell, show, tabs
+from parts import LOCAL_GPU, badge, escape, experiment_list, kpi, shell, show, tabs, views
 from run import DETAILS, changed
 
 LEDGER = pathlib.Path("/mnt/depo1/omega/sim/api-cost.jsonl")  # every paid API call of omega, one JSON per line
@@ -221,10 +221,7 @@ def home(experiments, tree):
         '<section class="head"><h1>Experiment tree</h1>'
         '<p class="sub">Each box is an experiment. The blue line above a box is what it changed against its parent; '
         "the colour is its verdict; the arrow is how Brier moved against the parent (red: worse, green: better)."
-        "</p>"
-        + ('<p class="note"><a href="plan.html">The plan: what we test next →</a></p>' if PLAN.exists() else "")
-        + '<p class="note"><a href="search.html">The search: trials on open people →</a></p>'
-        + "</section>"
+        "</p></section>"
     )
     hero = (
         f'<section class="panel hero"><nav class="trees">{switch}</nav><p class="note">{TREES[tree][2]}</p>'
@@ -286,7 +283,7 @@ def plan_page():
     title, _, rest = read_text(PLAN).partition("\n")
     if not title.startswith("# "):
         title, rest = "# Plan", read_text(PLAN)
-    return (f'<section class="head"><h1>{escape(title[2:])}</h1></section>'
+    return (f'<section class="head">{views("plan.html")}<h1>{escape(title[2:])}</h1></section>'
             f'<section class="panel md plan">{convert(rest)}</section>')
 
 
@@ -385,8 +382,8 @@ def main():
     write("data.html", "Data", "data.html", data_page(experiments))
     write("world.html", "World model", "world.html", world_page())
     if PLAN.exists():
-        write("plan.html", "Plan", "index.html", plan_page())
-    write("search.html", "Search", "index.html", search_page.body(search_page.read()))  # also refreshed alone on new trials
+        write("plan.html", "Plan", "experiments.html", plan_page())
+    write("search.html", "Search", "experiments.html", search_page.body(search_page.read()))  # also refreshed alone on new trials
     (OUT / "search.json").write_text(search_index(experiments))
     pages_written = len(list(OUT.glob("*.html")))
     swap(OUT, LIVE)
