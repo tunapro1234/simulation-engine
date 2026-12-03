@@ -26,6 +26,32 @@
   ]
  },
  {
+  "name": "Taobao UserBehavior",
+  "folder": "data/taobao",
+  "used_in": "behaviour tree (planned)",
+  "description": "Every view, favourite, add-to-cart and purchase of about 1 million Taobao users over 9 days (25 Nov - 3 Dec 2017), timed to the second.",
+  "paper": {
+   "title": "Learning Tree-based Deep Model for Recommender Systems",
+   "authors": "Zhu et al.",
+   "year": 2018,
+   "url": "https://arxiv.org/abs/1801.02294"
+  },
+  "data_url": "https://tianchi.aliyun.com/dataset/649",
+  "size": "987,994 people, 100 million events, 9,439 categories",
+  "licence": "CC BY-NC-SA 4.0 (attribution, non-commercial, share-alike)",
+  "on_disk": "not yet: needs a Tianchi account to download",
+  "advantages": [
+   "clicks, favourites and carts, not just purchases",
+   "time to the second",
+   "about 100 events per person"
+  ],
+  "disadvantages": [
+   "only 9 days",
+   "no demographics, prices or names: all IDs anonymous",
+   "Chinese platform, not US shoppers"
+  ]
+ },
+ {
   "name": "Twin-2K-500",
   "folder": null,
   "used_in": "not yet; candidate second dataset (target is survey answers, not purchases)",
