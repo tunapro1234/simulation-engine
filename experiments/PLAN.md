@@ -1,6 +1,6 @@
 # Persona push: runnable experiments (2-3 Dec 2026)
 
-Short ids are the run's time (HHMM). Each is unique across 2-3 Dec except 1200, which is two runs (2 Dec world-season, 3 Dec search winner), so 1200 always carries its date here. A new id that repeats an older one gets its date too.
+Short ids are the run's time (HHMM). Each is unique across 2-3 Dec except 1200, which is two runs (2 Dec world-season, 3 Dec search winner), so 1200 always carries its date here. Since 64768a8 run.py refuses a new experiment whose HHMM is already used, so no new repeat can appear.
 
 ## Rules for every run (Tuna, 3 Dec 15:30)
 
