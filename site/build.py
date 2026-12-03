@@ -28,7 +28,7 @@ import planned
 import progress
 import research
 import search_page
-from parts import GUARDS, badge, escape, experiment_list, kpi, shell, show, sig3, tabs
+from parts import GUARDS, badge, change_line, escape, experiment_list, kpi, shell, sig3, tabs
 from run import DETAILS, changed
 
 LIVE = ROOT / "site" / "cikti"  # default: the web server root (fixed path)
@@ -133,10 +133,10 @@ def legend(entries):
 
 
 def latest_rows(experiments):
-    """Home page: the six newest experiments, each with what it changed (or its question), number and badge."""
+    """Home page: the six newest experiments of the tree shown (its members, newest first), each with what it changed (or its question), number and badge."""
     rows = ""
     for d in experiments[:6]:
-        change = ", ".join(f"{key}: {show(old)} → {show(new)}" for key, (old, new) in d["changed"].items())
+        change = change_line(d["changed"])
         number = f'<span class="s">{main_number(d)}</span>' if d["result"] else ""  # not run: the badge says it (Tuna)
         rows += (
             f'<li class="b"><span class="t"><a href="{d["name"]}.html">{escape(d["name"][16:])}</a>'
@@ -212,7 +212,7 @@ def home(experiments, tree):
     )
     latest = (
         '<section class="panel"><h2>Latest experiments</h2>'
-        f'<ul class="rows">{latest_rows(experiments)}</ul></section>'
+        f'<ul class="rows">{latest_rows([d for d in members if not d.get("other_tree")])}</ul></section>'
     )
     cards = (
         '<section class="cards">'

@@ -4,7 +4,7 @@ Input: one experiment dict (name, plan, setup, result, verdict, changed, prompts
 the repo.
 Output: HTML text. Charts follow CONTRACT.md "Site": a picture first, one "how to read" sentence under it."""
 from md import convert
-from parts import badge, bars, calibration, chart, dots, escape, intervals, kpi, lines, number, run_cost, show
+from parts import badge, bars, calibration, chart, dots, escape, intervals, kpi, lines, number, run_cost, change_text
 
 TOTALS = {"weekly_error": "weekly", "pd_mix_error": "pd_mix"}  # metrics on order totals: the parent's is scored in this run
 BETTER = {"brier": "lower", "accuracy": "higher", "share_error": "lower", "weekly_error": "lower", "pd_mix_error": "lower"}  # metric -> which direction is better
@@ -51,7 +51,8 @@ def header(d):
         parent = "none: this is the root of the tree"
     changed = ""
     for key, (old, new) in d["changed"].items():
-        changed += f"<li><b>{escape(key)}</b> {escape(show(old))} <span>→</span> {escape(show(new))}</li>"
+        text = change_text(key, old, new)[len(key):].lstrip(": ")
+        changed += f"<li><b>{escape(key)}</b> {escape(text).replace(' → ', ' <span>→</span> ')}</li>"
     changed_list = f"<ul class=changed>{changed}</ul>" if changed else ""
     state = (d["verdict"] or ("root" if not plan["parent"] else None)) if d["result"] else "not run yet"
     hypothesis = escape((plan.get("hypothesis") or {}).get("text", ""))

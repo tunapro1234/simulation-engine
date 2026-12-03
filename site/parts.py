@@ -124,10 +124,40 @@ def run_cost(result):
 
 
 def show(value):
-    """A setup value as text: None reads as 'default'."""
+    """A setup value as text: None reads as 'default'; a list or dict as plain words, never Python syntax (Tuna, 3 Dec)."""
     if value is None:
         return "default"
+    if isinstance(value, dict):  # {n: 500, draw: 0} -> "500, draw 0": a count needs no name
+        return ", ".join(show(v) if k == "n" else f"{k} {show(v)}" for k, v in value.items()) or "none"
+    if isinstance(value, (list, tuple)):
+        return ", ".join(show(v) for v in value) or "none"
     return str(value)
+
+
+def change_text(key, old, new):
+    """One changed variable as words: 'temperature: 0 → 1', 'labelled 500, draw 0' (dict from default),
+    'constraints events prime_day → prime_day_by_category' (only the settings inside that changed)."""
+    if isinstance(new, dict) or isinstance(old, dict):
+        old_d, new_d = old if isinstance(old, dict) else {}, new if isinstance(new, dict) else {}
+        keys = [k for k in {**old_d, **new_d} if old_d.get(k) != new_d.get(k)]
+        if not old_d:
+            return f"{key} {show({k: new_d[k] for k in keys})}"
+        parts = []
+        for k in keys:
+            name = "" if k == "n" else f"{k} "
+            if k in old_d and k in new_d:
+                parts.append(f"{name}{show(old_d[k])} → {show(new_d[k])}")
+            elif k in new_d:
+                parts.append(f"{name}{show(new_d[k])}")
+            else:
+                parts.append(f"{name}off")
+        return f"{key} {', '.join(parts)}"
+    return f"{key}: {show(old)} → {show(new)}"
+
+
+def change_line(changed):
+    """All changed variables of one experiment as one line."""
+    return "; ".join(change_text(key, old, new) for key, (old, new) in changed.items())
 
 
 def badge(verdict):

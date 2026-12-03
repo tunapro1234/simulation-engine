@@ -9,7 +9,7 @@ import json
 import re
 
 from md import convert
-from parts import escape, show, views
+from parts import change_line, escape, views
 
 OPEN_DATA = {"open-ecommerce"}  # datasets planned.json may list
 BUDGET = re.compile(r"\bbudget\b|\bcap\b|spend since|this month|monthly", re.I)  # lines on totals and budgets are private (Tuna, 3 Dec)
@@ -102,7 +102,7 @@ def page(rows, plan_text):
             "hypothesis was written before any test score.</p></section>")
     items = ""
     for r in rows:
-        change = ", ".join(f"{k}: {show(old)} → {show(new)}" for k, (old, new) in r["changed"].items())
+        change = change_line(r["changed"])
         parent = (f'after <a href="{r["parent"]}.html">{escape(r["parent"][16:])}</a>' if r["parent"] else "a root")
         chips = "".join(f'<span class="need">{escape(n)}</span>' for n in r["needs"])
         items += (f'<li><div class="line"><a class="name" href="{r["name"]}.html">{escape(r["name"][16:])}</a>'

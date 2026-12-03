@@ -57,13 +57,25 @@
     draw();
   }
   function opening() {  // readable, not fit-all (Tuna, 3 Dec): the best held box (graphs.opening_node) near the right, parents to the left
+    box.style.height = "";
+    var r = rect();
+    if (r.width < 10 || r.height < 10) return;  // hidden or not laid out yet: the ResizeObserver calls again
     fit();
-    var r = rect(), last = svg.querySelector(".node.start rect"), readable = r.width >= 640 ? 0.85 : 0.7;
-    if (view.s >= readable || !last) return;
-    var b = last.getBBox();
-    view.s = readable;
-    view.x = Math.max(tree.x - PAD / view.s, b.x + b.width - (r.width - 2 * PAD) / view.s);
-    view.y = b.y + b.height / 2 - r.height / 2 / view.s;
+    var last = svg.querySelector(".node.start rect"), readable = r.width >= 640 ? 0.85 : 0.7;
+    if (view.s < readable && last) {
+      var b = last.getBBox();
+      view.s = readable;
+      view.x = Math.max(tree.x - PAD / view.s, b.x + b.width - (r.width - 2 * PAD) / view.s);
+      view.y = b.y + b.height / 2 - r.height / 2 / view.s;
+    }
+    var need = tree.h * view.s + 2 * PAD;
+    if (need < r.height) {  // the tree is shorter than the canvas: a shorter canvas, no empty dotted band (iPhone, 3 Dec)
+      box.style.height = Math.max(360, Math.ceil(need)) + "px";
+      r = rect();
+      view.y = tree.y - (r.height / view.s - tree.h) / 2;
+    } else {  // taller: the start box in view, but never scrolled past the tree's top or bottom
+      view.y = Math.min(Math.max(view.y, tree.y - PAD / view.s), tree.y + tree.h + PAD / view.s - r.height / view.s);
+    }
     draw();
   }
   function zoom(factor, px, py) {  // px, py: the point on the canvas (pixels) that stays where it is
@@ -146,5 +158,8 @@
 
   // Starts fitted (phones: readable, root in view); on resize again until the reader has moved it.
   opening();
-  new ResizeObserver(function () { if (touched) draw(); else opening(); }).observe(box);
+  function again() { if (touched) draw(); else opening(); }
+  new ResizeObserver(again).observe(box);
+  window.addEventListener("orientationchange", function () { setTimeout(again, 300); });  // iOS settles late
+  window.addEventListener("pageshow", function (e) { if (e.persisted) again(); });  // back from Safari's page cache
 })();

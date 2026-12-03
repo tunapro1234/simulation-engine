@@ -46,6 +46,8 @@ def row(members, bar, bar_label="LightGBM"):
     numbers = kpi("Experiments run", f"{len(done):,}", f"{len(own) - len(done)} planned")
     for colour, word in [("good", "held"), ("bad", "failed"), ("warn", "inconclusive")]:
         numbers += kpi(f'<span class="dot {colour}"></span> {word}', f"{verdicts.count(word):,}")
+    rest = len(done) - sum(verdicts.count(w) for w in ("held", "failed", "inconclusive"))  # roots and runs without one
+    numbers += kpi('<span class="dot"></span> baseline / no verdict', f"{rest:,}")  # the parts add up to the run count
     found = best_gap(own, bar) if bar else None
     if found:
         d, gap = found
