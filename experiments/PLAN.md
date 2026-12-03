@@ -11,6 +11,8 @@ Short ids are the run's time (HHMM). Each is unique across 2-3 Dec except 1200, 
 5. **One tree per objective:** each objective is a plane with its own tree. The root is a base system; each method attaches to the base, and methods are evolved and merged per objective.
 6. **Clean data first:** before an objective opens, a data cleanliness check: a memorization probe for the LLM, splits by person and by time, and statistics from training days only.
 
+**Planned first in every plane: the memorization probe (never run; not started until Tuna opens the planes).** No plane has run it yet, so no result so far rules memorization out: every LLM we scored was trained after both datasets were public (`verification/MODEL-CUTOFFS.md`). It is the first planned item of each plane, ahead of any method node, with its own pilot and go rule like any other run.
+
 ## 3 Dec: calibration, not the persona, is now the bottleneck
 
 All three wins of 3 Dec gain ranking and lose a little calibration against their comparison (saved gap.json files, 95% people-bootstrap intervals):
