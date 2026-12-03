@@ -22,6 +22,7 @@
   "vs_parent": -0.004
  },
  "pilot": {
+  "sample": "100 labelled open people (draw 0), all test people; no LLM, 0 USD",
   "what": "This node is the pilot: one draw at n = 100, 0 USD.",
   "go": "Held (at least 0.001 better than LightGBM at n = 100): plan the full TabPFN curve as the control on the few-label chart, n = 25, 50, 100 x 5 draws, 250 and 500 (10,000 rows, its limit), all 0 USD.",
   "stop": "Not held: TabPFN adds nothing over LightGBM and simple logistic as few-label controls; record it and plan no more TabPFN nodes on Sales."

@@ -34,6 +34,7 @@
   "vs_1110": -0.0008
  },
  "pilot": {
+  "sample": "all open and test people from stored Opus answers; run with no key, 0 USD",
   "what": "This node is the pilot: stored answers, 0 USD.",
   "go": "Level or better than 0722 (upper end at most +0.0005): next the few-label version (n = 250, 5 draws, stored answers, 0 USD), where a start from the LLM should matter most.",
   "stop": "Worse than 0722 beyond the margin: the trees undo the LLM's ranking; record it, no more init-score nodes on Sales."
