@@ -23,3 +23,4 @@
 - 3 Dec omega-main: baecfea (186 papers seeded from the deep dives) approved after the fact. Checked: fields only title/year/org/finding/url/topic(+tag), no private terms, https links, page 200.
 - 3 Dec omega-main: 866dab5 (candidate dataset corrections) approved after the fact; no paths or private terms in candidates.json.
 - 3 Dec omega-main: 585deec d15fda6 (phone header in two rows, ask placeholder on one line, World canvas, progress row adds up, plain change lines) approved after the fact; looked at Home at 390 px and desktop myself. Remark: the last tab (World) ends exactly at the right edge at 390 px; one more tab and it scrolls, which is fine.
+- 3 Dec omega-main: a6b2923 (Latest list drops childless roots) and d439ef2 (audit corrections, 21 missed papers; 207 entries) approved after the fact; papers.json scanned clean of private terms.
