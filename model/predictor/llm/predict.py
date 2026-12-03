@@ -1,7 +1,7 @@
 """LLM predictor: asks Claude one question per person: "what is your probability of buying at least one item
 from each of these categories in the period_days days after the cutoff?".
 Prompt = the write_persona(person row, that person's history, data) text (may be empty) + the question; the answer is a
-category -> probability JSON. Calls go to the Anthropic API (SDK, effort low); the key is read from the file named by
+category -> probability JSON. Calls go to the Anthropic API (SDK, effort low unless data["effort"], setup "effort"); the key is read from the file named by
 the env var OMEGA_ANTHROPIC_KEY_FILE (default KEY_FILE) and never printed. Until 2 Dec 2026 the prompts went through `claude -p`.
 Input: data (reads people, history, categories, cutoff, period_days; never target), write_persona.
 Output: columns person, category, probability.
@@ -11,7 +11,8 @@ prediction's value and the count is printed.
 Cost: real tokens x list price, kept with each cached answer; attrs["cost"] sums them (cached answers included, so a
 re-run reports the true original cost) and counts how many came from the cache; attrs["fallback_people"] counts constant
 fallbacks; attrs["calls"] maps each person to the absolute path of the cache file (full request and response) that answered.
-Every paid call is also appended to the omega-wide LEDGER. data["model"] and data["repeat"] enter the cache key.
+Every paid call is also appended to the omega-wide LEDGER. data["model"] and data["repeat"] enter the cache key, and so
+does data["effort"] when it is not "low".
 data["batch"] (setup "batch", default off): the uncached prompts go first through the Message Batches API at half the list
 price (model/predictor/llm/batch.py); data["usd_limit"] (setup "usd_limit") stops it before it would pass that many USD."""
 import datetime, hashlib, json, os, pathlib, threading
@@ -55,8 +56,8 @@ def client():
     return anthropic.Anthropic(api_key=key, max_retries=5, timeout=120.0)
 
 
-def request_of(prompt, model) -> dict:
-    return {"model": model, "max_tokens": MAX_TOKENS, "system": SYSTEM, "output_config": {"effort": "low"},
+def request_of(prompt, model, effort="low") -> dict:
+    return {"model": model, "max_tokens": MAX_TOKENS, "system": SYSTEM, "output_config": {"effort": effort},
             "messages": [{"role": "user", "content": prompt}]}
 
 
@@ -82,10 +83,10 @@ def text_of(r) -> str:
     return "".join(b.text for b in r.content if b.type == "text")
 
 
-def call(api, prompt, model, cost, tries) -> str:
+def call(api, prompt, model, cost, tries, effort="low") -> str:
     """One API call; adds its tokens and list-price USD to `cost`, appends the full request and response (or the error)
     to `tries` (never headers or the key), returns the text of the answer."""
-    request = request_of(prompt, model)
+    request = request_of(prompt, model, effort)
     try:
         r = api.messages.create(**request)
     except TRANSIENT as e:
@@ -102,15 +103,17 @@ def parse(text, categories) -> dict:
     return {c: min(1.0, max(0.0, float(d[c]))) for c in categories}
 
 
-def cache_file(prompt, model, repeat):
-    return CACHE / (hashlib.sha256(f"{model}{SYSTEM}{prompt}#repeat{repeat}".encode()).hexdigest() + ".json")
+def cache_file(prompt, model, repeat, effort="low"):
+    """Effort enters the key only when it is not "low", so every answer cached before setup "effort" keeps its file."""
+    tag = "" if effort == "low" else f"#effort{effort}"
+    return CACHE / (hashlib.sha256(f"{model}{SYSTEM}{prompt}#repeat{repeat}{tag}".encode()).hexdigest() + ".json")
 
 
-def probabilities(api, prompt, categories, model, repeat):
+def probabilities(api, prompt, categories, model, repeat, effort="low"):
     """Disk cache first; otherwise at most two tries, every try kept in full in the cache file ("tries"; entries made
     before 2 Dec 11:00 have none). A still-broken answer is not cached (a rerun asks again); its tries go to <sha>.broken.json.
     Returns (answer or None, cost of asking it, came from cache, the file that holds it)."""
-    file = cache_file(prompt, model, repeat)
+    file = cache_file(prompt, model, repeat, effort)
     if file.exists():
         saved = json.loads(file.read_text())
         return saved["answer"], saved["cost"], True, file
@@ -118,7 +121,7 @@ def probabilities(api, prompt, categories, model, repeat):
     CACHE.mkdir(exist_ok=True)
     for _ in range(2):
         try:
-            answer = parse(call(api, prompt, model, cost, tries), categories)
+            answer = parse(call(api, prompt, model, cost, tries, effort), categories)
         except (ValueError, KeyError, TypeError) + TRANSIENT:
             continue
         file.write_text(json.dumps({"answer": answer, "cost": cost, "tries": tries}))
@@ -138,13 +141,13 @@ def predict(data, write_persona) -> pd.DataFrame:
     persona = lambda s: write_persona(s, groups.get(s["person"], history.iloc[:0]), data)
     prompts = {s["person"]: write_prompt(persona(s), categories, data["cutoff"], data["period_days"]) for _, s in people.iterrows()}
     unique = list(dict.fromkeys(prompts.values()))  # the same prompt (e.g. empty persona) is asked only once
-    repeat = data.get("repeat", 0)
-    api = client() if any(not cache_file(i, model, repeat).exists() for i in unique) else None  # a fully cached re-run needs no key
+    repeat, effort = data.get("repeat", 0), data.get("effort") or "low"
+    api = client() if any(not cache_file(i, model, repeat, effort).exists() for i in unique) else None  # a fully cached re-run needs no key
     if api and data.get("batch"):
         from model.predictor.llm.batch import ask  # what fails there is asked below the normal way
-        ask(api, unique, categories, model, repeat, data.get("usd_limit"))
+        ask(api, unique, categories, model, repeat, data.get("usd_limit"), effort)
     with ThreadPoolExecutor(PARALLEL) as pool:
-        results = dict(zip(unique, pool.map(lambda i: probabilities(api, i, categories, model, repeat), unique)))
+        results = dict(zip(unique, pool.map(lambda i: probabilities(api, i, categories, model, repeat, effort), unique)))
     answers = {prompt: r[0] for prompt, r in results.items()}
     cost = {"model": model, "cached_calls": sum(r[2] for r in results.values())}
     for key in ["calls", "input_tokens", "output_tokens", "usd"]:
