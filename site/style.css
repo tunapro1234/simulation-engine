@@ -73,6 +73,8 @@ main { padding: 52px var(--gutter) 120px; }
 .kpi h3 { font-size: 14px; font-weight: 400; color: var(--muted); }
 .kpi .v { font-size: 28px; font-weight: 550; letter-spacing: -0.03em; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .kpi .f { font-size: 13.5px; color: var(--muted); }
+.kpis.progress .kpi:last-child:has(.where) { grid-column: span 2; } .kpi h3 .dot { transform: translateY(-1px); margin-right: 2px; }
+.kpi .f a { color: inherit; }
 
 /* Lists: thin lines between rows. */
 .rows { list-style: none; margin: 0; padding: 0; }

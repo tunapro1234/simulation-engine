@@ -25,6 +25,7 @@ import listing
 import pages
 import pipeline
 import planned
+import progress
 import search_page
 from parts import badge, escape, experiment_list, kpi, shell, show, sig3, tabs
 from run import DETAILS, changed
@@ -34,6 +35,7 @@ if len(sys.argv) > 2:
     LIVE = pathlib.Path(sys.argv[2])
 OUT = LIVE.with_name(LIVE.name + "-new")  # the build goes here first
 PLAN = ROOT / "experiments" / "PLAN.md"  # the current plan (omega-talp), one page linked from Home when it exists
+BARS = {"persona": "2026-12-02-1110-lightgbm-fixed"}  # tree -> the experiment its best is measured against
 TREES = {  # CONTRACT, Trees: tree -> (its Home page, name, its question and how it is scored)
     "persona": ("index.html", "Persona injection", "How to put a person into a model. Scored per person on what they "
                 "really bought (Brier, top-10%); LightGBM is the bar to beat."),
@@ -191,6 +193,7 @@ def home(experiments, tree):
         f'<section class="panel hero"><nav class="trees">{switch}</nav><p class="note">{TREES[tree][2]}</p>'
         f"{picture}</section>"
         + read_text(ROOT / "ask/box.html")  # the ask box (ask/, omega-talp), pasted as it is
+        + progress.row(members, BARS.get(tree))
     )
     latest = (
         '<section class="panel"><h2>Latest experiments</h2>'
